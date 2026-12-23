@@ -792,6 +792,8 @@ async function validateLicense(email, key, saveOnSuccess = true) {
         master_prompt: data.master_prompt || "",
         skill_md: data.skill_md || "",
         codigo_config: data.codigo_config || "",
+        scripts_json: data.scripts_json || "",
+        addons_config: data.addons_config || "",
         addons: Array.isArray(data.addons) ? data.addons : [],
         addons_free: Array.isArray(data.addons_free) ? data.addons_free : [],
         addons_paid: Array.isArray(data.addons_paid) ? data.addons_paid : []
@@ -1752,6 +1754,33 @@ function printContratoPdf() {
 // Addon Pro: SmartCloser Deck (JSON compativel com STUDIO_V3.1 + Player Web)
 let lastGeneratedDeck = null;
 
+function getDefaultOfferFromLicense() {
+  if (!activeLicense) return "";
+  const tryParse = (v) => {
+    if (!v) return null;
+    if (typeof v === "object") return v;
+    try { return JSON.parse(v); } catch { return null; }
+  };
+  const icp = tryParse(activeLicense.icp);
+  const cfg = tryParse(activeLicense.codigo_config);
+  const scr = tryParse(activeLicense.scripts_json);
+  const addCfg = tryParse(activeLicense.addons_config);
+
+  const direct =
+    icp?.oferta_comercial || icp?.oferta_padrao || icp?.oferta || icp?.oferta_principal || icp?.proposta ||
+    cfg?.oferta_comercial || cfg?.oferta_padrao || cfg?.oferta ||
+    scr?.smartcloser_oferta || scr?.oferta_padrao || scr?.oferta ||
+    addCfg?.smartcloser_oferta || addCfg?.oferta_padrao;
+  if (direct) return String(direct).trim();
+
+  // Fallback automático vindo da nuvem (ICP da licença)
+  const nome = icp?.cliente || activeLicense.cliente || "";
+  const insumo = Array.isArray(icp?.insumos) ? icp.insumos[0] : (icp?.insumos || "");
+  if (nome && insumo) return `${nome} — ${String(insumo).slice(0, 160)}`;
+  if (nome) return `Licença / Proposta ${nome}`;
+  return "";
+}
+
 function openDeckModal() {
   if (!hasAddon("smartcloser-deck")) {
     showToast("🔒 O módulo Pro SmartCloser Deck não está ativo no seu plano. Fale com o suporte FNW para liberar ou trocar um slot.");
@@ -1760,6 +1789,10 @@ function openDeckModal() {
   const sel = document.getElementById("deckLeadSelect");
   sel.innerHTML = '<option value="">— Preencher prospecto manualmente —</option>' +
     leads.map((l, i) => `<option value="${i}">${l.nome_fantasia || l.razao_social} (${l.cidade_uf || ""})</option>`).join("");
+  const ofertaEl = document.getElementById("deckOferta");
+  if (ofertaEl && !ofertaEl.value.trim()) {
+    ofertaEl.value = getDefaultOfferFromLicense();
+  }
   document.getElementById("deckStatus").style.display = "none";
   document.getElementById("deckReadyBtns").style.display = lastGeneratedDeck ? "flex" : "none";
   document.getElementById("deckModal").style.display = "flex";
