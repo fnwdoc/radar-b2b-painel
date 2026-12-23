@@ -514,6 +514,7 @@
         <option value="produtos_b2b">3. Produtos B2B / Fornecimento</option>
       </select>
       <button class="btn" id="btnToggleMode">Modo: Resumido</button>
+      <button class="btn btn-primary" id="btnOpenGenModal" style="background:linear-gradient(135deg,#0284c7,#6366f1);border:none;">⚡ Gerar Lote (7)</button>
       <button class="btn btn-success" id="btnAddCsv">+ Somar Lote</button>
       <button class="btn" id="btnReplaceCsv">Substituir Lote</button>
       <button class="btn btn-primary" id="btnExportCsv">Exportar CSV (c/ CRM)</button>
@@ -533,8 +534,11 @@
 
     <div class="empty-state" id="emptyState">
       <h2>Pronto para prospectar</h2>
-      <p>Importe o arquivo <strong>.csv</strong> do seu lote (ou arraste o arquivo aqui no PC) para ativar os cards com WhatsApp, mensagem automática pelo horário e Mini-CRM.</p>
-      <button type="button" class="btn-big-import" id="btnEmptyImport">📥 Importar Lote CSV</button>
+      <p>Gere um novo lote de 7 oportunidades direto pelo navegador (100% web, sem instalar nada) ou importe um arquivo <strong>.csv</strong>.</p>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        <button type="button" class="btn-big-import" id="btnEmptyGen" style="background:linear-gradient(135deg,#0284c7,#6366f1);">⚡ Gerar Lote (7) Online</button>
+        <button type="button" class="btn-big-import" id="btnEmptyImport">📥 Importar Lote CSV</button>
+      </div>
     </div>
 
     <div class="grid" id="cardsGrid"></div>
@@ -542,6 +546,38 @@
 </div>
 
 <div class="toast" id="toast"></div>
+
+<!-- MODAL GERADOR DE LOTES WEB (FNW IA KIT - ZERO DOWNLOAD) -->
+<div id="genModal" style="display:none;position:fixed;inset:0;z-index:999;background:rgba(2,6,23,.72);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:16px;">
+  <div style="width:100%;max-width:480px;background:#1e293b;border:1px solid #334155;border-radius:14px;padding:18px;color:#e2e8f0;box-shadow:0 20px 50px rgba(0,0,0,.55);">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #334155;padding-bottom:10px;margin-bottom:12px;">
+      <strong style="font-size:15px;color:#38bdf8;">⚡ Gerar Lote Online (Sem Download)</strong>
+      <button type="button" class="btn" style="padding:4px 9px;" onclick="closeGenModal()">×</button>
+    </div>
+
+    <div style="background:#0f172a;border:1px solid #334155;border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:12px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <strong style="color:#cbd5e1;">🔑 Chave de IA (sua conta — custo R$ 0 p/ FNW)</strong>
+        <a href="https://aistudio.google.com/apikey" target="_blank" style="color:#38bdf8;font-size:11px;text-decoration:none;">↗ Criar chave Gemini</a>
+      </div>
+      <input type="password" id="webGeminiKey" placeholder="Chave Gemini (AIza...) — recomendada (com Google Search)" style="width:100%;padding:7px 9px;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#f8fafc;font-size:12px;margin-bottom:6px;" oninput="saveWebIaKeys()" />
+      <input type="password" id="webOpenRouterKey" placeholder="Opcional: Chave OpenRouter (sk-or-...)" style="width:100%;padding:7px 9px;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#f8fafc;font-size:12px;" oninput="saveWebIaKeys()" />
+    </div>
+
+    <label style="display:block;font-size:12px;color:#cbd5e1;margin-bottom:4px;">Eixo da Busca</label>
+    <select id="webGenEixo" style="width:100%;padding:8px;border-radius:6px;border:1px solid #475569;background:#0f172a;color:#f8fafc;font-size:12.5px;margin-bottom:10px;">
+      <option value="Normal">Eixo Normal — Buscar Clientes (Compradores)</option>
+      <option value="Invertido">Eixo Invertido — Buscar Fornecedores / Parceiros</option>
+    </select>
+
+    <label style="display:block;font-size:12px;color:#cbd5e1;margin-bottom:4px;">Região / Filtro Extra (opcional)</label>
+    <input type="text" id="webGenExtra" placeholder="Ex: Focar em Campinas/SP, Curitiba/PR ou deixe vazio p/ usar ICP" style="width:100%;padding:8px;border-radius:6px;border:1px solid #475569;background:#0f172a;color:#f8fafc;font-size:12.5px;margin-bottom:12px;" />
+
+    <div id="webGenStatus" style="display:none;font-size:12px;padding:8px 10px;border-radius:8px;margin-bottom:10px;background:#0f172a;border:1px solid #334155;"></div>
+
+    <button type="button" id="btnRunWebGen" class="btn btn-primary" style="width:100%;padding:10px;font-size:13px;background:linear-gradient(135deg,#0284c7,#6366f1);border:none;" onclick="runWebBatchGeneration()">⚡ Gerar 7 Oportunidades Agora</button>
+  </div>
+</div>
 
 <script>
 const LICENSE_API = "https://script.google.com/macros/s/AKfycby2_Ac3uSksuJCybRcX1djvKyD2c86oX44hwrG2kNYdYNcP5giT-grBu5u8tvpz6_nU/exec";
@@ -655,7 +691,9 @@ async function validateLicense(email, key, saveOnSuccess = true) {
         key: key.trim(),
         cliente: data.cliente || "Licenciado",
         validade: data.validade || "",
-        icp: data.icp || ""
+        icp: data.icp || "",
+        master_prompt: data.master_prompt || "",
+        skill_md: data.skill_md || ""
       };
       if (saveOnSuccess) {
         localStorage.setItem(CRED_STORAGE_KEY, JSON.stringify({ email: activeLicense.email, key: activeLicense.key }));
@@ -1201,6 +1239,161 @@ dz.addEventListener("drop", (e) => {
     handleCsvImport(f, leads.length === 0);
   }
 });
+
+// Gerador de Lotes Web (FNW IA Kit - Zero Download)
+const WEB_IA_KEYS_STORE = "fnw_radar_web_ia_keys_v1";
+
+function loadWebIaKeys() {
+  try {
+    const k = JSON.parse(localStorage.getItem(WEB_IA_KEYS_STORE) || "{}");
+    if (k.gemini) document.getElementById("webGeminiKey").value = k.gemini;
+    if (k.openrouter) document.getElementById("webOpenRouterKey").value = k.openrouter;
+  } catch {}
+}
+
+function saveWebIaKeys() {
+  try {
+    localStorage.setItem(WEB_IA_KEYS_STORE, JSON.stringify({
+      gemini: (document.getElementById("webGeminiKey")?.value || "").trim(),
+      openrouter: (document.getElementById("webOpenRouterKey")?.value || "").trim()
+    }));
+  } catch {}
+}
+
+function openGenModal() {
+  loadWebIaKeys();
+  document.getElementById("webGenStatus").style.display = "none";
+  document.getElementById("genModal").style.display = "flex";
+}
+
+function closeGenModal() {
+  document.getElementById("genModal").style.display = "none";
+}
+
+document.getElementById("btnOpenGenModal")?.addEventListener("click", openGenModal);
+document.getElementById("btnEmptyGen")?.addEventListener("click", openGenModal);
+
+function parseJsonArrayRobust(text) {
+  if (!text) return [];
+  const cleaned = text.replace(/```json|```/gi, "").trim();
+  const m = cleaned.match(/\[[\s\S]*\]/);
+  if (!m) return [];
+  try { return JSON.parse(m[0]); } catch { return []; }
+}
+
+async function runWebBatchGeneration() {
+  const statusEl = document.getElementById("webGenStatus");
+  const btn = document.getElementById("btnRunWebGen");
+  const geminiKey = (document.getElementById("webGeminiKey")?.value || "").trim();
+  const openRouterKey = (document.getElementById("webOpenRouterKey")?.value || "").trim();
+  const eixo = document.getElementById("webGenEixo")?.value || "Normal";
+  const extra = (document.getElementById("webGenExtra")?.value || "").trim();
+
+  statusEl.style.display = "block";
+  if (!geminiKey && !openRouterKey) {
+    statusEl.style.color = "#fca5a5";
+    statusEl.textContent = "Informe sua chave Gemini (recomendada) ou OpenRouter acima para gerar lotes.";
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = "Validando licença e gerando 7 empresas...";
+  statusEl.style.color = "#93c5fd";
+  statusEl.textContent = "1/2 — Revalidando licença ativa na nuvem FNW...";
+
+  try {
+    // Revalida licença antes de gerar (trava em tempo real)
+    const licUrl = `${LICENSE_API}?key=${encodeURIComponent(activeLicense.key)}&email=${encodeURIComponent(activeLicense.email)}`;
+    const licRes = await fetch(licUrl);
+    const licData = await licRes.json();
+    if (!licData || licData.valid !== true) {
+      throw new Error(licData?.error || "Licença inativa ou expirada. Contate o suporte FNW.");
+    }
+
+    const existingCnpjs = leads.map(l => l.cnpj).filter(Boolean).join(", ");
+    const prompt = [
+      "MASTER PROMPT:", licData.master_prompt || activeLicense.master_prompt || "",
+      "\nREGRAS:", licData.skill_md || activeLicense.skill_md || "",
+      "\nICP DO CLIENTE:", licData.icp || activeLicense.icp || "",
+      `\nEIXO: ${eixo}`,
+      extra ? `\nFILTRO/REGIAO EXTRA: ${extra}` : "",
+      existingCnpjs ? `\nNAO REPETIR ESTES CNPJS JA EXISTENTES: ${existingCnpjs}` : "",
+      "\nTAREFA: Pesquise e retorne EXATAMENTE 7 empresas B2B reais e ativas que respeitem o ICP (com CNPJ ativo, site real, nome real do socio/decisor, WhatsApp comercial movel ativo e 1 sinal real de momento).",
+      'FORMATO DE SAIDA OBRIGATORIO: Retorne APENAS um array JSON valido (sem texto fora do JSON) com objetos contendo exatamente estas chaves: [{"nome_fantasia":"","razao_social":"","cnpj":"","cidade_uf":"","cnae_principal":"","faturamento_estimado":"","funcionarios_estimado":"","principais_produtos":"","decisor_nome":"","decisor_cargo":"","whatsapp_display":"(XX) 9XXXX-XXXX","whatsapp_num":"55XX9XXXXXXXX","site":"https://...","fato_verificavel":"","dor_operacional":"","argumento_roi":""}]'
+    ].join("\n");
+
+    statusEl.textContent = "2/2 — Buscando e auditando 7 empresas reais (aguarde ~20-40s)...";
+    let rawText = "";
+
+    if (geminiKey) {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(geminiKey)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          tools: [{ google_search: {} }]
+        })
+      });
+      const j = await res.json();
+      if (j.error) throw new Error(j.error.message || "Erro na API Gemini.");
+      rawText = j?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("\n") || "";
+    } else if (openRouterKey) {
+      const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${openRouterKey}`, "HTTP-Referer": location.href, "X-Title": "FNW Radar B2B Web" },
+        body: JSON.stringify({ model: "openai/gpt-4o-mini", messages: [{ role: "user", content: prompt }] })
+      });
+      const j = await res.json();
+      if (j.error) throw new Error(j.error.message || "Erro na API OpenRouter.");
+      rawText = j?.choices?.[0]?.message?.content || "";
+    }
+
+    const generated = parseJsonArrayRobust(rawText);
+    if (!generated.length) throw new Error("A IA não retornou o JSON estruturado esperado. Tente novamente.");
+
+    const existingSet = new Set(leads.map(l => String(l.cnpj || "").replace(/\D/g, "")));
+    let added = 0;
+    generated.forEach(item => {
+      const cleanCnpj = String(item.cnpj || "").replace(/\D/g, "");
+      if (cleanCnpj && existingSet.has(cleanCnpj)) return;
+      if (cleanCnpj) existingSet.add(cleanCnpj);
+      const waDigits = String(item.whatsapp_num || item.whatsapp_display || "").replace(/\D/g, "");
+      leads.push({
+        nome_fantasia: item.nome_fantasia || "",
+        razao_social: item.razao_social || "",
+        cnpj: item.cnpj || "",
+        cidade_uf: item.cidade_uf || "",
+        cnae_principal: item.cnae_principal || "",
+        faturamento_estimado: item.faturamento_estimado || "",
+        funcionarios_estimado: item.funcionarios_estimado || "",
+        principais_produtos: item.principais_produtos || "",
+        decisor_nome: item.decisor_nome || "",
+        decisor_cargo: item.decisor_cargo || "",
+        whatsapp_display: item.whatsapp_display || "",
+        whatsapp_num: waDigits.startsWith("55") ? waDigits : (waDigits ? "55" + waDigits : ""),
+        site: item.site || "",
+        fato_verificavel: item.fato_verificavel || "",
+        dor_operacional: item.dor_operacional || "",
+        argumento_roi: item.argumento_roi || "",
+        crm_status: "Novo",
+        crm_followup: "",
+        crm_notes: ""
+      });
+      added++;
+    });
+
+    saveLeads();
+    render();
+    closeGenModal();
+    showToast(`⚡ ${added} novas empresas adicionadas ao painel!`);
+  } catch (err) {
+    statusEl.style.color = "#fca5a5";
+    statusEl.textContent = "Erro: " + err.message;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "⚡ Gerar 7 Oportunidades Agora";
+  }
+}
 
 // Boot
 (function boot() {
