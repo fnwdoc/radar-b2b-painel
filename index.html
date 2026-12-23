@@ -1583,11 +1583,15 @@ async function callSharedWebIa(prompt) {
       const lmRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(geminiKey)}`);
       const lmData = await lmRes.json();
       if (Array.isArray(lmData.models)) {
-        candidates = lmData.models
+        const allValid = lmData.models
           .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
           .map(m => m.name.replace(/^models\//, ""))
-          .filter(n => n.includes("gemini") && n.includes("flash") && !n.includes("image") && !n.includes("tts"))
-          .sort().reverse().slice(0, 3);
+          .filter(n => n.includes("gemini") && n.includes("flash") && !n.includes("omni") && !n.includes("image") && !n.includes("tts") && !n.includes("audio"));
+        const sel = document.getElementById("webGeminiModel")?.value || "gemini-3.5-flash-lite";
+        if (allValid.includes(sel)) candidates.push(sel);
+        allValid.filter(n => n.includes("lite")).sort().reverse().forEach(n => { if (!candidates.includes(n)) candidates.push(n); });
+        allValid.sort().reverse().forEach(n => { if (!candidates.includes(n)) candidates.push(n); });
+        candidates = candidates.slice(0, 4);
       }
     } catch {}
     if (!candidates.length) candidates = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite"];
@@ -1601,9 +1605,9 @@ async function callSharedWebIa(prompt) {
       if (!j.error) {
         const txt = j?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("\n") || "";
         if (txt) return txt.trim();
-      } else lastErr = j.error.message || lastErr;
+      } else lastErr = `${mdl}: ${j.error.message || lastErr}`;
     }
-    throw new Error(lastErr);
+    if (!openRouterKey) throw new Error(lastErr);
   }
   const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
     method: "POST",
