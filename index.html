@@ -661,6 +661,8 @@
       <input id="deckEmpresa" placeholder="Nome da Empresa Prospecto" style="padding:7px;border-radius:6px;border:1px solid #475569;background:#0f172a;color:#f8fafc;font-size:12px;" />
       <input id="deckDecisor" placeholder="Decisor (ex: Roberto)" style="padding:7px;border-radius:6px;border:1px solid #475569;background:#0f172a;color:#f8fafc;font-size:12px;" />
     </div>
+    <label style="display:block;font-size:12px;color:#cbd5e1;margin-bottom:4px;">Modelo de Oferta &amp; Condição</label>
+    <select id="deckOfertaPreset" onchange="applyDeckOfferPreset()" style="width:100%;padding:7px 8px;border-radius:6px;border:1px solid #475569;background:#0f172a;color:#f8fafc;font-size:12px;margin-bottom:6px;"></select>
     <input id="deckOferta" placeholder="Sua Oferta & Condição (ex: Implementação + R$ 2.500/mês)" style="width:100%;padding:7px;border-radius:6px;border:1px solid #475569;background:#0f172a;color:#f8fafc;font-size:12px;margin-bottom:8px;" />
     <textarea id="deckContexto" placeholder="Dor / Sinal de Momento / ROI do prospecto..." style="width:100%;min-height:66px;padding:8px;border-radius:6px;border:1px solid #475569;background:#0f172a;color:#f8fafc;font-size:12px;font-family:inherit;margin-bottom:10px;"></textarea>
     <button type="button" id="btnRunDeck" class="btn btn-primary" style="width:100%;padding:10px;background:linear-gradient(135deg,#d97706,#ea580c);border:none;" onclick="runGerarSmartCloserDeck()">🎯 Gerar Apresentação SmartCloser (5 Slides)</button>
@@ -1781,6 +1783,50 @@ function getDefaultOfferFromLicense() {
   return "";
 }
 
+function getOfferPresetsFromLicense() {
+  const cloudOffer = getDefaultOfferFromLicense();
+  const presets = [];
+  if (cloudOffer) {
+    presets.push({ label: "☁️ Oferta Padrão da Licença (Nuvem)", value: cloudOffer });
+  }
+  presets.push(
+    {
+      label: "🤝 Parceria Regional — Agência Distribuidora (FNW)",
+      value: "Parceria Regional Radar B2B: Licença gratuita para a agência (repassada ao cliente final por R$ 2.400/mês) + Onboarding assistido com 2 clientes"
+    },
+    {
+      label: "🏢 Licença Autônoma — Cliente Final Direto (FNW)",
+      value: "Licença Autônoma Radar B2B — R$ 2.400/mês + Setup de ICP e Onboarding assistido"
+    },
+    {
+      label: "🚀 Assessoria + Motor B2B — Agência → Cliente Final",
+      value: "Assessoria Comercial + Motor de Prospecção B2B — R$ 3.500/mês (contrato trimestral)"
+    }
+  );
+  // Permite presets extras vindos da planilha (icp.ofertas_presets ou scripts_json.ofertas_presets)
+  try {
+    const icp = typeof activeLicense?.icp === "string" ? JSON.parse(activeLicense.icp) : activeLicense?.icp;
+    const extra = Array.isArray(icp?.ofertas_presets) ? icp.ofertas_presets : [];
+    extra.forEach(p => {
+      if (p && p.label && p.value) presets.push({ label: p.label, value: p.value });
+    });
+  } catch {}
+  presets.push({ label: "✏️ Personalizar manualmente abaixo", value: "__CUSTOM__" });
+  return presets;
+}
+
+function applyDeckOfferPreset() {
+  const sel = document.getElementById("deckOfertaPreset");
+  const inp = document.getElementById("deckOferta");
+  if (!sel || !inp) return;
+  if (sel.value === "__CUSTOM__") {
+    inp.value = "";
+    inp.focus();
+  } else {
+    inp.value = sel.value;
+  }
+}
+
 function openDeckModal() {
   if (!hasAddon("smartcloser-deck")) {
     showToast("🔒 O módulo Pro SmartCloser Deck não está ativo no seu plano. Fale com o suporte FNW para liberar ou trocar um slot.");
@@ -1789,9 +1835,15 @@ function openDeckModal() {
   const sel = document.getElementById("deckLeadSelect");
   sel.innerHTML = '<option value="">— Preencher prospecto manualmente —</option>' +
     leads.map((l, i) => `<option value="${i}">${l.nome_fantasia || l.razao_social} (${l.cidade_uf || ""})</option>`).join("");
+  const presetSel = document.getElementById("deckOfertaPreset");
   const ofertaEl = document.getElementById("deckOferta");
-  if (ofertaEl && !ofertaEl.value.trim()) {
-    ofertaEl.value = getDefaultOfferFromLicense();
+  if (presetSel) {
+    const presets = getOfferPresetsFromLicense();
+    presetSel.innerHTML = presets.map(p => `<option value="${escHtml(p.value)}">${escHtml(p.label)}</option>`).join("");
+    if (ofertaEl && !ofertaEl.value.trim() && presets.length) {
+      presetSel.selectedIndex = 0;
+      ofertaEl.value = presets[0].value === "__CUSTOM__" ? "" : presets[0].value;
+    }
   }
   document.getElementById("deckStatus").style.display = "none";
   document.getElementById("deckReadyBtns").style.display = lastGeneratedDeck ? "flex" : "none";
