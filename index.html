@@ -517,9 +517,13 @@
       <button class="btn btn-primary" id="btnOpenGenModal" style="background:linear-gradient(135deg,#0284c7,#6366f1);border:none;">⚡ Gerar Lote (7)</button>
       <div style="position:relative;display:inline-block;" id="addonsMenuWrap">
         <button class="btn" id="btnAddonsDropdown" onclick="toggleAddonsMenu(event)">🧩 Addons ▾</button>
-        <div id="addonsDropdown" style="display:none;position:absolute;top:calc(100% + 6px);right:0;min-width:190px;background:#1e293b;border:1px solid #334155;border-radius:10px;padding:6px;box-shadow:0 12px 30px rgba(0,0,0,.45);z-index:200;">
+        <div id="addonsDropdown" style="display:none;position:absolute;top:calc(100% + 6px);right:0;min-width:225px;background:#1e293b;border:1px solid #334155;border-radius:10px;padding:7px;box-shadow:0 12px 30px rgba(0,0,0,.45);z-index:200;">
+          <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#6ee7b7;padding:3px 6px 5px;">🆓 Inclusos (Free)</div>
           <button class="btn" id="btnAddonRefinar" style="width:100%;text-align:left;margin-bottom:4px;justify-content:flex-start;" onclick="closeAddonsMenu();openRefinarModal()">✨ Refinar Texto</button>
-          <button class="btn" id="btnAddonContrato" style="width:100%;text-align:left;justify-content:flex-start;" onclick="closeAddonsMenu();openContratoModal()">📄 Termos &amp; Contrato</button>
+          <button class="btn" id="btnAddonContrato" style="width:100%;text-align:left;margin-bottom:6px;justify-content:flex-start;" onclick="closeAddonsMenu();openContratoModal()">📄 Termos &amp; Contrato</button>
+          <div style="border-top:1px solid #334155;margin:4px 0 6px;"></div>
+          <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#fbbf24;padding:2px 6px 5px;">💎 Módulos Pro (Paid)</div>
+          <button class="btn" id="btnAddonDeck" style="width:100%;text-align:left;justify-content:flex-start;" onclick="closeAddonsMenu();openDeckModal()">🎯 SmartCloser Deck</button>
         </div>
       </div>
       <button class="btn btn-success" id="btnAddCsv">+ Somar Lote</button>
@@ -638,6 +642,32 @@
         <button type="button" class="btn btn-success" style="flex:1;" onclick="copyPre('contratoOut', this)">Copiar Tudo</button>
         <button type="button" class="btn" style="flex:1;" onclick="printContratoPdf()">Imprimir / Salvar PDF</button>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL ADDON PRO: SMARTCLOSER DECK -->
+<div id="deckModal" style="display:none;position:fixed;inset:0;z-index:999;background:rgba(2,6,23,.72);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:16px;">
+  <div style="width:100%;max-width:580px;max-height:88vh;overflow-y:auto;background:#1e293b;border:1px solid #334155;border-radius:14px;padding:18px;color:#e2e8f0;box-shadow:0 20px 50px rgba(0,0,0,.55);">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #334155;padding-bottom:10px;margin-bottom:12px;">
+      <strong style="font-size:15px;color:#fbbf24;">🎯 Addon Pro — SmartCloser Deck</strong>
+      <button type="button" class="btn" style="padding:4px 9px;" onclick="document.getElementById('deckModal').style.display='none'">×</button>
+    </div>
+    <label style="display:block;font-size:12px;color:#cbd5e1;margin-bottom:4px;">Selecionar Lead do Painel (ou preencher manual abaixo)</label>
+    <select id="deckLeadSelect" onchange="fillDeckFromLead()" style="width:100%;padding:8px;border-radius:6px;border:1px solid #475569;background:#0f172a;color:#f8fafc;font-size:12.5px;margin-bottom:8px;">
+      <option value="">— Preencher prospecto manualmente —</option>
+    </select>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+      <input id="deckEmpresa" placeholder="Nome da Empresa Prospecto" style="padding:7px;border-radius:6px;border:1px solid #475569;background:#0f172a;color:#f8fafc;font-size:12px;" />
+      <input id="deckDecisor" placeholder="Decisor (ex: Roberto)" style="padding:7px;border-radius:6px;border:1px solid #475569;background:#0f172a;color:#f8fafc;font-size:12px;" />
+    </div>
+    <input id="deckOferta" placeholder="Sua Oferta & Condição (ex: Implementação + R$ 2.500/mês)" style="width:100%;padding:7px;border-radius:6px;border:1px solid #475569;background:#0f172a;color:#f8fafc;font-size:12px;margin-bottom:8px;" />
+    <textarea id="deckContexto" placeholder="Dor / Sinal de Momento / ROI do prospecto..." style="width:100%;min-height:66px;padding:8px;border-radius:6px;border:1px solid #475569;background:#0f172a;color:#f8fafc;font-size:12px;font-family:inherit;margin-bottom:10px;"></textarea>
+    <button type="button" id="btnRunDeck" class="btn btn-primary" style="width:100%;padding:10px;background:linear-gradient(135deg,#d97706,#ea580c);border:none;" onclick="runGerarSmartCloserDeck()">🎯 Gerar Apresentação SmartCloser (5 Slides)</button>
+    <div id="deckStatus" style="display:none;margin-top:10px;padding:8px 10px;border-radius:8px;background:#0f172a;border:1px solid #334155;font-size:12px;"></div>
+    <div id="deckReadyBtns" style="display:none;gap:8px;margin-top:10px;">
+      <button type="button" class="btn btn-primary" style="flex:1;" onclick="apresentarDeckGerado()">🖥️ Apresentar Agora (Slides)</button>
+      <button type="button" class="btn btn-success" style="flex:1;" onclick="baixarDeckJson()">📥 Baixar JSON (STUDIO_V3.1)</button>
     </div>
   </div>
 </div>
@@ -1522,6 +1552,7 @@ function hasAddon(slug) {
 function updateAddonButtons() {
   const bRef = document.getElementById("btnAddonRefinar");
   const bCon = document.getElementById("btnAddonContrato");
+  const bDeck = document.getElementById("btnAddonDeck");
   if (bRef) {
     const ok = hasAddon("refinar-texto");
     bRef.textContent = ok ? "✨ Refinar Texto" : "🔒 Refinar Texto";
@@ -1529,8 +1560,13 @@ function updateAddonButtons() {
   }
   if (bCon) {
     const ok = hasAddon("termos-contrato");
-    bCon.textContent = ok ? "📄 Contrato" : "🔒 Contrato";
+    bCon.textContent = ok ? "📄 Termos & Contrato" : "🔒 Termos & Contrato";
     bCon.style.opacity = ok ? "1" : "0.6";
+  }
+  if (bDeck) {
+    const ok = hasAddon("smartcloser-deck");
+    bDeck.textContent = ok ? "🎯 SmartCloser Deck" : "🔒 SmartCloser Deck (Pro)";
+    bDeck.style.opacity = ok ? "1" : "0.65";
   }
 }
 
@@ -1682,6 +1718,116 @@ function printContratoPdf() {
   w.document.write(`<html><head><title>Proposta & Contrato</title><style>body{font-family:Arial,sans-serif;padding:32px;line-height:1.55;color:#111;white-space:pre-wrap;font-size:13px;}</style></head><body>${txt.replace(/</g,'&lt;')}</body></html>`);
   w.document.close();
   w.print();
+}
+
+// Addon Pro: SmartCloser Deck (JSON compativel com STUDIO_V3.1 + Player Web)
+let lastGeneratedDeck = null;
+
+function openDeckModal() {
+  if (!hasAddon("smartcloser-deck")) {
+    showToast("🔒 O módulo Pro SmartCloser Deck não está ativo no seu plano. Fale com o suporte FNW para liberar ou trocar um slot.");
+    return;
+  }
+  const sel = document.getElementById("deckLeadSelect");
+  sel.innerHTML = '<option value="">— Preencher prospecto manualmente —</option>' +
+    leads.map((l, i) => `<option value="${i}">${l.nome_fantasia || l.razao_social} (${l.cidade_uf || ""})</option>`).join("");
+  document.getElementById("deckStatus").style.display = "none";
+  document.getElementById("deckReadyBtns").style.display = lastGeneratedDeck ? "flex" : "none";
+  document.getElementById("deckModal").style.display = "flex";
+}
+
+function fillDeckFromLead() {
+  const idx = document.getElementById("deckLeadSelect").value;
+  if (idx === "") return;
+  const l = leads[Number(idx)];
+  if (!l) return;
+  document.getElementById("deckEmpresa").value = l.nome_fantasia || l.razao_social || "";
+  document.getElementById("deckDecisor").value = l.decisor_nome || "";
+  document.getElementById("deckContexto").value =
+    `Fato/Momento: ${l.fato_verificavel || ""}\nDor: ${l.dor_operacional || ""}\nROI: ${l.argumento_roi || ""}`.trim();
+}
+
+async function runGerarSmartCloserDeck() {
+  const emp = document.getElementById("deckEmpresa").value.trim();
+  const dec = document.getElementById("deckDecisor").value.trim();
+  const ofe = document.getElementById("deckOferta").value.trim() || "Proposta personalizada sob medida";
+  const ctx = document.getElementById("deckContexto").value.trim();
+  const st = document.getElementById("deckStatus");
+  const btn = document.getElementById("btnRunDeck");
+  const btns = document.getElementById("deckReadyBtns");
+  if (!emp) { showToast("Informe o nome da empresa prospecto."); return; }
+
+  btn.disabled = true; btn.textContent = "Gerando 5 slides comerciais...";
+  st.style.display = "block"; st.style.color = "#93c5fd"; st.textContent = "Montando deck personalizado com notas de fechamento...";
+  btns.style.display = "none";
+
+  const prompt = [
+    `Crie uma apresentação comercial de 5 slides (SmartCloser Deck) em português para a empresa "${emp}" (Decisor: ${dec || "Responsável Comercial"}).`,
+    `Apresentador/Licenciado: ${activeLicense.cliente}.`,
+    `Oferta & Condição: ${ofe}.`,
+    `Contexto / Dor / ROI: ${ctx || "Aceleração comercial B2B com foco em previsibilidade e ROI"}.`,
+    'Retorne APENAS um objeto JSON válido (sem texto fora do JSON) no formato exato: {"deckTitle":"Proposta · ' + emp + '","slides":[{"num":1,"topic":"","title":"","subtitle":"","leadText":"","bullets":["","",""],"notes":{"fala":"","acao":"","pergunta":"","tempo":"02 min"}}]} com exatamente 5 slides (1: Oportunidade, 2: Gargalo Atual, 3: Solução, 4: Conta a Favor / ROI, 5: Condição & Próximos Passos).'
+  ].join("\n");
+
+  try {
+    const raw = await callSharedWebIa(prompt);
+    const cleaned = raw.replace(/```json|```/gi, "").trim();
+    const m = cleaned.match(/\{[\s\S]*\}/);
+    if (!m) throw new Error("A IA não retornou JSON válido. Tente novamente.");
+    const parsed = JSON.parse(m[0]);
+    const imgs = [
+      "https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1200&q=80"
+    ];
+    lastGeneratedDeck = {
+      deckSettings: {
+        mode: "dark", brightness: 100, contrast: 100, backgroundDim: 40, spotlightDim: 80, vignette: false,
+        aspectRatio: "16/9", borderRadius: 14, transition: "fade", slideTransition: "fade", slideTransitionDuration: 0.45,
+        fontPairing: "playfair_jakarta", deckTitle: parsed.deckTitle || ("Proposta · " + emp),
+        presenterName: activeLicense.cliente, footerEvent: `${emp} • Proposta Comercial`,
+        logoPosition: "top-right", topbarBrandLogo: "", topbarLogoHeight: 30, topbarWordmark: "SMARTCLOSER", topbarShowWordmark: true
+      },
+      activeThemeId: "deepnavy",
+      customLogoHeight: 36,
+      slides: (parsed.slides || []).map((s, i) => ({
+        id: "sc-" + (i + 1), num: i + 1, topic: s.topic || "", title: s.title || "", subtitle: s.subtitle || "",
+        leadText: s.leadText || "", bullets: Array.isArray(s.bullets) ? s.bullets : [],
+        media: { type: "image", url: imgs[i % imgs.length], size: 48, height: 95, posX: 0, posY: 0, container: "boxed" },
+        mediaContainer: "boxed", layoutAlign: i % 2 === 0 ? "media-right" : "media-left",
+        notes: s.notes || { fala: "", acao: "", pergunta: "", tempo: "02 min" },
+        image: imgs[i % imgs.length]
+      }))
+    };
+    st.style.color = "#6ee7b7";
+    st.textContent = `✅ Deck de ${lastGeneratedDeck.slides.length} slides pronto para ${emp}!`;
+    btns.style.display = "flex";
+  } catch (err) {
+    st.style.color = "#fca5a5";
+    st.textContent = "Erro: " + err.message;
+  } finally {
+    btn.disabled = false; btn.textContent = "🎯 Gerar Apresentação SmartCloser (5 Slides)";
+  }
+}
+
+function baixarDeckJson() {
+  if (!lastGeneratedDeck) return;
+  const slug = (document.getElementById("deckEmpresa").value.trim() || "proposta").replace(/[^a-zA-Z0-9_-]/g, "_");
+  const blob = new Blob([JSON.stringify(lastGeneratedDeck, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `smartcloser_${slug}.json`;
+  a.click();
+}
+
+function apresentarDeckGerado() {
+  if (!lastGeneratedDeck) return;
+  const w = window.open("", "smartCloserPlayer", "width=1100,height=720");
+  const safeJson = JSON.stringify(lastGeneratedDeck).replace(/<\//g, "<\\/");
+  w.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>${lastGeneratedDeck.deckSettings.deckTitle}</title><style>body{margin:0;background:#0b1120;color:#e2e8f0;font-family:'Segoe UI',sans-serif;display:flex;flex-direction:column;height:100vh}.top{padding:12px 24px;background:#0f172a;border-bottom:1px solid #1e293b;display:flex;justify-content:space-between;align-items:center}.slide{flex:1;display:flex;gap:28px;align-items:center;padding:36px 48px;max-width:1180px;margin:0 auto}.txt{flex:1.2}.topic{color:#38bdf8;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em}h1{font-size:32px;margin:8px 0 6px;color:#f8fafc}h2{font-size:17px;font-weight:500;color:#94a3b8;margin:0 0 16px}p{font-size:15px;line-height:1.55;color:#cbd5e1}ul{padding-left:20px;font-size:15px;line-height:1.6}li{margin-bottom:8px}.img{flex:0.85}.img img{width:100%;border-radius:14px;box-shadow:0 20px 45px rgba(0,0,0,.5)}.notes{background:#0f172a;border-top:1px solid #1e293b;padding:12px 24px;font-size:12.5px;color:#94a3b8;display:flex;justify-content:space-between;align-items:center;gap:16px}button{background:#0284c7;color:#fff;border:none;padding:8px 14px;border-radius:7px;font-weight:600;cursor:pointer}</style></head><body><div class="top"><strong id="dTitle"></strong><div id="dCounter"></div></div><div class="slide" id="dSlide"></div><div class="notes"><div id="dNotes"></div><div style="display:flex;gap:8px;flex-shrink:0;"><button onclick="go(-1)">← Anterior</button><button onclick="go(1)">Próximo →</button></div></div><script>const DECK=${safeJson};let idx=0;function render(){const s=DECK.slides[idx];document.getElementById("dTitle").textContent=DECK.deckSettings.deckTitle;document.getElementById("dCounter").textContent=(idx+1)+" / "+DECK.slides.length;document.getElementById("dSlide").innerHTML='<div class="txt"><div class="topic">'+s.topic+'</div><h1>'+s.title+'</h1><h2>'+s.subtitle+'</h2><p>'+s.leadText+'</p><ul>'+s.bullets.map(b=>'<li>'+b+'</li>').join('')+'</ul></div><div class="img"><img src="'+s.image+'"/></div>';document.getElementById("dNotes").innerHTML='<strong>Fala:</strong> '+(s.notes?.fala||'')+' &nbsp;|&nbsp; <strong>Pergunta:</strong> '+(s.notes?.pergunta||'');}function go(d){idx=Math.max(0,Math.min(DECK.slides.length-1,idx+d));render();}document.addEventListener("keydown",e=>{if(e.key==="ArrowRight")go(1);if(e.key==="ArrowLeft")go(-1);});render();<\/script></body></html>`);
+  w.document.close();
 }
 
 // Boot
