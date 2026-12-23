@@ -665,9 +665,13 @@
     <textarea id="deckContexto" placeholder="Dor / Sinal de Momento / ROI do prospecto..." style="width:100%;min-height:66px;padding:8px;border-radius:6px;border:1px solid #475569;background:#0f172a;color:#f8fafc;font-size:12px;font-family:inherit;margin-bottom:10px;"></textarea>
     <button type="button" id="btnRunDeck" class="btn btn-primary" style="width:100%;padding:10px;background:linear-gradient(135deg,#d97706,#ea580c);border:none;" onclick="runGerarSmartCloserDeck()">🎯 Gerar Apresentação SmartCloser (5 Slides)</button>
     <div id="deckStatus" style="display:none;margin-top:10px;padding:8px 10px;border-radius:8px;background:#0f172a;border:1px solid #334155;font-size:12px;"></div>
-    <div id="deckReadyBtns" style="display:none;gap:8px;margin-top:10px;">
-      <button type="button" class="btn btn-primary" style="flex:1;" onclick="apresentarDeckGerado()">🖥️ Apresentar Agora (Slides)</button>
-      <button type="button" class="btn btn-success" style="flex:1;" onclick="baixarDeckJson()">📥 Baixar JSON (STUDIO_V3.1)</button>
+    <div id="deckReadyBtns" style="display:none;flex-wrap:wrap;gap:8px;margin-top:10px;">
+      <button type="button" class="btn btn-primary" style="flex:1 1 100%;background:linear-gradient(135deg,#0ea5e9,#6366f1);border:none;" onclick="abrirNoStudio()">🎛️ Abrir no SmartCloser Studio (Editar &amp; Apresentar)</button>
+      <button type="button" class="btn btn-primary" style="flex:1;" onclick="apresentarDeckGerado()">🖥️ Player Rápido</button>
+      <button type="button" class="btn btn-success" style="flex:1;" onclick="baixarDeckJson()">📥 Baixar JSON</button>
+    </div>
+    <div style="margin-top:10px;text-align:right;">
+      <a href="studio.html" target="fnwSmartCloserStudio" onclick="window.open('studio.html','fnwSmartCloserStudio','width=1280,height=800,resizable=yes,scrollbars=yes');return false;" style="font-size:11.5px;color:#38bdf8;text-decoration:none;">↗ Abrir SmartCloser Studio direto</a>
     </div>
   </div>
 </div>
@@ -1543,10 +1547,16 @@ document.addEventListener("click", (e) => {
   if (wrap && !wrap.contains(e.target)) closeAddonsMenu();
 });
 
+function normalizeAddonSlug(s) {
+  return String(s || "").trim().toLowerCase().replace(/[\s_]+/g, "-");
+}
+
 function hasAddon(slug) {
   if (!activeLicense) return false;
-  const all = [].concat(activeLicense.addons || [], activeLicense.addons_free || [], activeLicense.addons_paid || []);
-  return all.includes("*") || all.includes(slug);
+  const target = normalizeAddonSlug(slug);
+  const all = [].concat(activeLicense.addons || [], activeLicense.addons_free || [], activeLicense.addons_paid || [])
+    .map(normalizeAddonSlug);
+  return all.includes("*") || all.includes(target);
 }
 
 function updateAddonButtons() {
@@ -1824,6 +1834,15 @@ function baixarDeckJson() {
   a.href = URL.createObjectURL(blob);
   a.download = `smartcloser_${slug}.json`;
   a.click();
+}
+
+function abrirNoStudio() {
+  if (lastGeneratedDeck) {
+    try {
+      localStorage.setItem("fnw_smartcloser_pending_deck", JSON.stringify(lastGeneratedDeck));
+    } catch (e) {}
+  }
+  window.open("studio.html?autoload=1", "fnwSmartCloserStudio", "width=1280,height=800,resizable=yes,scrollbars=yes");
 }
 
 function apresentarDeckGerado() {
