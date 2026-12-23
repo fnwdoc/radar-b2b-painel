@@ -1875,6 +1875,17 @@ async function runGerarSmartCloserDeck() {
   st.style.display = "block"; st.style.color = "#93c5fd"; st.textContent = "Montando deck personalizado com notas de fechamento...";
   btns.style.display = "none";
 
+  // Abre a janela do Studio sincronamente no clique (evita bloqueio de popup) com tela de carregamento
+  let studioWin = null;
+  try {
+    studioWin = window.open("", "fnwSmartCloserStudio", "width=1280,height=800,resizable=yes,scrollbars=yes");
+    if (studioWin) {
+      studioWin.document.open();
+      studioWin.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Gerando SmartCloser Deck...</title><style>body{margin:0;height:100vh;background:#0b1120;color:#e2e8f0;font-family:'Segoe UI',sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}.sp{width:44px;height:44px;border:4px solid #1e293b;border-top-color:#38bdf8;border-radius:50%;animation:r .85s linear infinite}@keyframes r{to{transform:rotate(360deg)}}</style></head><body><div class="sp"></div><div style="font-size:19px;font-weight:700;color:#f8fafc;">🎯 Montando SmartCloser Deck</div><div style="font-size:13.5px;color:#94a3b8;max-width:420px;">Criando 5 slides comerciais + notas de fechamento para <strong style="color:#38bdf8;">${escHtml(emp)}</strong>...</div></body></html>`);
+      studioWin.document.close();
+    }
+  } catch (e) {}
+
   const prompt = [
     `Crie uma apresentação comercial de 5 slides (SmartCloser Deck) em português para a empresa "${emp}" (Decisor: ${dec || "Responsável Comercial"}).`,
     `Apresentador/Licenciado: ${activeLicense.cliente}.`,
@@ -1926,9 +1937,21 @@ async function runGerarSmartCloserDeck() {
       }))
     };
     st.style.color = "#6ee7b7";
-    st.textContent = `✅ Deck de ${lastGeneratedDeck.slides.length} slides pronto para ${emp}!`;
+    st.textContent = `✅ Deck de ${lastGeneratedDeck.slides.length} slides pronto para ${emp}! Abrindo SmartCloser Studio...`;
     btns.style.display = "flex";
+    try {
+      localStorage.setItem("fnw_smartcloser_pending_deck", JSON.stringify(lastGeneratedDeck));
+    } catch (e) {}
+    if (studioWin && !studioWin.closed) {
+      studioWin.location.href = "studio.html?autoload=1";
+      studioWin.focus();
+    } else {
+      abrirNoStudio();
+    }
   } catch (err) {
+    if (studioWin && !studioWin.closed) {
+      try { studioWin.close(); } catch (e) {}
+    }
     st.style.color = "#fca5a5";
     st.textContent = "Erro: " + err.message;
   } finally {
