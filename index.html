@@ -515,6 +515,8 @@
       </select>
       <button class="btn" id="btnToggleMode">Modo: Resumido</button>
       <button class="btn btn-primary" id="btnOpenGenModal" style="background:linear-gradient(135deg,#0284c7,#6366f1);border:none;">⚡ Gerar Lote (7)</button>
+      <button class="btn" id="btnAddonRefinar" onclick="openRefinarModal()" title="Addon Refinar Texto">✨ Refinar Texto</button>
+      <button class="btn" id="btnAddonContrato" onclick="openContratoModal()" title="Addon Termos & Contrato">📄 Contrato</button>
       <button class="btn btn-success" id="btnAddCsv">+ Somar Lote</button>
       <button class="btn" id="btnReplaceCsv">Substituir Lote</button>
       <button class="btn btn-primary" id="btnExportCsv">Exportar CSV (c/ CRM)</button>
@@ -582,6 +584,56 @@
     <div id="webGenStatus" style="display:none;font-size:12px;padding:8px 10px;border-radius:8px;margin-bottom:10px;background:#0f172a;border:1px solid #334155;"></div>
 
     <button type="button" id="btnRunWebGen" class="btn btn-primary" style="width:100%;padding:10px;font-size:13px;background:linear-gradient(135deg,#0284c7,#6366f1);border:none;" onclick="runWebBatchGeneration()">⚡ Gerar 7 Oportunidades Agora</button>
+  </div>
+</div>
+
+<!-- MODAL ADDON: REFINAR TEXTO -->
+<div id="refinarModal" style="display:none;position:fixed;inset:0;z-index:999;background:rgba(2,6,23,.72);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:16px;">
+  <div style="width:100%;max-width:560px;max-height:88vh;overflow-y:auto;background:#1e293b;border:1px solid #334155;border-radius:14px;padding:18px;color:#e2e8f0;box-shadow:0 20px 50px rgba(0,0,0,.55);">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #334155;padding-bottom:10px;margin-bottom:12px;">
+      <strong style="font-size:15px;color:#38bdf8;">✨ Addon FNW — Refinar Texto</strong>
+      <button type="button" class="btn" style="padding:4px 9px;" onclick="document.getElementById('refinarModal').style.display='none'">×</button>
+    </div>
+    <label style="display:block;font-size:12px;color:#cbd5e1;margin-bottom:4px;">Modo de Lapidação</label>
+    <select id="refinarModo" style="width:100%;padding:8px;border-radius:6px;border:1px solid #475569;background:#0f172a;color:#f8fafc;font-size:12.5px;margin-bottom:10px;">
+      <option value="rapido">Modo Micro-Prompt Rápido (1 tiro — Cerne + Versão Pronta)</option>
+      <option value="loop4">Modo Completo (Cerne + Reescrita + Auditoria Crítica + Versão Definitiva)</option>
+    </select>
+    <label style="display:block;font-size:12px;color:#cbd5e1;margin-bottom:4px;">Cole seu rascunho, áudio transcrito ou mensagem de WhatsApp</label>
+    <textarea id="refinarInput" placeholder="Cole aqui o texto que deseja refinar..." style="width:100%;min-height:110px;padding:9px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#f8fafc;font-size:12.5px;font-family:inherit;margin-bottom:10px;"></textarea>
+    <button type="button" id="btnRunRefinar" class="btn btn-primary" style="width:100%;padding:9px;margin-bottom:10px;" onclick="runRefinarTexto()">✨ Refinar Agora</button>
+    <pre id="refinarOut" style="display:none;background:#0f172a;border:1px solid #334155;border-radius:8px;padding:12px;font-size:12.5px;white-space:pre-wrap;line-height:1.45;font-family:inherit;"></pre>
+    <button type="button" id="btnCopyRefinar" class="btn btn-success" style="display:none;width:100%;margin-top:8px;" onclick="copyPre('refinarOut', this)">Copiar Texto Refinado</button>
+  </div>
+</div>
+
+<!-- MODAL ADDON: TERMOS & CONTRATO -->
+<div id="contratoModal" style="display:none;position:fixed;inset:0;z-index:999;background:rgba(2,6,23,.72);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:16px;">
+  <div style="width:100%;max-width:620px;max-height:88vh;overflow-y:auto;background:#1e293b;border:1px solid #334155;border-radius:14px;padding:18px;color:#e2e8f0;box-shadow:0 20px 50px rgba(0,0,0,.55);">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #334155;padding-bottom:10px;margin-bottom:12px;">
+      <strong style="font-size:15px;color:#38bdf8;">📄 Addon FNW — Termos &amp; Contrato</strong>
+      <button type="button" class="btn" style="padding:4px 9px;" onclick="document.getElementById('contratoModal').style.display='none'">×</button>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:12px;">
+      <button type="button" class="btn btn-primary" id="tabContrato1" style="flex:1;" onclick="switchContratoTab(1)">1. Meu Contrato FNW (Leitura)</button>
+      <button type="button" class="btn" id="tabContrato2" style="flex:1;" onclick="switchContratoTab(2)">2. Proposta &amp; Contrato p/ Cliente</button>
+    </div>
+    <div id="contratoPane1" style="background:#0f172a;border:1px solid #334155;border-radius:10px;padding:12px;font-size:12.5px;line-height:1.5;"></div>
+    <div id="contratoPane2" style="display:none;">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+        <input id="ctContratada" placeholder="Sua Empresa / Agência + CNPJ" style="padding:7px;border-radius:6px;border:1px solid #475569;background:#0f172a;color:#f8fafc;font-size:12px;" />
+        <input id="ctContratante" placeholder="Cliente Final + CNPJ + Decisor" style="padding:7px;border-radius:6px;border:1px solid #475569;background:#0f172a;color:#f8fafc;font-size:12px;" />
+        <input id="ctValores" placeholder="Setup + Mensalidade (ex: R$ 2.500/mês)" style="padding:7px;border-radius:6px;border:1px solid #475569;background:#0f172a;color:#f8fafc;font-size:12px;" />
+        <input id="ctPrazo" placeholder="Prazo / Fidelidade (ex: 3 meses)" style="padding:7px;border-radius:6px;border:1px solid #475569;background:#0f172a;color:#f8fafc;font-size:12px;" />
+      </div>
+      <textarea id="ctEscopo" placeholder="Escopo resumido (nicho, região, entregas incluídas)..." style="width:100%;min-height:60px;padding:8px;border-radius:6px;border:1px solid #475569;background:#0f172a;color:#f8fafc;font-size:12px;font-family:inherit;margin-bottom:8px;"></textarea>
+      <button type="button" id="btnRunContrato" class="btn btn-primary" style="width:100%;padding:9px;margin-bottom:10px;" onclick="runGerarContrato()">📄 Gerar Proposta WhatsApp + Minuta</button>
+      <pre id="contratoOut" style="display:none;background:#0f172a;border:1px solid #334155;border-radius:8px;padding:12px;font-size:12px;white-space:pre-wrap;line-height:1.45;font-family:inherit;"></pre>
+      <div id="contratoOutBtns" style="display:none;gap:8px;margin-top:8px;">
+        <button type="button" class="btn btn-success" style="flex:1;" onclick="copyPre('contratoOut', this)">Copiar Tudo</button>
+        <button type="button" class="btn" style="flex:1;" onclick="printContratoPdf()">Imprimir / Salvar PDF</button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -699,8 +751,13 @@ async function validateLicense(email, key, saveOnSuccess = true) {
         validade: data.validade || "",
         icp: data.icp || "",
         master_prompt: data.master_prompt || "",
-        skill_md: data.skill_md || ""
+        skill_md: data.skill_md || "",
+        codigo_config: data.codigo_config || "",
+        addons: Array.isArray(data.addons) ? data.addons : [],
+        addons_free: Array.isArray(data.addons_free) ? data.addons_free : [],
+        addons_paid: Array.isArray(data.addons_paid) ? data.addons_paid : []
       };
+      if (typeof updateAddonButtons === "function") updateAddonButtons();
       if (saveOnSuccess) {
         localStorage.setItem(CRED_STORAGE_KEY, JSON.stringify({ email: activeLicense.email, key: activeLicense.key }));
       }
@@ -1434,6 +1491,178 @@ async function runWebBatchGeneration() {
     btn.disabled = false;
     btn.textContent = "⚡ Gerar 7 Oportunidades Agora";
   }
+}
+
+// Addons Licenciados no Web App (controlados por addons_free / addons_paid da planilha)
+function hasAddon(slug) {
+  if (!activeLicense) return false;
+  const all = [].concat(activeLicense.addons || [], activeLicense.addons_free || [], activeLicense.addons_paid || []);
+  return all.includes("*") || all.includes(slug);
+}
+
+function updateAddonButtons() {
+  const bRef = document.getElementById("btnAddonRefinar");
+  const bCon = document.getElementById("btnAddonContrato");
+  if (bRef) {
+    const ok = hasAddon("refinar-texto");
+    bRef.textContent = ok ? "✨ Refinar Texto" : "🔒 Refinar Texto";
+    bRef.style.opacity = ok ? "1" : "0.6";
+  }
+  if (bCon) {
+    const ok = hasAddon("termos-contrato");
+    bCon.textContent = ok ? "📄 Contrato" : "🔒 Contrato";
+    bCon.style.opacity = ok ? "1" : "0.6";
+  }
+}
+
+async function callSharedWebIa(prompt) {
+  loadWebIaKeys();
+  const geminiKey = (document.getElementById("webGeminiKey")?.value || "").trim();
+  const openRouterKey = (document.getElementById("webOpenRouterKey")?.value || "").trim();
+  if (!geminiKey && !openRouterKey) {
+    throw new Error("Configure sua chave Gemini ou OpenRouter clicando em '⚡ Gerar Lote (7)' primeiro.");
+  }
+  if (geminiKey) {
+    let candidates = [];
+    try {
+      const lmRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(geminiKey)}`);
+      const lmData = await lmRes.json();
+      if (Array.isArray(lmData.models)) {
+        candidates = lmData.models
+          .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
+          .map(m => m.name.replace(/^models\//, ""))
+          .filter(n => n.includes("gemini") && n.includes("flash") && !n.includes("image") && !n.includes("tts"))
+          .sort().reverse().slice(0, 3);
+      }
+    } catch {}
+    if (!candidates.length) candidates = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite"];
+    let lastErr = "Erro na API Gemini.";
+    for (const mdl of candidates) {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${mdl}:generateContent?key=${encodeURIComponent(geminiKey)}`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+      });
+      const j = await res.json();
+      if (!j.error) {
+        const txt = j?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("\n") || "";
+        if (txt) return txt.trim();
+      } else lastErr = j.error.message || lastErr;
+    }
+    throw new Error(lastErr);
+  }
+  const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Authorization": `Bearer ${openRouterKey}`, "HTTP-Referer": location.href, "X-Title": "FNW Addon" },
+    body: JSON.stringify({ model: "openai/gpt-4o-mini", messages: [{ role: "user", content: prompt }] })
+  });
+  const j = await res.json();
+  if (j.error) throw new Error(j.error.message || "Erro na API OpenRouter.");
+  return (j?.choices?.[0]?.message?.content || "").trim();
+}
+
+function copyPre(id, btn) {
+  const txt = document.getElementById(id)?.textContent || "";
+  navigator.clipboard.writeText(txt).then(() => {
+    const orig = btn.textContent;
+    btn.textContent = "✅ Copiado!";
+    setTimeout(() => { btn.textContent = orig; }, 1600);
+  });
+}
+
+function openRefinarModal() {
+  if (!hasAddon("refinar-texto")) {
+    showToast("🔒 O addon Refinar Texto não está liberado no seu plano atual. Fale com o suporte FNW.");
+    return;
+  }
+  document.getElementById("refinarModal").style.display = "flex";
+}
+
+async function runRefinarTexto() {
+  const raw = (document.getElementById("refinarInput")?.value || "").trim();
+  const modo = document.getElementById("refinarModo")?.value || "rapido";
+  const btn = document.getElementById("btnRunRefinar");
+  const out = document.getElementById("refinarOut");
+  const copyBtn = document.getElementById("btnCopyRefinar");
+  if (!raw) return;
+  btn.disabled = true; btn.textContent = "Lapidando texto...";
+  out.style.display = "none"; copyBtn.style.display = "none";
+  const prompt = modo === "rapido"
+    ? `Extraia o cerne objetivo do texto abaixo e entregue 1 versão refinada, clara e persuasiva pronta para envio (em português):\n\n${raw}`
+    : `Execute o Loop de Lapidação em 4 Passos (1. Cerne, 2. Reescrita, 3. Auditoria Crítica, 4. Versão Definitiva pronta para envio) em português para o texto abaixo:\n\n${raw}`;
+  try {
+    const res = await callSharedWebIa(prompt);
+    out.textContent = res;
+    out.style.display = "block";
+    copyBtn.style.display = "block";
+  } catch (err) {
+    out.textContent = "Erro: " + err.message;
+    out.style.display = "block";
+  } finally {
+    btn.disabled = false; btn.textContent = "✨ Refinar Agora";
+  }
+}
+
+function openContratoModal() {
+  if (!hasAddon("termos-contrato")) {
+    showToast("🔒 O addon Termos & Contrato não está liberado no seu plano atual. Fale com o suporte FNW.");
+    return;
+  }
+  const modFree = (activeLicense.addons_free || []).join(", ") || "Nenhum";
+  const modPaid = (activeLicense.addons_paid || []).join(", ") || "Nenhum";
+  document.getElementById("contratoPane1").innerHTML = `
+    <div style="color:#38bdf8;font-weight:700;margin-bottom:6px;">CONTRATO VIGENTE — LICENÇA RADAR B2B FNW (SOMENTE LEITURA)</div>
+    <div><strong>Licenciada:</strong> ${activeLicense.cliente} • <strong>E-mail:</strong> ${activeLicense.email}</div>
+    <div><strong>Chave:</strong> ${activeLicense.key} • <strong>Validade:</strong> ${formatDateBr(activeLicense.validade)}</div>
+    <div style="margin-top:6px;"><strong>Módulos Gratuitos:</strong> ${modFree} | <strong>Módulos Pagos:</strong> ${modPaid}</div>
+    <hr style="border:0;border-top:1px solid #334155;margin:10px 0;"/>
+    <ul style="margin:0;padding-left:18px;">
+      <li><strong>Distribuição Regional:</strong> autorizada a operar para clientes finais, vedado compartilhamento/revenda direta da chave.</li>
+      <li><strong>LGPD (Lei 13.709/2018):</strong> uso exclusivo de dados empresariais públicos para prospecção B2B legítima; vedado spam.</li>
+      <li><strong>Continuidade &amp; Reativação:</strong> pausa/cancelamento suspende a chave; retorno sujeito a nova taxa de Setup/Reativação.</li>
+      <li><strong>Propriedade Intelectual:</strong> código, prompts de servidor e marca pertencem exclusivamente à FNW.</li>
+    </ul>`;
+  switchContratoTab(1);
+  document.getElementById("contratoModal").style.display = "flex";
+}
+
+function switchContratoTab(n) {
+  document.getElementById("contratoPane1").style.display = n === 1 ? "block" : "none";
+  document.getElementById("contratoPane2").style.display = n === 2 ? "block" : "none";
+  document.getElementById("tabContrato1").className = n === 1 ? "btn btn-primary" : "btn";
+  document.getElementById("tabContrato2").className = n === 2 ? "btn btn-primary" : "btn";
+}
+
+async function runGerarContrato() {
+  const c1 = document.getElementById("ctContratada").value.trim();
+  const c2 = document.getElementById("ctContratante").value.trim();
+  const val = document.getElementById("ctValores").value.trim();
+  const prz = document.getElementById("ctPrazo").value.trim();
+  const esc = document.getElementById("ctEscopo").value.trim();
+  const btn = document.getElementById("btnRunContrato");
+  const out = document.getElementById("contratoOut");
+  const btns = document.getElementById("contratoOutBtns");
+  if (!c1 || !c2) { showToast("Preencha Contratada e Cliente Final."); return; }
+  btn.disabled = true; btn.textContent = "Gerando proposta e minuta...";
+  const prompt = `Gere em português claro e executivo:\nBLOCO A — Resumo curto da proposta pronto para WhatsApp.\nBLOCO B — Minuta completa de Termo & Contrato Comercial (Partes, Objeto, Investimento, Regras de Continuidade/Cancelamento, Conformidade LGPD e Aceite Eletrônico).\nDados:\n- Contratada: ${c1}\n- Contratante: ${c2}\n- Escopo: ${esc || 'Prospecção B2B e geração de demanda qualificada'}\n- Investimento: ${val || 'A combinar'}\n- Prazo: ${prz || 'Indeterminado / 30 dias aviso prévio'}\nInclua ao final o aviso: "Minuta comercial de referência; recomenda-se revisão jurídica para contratos de alto valor."`;
+  try {
+    const res = await callSharedWebIa(prompt);
+    out.textContent = res;
+    out.style.display = "block";
+    btns.style.display = "flex";
+  } catch (err) {
+    out.textContent = "Erro: " + err.message;
+    out.style.display = "block";
+  } finally {
+    btn.disabled = false; btn.textContent = "📄 Gerar Proposta WhatsApp + Minuta";
+  }
+}
+
+function printContratoPdf() {
+  const txt = document.getElementById("contratoOut")?.textContent || "";
+  const w = window.open("", "fnwContratoPrint", "width=800,height=900");
+  w.document.write(`<html><head><title>Proposta & Contrato</title><style>body{font-family:Arial,sans-serif;padding:32px;line-height:1.55;color:#111;white-space:pre-wrap;font-size:13px;}</style></head><body>${txt.replace(/</g,'&lt;')}</body></html>`);
+  w.document.close();
+  w.print();
 }
 
 // Boot
