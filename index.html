@@ -1332,25 +1332,50 @@ async function runWebBatchGeneration() {
     let rawText = "";
 
     if (geminiKey) {
-      const selModel = document.getElementById("webGeminiModel")?.value || "gemini-3.5-flash-lite";
-      const candidates = [...new Set([selModel, "gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-3-flash"])];
+      // Descobre automaticamente os modelos reais disponiveis para a chave do usuario via ListModels
+      let candidates = [];
+      try {
+        const lmRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(geminiKey)}`);
+        const lmData = await lmRes.json();
+        if (Array.isArray(lmData.models)) {
+          const validModels = lmData.models
+            .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
+            .map(m => m.name.replace(/^models\//, ""))
+            .filter(n => n.includes("gemini") && !n.includes("embedding") && !n.includes("vision") && !n.includes("image") && !n.includes("tts"));
+          // Prioriza flash-lite / flash mais recentes
+          const selModel = document.getElementById("webGeminiModel")?.value || "";
+          const ordered = [];
+          if (selModel && validModels.includes(selModel)) ordered.push(selModel);
+          validModels.filter(n => n.includes("flash")).sort().reverse().forEach(n => { if (!ordered.includes(n)) ordered.push(n); });
+          validModels.forEach(n => { if (!ordered.includes(n)) ordered.push(n); });
+          candidates = ordered.slice(0, 4);
+        }
+      } catch {}
+      if (!candidates.length) {
+        candidates = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-2.0-flash"];
+      }
+
       let lastErr = "Erro na API Gemini.";
       for (const mdl of candidates) {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${mdl}:generateContent?key=${encodeURIComponent(geminiKey)}`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
-            tools: [{ google_search: {} }]
-          })
-        });
-        const j = await res.json();
-        if (!j.error) {
-          rawText = j?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("\n") || "";
-          if (rawText) break;
-        } else {
-          lastErr = j.error.message || lastErr;
+        statusEl.textContent = `2/2 — Buscando e auditando 7 empresas reais (${mdl})...`;
+        for (const useSearch of [true, false]) {
+          const payload = { contents: [{ parts: [{ text: prompt }] }] };
+          if (useSearch) payload.tools = [{ google_search: {} }];
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${mdl}:generateContent?key=${encodeURIComponent(geminiKey)}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          const j = await res.json();
+          if (!j.error) {
+            rawText = j?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("\n") || "";
+            if (rawText) break;
+          } else {
+            lastErr = `${mdl}: ${j.error.message || lastErr}`;
+            if (j.error.code === 404 || (j.error.message || "").includes("no longer available")) break;
+          }
         }
+        if (rawText) break;
       }
       if (!rawText) throw new Error(lastErr);
     } else if (openRouterKey) {
