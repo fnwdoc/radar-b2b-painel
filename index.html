@@ -515,8 +515,13 @@
       </select>
       <button class="btn" id="btnToggleMode">Modo: Resumido</button>
       <button class="btn btn-primary" id="btnOpenGenModal" style="background:linear-gradient(135deg,#0284c7,#6366f1);border:none;">⚡ Gerar Lote (7)</button>
-      <button class="btn" id="btnAddonRefinar" onclick="openRefinarModal()" title="Addon Refinar Texto">✨ Refinar Texto</button>
-      <button class="btn" id="btnAddonContrato" onclick="openContratoModal()" title="Addon Termos & Contrato">📄 Contrato</button>
+      <div style="position:relative;display:inline-block;" id="addonsMenuWrap">
+        <button class="btn" id="btnAddonsDropdown" onclick="toggleAddonsMenu(event)">🧩 Addons ▾</button>
+        <div id="addonsDropdown" style="display:none;position:absolute;top:calc(100% + 6px);right:0;min-width:190px;background:#1e293b;border:1px solid #334155;border-radius:10px;padding:6px;box-shadow:0 12px 30px rgba(0,0,0,.45);z-index:200;">
+          <button class="btn" id="btnAddonRefinar" style="width:100%;text-align:left;margin-bottom:4px;justify-content:flex-start;" onclick="closeAddonsMenu();openRefinarModal()">✨ Refinar Texto</button>
+          <button class="btn" id="btnAddonContrato" style="width:100%;text-align:left;justify-content:flex-start;" onclick="closeAddonsMenu();openContratoModal()">📄 Termos &amp; Contrato</button>
+        </div>
+      </div>
       <button class="btn btn-success" id="btnAddCsv">+ Somar Lote</button>
       <button class="btn" id="btnReplaceCsv">Substituir Lote</button>
       <button class="btn btn-primary" id="btnExportCsv">Exportar CSV (c/ CRM)</button>
@@ -1494,6 +1499,20 @@ async function runWebBatchGeneration() {
 }
 
 // Addons Licenciados no Web App (controlados por addons_free / addons_paid da planilha)
+function toggleAddonsMenu(ev) {
+  if (ev) ev.stopPropagation();
+  const dd = document.getElementById("addonsDropdown");
+  if (dd) dd.style.display = dd.style.display === "block" ? "none" : "block";
+}
+function closeAddonsMenu() {
+  const dd = document.getElementById("addonsDropdown");
+  if (dd) dd.style.display = "none";
+}
+document.addEventListener("click", (e) => {
+  const wrap = document.getElementById("addonsMenuWrap");
+  if (wrap && !wrap.contains(e.target)) closeAddonsMenu();
+});
+
 function hasAddon(slug) {
   if (!activeLicense) return false;
   const all = [].concat(activeLicense.addons || [], activeLicense.addons_free || [], activeLicense.addons_paid || []);
