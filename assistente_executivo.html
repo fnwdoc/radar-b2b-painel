@@ -141,6 +141,7 @@
   <div class="top-actions">
     <span id="fnwThemeMount"></span>
     <button class="btn" onclick="reloadPipeline()">🔄 Atualizar Dados</button>
+    <button class="btn" onclick="limparLoteLicencaAtual()" title="Limpar apenas os leads salvos nesta licença">🗑️ Limpar Lote</button>
     <a class="btn" href="index.html">← Painel Web</a>
   </div>
 </div>
@@ -380,11 +381,22 @@ function saveFinAndRender() {
   renderDashboard();
 }
 
+function limparLoteLicencaAtual() {
+  const urlKey = (new URLSearchParams(window.location.search).get("key") || "").trim().toUpperCase();
+  const curKey = urlKey || ((activeCred && activeCred.key) ? activeCred.key.toUpperCase() : "DEFAULT");
+  if (!confirm(`Limpar todos os leads salvos apenas na licença ${curKey}?`)) return;
+  try { localStorage.removeItem("fnw_radar_b2b_leads_" + curKey); } catch {}
+  try { sessionStorage.removeItem("fnw_radar_b2b_active_leads_session"); } catch {}
+  reloadPipeline();
+  showToast(`Lote da licença ${curKey} limpo!`);
+}
+
 function reloadPipeline() {
   try {
     activeCred = JSON.parse(localStorage.getItem(CRED_STORAGE_KEY) || "null");
   } catch { activeCred = null; }
-  const curKey = (activeCred && activeCred.key) ? activeCred.key.toUpperCase() : "DEFAULT";
+  const urlKey = (new URLSearchParams(window.location.search).get("key") || "").trim().toUpperCase();
+  const curKey = urlKey || ((activeCred && activeCred.key) ? activeCred.key.toUpperCase() : "DEFAULT");
   const primaryKey = "fnw_radar_b2b_leads_" + curKey;
 
   leads = [];

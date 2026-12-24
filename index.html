@@ -2259,14 +2259,15 @@ function openAssistenteExecutivo() {
   }
   // Garante flush imediato dos leads + ICP ativos antes de abrir o Assistente Executivo
   saveLeads();
+  const execUrl = `assistente_executivo.html?key=${encodeURIComponent(activeLicense?.key || "")}&v=${Date.now()}`;
   if (window.self !== window.top) {
-    window.location.href = "assistente_executivo.html";
+    window.location.href = execUrl;
     return;
   }
   const w = Math.max(540, Math.round(window.screen.availWidth * 0.48));
   const h = window.screen.availHeight;
   const left = Math.max(0, window.screen.availWidth - w);
-  window.open("assistente_executivo.html", "fnwAssistenteExecutivo", `width=${w},height=${h},left=${left},top=0,resizable=yes,scrollbars=yes`);
+  window.open(execUrl, "fnwAssistenteExecutivo", `width=${w},height=${h},left=${left},top=0,resizable=yes,scrollbars=yes`);
 }
 
 // Boot
