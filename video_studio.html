@@ -263,15 +263,15 @@ function setStatus(text, rec = false) {
 }
 
 const EDGE_VOICES = [
-  { id: "fr-FR-RemyMultilingualNeural", label: "⭐ Remy Multilíngue (PT-BR — Masculina Campeã FNW)" },
-  { id: "pt-BR-ThalitaMultilingualNeural", label: "Thalita Multilíngue (PT-BR — Feminina Natural)" },
-  { id: "en-US-AndrewMultilingualNeural", label: "Andrew Multilíngue (PT-BR — Executiva Masculina)" },
-  { id: "en-US-AvaMultilingualNeural", label: "Ava Multilíngue (PT-BR — Feminina Fluida)" },
-  { id: "en-US-BrianMultilingualNeural", label: "Brian Multilíngue (PT-BR — Grave / Autoridade)" },
-  { id: "pt-BR-AntonioNeural", label: "Antônio Neural (PT-BR — Clássica Masculina)" },
-  { id: "pt-BR-FranciscaNeural", label: "Francisca Neural (PT-BR — Clássica Feminina)" },
-  { id: "en-GB-RyanNeural", label: "Ryan Neural (EN-GB — Britânica)" },
-  { id: "pt-PT-RaquelNeural", label: "Raquel Neural (PT-PT — Portuguesa)" }
+  { id: "pt-BR-ThalitaMultilingualNeural|+0Hz", label: "⭐ Thalita Multilingual HD (PT-BR Nativa — Feminina Executiva)" },
+  { id: "pt-BR-AntonioNeural|-8Hz", label: "⭐ Antônio Executivo Grave (PT-BR Nativo — Masculina -8Hz)" },
+  { id: "pt-BR-AntonioNeural|+0Hz", label: "Antônio Dinâmico (PT-BR Nativo — Masculina)" },
+  { id: "pt-BR-FranciscaNeural|+0Hz", label: "Francisca Neural (PT-BR Nativa — Feminina Clássica)" },
+  { id: "fr-FR-RemyMultilingualNeural|-3Hz", label: "Remy Multilingual HD (Grave/Calma -3Hz · toque europeu)" },
+  { id: "en-US-BrianMultilingualNeural|-2Hz", label: "Brian Multilingual HD (Grave/Autoridade -2Hz)" },
+  { id: "en-US-AndrewMultilingualNeural|+0Hz", label: "Andrew Multilingual HD (Dinâmica/Startup)" },
+  { id: "en-US-AvaMultilingualNeural|+0Hz", label: "Ava Multilingual HD (Feminina Fluida)" },
+  { id: "pt-PT-RaquelNeural|+0Hz", label: "Raquel Neural (PT-PT — Portuguesa)" }
 ];
 
 function loadVoices() {
@@ -286,12 +286,13 @@ function loadVoices() {
 
 async function fetchEdgeTtsBuffer(text, audioCtx) {
   const endpoint = (document.getElementById("inpTtsUrl")?.value || "http://127.0.0.1:8765/api/tts").trim();
-  const voice = document.getElementById("selVoice")?.value || "fr-FR-RemyMultilingualNeural";
+  const rawSel = document.getElementById("selVoice")?.value || "pt-BR-ThalitaMultilingualNeural|+0Hz";
+  const [voice, pitch] = rawSel.split("|");
   const rate = document.getElementById("selRate")?.value || "+5%";
   const res = await fetch(endpoint, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ text, voice, rate })
+    body: JSON.stringify({ text, voice, rate, pitch: pitch || "+0Hz" })
   });
   if (!res.ok) throw new Error("TTS HTTP " + res.status);
   const arr = await res.arrayBuffer();
@@ -299,11 +300,11 @@ async function fetchEdgeTtsBuffer(text, audioCtx) {
 }
 
 async function testSelectedVoice() {
-  const voiceLabel = document.getElementById("selVoice")?.selectedOptions?.[0]?.text || "Remy";
+  const voiceLabel = document.getElementById("selVoice")?.selectedOptions?.[0]?.text || "Voz Neural";
   setStatus("🔊 Testando " + voiceLabel.split("(")[0].trim() + "...");
   try {
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    const buf = await fetchEdgeTtsBuffer("Olá! Aqui é a voz neural do FNW Video Pitch Studio falando em português com naturalidade.", ctx);
+    const buf = await fetchEdgeTtsBuffer("Olá! Tudo bem? Dei uma olhada na operação comercial da sua empresa e preparei uma oportunidade sob medida para acelerar suas vendas.", ctx);
     const src = ctx.createBufferSource();
     src.buffer = buf;
     src.connect(ctx.destination);
@@ -313,7 +314,7 @@ async function testSelectedVoice() {
   } catch (err) {
     setStatus("Servidor Edge-TTS offline");
     showToast("⚠️ Edge-TTS não respondeu em " + (document.getElementById("inpTtsUrl")?.value || "") + " — usando voz do navegador.");
-    speakText("Olá! Aqui é a voz do navegador no FNW Video Pitch Studio.");
+    speakText("Olá! Tudo bem? Preparei uma oportunidade sob medida para acelerar suas vendas.");
   }
 }
 
