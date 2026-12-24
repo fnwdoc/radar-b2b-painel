@@ -670,6 +670,7 @@
     <div id="deckStatus" style="display:none;margin-top:10px;padding:8px 10px;border-radius:8px;background:#0f172a;border:1px solid #334155;font-size:12px;"></div>
     <div id="deckReadyBtns" style="display:none;flex-wrap:wrap;gap:8px;margin-top:10px;">
       <button type="button" class="btn btn-primary" style="flex:1 1 100%;background:linear-gradient(135deg,#0ea5e9,#6366f1);border:none;" onclick="abrirNoStudio()">🎛️ Abrir no SmartCloser Studio (Editar &amp; Apresentar)</button>
+      <button type="button" class="btn btn-primary" style="flex:1 1 100%;background:linear-gradient(135deg,#e11d48,#f97316);border:none;" onclick="enviarDeckParaVideoStudio()">🎬 Transformar Deck em Vídeo (Video Studio)</button>
       <button type="button" class="btn btn-primary" style="flex:1;" onclick="apresentarDeckGerado()">🖥️ Player Rápido</button>
       <button type="button" class="btn btn-success" style="flex:1;" onclick="baixarDeckJson()">📥 Baixar JSON</button>
     </div>
@@ -2018,6 +2019,14 @@ function abrirNoStudio() {
     } catch (e) {}
   }
   window.open("studio.html?autoload=1", "fnwSmartCloserStudio", "width=1280,height=800,resizable=yes,scrollbars=yes");
+}
+
+function enviarDeckParaVideoStudio() {
+  if (!lastGeneratedDeck) return;
+  try {
+    localStorage.setItem("fnw_video_pitch_pending", JSON.stringify(lastGeneratedDeck));
+  } catch (e) {}
+  window.open("video_studio.html?autoload=1", "fnwVideoPitchStudio", "width=1280,height=820,resizable=yes,scrollbars=yes");
 }
 
 function apresentarDeckGerado() {

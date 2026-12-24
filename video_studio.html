@@ -109,6 +109,8 @@
   </div>
   <div class="top-actions">
     <span class="status-pill" id="statusPill">Pronto</span>
+    <input type="file" id="inpImportDeckJson" accept=".json,application/json" style="display:none" onchange="handleImportDeckJson(event)" />
+    <button class="btn btn-green" onclick="document.getElementById('inpImportDeckJson').click()">📂 Importar JSON (Deck / Vídeo)</button>
     <button class="btn" onclick="copyFullScript()">📋 Copiar Roteiro</button>
     <button class="btn" onclick="exportProjectJson()">⬇️ JSON</button>
     <button class="btn btn-primary" id="btnPlay" onclick="togglePreview()">▶️ Pré-visualizar</button>
@@ -189,7 +191,7 @@
 
     <div class="panel">
       <h2>
-        <span>🎞️ Roteiro &amp; Cenas (4 Blocos)</span>
+        <span id="scenesHeaderTitle">🎞️ Roteiro &amp; Cenas</span>
         <span style="font-size:11.5px;color:#94a3b8;font-weight:500;" id="totalDurLabel">Total: 28s</span>
       </h2>
       <div id="scenesContainer"></div>
@@ -436,6 +438,104 @@ function roundRect(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
+const loadedSceneImages = {};
+
+function preloadSceneImages() {
+  (project.scenes || []).forEach((s) => {
+    const url = (s.image || "").trim();
+    if (!url || loadedSceneImages[url]) return;
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => {
+      loadedSceneImages[url] = img;
+      drawCurrentFrame();
+    };
+    img.onerror = () => { loadedSceneImages[url] = null; };
+    img.src = url;
+  });
+}
+
+function convertSmartCloserDeckToProject(deck) {
+  const ds = deck.deckSettings || {};
+  const titleStr = String(ds.deckTitle || ds.footerEvent || "Apresentação Comercial");
+  const emp = titleStr.replace(/^Proposta\s*[·•:\-]\s*/i, "").split("•")[0].trim() || "Cliente";
+  const brand = ds.presenterName || ds.topbarWordmark || "FNW Radar B2B";
+  const scenes = (deck.slides || []).map((sl, i) => {
+    const bullets = Array.isArray(sl.bullets) ? sl.bullets.filter(Boolean) : [];
+    const fala = (sl.notes && sl.notes.fala) ? String(sl.notes.fala).trim() : "";
+    const pergunta = (sl.notes && sl.notes.pergunta) ? String(sl.notes.pergunta).trim() : "";
+    const scriptText = fala
+      ? (pergunta && i === (deck.slides.length - 1) ? `${fala} ${pergunta}` : fala)
+      : ([sl.leadText, bullets[0]].filter(Boolean).join(". ") || sl.title || "");
+    const words = scriptText.split(/\s+/).filter(Boolean).length;
+    const estDur = Math.max(5, Math.min(18, Math.ceil(words / 2.4)));
+    return {
+      tag: `${sl.num || (i + 1)}. ${(sl.topic || ("SLIDE " + (i + 1))).toUpperCase()}`,
+      headline: sl.title || `Slide ${i + 1}`,
+      highlight: sl.subtitle || bullets[0] || sl.leadText || "",
+      caption: bullets.slice(0, 2).join(" • ") || ds.footerEvent || "",
+      script: scriptText,
+      image: (sl.media && sl.media.url) || sl.image || "",
+      duration: estDur
+    };
+  });
+  return {
+    empresa: emp,
+    decisor: "",
+    brand: brand,
+    format: project.format || "9:16",
+    theme: ds.mode === "light" ? "light" : (project.theme || "navy"),
+    scenes
+  };
+}
+
+function applyLoadedProject(data, toastMsg) {
+  if (!data) return;
+  if (Array.isArray(data.slides) && data.slides.length) {
+    project = Object.assign(project, convertSmartCloserDeckToProject(data));
+  } else if (Array.isArray(data.scenes) && data.scenes.length) {
+    project = Object.assign(project, data);
+  } else {
+    showToast("⚠️ JSON sem slides ou cenas válidas.");
+    return;
+  }
+  activeSceneIdx = 0;
+  document.getElementById("inpEmpresa").value = project.empresa || "";
+  document.getElementById("inpDecisor").value = project.decisor || "";
+  document.getElementById("inpBrand").value = project.brand || "FNW Radar B2B";
+  document.getElementById("selFormat").value = project.format || "9:16";
+  document.getElementById("selTheme").value = project.theme || "navy";
+  const hdr = document.getElementById("scenesHeaderTitle");
+  if (hdr) hdr.textContent = `🎞️ Roteiro & Cenas (${project.scenes.length} Blocos)`;
+  updateCanvasFormat();
+  renderScenesEditor();
+  preloadSceneImages();
+  drawCurrentFrame();
+  if (toastMsg) showToast(toastMsg);
+}
+
+function handleImportDeckJson(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      const isDeck = Array.isArray(parsed.slides) && parsed.slides.length;
+      applyLoadedProject(
+        parsed,
+        isDeck
+          ? `🎯 SmartCloser Deck importado (${parsed.slides.length} slides convertidos em vídeo)!`
+          : `🎬 Projeto de Vídeo importado (${(parsed.scenes || []).length} cenas)!`
+      );
+    } catch (err) {
+      showToast("Erro ao ler JSON: " + err.message);
+    }
+  };
+  reader.readAsText(file, "utf-8");
+  event.target.value = "";
+}
+
 function drawFrame(sceneIdx, progress = 1, globalProgress = 0) {
   const c = document.getElementById("stageCanvas");
   const ctx = c.getContext("2d");
@@ -450,6 +550,18 @@ function drawFrame(sceneIdx, progress = 1, globalProgress = 0) {
   grad.addColorStop(1, th.bg2);
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, W, H);
+
+  // Imagem de fundo do slide (se veio de SmartCloser Deck) com overlay escuro elegante
+  const bgImg = s.image ? loadedSceneImages[s.image] : null;
+  if (bgImg && bgImg.complete && bgImg.naturalWidth > 0) {
+    ctx.save();
+    const scale = Math.max(W / bgImg.naturalWidth, H / bgImg.naturalHeight) * (1 + progress * 0.04);
+    const dw = bgImg.naturalWidth * scale;
+    const dh = bgImg.naturalHeight * scale;
+    ctx.globalAlpha = th === THEMES.light ? 0.14 : 0.22;
+    ctx.drawImage(bgImg, (W - dw) / 2, (H - dh) / 2, dw, dh);
+    ctx.restore();
+  }
 
   // Glow sutil animado
   const pulse = Math.sin(progress * Math.PI) * 35;
@@ -769,10 +881,15 @@ window.addEventListener("DOMContentLoaded", () => {
     const raw = localStorage.getItem("fnw_video_pitch_pending");
     if (raw) {
       const data = JSON.parse(raw);
-      if (data && Array.isArray(data.scenes) && data.scenes.length) {
-        project = Object.assign(project, data);
-        localStorage.removeItem("fnw_video_pitch_pending");
-        showToast(`🎬 Roteiro de ${project.empresa} carregado automaticamente!`);
+      localStorage.removeItem("fnw_video_pitch_pending");
+      if (data && ((Array.isArray(data.slides) && data.slides.length) || (Array.isArray(data.scenes) && data.scenes.length))) {
+        applyLoadedProject(
+          data,
+          Array.isArray(data.slides)
+            ? `🎯 Deck SmartCloser carregado no Video Studio (${data.slides.length} slides)!`
+            : `🎬 Roteiro de ${data.empresa || "Vídeo"} carregado automaticamente!`
+        );
+        return;
       }
     }
   } catch (e) {}
@@ -782,8 +899,11 @@ window.addEventListener("DOMContentLoaded", () => {
   document.getElementById("inpBrand").value = project.brand || "FNW Radar B2B";
   document.getElementById("selFormat").value = project.format || "9:16";
   document.getElementById("selTheme").value = project.theme || "navy";
+  const hdr = document.getElementById("scenesHeaderTitle");
+  if (hdr) hdr.textContent = `🎞️ Roteiro & Cenas (${project.scenes.length} Blocos)`;
   updateCanvasFormat();
   renderScenesEditor();
+  preloadSceneImages();
   drawCurrentFrame();
 });
 </script>
