@@ -413,10 +413,10 @@
     <div id="copilotProgTxt" class="small" style="font-size:11.5px;color:var(--muted);"></div>
     <div class="copilot-prog-bar"><div id="copilotProgFill" class="copilot-prog-fill" style="width:0%;"></div></div>
     <div class="copilot-tabs">
-      <button type="button" class="copilot-tab active" data-tab="checklist" onclick="setCopilotTab('checklist')">Checklist</button>
+      <button type="button" class="copilot-tab active" data-tab="ia" onclick="setCopilotTab('ia')">💬 IA</button>
+      <button type="button" class="copilot-tab" data-tab="checklist" onclick="setCopilotTab('checklist')">Checklist</button>
       <button type="button" class="copilot-tab" data-tab="objecoes" onclick="setCopilotTab('objecoes')">Objeções</button>
       <button type="button" class="copilot-tab" data-tab="dicas" onclick="setCopilotTab('dicas')">Dicas</button>
-      <button type="button" class="copilot-tab" data-tab="ia" onclick="setCopilotTab('ia')">💬 IA</button>
     </div>
     <div id="copilotBody"></div>
     <div class="copilot-nav">
@@ -503,8 +503,8 @@
     <!-- ABA 1: COCKPIT INTERATIVO -->
     <div id="tab-fluxo" class="tab-panel active">
       <div class="ctx-bar">
-        <h2>Prospecto Ativo (puxe direto de Leads_Demo ou preencha abaixo)</h2>
-        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; align-items:center;">
+        <h2 id="ctxBarTitle">Prospecto Ativo (puxe direto de Leads_Demo ou preencha abaixo)</h2>
+        <div id="adminLeadsSearchRow" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; align-items:center;">
           <input id="buscaLeadCockpit" class="search-inp" type="text" placeholder="Buscar em Leads_Demo por nome/empresa (Admin)..." style="flex:1; min-width:210px;" onkeydown="if(event.key==='Enter'){event.preventDefault();buscarLeadsCockpit();}" />
           <button class="pill primary" onclick="buscarLeadsCockpit()">Puxar de Leads_Demo (Admin)</button>
           <select id="listaLeadsCockpit" class="search-inp" style="display:none; flex:1; min-width:220px; border-color:var(--accent);" onchange="selecionarLeadCockpit(this.value)"></select>
@@ -1672,7 +1672,7 @@
       }
     }
 
-    let copilotTabAtual = "checklist";
+    let copilotTabAtual = "ia";
 
     function setCopilotTab(tab) {
       copilotTabAtual = tab;
@@ -1980,14 +1980,36 @@
       }
     };
 
+    function aplicarVisibilidadePorPerfil(perfil) {
+      const p = String(perfil || "admin").toLowerCase();
+      const isAdmin = p === "admin";
+      const row = document.getElementById("adminLeadsSearchRow");
+      const title = document.getElementById("ctxBarTitle");
+      if (row) row.style.display = isAdmin ? "flex" : "none";
+      if (title) {
+        title.textContent = isAdmin
+          ? "Prospecto Ativo (puxe direto de Leads_Demo ou preencha abaixo)"
+          : "Dados da Sua Operação / Prospecto Ativo (preencha abaixo ou use o Copiloto 💬 IA ao lado)";
+      }
+    }
+
+    const urlPerfilParam = new URLSearchParams(window.location.search).get("perfil");
     const fnwIaChat = {
-      perfil: localStorage.getItem("fnw_copilot_perfil") || "admin",
-      aguardandoDadosIcp: false,
-      msgs: [{ role: "assistant", content: "Olá! Sou o Copiloto IA do Cockpit FNW. Pergunte sobre qualquer etapa (E1–E5), objeção de cliente ou como usar os botões do painel." }],
-      salvarPerfil(p) { this.perfil = p; try { localStorage.setItem("fnw_copilot_perfil", p); } catch {} },
+      perfil: (urlPerfilParam && ["admin","expansao","distribuidor","cliente_final","licenciado"].includes(urlPerfilParam.toLowerCase()))
+        ? (urlPerfilParam.toLowerCase() === "licenciado" ? "distribuidor" : urlPerfilParam.toLowerCase())
+        : (localStorage.getItem("fnw_copilot_perfil") || "admin"),
+      icpStep: 0,
+      icpRespostas: { nicho: "", regiao: "", porte: "" },
+      msgs: [{ role: "assistant", content: "Olá! Sou o Copiloto IA do Cockpit FNW. Posso configurar seu ICP passo a passo (1 pergunta por vez) ou tirar qualquer dúvida — basta clicar em '⚡ Configurar ICP (IA)' abaixo ou escrever sua pergunta!" }],
+      salvarPerfil(p) {
+        this.perfil = p;
+        try { localStorage.setItem("fnw_copilot_perfil", p); } catch {}
+        aplicarVisibilidadePorPerfil(p);
+      },
       limpar() {
-        this.aguardandoDadosIcp = false;
-        this.msgs = [{ role: "assistant", content: "Conversa limpa. Como posso ajudar no Cockpit FNW agora?" }];
+        this.icpStep = 0;
+        this.icpRespostas = { nicho: "", regiao: "", porte: "" };
+        this.msgs = [{ role: "assistant", content: "Conversa limpa. Clique em '⚡ Configurar ICP (IA)' para calibrar seu perfil passo a passo ou me diga como posso ajudar!" }];
         this.renderMsgs();
       },
       renderMsgs() {
@@ -2024,36 +2046,24 @@
           return;
         }
 
-        // Modo auto_ia: só gera o JSON se já houver dados reais de nicho/região; senão entrevista o operador antes!
-        const userReplies = this.msgs.filter(m => m.role === "user" && !m.content.includes("Quero que o sistema configure")).map(m => m.content).join(" ").trim();
-        const temDadosReaisIcp = userReplies.length >= 20 || (c.icp && !/^Decisor:/i.test(c.icp.trim()) && c.icp.length >= 25);
-
-        if (!temDadosReaisIcp) {
-          this.aguardandoDadosIcp = true;
-          this.msgs.push({ role: "user", content: "⚡ Quero que o sistema configure e salve o ICP automaticamente." });
-          this.msgs.push({ role: "assistant", content: "Ativando modo automático..." });
-          this.renderMsgs();
-          if (token) {
-            fetch(API_URL, {
-              method: "POST",
-              headers: { "Content-Type": "text/plain;charset=utf-8" },
-              body: JSON.stringify({ action: "salvar_preferencia_icp", token, modo: "auto_ia" })
-            }).catch(() => {});
-          }
-          this.msgs[this.msgs.length - 1] = {
-            role: "assistant",
-            content: `Perfeito! Ativei o modo automático para **${c.empresa || "sua operação"}**.\n\nPara eu montar um ICP real (sem deixar campos vazios), me responda aqui em 1 mensagem:\n1. Qual o **segmento/nicho** das empresas que você quer prospectar?\n2. Qual a **região/cidade** alvo?\n3. Qual o **faturamento mínimo** (ou porte) e se há alguma **exclusão**?\n\nAssim que responder, eu estruturo e salvo automaticamente!`
-          };
-          this.renderMsgs();
-          return;
+        // Modo auto_ia: entrevista 1 pergunta por vez (nicho -> regiao -> porte/exclusoes)
+        this.icpStep = 1;
+        this.icpRespostas = { nicho: "", regiao: "", porte: "" };
+        this.msgs.push({ role: "user", content: "⚡ Quero que o sistema configure e salve o ICP automaticamente." });
+        this.msgs.push({ role: "assistant", content: `Show! Ativei o modo automático para **${c.empresa || "sua operação"}**.\n\nVamos em 3 perguntas rápidas (1 por vez):\n**Pergunta 1 de 3:** Qual o **segmento ou nicho** das empresas que você quer prospectar?` });
+        this.renderMsgs();
+        if (token) {
+          fetch(API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "salvar_preferencia_icp", token, modo: "auto_ia" })
+          }).catch(() => {});
         }
-
-        await this.executarAutoConfigIcp(userReplies || c.icp);
       },
       async executarAutoConfigIcp(textoBase) {
         const token = (localStorage.getItem(TOKEN_KEY) || "").trim();
         const c = getCtx();
-        this.aguardandoDadosIcp = false;
+        this.icpStep = 0;
         this.msgs.push({ role: "assistant", content: "⚡ Estruturando seu ICP real com IA e salvando na planilha..." });
         this.renderMsgs();
         try {
@@ -2086,7 +2096,7 @@
                 (j.icp_atualizado ? `\n✅ ICP gravado direto na licença de ${c.email}!` : `\nℹ️ ICP pronto no painel — clique em '🔑 Gerar Licença Demo (LicGen)' ou abra o Painel Web para rodar seu 1º lote.`);
             }
           }
-          const proxPasso = (this.perfil === "licenciado" || this.perfil === "cliente_final")
+          const proxPasso = (this.perfil === "distribuidor" || this.perfil === "cliente_final")
             ? "\n\n👉 Próximo passo agora: clique em **Painel Web** na barra direita e depois em **⚡ Gerar Lote (7)** para gerar suas primeiras oportunidades reais!"
             : "\n\n👉 Próximo passo agora: clique em **🔑 Gerar Licença Demo (LicGen)** na barra de status acima ou abra o **Painel Web** para testar o 1º lote ao vivo!";
           this.msgs[this.msgs.length - 1] = { role: "assistant", content: `ICP configurado com sucesso!\n\n${icpJson}${statusPlanilha}${proxPasso}` };
@@ -2102,9 +2112,25 @@
         if (!text) return;
         inp.value = "";
         this.msgs.push({ role: "user", content: text });
-        if (this.aguardandoDadosIcp) {
+        if (this.icpStep === 1) {
+          this.icpRespostas.nicho = text;
+          this.icpStep = 2;
+          this.msgs.push({ role: "assistant", content: "Anotado! 👍\n\n**Pergunta 2 de 3:** Em qual **região, cidade ou estado** você quer prospectar essas empresas?" });
           this.renderMsgs();
-          await this.executarAutoConfigIcp(text);
+          return;
+        }
+        if (this.icpStep === 2) {
+          this.icpRespostas.regiao = text;
+          this.icpStep = 3;
+          this.msgs.push({ role: "assistant", content: "Perfeito! 👍\n\n**Pergunta 3 de 3:** Qual o **faturamento mínimo (ou porte)** desejado e existe alguma **exclusão** (ex.: não atender MEI)?" });
+          this.renderMsgs();
+          return;
+        }
+        if (this.icpStep === 3) {
+          this.icpRespostas.porte = text;
+          this.renderMsgs();
+          const resumo = `Nicho/Segmento: ${this.icpRespostas.nicho}\nRegião: ${this.icpRespostas.regiao}\nPorte/Faturamento e Exclusões: ${this.icpRespostas.porte}`;
+          await this.executarAutoConfigIcp(resumo);
           return;
         }
         this.msgs.push({ role: "assistant", content: "Pensando..." });
@@ -2273,6 +2299,7 @@
       initColResizers();
       initCopilotFabDrag();
       fnwIaKit.carregar();
+      aplicarVisibilidadePorPerfil(fnwIaChat.perfil);
       try {
         const savedCopColor = localStorage.getItem(COPILOT_COLOR_KEY);
         if (savedCopColor) aplicarCorCopilot(savedCopColor);
