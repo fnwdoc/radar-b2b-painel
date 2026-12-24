@@ -384,52 +384,28 @@ function reloadPipeline() {
   try {
     activeCred = JSON.parse(localStorage.getItem(CRED_STORAGE_KEY) || "null");
   } catch { activeCred = null; }
-  const key = (activeCred && activeCred.key) ? activeCred.key.toUpperCase() : "DEFAULT";
-  const primaryKey = "fnw_radar_b2b_leads_" + key;
-  const lastKey = localStorage.getItem("fnw_radar_b2b_last_leads_key") || "";
+  const curKey = (activeCred && activeCred.key) ? activeCred.key.toUpperCase() : "DEFAULT";
+  const primaryKey = "fnw_radar_b2b_leads_" + curKey;
 
-  let usedKey = primaryKey;
   leads = [];
-  const tryLoad = (k) => {
-    if (!k) return [];
-    try {
-      const arr = JSON.parse(localStorage.getItem(k) || "[]");
-      return Array.isArray(arr) ? arr : [];
-    } catch { return []; }
-  };
-
-  // 1) Prioriza sessao ativa recem-importada no Painel Web (imune a QuotaExceededError do localStorage)
+  // Isolamento estrito por licença: NUNCA puxa leads de outra licença/cliente!
   try {
     const sess = JSON.parse(sessionStorage.getItem("fnw_radar_b2b_active_leads_session") || "null");
-    if (sess && Array.isArray(sess.leads) && sess.leads.length) {
+    if (sess && sess.key === curKey && Array.isArray(sess.leads)) {
       leads = sess.leads;
-      usedKey = "fnw_radar_b2b_leads_" + (sess.key || key);
-      if (!activeCred && sess.email) activeCred = { key: sess.key || key, email: sess.email };
     }
   } catch {}
 
-  if (!leads.length) leads = tryLoad(primaryKey);
-  if (!leads.length && lastKey) {
-    const fallback = tryLoad(lastKey);
-    if (fallback.length) { leads = fallback; usedKey = lastKey; }
-  }
   if (!leads.length) {
-    // Varre todos os lotes salvos no navegador e carrega o maior nao-vazio
-    let best = [];
-    for (let i = 0; i < localStorage.length; i++) {
-      const k = localStorage.key(i);
-      if (k && k.startsWith("fnw_radar_b2b_leads_")) {
-        const arr = tryLoad(k);
-        if (arr.length > best.length) { best = arr; usedKey = k; }
-      }
-    }
-    leads = best;
+    try {
+      const arr = JSON.parse(localStorage.getItem(primaryKey) || "[]");
+      if (Array.isArray(arr)) leads = arr;
+    } catch {}
   }
 
-  const licTag = usedKey.replace(/^fnw_radar_b2b_leads_/, "");
   document.getElementById("subLicense").textContent = activeCred
-    ? `Licença: ${licTag} (${activeCred.email}) • ${leads.length} oportunidades sincronizadas`
-    : `${leads.length} oportunidades carregadas (${licTag})`;
+    ? `Licença: ${curKey} (${activeCred.email}) • ${leads.length} oportunidades desta licença`
+    : `${leads.length} oportunidades carregadas`;
 
   populateLeadSelects();
   renderDashboard();

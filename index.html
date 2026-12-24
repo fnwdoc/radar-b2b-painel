@@ -763,6 +763,7 @@ function leadsStorageKey() {
 
 function loadLeads() {
   const sk = leadsStorageKey();
+  const curKey = (activeLicense && activeLicense.key) ? activeLicense.key.toUpperCase() : "DEFAULT";
   try {
     const raw = localStorage.getItem(sk);
     leads = raw ? JSON.parse(raw) : [];
@@ -773,7 +774,8 @@ function loadLeads() {
   if (!leads.length) {
     try {
       const sess = JSON.parse(sessionStorage.getItem("fnw_radar_b2b_active_leads_session") || "null");
-      if (sess && Array.isArray(sess.leads) && sess.leads.length) {
+      // Isolamento estrito: só aproveita sessionStorage se for da MESMA licença ativa!
+      if (sess && sess.key === curKey && Array.isArray(sess.leads) && sess.leads.length) {
         leads = sess.leads;
       }
     } catch (e) {}
@@ -783,6 +785,16 @@ function loadLeads() {
     if (!l.crm_followup) l.crm_followup = "";
     if (!l.crm_notes) l.crm_notes = "";
   });
+  // Atualiza a sessao ativa para a licenca atual (nunca deixa leads de outra licenca na sessao)
+  try {
+    sessionStorage.setItem("fnw_radar_b2b_active_leads_session", JSON.stringify({
+      key: curKey,
+      email: (activeLicense && activeLicense.email) || "",
+      cliente: (activeLicense && activeLicense.cliente) || "",
+      icp: (activeLicense && activeLicense.icp) || "",
+      leads
+    }));
+  } catch (e) {}
 }
 
 function saveLeads() {
