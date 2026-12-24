@@ -385,16 +385,41 @@ function reloadPipeline() {
     activeCred = JSON.parse(localStorage.getItem(CRED_STORAGE_KEY) || "null");
   } catch { activeCred = null; }
   const key = (activeCred && activeCred.key) ? activeCred.key.toUpperCase() : "DEFAULT";
-  const storageKey = "fnw_radar_b2b_leads_" + key;
-  try {
-    const raw = localStorage.getItem(storageKey);
-    leads = raw ? JSON.parse(raw) : [];
-    if (!Array.isArray(leads)) leads = [];
-  } catch { leads = []; }
+  const primaryKey = "fnw_radar_b2b_leads_" + key;
+  const lastKey = localStorage.getItem("fnw_radar_b2b_last_leads_key") || "";
 
+  let usedKey = primaryKey;
+  leads = [];
+  const tryLoad = (k) => {
+    if (!k) return [];
+    try {
+      const arr = JSON.parse(localStorage.getItem(k) || "[]");
+      return Array.isArray(arr) ? arr : [];
+    } catch { return []; }
+  };
+
+  leads = tryLoad(primaryKey);
+  if (!leads.length && lastKey) {
+    const fallback = tryLoad(lastKey);
+    if (fallback.length) { leads = fallback; usedKey = lastKey; }
+  }
+  if (!leads.length) {
+    // Varre todos os lotes salvos no navegador e carrega o maior nao-vazio
+    let best = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith("fnw_radar_b2b_leads_")) {
+        const arr = tryLoad(k);
+        if (arr.length > best.length) { best = arr; usedKey = k; }
+      }
+    }
+    leads = best;
+  }
+
+  const licTag = usedKey.replace(/^fnw_radar_b2b_leads_/, "");
   document.getElementById("subLicense").textContent = activeCred
-    ? `Licença: ${activeCred.key} (${activeCred.email}) • ${leads.length} oportunidades sincronizadas`
-    : `${leads.length} oportunidades carregadas (faça login no Painel Web para sincronizar sua licença)`;
+    ? `Licença: ${licTag} (${activeCred.email}) • ${leads.length} oportunidades sincronizadas`
+    : `${leads.length} oportunidades carregadas (${licTag})`;
 
   populateLeadSelects();
   renderDashboard();

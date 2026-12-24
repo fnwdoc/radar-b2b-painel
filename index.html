@@ -778,7 +778,9 @@ function loadLeads() {
 
 function saveLeads() {
   try {
-    localStorage.setItem(leadsStorageKey(), JSON.stringify(leads));
+    const sk = leadsStorageKey();
+    localStorage.setItem(sk, JSON.stringify(leads));
+    if (leads.length > 0) localStorage.setItem("fnw_radar_b2b_last_leads_key", sk);
   } catch (e) {}
 }
 
