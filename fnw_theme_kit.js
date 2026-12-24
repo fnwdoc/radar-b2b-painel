@@ -158,12 +158,12 @@
         padding: 4px 9px !important; font-size: 11px !important; font-weight: 700; cursor: pointer; width: auto !important; margin: 0 !important;
       }
       .fnw-ia-menu input,
-      body.fnw-themed .fnw-ia-menu input {
+      body.fnw-themed .fnw-ia-menu input:not([type="color"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]) {
         background: #ffffff !important; color: #0f172a !important; border: 1px solid #94a3b8 !important;
-        padding: 7px 9px !important; border-radius: 7px !important; font-size: 12px !important; width: 100% !important; margin-bottom: 7px;
+        padding: 7px 9px !important; border-radius: 7px !important; font-size: 12px !important; width: 100% !important; margin-bottom: 7px; box-sizing: border-box !important;
       }
       .fnw-ia-menu input::placeholder,
-      body.fnw-themed .fnw-ia-menu input::placeholder { color: #64748b !important; }
+      body.fnw-themed .fnw-ia-menu input::placeholder { color: #64748b !important; opacity: 1 !important; }
 
       /* ===== CONTRASTE RIGOROSO GLOBAL EM TODOS OS CAMPOS E BLOCOS ===== */
       body.fnw-themed {
