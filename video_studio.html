@@ -177,14 +177,25 @@
           </select>
         </div>
       </div>
-      <div class="grid2" style="margin-bottom:0;">
+      <div class="grid2" style="margin-bottom:8px;">
         <div>
           <label class="lbl">Assinatura / Licenciado</label>
           <input id="inpBrand" value="FNW Radar B2B" oninput="syncMetaAndDraw()" />
         </div>
         <div>
-          <label class="lbl">Servidor Edge-TTS (Local ou Vercel Nuvem)</label>
+          <label class="lbl">Servidor Edge-TTS / Clone (Local ou Nuvem)</label>
           <input id="inpTtsUrl" value="http://127.0.0.1:8765/api/tts" onchange="localStorage.setItem('fnw_video_tts_url', this.value.trim())" />
+        </div>
+      </div>
+      <div style="background:#070e1d;border:1px solid #24344f;border-radius:10px;padding:9px 11px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <div style="font-size:11.5px;color:#cbd5e1;">
+          <strong style="color:#f97316;">🎙️ Clonagem de Voz (XTTS-v2):</strong>
+          <span id="voiceSampleStatus" style="color:#94a3b8;">Aguardando amostra limpa (15–20s)...</span>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-rec" id="btnRecSample" style="padding:5px 10px;font-size:11.5px;" onclick="toggleRecordVoiceSample()">🎤 Gravar Amostra (20s)</button>
+          <input type="file" id="inpUploadSample" accept="audio/*,video/*" style="display:none" onchange="uploadVoiceSampleFile(event)" />
+          <button type="button" class="btn" style="padding:5px 10px;font-size:11.5px;" onclick="document.getElementById('inpUploadSample').click()">📂 Enviar Áudio</button>
         </div>
       </div>
     </div>
@@ -265,6 +276,7 @@ function setStatus(text, rec = false) {
 }
 
 const EDGE_VOICES = [
+  { id: "minha_voz_clonada|+0Hz", label: "🎙️ Minha Voz Clonada (Local GPU — XTTS-v2 PT-BR)" },
   { id: "pt-BR-ThalitaMultilingualNeural|+0Hz", label: "⭐ Thalita Multilingual HD (PT-BR Nativa — Feminina Executiva)" },
   { id: "pt-BR-AntonioNeural|-8Hz", label: "⭐ Antônio Executivo Grave (PT-BR Nativo — Masculina -8Hz)" },
   { id: "pt-BR-AntonioNeural|+0Hz", label: "Antônio Dinâmico (PT-BR Nativo — Masculina)" },
@@ -276,14 +288,110 @@ const EDGE_VOICES = [
   { id: "pt-PT-RaquelNeural|+0Hz", label: "Raquel Neural (PT-PT — Portuguesa)" }
 ];
 
+function getVoiceSampleEndpoint() {
+  const ttsUrl = (document.getElementById("inpTtsUrl")?.value || "http://127.0.0.1:8765/api/tts").trim();
+  return ttsUrl.replace(/\/api\/tts\/?$/i, "") + "/api/voice-sample";
+}
+
+async function checkVoiceSampleStatus() {
+  const el = document.getElementById("voiceSampleStatus");
+  if (!el) return;
+  try {
+    const res = await fetch(getVoiceSampleEndpoint());
+    const j = await res.json();
+    if (j.has_sample) {
+      el.style.color = "#6ee7b7";
+      el.textContent = `✅ Amostra salva (${Math.round((j.size_bytes || 0) / 1024)} KB) — pronta para clonar!`;
+    } else {
+      el.style.color = "#94a3b8";
+      el.textContent = "Nenhuma amostra ainda. Grave 15–20s ou envie um áudio limpo.";
+    }
+  } catch {
+    el.style.color = "#94a3b8";
+    el.textContent = "Servidor local offline (inicie run_tts_local.py para clonar).";
+  }
+}
+
+let sampleRecorder = null;
+let sampleStream = null;
+let sampleTimer = null;
+
+async function toggleRecordVoiceSample() {
+  const btn = document.getElementById("btnRecSample");
+  const st = document.getElementById("voiceSampleStatus");
+  if (sampleRecorder && sampleRecorder.state === "recording") {
+    sampleRecorder.stop();
+    return;
+  }
+  try {
+    sampleStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const chunks = [];
+    sampleRecorder = new MediaRecorder(sampleStream);
+    sampleRecorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+    sampleRecorder.onstop = async () => {
+      clearInterval(sampleTimer);
+      if (sampleStream) sampleStream.getTracks().forEach(t => t.stop());
+      btn.textContent = "🎤 Gravar Amostra (20s)";
+      st.style.color = "#93c5fd";
+      st.textContent = "Enviando e limpando áudio (22kHz mono)...";
+      const blob = new Blob(chunks, { type: sampleRecorder.mimeType || "audio/webm" });
+      await sendVoiceSampleBlob(blob);
+    };
+    sampleRecorder.start();
+    let sec = 0;
+    btn.textContent = "⏹️ Parar (0s / 20s)";
+    st.style.color = "#fca5a5";
+    st.textContent = "🔴 Fale naturalmente em português por 15–20 segundos sem ruído...";
+    sampleTimer = setInterval(() => {
+      sec++;
+      btn.textContent = `⏹️ Parar (${sec}s / 20s)`;
+      if (sec >= 20 && sampleRecorder && sampleRecorder.state === "recording") {
+        sampleRecorder.stop();
+      }
+    }, 1000);
+  } catch (err) {
+    showToast("⚠️ Permita o microfone para gravar sua amostra.");
+  }
+}
+
+async function uploadVoiceSampleFile(ev) {
+  const f = ev.target.files && ev.target.files[0];
+  if (!f) return;
+  await sendVoiceSampleBlob(f);
+  ev.target.value = "";
+}
+
+async function sendVoiceSampleBlob(blob) {
+  const st = document.getElementById("voiceSampleStatus");
+  try {
+    const res = await fetch(getVoiceSampleEndpoint(), {
+      method: "POST",
+      headers: { "Content-Type": "application/octet-stream" },
+      body: blob
+    });
+    const j = await res.json();
+    if (!res.ok || j.error) throw new Error(j.error || "Falha ao salvar amostra");
+    st.style.color = "#6ee7b7";
+    st.textContent = `✅ Amostra salva (${Math.round((j.size_bytes || 0) / 1024)} KB) — clique em 🔊 Testar!`;
+    document.getElementById("selVoice").value = "minha_voz_clonada|+0Hz";
+    showToast("✅ Amostra limpa da sua voz salva! Clique em 🔊 Testar para ouvir seu clone.");
+  } catch (err) {
+    st.style.color = "#fca5a5";
+    st.textContent = "Erro: " + err.message;
+  }
+}
+
 function loadVoices() {
   const sel = document.getElementById("selVoice");
   if (!sel) return;
   sel.innerHTML = EDGE_VOICES.map(v => `<option value="${v.id}">${v.label}</option>`).join("");
+  // Default inicial para Thalita HD (ou Minha Voz Clonada assim que gravar)
+  sel.value = "pt-BR-ThalitaMultilingualNeural|+0Hz";
   const savedUrl = localStorage.getItem("fnw_video_tts_url");
   if (savedUrl && document.getElementById("inpTtsUrl")) {
     document.getElementById("inpTtsUrl").value = savedUrl;
   }
+  checkVoiceSampleStatus();
 }
 
 async function fetchEdgeTtsBuffer(text, audioCtx) {
