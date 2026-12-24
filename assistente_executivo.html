@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FNW Assistente Executivo — Dashboard &amp; Chief of Staff IA</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --card: #111827;
+    --card2: #0f172a;
+    --border: #1f2937;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #0ea5e9;
+    --green: #10b981;
+    --amber: #f59e0b;
+    --red: #ef4444;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+  body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 16px 20px 50px; }
+
+  .topbar {
+    max-width: 1320px; margin: 0 auto 16px;
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 12px 18px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .logo-badge { background: linear-gradient(135deg, #6366f1, #0ea5e9); color: #fff; font-weight: 800; padding: 7px 12px; border-radius: 10px; font-size: 13.5px; }
+  .brand h1 { font-size: 16px; font-weight: 700; }
+  .brand p { font-size: 12px; color: var(--muted); }
+  .top-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+  .btn {
+    border: 1px solid var(--border); background: #1e293b; color: #f8fafc;
+    padding: 7px 12px; border-radius: 9px; font-size: 12px; font-weight: 600; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px; transition: .15s; text-decoration: none;
+  }
+  .btn:hover { filter: brightness(1.09); }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .btn-primary { background: linear-gradient(135deg, #0284c7, #6366f1); border: none; color: #fff; }
+  .btn-success { background: linear-gradient(135deg, #059669, #10b981); border: none; color: #fff; }
+  .btn-amber { background: linear-gradient(135deg, #d97706, #ea580c); border: none; color: #fff; }
+
+  .container { max-width: 1320px; margin: 0 auto; }
+
+  /* KPI Grid */
+  .kpi-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin-bottom: 14px; }
+  @media (max-width: 1120px) { .kpi-grid { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 640px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+  .kpi-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 13px; padding: 13px 14px;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .kpi-lbl { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+  .kpi-val { font-size: 22px; font-weight: 800; color: var(--text); }
+  .kpi-sub { font-size: 11px; color: var(--muted); }
+  .kpi-card.alert { border-color: rgba(239,68,68,.55); }
+  .kpi-card.alert .kpi-val { color: #f87171; }
+  .kpi-card.good { border-color: rgba(16,185,129,.45); }
+  .kpi-card.good .kpi-val { color: #34d399; }
+
+  /* Funnel Bar */
+  .panel {
+    background: var(--card); border: 1px solid var(--border); border-radius: 15px; padding: 16px; margin-bottom: 14px;
+  }
+  .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  .panel h2 { font-size: 14.5px; color: var(--accent); display: flex; align-items: center; gap: 7px; }
+  .funnel-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  @media (max-width: 820px) { .funnel-row { grid-template-columns: repeat(2, 1fr); } }
+  .funnel-step {
+    background: var(--card2); border: 1px solid var(--border); border-radius: 11px; padding: 10px 12px;
+    cursor: pointer; transition: .15s;
+  }
+  .funnel-step:hover { border-color: var(--accent); }
+  .funnel-step .st-name { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+  .funnel-step .st-num { font-size: 20px; font-weight: 800; margin: 3px 0; }
+  .bar-track { height: 6px; border-radius: 99px; background: rgba(148,163,184,.18); overflow: hidden; margin-top: 4px; }
+  .bar-fill { height: 100%; border-radius: 99px; transition: width .35s ease; }
+
+  /* Tabs */
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .tab-btn {
+    background: var(--card); border: 1px solid var(--border); color: var(--muted);
+    padding: 9px 15px; border-radius: 10px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+  }
+  .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+  @media (max-width: 960px) { .grid2 { grid-template-columns: 1fr; } }
+
+  .queue-item {
+    background: var(--card2); border: 1px solid var(--border); border-radius: 11px; padding: 11px 13px; margin-bottom: 9px;
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap;
+  }
+  .queue-item.overdue { border-left: 4px solid #ef4444; }
+  .queue-item.hot { border-left: 4px solid #f59e0b; }
+  .queue-item.fresh { border-left: 4px solid #10b981; }
+  .q-title { font-size: 13.5px; font-weight: 700; }
+  .q-meta { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .q-note { font-size: 11.5px; color: var(--text); opacity: .85; margin-top: 5px; }
+  .q-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  label.lbl { display: block; font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; margin: 8px 0 4px; }
+  input, select, textarea {
+    width: 100%; background: #070e1d; border: 1px solid #334155; color: #f8fafc;
+    border-radius: 8px; padding: 8px 10px; font-size: 12.5px; font-family: inherit;
+  }
+  textarea { resize: vertical; line-height: 1.45; }
+  pre.ai-out {
+    margin-top: 10px; padding: 12px; border-radius: 10px; background: var(--card2);
+    border: 1px solid var(--border); white-space: pre-wrap; font-size: 12.5px; line-height: 1.55;
+    max-height: 360px; overflow-y: auto; font-family: inherit; color: var(--text);
+  }
+  .chip-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .sim-box {
+    background: var(--card2); border: 1px solid var(--accent); border-radius: 12px; padding: 14px;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 12px;
+  }
+  @media (max-width: 800px) { .sim-box { grid-template-columns: repeat(2, 1fr); } }
+  .toast {
+    position: fixed; bottom: 18px; right: 18px; background: #0f172a; border: 1px solid #38bdf8;
+    color: #f8fafc; padding: 10px 16px; border-radius: 10px; font-size: 12.5px; font-weight: 600;
+    opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 9999;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="logo-badge">🧠 EXEC</div>
+    <div>
+      <h1>FNW Assistente Executivo &amp; Dashboard</h1>
+      <p id="subLicense">Carregando pipeline vivo do Painel Web...</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <span id="fnwThemeMount"></span>
+    <button class="btn" onclick="reloadPipeline()">🔄 Atualizar Dados</button>
+    <a class="btn" href="index.html">← Painel Web</a>
+  </div>
+</div>
+
+<div class="container">
+  <!-- KPI DASHBOARD DINÂMICO -->
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <span class="kpi-lbl">Oportunidades</span>
+      <span class="kpi-val" id="kpiTotal">0</span>
+      <span class="kpi-sub" id="kpiNovos">0 novos para atacar</span>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-lbl">Taxa de Resposta</span>
+      <span class="kpi-val" id="kpiRespRate">0%</span>
+      <span class="kpi-sub" id="kpiRespSub">0 responderam de 0 abordados</span>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-lbl">Demos / Propostas</span>
+      <span class="kpi-val" id="kpiDemo">0</span>
+      <span class="kpi-sub" id="kpiDemoSub">Em negociação ativa</span>
+    </div>
+    <div class="kpi-card good">
+      <span class="kpi-lbl">Fechados &amp; Receita</span>
+      <span class="kpi-val" id="kpiFechados">0</span>
+      <span class="kpi-sub" id="kpiReceita">R$ 0/mês recorrente</span>
+    </div>
+    <div class="kpi-card" id="kpiAlertCard">
+      <span class="kpi-lbl">Follow-ups Hoje / Atraso</span>
+      <span class="kpi-val" id="kpiOverdue">0</span>
+      <span class="kpi-sub" id="kpiOverdueSub">Nenhum pendente</span>
+    </div>
+    <div class="kpi-card good">
+      <span class="kpi-lbl">CAC &amp; ROI Projetado</span>
+      <span class="kpi-val" id="kpiRoi">—</span>
+      <span class="kpi-sub" id="kpiCacSub">Ajuste ticket na aba Metas</span>
+    </div>
+  </div>
+
+  <!-- FUNIL DINÂMICO DE CONVERSÃO -->
+  <div class="panel">
+    <div class="panel-head">
+      <h2>📊 Funil Vivo de Conversão</h2>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--muted);">
+        <span>Ticket Médio (R$): <input id="inpTicket" type="number" value="2400" style="width:92px;padding:4px 7px;display:inline-block;" oninput="saveFinAndRender()" /></span>
+        <span>Invest./Mês (R$): <input id="inpInvest" type="number" value="2400" style="width:92px;padding:4px 7px;display:inline-block;" oninput="saveFinAndRender()" /></span>
+        <button class="btn btn-primary" id="btnAiFunnel" onclick="runFunnelDiagnosis()">✨ Diagnosticar Gargalo com IA</button>
+      </div>
+    </div>
+    <div class="funnel-row" id="funnelRow"></div>
+    <pre class="ai-out" id="funnelAiOut" style="display:none;"></pre>
+  </div>
+
+  <!-- ABAS OPERACIONAIS -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="openTab('tabBriefing', this)">☀️ Briefing &amp; Prioridades do Dia</button>
+    <button class="tab-btn" onclick="openTab('tabAta', this)">📝 Pós-Reunião &amp; Ata Executiva</button>
+    <button class="tab-btn" onclick="openTab('tabChief', this)">⚡ Comandos Chief of Staff (IA)</button>
+    <button class="tab-btn" onclick="openTab('tabMetas', this)">🎯 Simulador CAC / LTV &amp; Meta</button>
+  </div>
+
+  <!-- TAB 1: BRIEFING DO DIA -->
+  <div id="tabBriefing" class="tab-pane active">
+    <div class="grid2">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>🔴 Follow-ups de Hoje / Atrasados &amp; Quentes</h2>
+          <button class="btn btn-primary" id="btnMorningAi" onclick="runMorningBriefingAi()">☀️ Gerar Briefing Matinal IA</button>
+        </div>
+        <div id="priorityQueue"></div>
+        <pre class="ai-out" id="morningAiOut" style="display:none;"></pre>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <h2>🟢 Novos Prontos para Ataque (Top 6)</h2>
+          <span style="font-size:11.5px;color:var(--muted);" id="freshCountLabel">0 novos</span>
+        </div>
+        <div id="freshQueue"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: ATA & PÓS-REUNIÃO -->
+  <div id="tabAta" class="tab-pane">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>📝 Transformar Notas / Transcrição em Ata Executiva + Follow-up</h2>
+      </div>
+      <div class="grid2">
+        <div>
+          <label class="lbl">Vincular a um Lead (opcional)</label>
+          <select id="ataLeadSelect"></select>
+        </div>
+        <div>
+          <label class="lbl">Formato de Saída</label>
+          <select id="ataFormat">
+            <option value="completo">Ata Executiva + Objeções + Plano de Ação + Mensagem WhatsApp</option>
+            <option value="whatsapp">Apenas Resumo Curto + Mensagem Pós-Reunião WhatsApp</option>
+            <option value="email">E-mail Executivo Formal com Próximos Passos</option>
+          </select>
+        </div>
+      </div>
+      <label class="lbl">Cole aqui a transcrição da call, áudio transcrito ou anotações soltas</label>
+      <textarea id="ataInput" rows="6" placeholder="Ex: Falei com o Roberto da Rocha Auto Peças. Ele gostou da ideia de trazer oficinas recorrentes, mas disse que quer validar o CAC com o sócio na terça..."></textarea>
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+        <button class="btn btn-primary" id="btnRunAta" onclick="runAtaExecutiva()">✨ Gerar Ata &amp; Próximos Passos</button>
+        <button class="btn btn-success" id="btnCopyAta" style="display:none;" onclick="copyEl('ataOut', this)">📋 Copiar Resultado</button>
+      </div>
+      <pre class="ai-out" id="ataOut" style="display:none;"></pre>
+    </div>
+  </div>
+
+  <!-- TAB 3: COMANDOS CHIEF OF STAFF -->
+  <div id="tabChief" class="tab-pane">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>⚡ Ações Executivas em 1 Clique (Personalizadas pelo Lead)</h2>
+      </div>
+      <label class="lbl">Lead Alvo</label>
+      <select id="chiefLeadSelect" style="margin-bottom:10px;"></select>
+      <div class="chip-row">
+        <button class="btn btn-primary" onclick="runChiefAction('reativar')">🔥 Reativar Lead que Sumiu (7+ dias)</button>
+        <button class="btn btn-amber" onclick="runChiefAction('preco')">🛡️ Contornar Objeção de Preço / "Vou Pensar"</button>
+        <button class="btn" onclick="runChiefAction('pauta')">📋 Pauta Objetiva de Reunião (15 min)</button>
+        <button class="btn btn-success" onclick="runChiefAction('cobranca')">🤝 Cobrança Elegante de Proposta</button>
+        <button class="btn" onclick="runChiefAction('email_ceo')">✉️ E-mail Executivo para CEO / Sócio</button>
+      </div>
+      <label class="lbl">Contexto Extra (opcional)</label>
+      <input id="chiefExtra" placeholder="Ex: Cliente disse que só decide em janeiro ou pediu desconto no setup..." />
+      <pre class="ai-out" id="chiefOut" style="display:none;"></pre>
+      <div id="chiefCopyWrap" style="display:none;margin-top:8px;gap:8px;">
+        <button class="btn btn-success" onclick="copyEl('chiefOut', this)">📋 Copiar Mensagem</button>
+        <button class="btn btn-primary" onclick="sendChiefToWhatsApp()">💬 Abrir no WhatsApp do Lead</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: SIMULADOR CAC / LTV & META -->
+  <div id="tabMetas" class="tab-pane">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>🎯 Simulador de Meta Mensal, CAC &amp; Ritmo Diário de Prospecção</h2>
+      </div>
+      <div class="grid2">
+        <div>
+          <label class="lbl">Meta de Nova Receita Mensal (R$)</label>
+          <input id="simMeta" type="number" value="12000" oninput="renderSimulator()" />
+        </div>
+        <div>
+          <label class="lbl">Ticket Médio por Cliente (R$/mês)</label>
+          <input id="simTicket" type="number" value="2400" oninput="renderSimulator()" />
+        </div>
+        <div>
+          <label class="lbl">Retenção Média / LTV (meses)</label>
+          <input id="simMeses" type="number" value="6" oninput="renderSimulator()" />
+        </div>
+        <div>
+          <label class="lbl">Taxa de Conversão (Abordados → Fechado %)</label>
+          <input id="simConv" type="number" value="5" step="0.5" oninput="renderSimulator()" />
+        </div>
+      </div>
+      <div class="sim-box" id="simResult"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const CRED_STORAGE_KEY = "fnw_radar_b2b_license_cred_v1";
+const WEB_IA_KEYS_STORE = "fnw_radar_web_ia_keys_v1";
+const FIN_STORE_KEY = "fnw_exec_fin_cfg_v1";
+
+let activeCred = null;
+let leads = [];
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  setTimeout(() => el.classList.remove("show"), 2500);
+}
+
+function escHtml(s) {
+  return String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+
+function fmtMoney(v) {
+  return "R$ " + Math.round(Number(v) || 0).toLocaleString("pt-BR");
+}
+
+function openTab(id, btn) {
+  document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  const p = document.getElementById(id);
+  if (p) p.classList.add("active");
+  if (btn) btn.classList.add("active");
+}
+
+function loadFinCfg() {
+  try {
+    const f = JSON.parse(localStorage.getItem(FIN_STORE_KEY) || "null");
+    if (f) {
+      if (f.ticket) document.getElementById("inpTicket").value = f.ticket;
+      if (f.invest) document.getElementById("inpInvest").value = f.invest;
+    }
+  } catch {}
+}
+
+function saveFinAndRender() {
+  try {
+    localStorage.setItem(FIN_STORE_KEY, JSON.stringify({
+      ticket: Number(document.getElementById("inpTicket").value) || 2400,
+      invest: Number(document.getElementById("inpInvest").value) || 2400
+    }));
+  } catch {}
+  renderDashboard();
+}
+
+function reloadPipeline() {
+  try {
+    activeCred = JSON.parse(localStorage.getItem(CRED_STORAGE_KEY) || "null");
+  } catch { activeCred = null; }
+  const key = (activeCred && activeCred.key) ? activeCred.key.toUpperCase() : "DEFAULT";
+  const storageKey = "fnw_radar_b2b_leads_" + key;
+  try {
+    const raw = localStorage.getItem(storageKey);
+    leads = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(leads)) leads = [];
+  } catch { leads = []; }
+
+  document.getElementById("subLicense").textContent = activeCred
+    ? `Licença: ${activeCred.key} (${activeCred.email}) • ${leads.length} oportunidades sincronizadas`
+    : `${leads.length} oportunidades carregadas (faça login no Painel Web para sincronizar sua licença)`;
+
+  populateLeadSelects();
+  renderDashboard();
+  renderSimulator();
+}
+
+function populateLeadSelects() {
+  const opts = '<option value="">— Geral / Sem lead específico —</option>' +
+    leads.map((l, i) => `<option value="${i}">${escHtml(l.nome_fantasia || l.razao_social)} (${escHtml(l.crm_status || "Novo")})</option>`).join("");
+  document.getElementById("ataLeadSelect").innerHTML = opts;
+  document.getElementById("chiefLeadSelect").innerHTML = opts;
+}
+
+function isOverdueOrToday(iso) {
+  if (!iso) return false;
+  const today = new Date().toISOString().slice(0, 10);
+  return iso <= today;
+}
+
+function waDirectUrl(l, customMsg = "") {
+  const digits = String(l.whatsapp_num || l.whatsapp_display || "").replace(/\D/g, "");
+  if (!digits) return "#";
+  const full = digits.startsWith("55") ? digits : "55" + digits;
+  const msg = customMsg || `Oi ${String(l.decisor_nome || "").split(" ")[0] || "tudo bem"}! Passando rapidinho para retomarmos sobre a ${l.nome_fantasia || "empresa"}. Como ficou a agenda esta semana?`;
+  return `https://wa.me/${full}?text=${encodeURIComponent(msg)}`;
+}
+
+function renderDashboard() {
+  const total = leads.length;
+  const novos = leads.filter(l => (l.crm_status || "Novo") === "Novo");
+  const abordados = leads.filter(l => l.crm_status && l.crm_status !== "Novo");
+  const responderam = leads.filter(l => ["Respondeu", "Encaminhou / Aguardando", "Demo / Proposta", "Fechado"].includes(l.crm_status));
+  const demos = leads.filter(l => l.crm_status === "Demo / Proposta");
+  const fechados = leads.filter(l => l.crm_status === "Fechado");
+  const overdue = leads.filter(l => isOverdueOrToday(l.crm_followup) && !["Fechado", "Descartado"].includes(l.crm_status));
+
+  const ticket = Number(document.getElementById("inpTicket").value) || 2400;
+  const invest = Number(document.getElementById("inpInvest").value) || 2400;
+  const respRate = abordados.length ? Math.round((responderam.length / abordados.length) * 100) : 0;
+  const receita = fechados.length * ticket;
+  const cac = fechados.length ? Math.round(invest / fechados.length) : 0;
+  const roi = (invest > 0 && receita > 0) ? (receita / invest).toFixed(1) + "x" : "—";
+
+  document.getElementById("kpiTotal").textContent = total;
+  document.getElementById("kpiNovos").textContent = `${novos.length} novos para atacar`;
+  document.getElementById("kpiRespRate").textContent = respRate + "%";
+  document.getElementById("kpiRespSub").textContent = `${responderam.length} responderam de ${abordados.length} abordados`;
+  document.getElementById("kpiDemo").textContent = demos.length;
+  document.getElementById("kpiDemoSub").textContent = `${Math.round((demos.length / Math.max(1, total)) * 100)}% do pipeline total`;
+  document.getElementById("kpiFechados").textContent = fechados.length;
+  document.getElementById("kpiReceita").textContent = `${fmtMoney(receita)}/mês recorrente`;
+  document.getElementById("kpiOverdue").textContent = overdue.length;
+  document.getElementById("kpiOverdueSub").textContent = overdue.length ? "Ação imediata hoje!" : "Em dia!";
+  document.getElementById("kpiAlertCard").classList.toggle("alert", overdue.length > 0);
+  document.getElementById("kpiRoi").textContent = roi;
+  document.getElementById("kpiCacSub").textContent = cac ? `CAC atual: ${fmtMoney(cac)}` : `1 fechamento já gera ${(ticket / Math.max(1, invest)).toFixed(1)}x`;
+
+  // Funil 5 estágios
+  const stages = [
+    { name: "1. Novos", count: novos.length, color: "#64748b" },
+    { name: "2. Abordados", count: abordados.length, color: "#38bdf8" },
+    { name: "3. Responderam", count: responderam.length, color: "#a78bfa" },
+    { name: "4. Demo / Prop.", count: demos.length, color: "#f59e0b" },
+    { name: "5. Fechados", count: fechados.length, color: "#10b981" }
+  ];
+  const maxC = Math.max(1, total);
+  document.getElementById("funnelRow").innerHTML = stages.map(st => `
+    <div class="funnel-step">
+      <div class="st-name">${st.name}</div>
+      <div class="st-num" style="color:${st.color};">${st.count}</div>
+      <div style="font-size:11px;color:var(--muted);">${Math.round((st.count / maxC) * 100)}% do total</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${Math.round((st.count / maxC) * 100)}%;background:${st.color};"></div></div>
+    </div>
+  `).join("");
+
+  // Filas de ação
+  const prioBox = document.getElementById("priorityQueue");
+  const hotLeads = leads.filter(l => ["Respondeu", "Encaminhou / Aguardando", "Demo / Proposta"].includes(l.crm_status) && !overdue.includes(l));
+  const combined = [
+    ...overdue.map(l => ({ l, kind: "overdue", badge: `⏰ Follow-up ${l.crm_followup}` })),
+    ...hotLeads.map(l => ({ l, kind: "hot", badge: `🔥 ${l.crm_status}` }))
+  ];
+  if (!combined.length) {
+    prioBox.innerHTML = '<div style="font-size:12.5px;color:var(--muted);padding:10px 0;">Nenhum follow-up atrasado ou negociação quente no momento. Ataque os leads novos ao lado!</div>';
+  } else {
+    prioBox.innerHTML = combined.slice(0, 8).map(({ l, kind, badge }) => `
+      <div class="queue-item ${kind}">
+        <div style="flex:1;min-width:200px;">
+          <div class="q-title">${escHtml(l.nome_fantasia || l.razao_social)} <span style="font-size:11px;color:#fbbf24;margin-left:6px;">${escHtml(badge)}</span></div>
+          <div class="q-meta">Decisor: ${escHtml(l.decisor_nome || "—")} • ${escHtml(l.cidade_uf || "")}</div>
+          ${l.crm_notes ? `<div class="q-note">${escHtml(l.crm_notes.slice(0, 140))}</div>` : ""}
+        </div>
+        <div class="q-actions">
+          <a class="btn btn-success" href="${waDirectUrl(l)}" target="_blank">💬 WhatsApp</a>
+        </div>
+      </div>`).join("");
+  }
+
+  document.getElementById("freshCountLabel").textContent = `${novos.length} novos`;
+  const freshBox = document.getElementById("freshQueue");
+  if (!novos.length) {
+    freshBox.innerHTML = '<div style="font-size:12.5px;color:var(--muted);padding:10px 0;">Todos os leads do painel já foram abordados! Gere um novo lote de 7 no Painel Web.</div>';
+  } else {
+    freshBox.innerHTML = novos.slice(0, 6).map(l => `
+      <div class="queue-item fresh">
+        <div style="flex:1;min-width:200px;">
+          <div class="q-title">${escHtml(l.nome_fantasia || l.razao_social)}</div>
+          <div class="q-meta">Decisor: ${escHtml(l.decisor_nome || "—")} • ${escHtml(l.cidade_uf || "")}</div>
+          <div class="q-note">${escHtml((l.fato_verificavel || l.dor_operacional || "").slice(0, 130))}</div>
+        </div>
+        <div class="q-actions">
+          <a class="btn btn-primary" href="${waDirectUrl(l)}" target="_blank">💬 Abordar</a>
+        </div>
+      </div>`).join("");
+  }
+}
+
+function renderSimulator() {
+  const meta = Number(document.getElementById("simMeta").value) || 12000;
+  const ticket = Math.max(1, Number(document.getElementById("simTicket").value) || 2400);
+  const meses = Math.max(1, Number(document.getElementById("simMeses").value) || 6);
+  const conv = Math.max(0.5, Number(document.getElementById("simConv").value) || 5);
+  const clientesMes = Math.ceil(meta / ticket);
+  const abordagensMes = Math.ceil(clientesMes / (conv / 100));
+  const abordagensDia = Math.ceil(abordagensMes / 22);
+  const ltv = ticket * meses;
+
+  document.getElementById("simResult").innerHTML = `
+    <div><div class="kpi-lbl">Fechamentos / Mês</div><div class="kpi-val" style="color:#34d399;">${clientesMes}</div><div class="kpi-sub">para bater ${fmtMoney(meta)}</div></div>
+    <div><div class="kpi-lbl">Empresas / Mês</div><div class="kpi-val" style="color:#38bdf8;">${abordagensMes}</div><div class="kpi-sub">a ${conv}% de conversão</div></div>
+    <div><div class="kpi-lbl">Ritmo Diário</div><div class="kpi-val" style="color:#fbbf24;">${abordagensDia}/dia</div><div class="kpi-sub">22 dias úteis (~${Math.ceil(abordagensDia/7)} lotes de 7)</div></div>
+    <div><div class="kpi-lbl">LTV por Cliente</div><div class="kpi-val" style="color:#a78bfa;">${fmtMoney(ltv)}</div><div class="kpi-sub">${meses} meses × ${fmtMoney(ticket)}</div></div>
+  `;
+}
+
+async function callSharedIa(prompt) {
+  let keys = {};
+  try { keys = JSON.parse(localStorage.getItem(WEB_IA_KEYS_STORE) || "{}"); } catch {}
+  const geminiKey = (keys.gemini || "").trim();
+  const openRouterKey = (keys.openrouter || "").trim();
+  if (!geminiKey && !openRouterKey) {
+    throw new Error("Configure sua chave Gemini ou OpenRouter no Painel Web ('⚡ Gerar Lote (7)') primeiro.");
+  }
+  if (geminiKey) {
+    let candidates = [];
+    try {
+      const lmRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(geminiKey)}`);
+      const lmData = await lmRes.json();
+      if (Array.isArray(lmData.models)) {
+        const valid = lmData.models
+          .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
+          .map(m => m.name.replace(/^models\//, ""))
+          .filter(n => n.includes("gemini") && n.includes("flash") && !n.includes("omni") && !n.includes("image") && !n.includes("tts") && !n.includes("audio"));
+        valid.filter(n => n.includes("lite")).sort().reverse().forEach(n => candidates.push(n));
+        valid.sort().reverse().forEach(n => { if (!candidates.includes(n)) candidates.push(n); });
+        candidates = candidates.slice(0, 3);
+      }
+    } catch {}
+    if (!candidates.length) candidates = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite"];
+    let lastErr = "Erro na API Gemini.";
+    for (const mdl of candidates) {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${mdl}:generateContent?key=${encodeURIComponent(geminiKey)}`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+      });
+      const j = await res.json();
+      if (!j.error) {
+        const txt = j?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("\n") || "";
+        if (txt) return txt.trim();
+      } else lastErr = `${mdl}: ${j.error.message || lastErr}`;
+    }
+    if (!openRouterKey) throw new Error(lastErr);
+  }
+  const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Authorization": `Bearer ${openRouterKey}`, "HTTP-Referer": location.href, "X-Title": "FNW Assistente Executivo" },
+    body: JSON.stringify({ model: "openai/gpt-4o-mini", messages: [{ role: "user", content: prompt }] })
+  });
+  const j = await res.json();
+  if (j.error) throw new Error(j.error.message || "Erro OpenRouter.");
+  return (j?.choices?.[0]?.message?.content || "").trim();
+}
+
+function pipelineSnapshotText() {
+  const bySt = {};
+  leads.forEach(l => { const s = l.crm_status || "Novo"; bySt[s] = (bySt[s] || 0) + 1; });
+  const sample = leads.slice(0, 12).map(l => `- ${l.nome_fantasia} (${l.decisor_nome || "?"}) | Status: ${l.crm_status || "Novo"} | FUP: ${l.crm_followup || "-"} | Notas: ${(l.crm_notes || "").slice(0, 100)}`).join("\n");
+  return `Total: ${leads.length}\nContagem por status: ${JSON.stringify(bySt)}\nAmostra de leads:\n${sample}`;
+}
+
+async function runFunnelDiagnosis() {
+  const btn = document.getElementById("btnAiFunnel");
+  const out = document.getElementById("funnelAiOut");
+  btn.disabled = true; btn.textContent = "Analisando funil...";
+  out.style.display = "block"; out.textContent = "Diagnosticando taxas de conversão e gargalos...";
+  try {
+    const res = await callSharedIa(`Você é um Diretor Comercial B2B (Chief of Staff). Analise este funil real de prospecção e entregue em português direto (máx 12 linhas):\n1. Principal gargalo atual\n2. 3 ações práticas para hoje que destravam fechamentos esta semana\n3. Alerta de CAC/ritmo\n\nDados do funil:\n${pipelineSnapshotText()}`);
+    out.textContent = res;
+  } catch (err) { out.textContent = "Erro: " + err.message; }
+  finally { btn.disabled = false; btn.textContent = "✨ Diagnosticar Gargalo com IA"; }
+}
+
+async function runMorningBriefingAi() {
+  const btn = document.getElementById("btnMorningAi");
+  const out = document.getElementById("morningAiOut");
+  btn.disabled = true; btn.textContent = "Montando briefing...";
+  out.style.display = "block"; out.textContent = "Organizando suas prioridades de hoje...";
+  try {
+    const res = await callSharedIa(`Crie um Briefing Matinal Executivo objetivo (em português) baseado no pipeline abaixo:\n- Top 3 prioridades imediatas de hoje (citando nome da empresa e decisor)\n- 1 mensagem curta pronta de retomada para o lead mais quente\n- Meta de execução para as próximas 2 horas\n\nPipeline:\n${pipelineSnapshotText()}`);
+    out.textContent = res;
+  } catch (err) { out.textContent = "Erro: " + err.message; }
+  finally { btn.disabled = false; btn.textContent = "☀️ Gerar Briefing Matinal IA"; }
+}
+
+async function runAtaExecutiva() {
+  const raw = (document.getElementById("ataInput").value || "").trim();
+  const fmt = document.getElementById("ataFormat").value;
+  const idx = document.getElementById("ataLeadSelect").value;
+  const lead = idx !== "" ? leads[Number(idx)] : null;
+  const btn = document.getElementById("btnRunAta");
+  const out = document.getElementById("ataOut");
+  const copyBtn = document.getElementById("btnCopyAta");
+  if (!raw) { showToast("Cole as notas ou transcrição primeiro."); return; }
+
+  btn.disabled = true; btn.textContent = "Gerando ata executiva...";
+  out.style.display = "block"; out.textContent = "Processando notas com IA...";
+  copyBtn.style.display = "none";
+  const leadCtx = lead ? `Lead vinculado: ${lead.nome_fantasia} (Decisor: ${lead.decisor_nome || "—"})` : "";
+  try {
+    const res = await callSharedIa(`Atue como Assistente Executivo B2B. Formato desejado: ${fmt}.\n${leadCtx}\nOrganize as notas abaixo em português claro e executivo (Resumo em 3 bullets, Objeções/Sinais de Compra, Próximos Passos com Prazo, e Mensagem pronta para envio pós-reunião):\n\n${raw}`);
+    out.textContent = res;
+    copyBtn.style.display = "inline-flex";
+  } catch (err) { out.textContent = "Erro: " + err.message; }
+  finally { btn.disabled = false; btn.textContent = "✨ Gerar Ata & Próximos Passos"; }
+}
+
+async function runChiefAction(kind) {
+  const idx = document.getElementById("chiefLeadSelect").value;
+  const lead = idx !== "" ? leads[Number(idx)] : null;
+  const extra = (document.getElementById("chiefExtra").value || "").trim();
+  const out = document.getElementById("chiefOut");
+  const wrap = document.getElementById("chiefCopyWrap");
+  out.style.display = "block"; out.textContent = "Redigindo com IA...";
+  wrap.style.display = "none";
+
+  const map = {
+    reativar: "Escreva uma mensagem curta e natural de WhatsApp para reativar um lead que parou de responder há 7+ dias, sem parecer cobrança chata.",
+    preco: "Escreva uma resposta executiva e segura para contornar objeção de preço / 'vou pensar', ancorando em CAC, LTV e retorno em 1 único fechamento.",
+    pauta: "Monte uma pauta objetiva de reunião comercial de 15 minutos (3 blocos de 5 min) focada em diagnóstico e fechamento.",
+    cobranca: "Escreva uma mensagem elegante de acompanhamento de proposta enviada para destravar decisão sem pressionar.",
+    email_ceo: "Escreva um e-mail executivo curto (máx 10 linhas) direcionado ao sócio/CEO apresentando oportunidade de ganho comercial."
+  };
+  const ctx = lead
+    ? `Empresa: ${lead.nome_fantasia} | Decisor: ${lead.decisor_nome || "Responsável"} | Fato: ${lead.fato_verificavel || ""} | Dor: ${lead.dor_operacional || ""} | Notas: ${lead.crm_notes || ""}`
+    : "Lead genérico B2B.";
+  try {
+    const res = await callSharedIa(`${map[kind]}\nContexto do lead: ${ctx}\n${extra ? "Detalhe extra: " + extra : ""}\nResponda em português do Brasil, pronto para copiar e enviar.`);
+    out.textContent = res;
+    wrap.style.display = "flex";
+  } catch (err) { out.textContent = "Erro: " + err.message; }
+}
+
+function sendChiefToWhatsApp() {
+  const idx = document.getElementById("chiefLeadSelect").value;
+  const lead = idx !== "" ? leads[Number(idx)] : null;
+  const msg = document.getElementById("chiefOut").textContent.trim();
+  if (!lead) { showToast("Selecione um lead no topo para abrir o WhatsApp direto."); return; }
+  window.open(waDirectUrl(lead, msg), "_blank");
+}
+
+function copyEl(id, btn) {
+  const txt = document.getElementById(id)?.textContent || "";
+  navigator.clipboard.writeText(txt).then(() => {
+    const orig = btn.textContent;
+    btn.textContent = "✅ Copiado!";
+    setTimeout(() => btn.textContent = orig, 1600);
+  });
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  loadFinCfg();
+  reloadPipeline();
+});
+window.addEventListener("storage", reloadPipeline);
+</script>
+<script src="fnw_theme_kit.js"></script>
+<script>if (window.FNWThemeKit) window.FNWThemeKit.mount("#fnwThemeMount");</script>
+</body>
+</html>
