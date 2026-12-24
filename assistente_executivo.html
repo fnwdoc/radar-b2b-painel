@@ -140,7 +140,7 @@
   </div>
   <div class="top-actions">
     <span id="fnwThemeMount"></span>
-    <button class="btn" onclick="reloadPipeline()">🔄 Atualizar Dados</button>
+    <button class="btn" id="btnReloadPipe" onclick="reloadPipeline(this)">🔄 Atualizar Dados</button>
     <button class="btn" onclick="limparLoteLicencaAtual()" title="Limpar apenas os leads salvos nesta licença">🗑️ Limpar Lote</button>
     <a class="btn" href="index.html">← Painel Web</a>
   </div>
@@ -391,7 +391,7 @@ function limparLoteLicencaAtual() {
   showToast(`Lote da licença ${curKey} limpo!`);
 }
 
-function reloadPipeline() {
+function reloadPipeline(triggerBtn = null) {
   try {
     activeCred = JSON.parse(localStorage.getItem(CRED_STORAGE_KEY) || "null");
   } catch { activeCred = null; }
@@ -422,6 +422,13 @@ function reloadPipeline() {
   populateLeadSelects();
   renderDashboard();
   renderSimulator();
+
+  if (triggerBtn) {
+    const orig = triggerBtn.textContent;
+    triggerBtn.textContent = `✅ Atualizado (${leads.length})`;
+    showToast(`🔄 Dados atualizados: ${leads.length} oportunidades em ${curKey}`);
+    setTimeout(() => { triggerBtn.textContent = orig; }, 1400);
+  }
 }
 
 function populateLeadSelects() {
