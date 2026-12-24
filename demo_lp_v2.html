@@ -404,9 +404,9 @@ async function enviarLeadDemo(e) {
     whatsapp: document.getElementById("fWhats").value.trim(),
     email: document.getElementById("fEmail").value.trim(),
     assentos: document.getElementById("fAssentos").value,
-    janela_demo: chosenSlot ? (chosenSlot.label || chosenSlot.start) : "Combinar no WhatsApp",
-    slot_iso_start: chosenSlot ? (chosenSlot.start || "") : "",
-    slot_iso_end: chosenSlot ? (chosenSlot.end || "") : "",
+    janela_demo: chosenSlot ? (chosenSlot.label || chosenSlot.iso_start) : "Combinar no WhatsApp",
+    slot_iso_start: chosenSlot ? (chosenSlot.iso_start || chosenSlot.start || "") : "",
+    slot_iso_end: chosenSlot ? (chosenSlot.iso_end || chosenSlot.end || "") : "",
     aceite_lgpd: document.getElementById("fLgpd").checked,
     addons_desejados: addons
   };
