@@ -961,10 +961,40 @@ function getWaUrl(lead) {
   return `https://wa.me/${full}?text=${encodeURIComponent(buildMessage(lead, getAbordagem()))}`;
 }
 
+function trackUsageEvent(acao, empresaAlvo = "", cnpj = "", detalhes = "") {
+  if (!activeLicense || !activeLicense.key) return;
+  try {
+    fetch(LICENSE_API, {
+      method: "POST",
+      keepalive: true,
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        action: "registrar_evento_uso",
+        key: activeLicense.key,
+        cliente: activeLicense.cliente || "",
+        email: activeLicense.email || "",
+        acao,
+        empresa_alvo: empresaAlvo || "",
+        cnpj: cnpj || "",
+        detalhes: detalhes || ""
+      })
+    }).catch(() => {});
+  } catch {}
+}
+
 function handleExternalClick(url, e, leadIdx, isWa) {
   e.stopPropagation();
-  if (isWa && leadIdx >= 0 && leads[leadIdx] && leads[leadIdx].crm_status === "Novo") {
-    leads[leadIdx].crm_status = "Abordado";
+  const lead = (leadIdx >= 0 && leads[leadIdx]) ? leads[leadIdx] : null;
+  if (lead) {
+    trackUsageEvent(
+      isWa ? "click_whatsapp" : "click_site",
+      lead.nome_fantasia || lead.razao_social || "",
+      lead.cnpj || "",
+      isWa ? `Abordagem: ${getAbordagem()}` : (lead.site || "")
+    );
+  }
+  if (isWa && lead && lead.crm_status === "Novo") {
+    lead.crm_status = "Abordado";
     saveLeads();
     setTimeout(render, 120);
   }
@@ -1613,6 +1643,7 @@ async function runWebBatchGeneration() {
     saveLeads();
     render();
     closeGenModal();
+    trackUsageEvent("gerou_lote", "", "", `+${added} empresas | Eixo: ${eixo}${extra ? " | Filtro: " + extra : ""}`);
     showToast(`⚡ ${added} novas empresas adicionadas ao painel!`);
   } catch (err) {
     statusEl.style.color = "#fca5a5";
@@ -2045,6 +2076,7 @@ async function runGerarSmartCloserDeck() {
     };
     st.style.color = "#6ee7b7";
     st.textContent = `✅ Deck de ${lastGeneratedDeck.slides.length} slides pronto para ${emp}! Abrindo SmartCloser Studio...`;
+    trackUsageEvent("gerou_deck", emp, "", `${lastGeneratedDeck.slides.length} slides`);
     btns.style.display = "flex";
     try {
       localStorage.setItem("fnw_smartcloser_pending_deck", JSON.stringify(lastGeneratedDeck));
@@ -2226,6 +2258,7 @@ async function runGerarVideoPitch() {
     };
     st.style.color = "#6ee7b7";
     st.textContent = `✅ Vídeo de ${lastGeneratedVideo.scenes.length} cenas pronto para ${emp}! Abrindo Video Studio...`;
+    trackUsageEvent("gerou_video", emp, "", `Formato ${fmt} | ${lastGeneratedVideo.scenes.length} cenas`);
     btns.style.display = "flex";
     try { localStorage.setItem("fnw_video_pitch_pending", JSON.stringify(lastGeneratedVideo)); } catch (e) {}
     if (vidWin && !vidWin.closed) {
@@ -2259,6 +2292,7 @@ function openAssistenteExecutivo() {
   }
   // Garante flush imediato dos leads + ICP ativos antes de abrir o Assistente Executivo
   saveLeads();
+  trackUsageEvent("abriu_executivo", "", "", `${leads.length} leads no painel`);
   const execUrl = `assistente_executivo.html?key=${encodeURIComponent(activeLicense?.key || "")}&v=${Date.now()}`;
   if (window.self !== window.top) {
     window.location.href = execUrl;
