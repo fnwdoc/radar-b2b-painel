@@ -1702,7 +1702,16 @@
     const fnwIaKit = {
       STORAGE: "fnw_cockpit_iakit_v1",
       get() {
-        try { return JSON.parse(localStorage.getItem(this.STORAGE) || "{}"); } catch { return {}; }
+        let local = {};
+        let shared = {};
+        try { local = JSON.parse(localStorage.getItem(this.STORAGE) || "{}"); } catch {}
+        try { shared = JSON.parse(localStorage.getItem("fnw_radar_web_ia_keys_v1") || "{}"); } catch {}
+        return {
+          gemini: local.gemini || shared.gemini || "",
+          openrouter: local.openrouter || shared.openrouter || "",
+          model: local.model || "openai/gpt-4o-mini",
+          groq: local.groq || ""
+        };
       },
       carregar() {
         const cfg = this.get();
@@ -1714,6 +1723,10 @@
         if (o && cfg.openrouter) o.value = cfg.openrouter;
         if (m && cfg.model) m.value = cfg.model;
         if (gr && cfg.groq) gr.value = cfg.groq;
+        // Garante sincronia imediata com todos os addons FNW
+        if (cfg.gemini || cfg.openrouter) {
+          try { localStorage.setItem("fnw_radar_web_ia_keys_v1", JSON.stringify({ gemini: cfg.gemini, openrouter: cfg.openrouter })); } catch {}
+        }
         this.atualizarStatus();
       },
       salvarChaves() {
@@ -1724,6 +1737,7 @@
           groq: (document.getElementById("iaGroqKey")?.value || "").trim()
         };
         try { localStorage.setItem(this.STORAGE, JSON.stringify(cfg)); } catch {}
+        try { localStorage.setItem("fnw_radar_web_ia_keys_v1", JSON.stringify({ gemini: cfg.gemini, openrouter: cfg.openrouter })); } catch {}
         this.atualizarStatus();
       },
       atualizarStatus() {

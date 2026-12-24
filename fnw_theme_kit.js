@@ -1,11 +1,18 @@
-/* FNW Global Appearance Kit — Tema Visual (FNW / Escuro / Grafite / Claro), Paleta Pastel & Cor Livre, Fundo com Contraste Automático */
+/* FNW Global Appearance & IA Kit
+ * Padrão obrigatório FNW:
+ * 1) Menu Aparência (FNW / Escuro / Grafite / Claro + Paleta Pastel + Fundo Livre com Contraste Automático)
+ * 2) Contraste explícito em TODOS os campos (input, select, option, textarea, pre, placeholder)
+ * 3) FNW IA Kit compartilhado na mesma chave localStorage ("fnw_radar_web_ia_keys_v1") + botão rápido 🔑 IA
+ */
 (function () {
   const STORE_KEY = "fnw_global_appearance_v1";
+  const IA_STORE_KEY = "fnw_radar_web_ia_keys_v1";
+
   const THEMES = {
-    fnw:      { bg: "#0b1120", card: "#111827", card2: "#0f172a", border: "#1f2937", text: "#f8fafc", muted: "#94a3b8", accent: "#0ea5e9", isLight: false },
-    dark:     { bg: "#05070d", card: "#0d1117", card2: "#161b22", border: "#262c36", text: "#f1f5f9", muted: "#8b949e", accent: "#38bdf8", isLight: false },
-    graphite: { bg: "#181a1f", card: "#21242b", card2: "#282c34", border: "#353b47", text: "#f3f4f6", muted: "#9ca3af", accent: "#60a5fa", isLight: false },
-    light:    { bg: "#f1f5f9", card: "#ffffff", card2: "#f8fafc", border: "#cbd5e1", text: "#0f172a", muted: "#475569", accent: "#2563eb", isLight: true }
+    fnw:      { bg: "#0b1120", card: "#111827", card2: "#0f172a", border: "#263449", text: "#f8fafc", muted: "#94a3b8", accent: "#0ea5e9", inBg: "#070e1d", inText: "#f8fafc", inBorder: "#3b4f6e", ph: "#64748b", isLight: false },
+    dark:     { bg: "#05070d", card: "#0d1117", card2: "#161b22", border: "#30363d", text: "#f1f5f9", muted: "#8b949e", accent: "#38bdf8", inBg: "#090d14", inText: "#f8fafc", inBorder: "#30363d", ph: "#6e7681", isLight: false },
+    graphite: { bg: "#181a1f", card: "#21242b", card2: "#282c34", border: "#3e4451", text: "#f3f4f6", muted: "#9ca3af", accent: "#60a5fa", inBg: "#14161b", inText: "#f9fafb", inBorder: "#4b5263", ph: "#7f8794", isLight: false },
+    light:    { bg: "#f1f5f9", card: "#ffffff", card2: "#f8fafc", border: "#cbd5e1", text: "#0f172a", muted: "#475569", accent: "#2563eb", inBg: "#ffffff", inText: "#0f172a", inBorder: "#94a3b8", ph: "#64748b", isLight: true }
   };
   const PASTELS = ["#7db8f5", "#7ec8a5", "#b29cf5", "#e5b57e", "#8fa0b5"];
 
@@ -18,7 +25,7 @@
     const rgb = hexToRgb(hex);
     if (!rgb) return false;
     const lum = (0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]) / 255;
-    return lum > 0.58;
+    return lum > 0.56;
   }
   function shiftHex(hex, amt) {
     const rgb = hexToRgb(hex);
@@ -38,43 +45,125 @@
     try { localStorage.setItem(STORE_KEY, JSON.stringify(st)); } catch {}
   }
 
+  // ===== FNW IA KIT COMPARTILHADO =====
+  function getIaKeys() {
+    try {
+      const k = JSON.parse(localStorage.getItem(IA_STORE_KEY) || "{}");
+      return { gemini: String(k.gemini || "").trim(), openrouter: String(k.openrouter || "").trim() };
+    } catch { return { gemini: "", openrouter: "" }; }
+  }
+  function saveIaKeys(gemini, openrouter) {
+    try {
+      localStorage.setItem(IA_STORE_KEY, JSON.stringify({
+        gemini: String(gemini || "").trim(),
+        openrouter: String(openrouter || "").trim()
+      }));
+    } catch {}
+    refreshIaBadges();
+  }
+  function refreshIaBadges() {
+    const k = getIaKeys();
+    const ok = !!(k.gemini || k.openrouter);
+    document.querySelectorAll(".fnw-ia-trigger").forEach(btn => {
+      btn.textContent = ok ? "🔑 IA: Ativa" : "🔑 IA: Configurar";
+      btn.style.borderColor = ok ? "#10b981" : "#f59e0b";
+    });
+  }
+  async function callIa(prompt, opts = {}) {
+    const expectJson = !!opts.expectJson;
+    const { gemini, openrouter } = getIaKeys();
+    if (!gemini && !openrouter) {
+      throw new Error("Nenhuma chave de IA configurada. Clique em '🔑 IA' no topo para colar sua chave Gemini ou OpenRouter.");
+    }
+    if (gemini) {
+      let candidates = [];
+      try {
+        const lmRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(gemini)}`);
+        const lmData = await lmRes.json();
+        if (Array.isArray(lmData.models)) {
+          const valid = lmData.models
+            .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
+            .map(m => m.name.replace(/^models\//, ""))
+            .filter(n => n.includes("gemini") && n.includes("flash") && !n.includes("omni") && !n.includes("image") && !n.includes("tts") && !n.includes("audio"));
+          valid.filter(n => n.includes("lite")).sort().reverse().forEach(n => candidates.push(n));
+          valid.sort().reverse().forEach(n => { if (!candidates.includes(n)) candidates.push(n); });
+          candidates = candidates.slice(0, 4);
+        }
+      } catch {}
+      if (!candidates.length) candidates = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite"];
+      let lastErr = "Erro na API Gemini.";
+      for (const mdl of candidates) {
+        const bodyObj = { contents: [{ parts: [{ text: prompt }] }] };
+        if (expectJson) bodyObj.generationConfig = { responseMimeType: "application/json", temperature: 0.35, maxOutputTokens: 4096 };
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${mdl}:generateContent?key=${encodeURIComponent(gemini)}`, {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(bodyObj)
+        });
+        const j = await res.json();
+        if (!j.error) {
+          const txt = j?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("\n") || "";
+          if (txt) return txt.trim();
+        } else lastErr = `${mdl}: ${j.error.message || lastErr}`;
+      }
+      if (!openrouter) throw new Error(lastErr);
+    }
+    const orBody = { model: "openai/gpt-4o-mini", messages: [{ role: "user", content: prompt }] };
+    if (expectJson) orBody.response_format = { type: "json_object" };
+    const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": `Bearer ${openrouter}`, "HTTP-Referer": location.href, "X-Title": "FNW IA Kit" },
+      body: JSON.stringify(orBody)
+    });
+    const j = await res.json();
+    if (j.error) throw new Error(j.error.message || "Erro na API OpenRouter.");
+    return (j?.choices?.[0]?.message?.content || "").trim();
+  }
+
   function injectBaseStyles() {
     if (document.getElementById("fnwThemeKitStyles")) return;
     const st = document.createElement("style");
     st.id = "fnwThemeKitStyles";
     st.textContent = `
-      .fnw-ap-wrap { position: relative; display: inline-block; }
-      .fnw-ap-menu {
-        display: none; position: absolute; top: calc(100% + 6px); right: 0; width: 276px;
-        background: #ffffff; color: #0f172a; border: 1px solid #cbd5e1; border-radius: 14px;
-        padding: 13px; box-shadow: 0 18px 40px rgba(2,6,23,.35); z-index: 9998; text-align: left;
+      .fnw-kit-bar { display: inline-flex; align-items: center; gap: 6px; position: relative; }
+      .fnw-ap-wrap, .fnw-ia-wrap { position: relative; display: inline-block; }
+      .fnw-ap-menu, .fnw-ia-menu {
+        display: none; position: absolute; top: calc(100% + 6px); right: 0; width: 282px;
+        background: #ffffff !important; color: #0f172a !important; border: 1px solid #cbd5e1 !important;
+        border-radius: 14px; padding: 13px; box-shadow: 0 18px 40px rgba(2,6,23,.38); z-index: 9999; text-align: left;
       }
-      .fnw-ap-menu.open { display: block; }
-      .fnw-ap-lbl { font-size: 10.5px; font-weight: 800; letter-spacing: .05em; color: #475569; text-transform: uppercase; margin: 10px 0 6px; }
+      .fnw-ap-menu.open, .fnw-ia-menu.open { display: block; }
+      .fnw-ap-lbl { font-size: 10.5px; font-weight: 800; letter-spacing: .05em; color: #475569 !important; text-transform: uppercase; margin: 10px 0 6px; }
       .fnw-ap-lbl:first-child { margin-top: 0; }
       .fnw-ap-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
       .fnw-ap-tbtn {
-        border: 1px solid #cbd5e1; background: #f8fafc; color: #0f172a; border-radius: 9px;
-        padding: 7px 8px; font-size: 12px; font-weight: 700; cursor: pointer; transition: .15s;
+        border: 1px solid #cbd5e1 !important; background: #f8fafc !important; color: #0f172a !important; border-radius: 9px;
+        padding: 7px 8px; font-size: 12px; font-weight: 700; cursor: pointer; transition: .15s; width: auto !important; margin: 0 !important;
       }
-      .fnw-ap-tbtn.active { background: #475569; color: #ffffff; border-color: #475569; }
+      .fnw-ap-tbtn.active { background: #475569 !important; color: #ffffff !important; border-color: #475569 !important; }
       .fnw-ap-swatches {
         display: flex; align-items: center; justify-content: space-between; gap: 6px;
         border: 1px solid #e2e8f0; border-radius: 10px; padding: 7px 9px; background: #f8fafc;
       }
       .fnw-ap-dot {
-        width: 24px; height: 24px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; padding: 0;
+        width: 24px !important; height: 24px !important; min-width: 24px !important; border-radius: 50% !important;
+        border: 2px solid transparent !important; cursor: pointer; padding: 0 !important; margin: 0 !important;
       }
-      .fnw-ap-dot.active { border-color: #0f172a; transform: scale(1.1); }
+      .fnw-ap-dot.active { border-color: #0f172a !important; transform: scale(1.1); }
       .fnw-ap-row {
         display: flex; align-items: center; justify-content: space-between; gap: 8px;
         border: 1px solid #e2e8f0; border-radius: 10px; padding: 6px 9px; background: #f8fafc; font-size: 12px; color: #334155;
       }
       .fnw-ap-reset {
-        border: 1px solid #cbd5e1; background: #ffffff; color: #0f172a; border-radius: 7px;
-        padding: 4px 9px; font-size: 11px; font-weight: 700; cursor: pointer;
+        border: 1px solid #cbd5e1 !important; background: #ffffff !important; color: #0f172a !important; border-radius: 7px;
+        padding: 4px 9px !important; font-size: 11px !important; font-weight: 700; cursor: pointer; width: auto !important; margin: 0 !important;
       }
-      /* Overrides globais suaves guiados pelas variáveis --fnw-* */
+      .fnw-ia-menu input {
+        background: #ffffff !important; color: #0f172a !important; border: 1px solid #94a3b8 !important;
+        padding: 7px 9px !important; border-radius: 7px !important; font-size: 12px !important; width: 100% !important; margin-bottom: 7px;
+      }
+      .fnw-ia-menu input::placeholder { color: #64748b !important; }
+
+      /* ===== CONTRASTE RIGOROSO GLOBAL EM TODOS OS CAMPOS E BLOCOS ===== */
       body.fnw-themed {
         background: var(--fnw-bg) !important;
         color: var(--fnw-text) !important;
@@ -83,6 +172,7 @@
       body.fnw-themed .topbar,
       body.fnw-themed .panel,
       body.fnw-themed .card,
+      body.fnw-themed .kpi-card,
       body.fnw-themed .stage-wrap,
       body.fnw-themed .icp-bar,
       body.fnw-themed .empty-state {
@@ -91,48 +181,69 @@
         color: var(--fnw-text) !important;
       }
       body.fnw-themed .scene-card,
+      body.fnw-themed .queue-item,
+      body.fnw-themed .funnel-step,
+      body.fnw-themed .sim-box,
       body.fnw-themed .decisor-box,
       body.fnw-themed .dor-box,
       body.fnw-themed .detail-row,
-      body.fnw-themed .teleprompter-live {
+      body.fnw-themed .teleprompter-live,
+      body.fnw-themed .total-box,
+      body.fnw-themed pre {
         background: var(--fnw-card2) !important;
         border-color: var(--fnw-border) !important;
         color: var(--fnw-text) !important;
       }
-      body.fnw-themed .card-title,
-      body.fnw-themed h1, body.fnw-themed h2, body.fnw-themed h3 {
-        color: var(--fnw-text);
+      body.fnw-themed input:not([type="color"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+      body.fnw-themed select,
+      body.fnw-themed textarea {
+        background: var(--fnw-in-bg) !important;
+        color: var(--fnw-in-text) !important;
+        border-color: var(--fnw-in-border) !important;
       }
+      body.fnw-themed select option {
+        background: var(--fnw-in-bg) !important;
+        color: var(--fnw-in-text) !important;
+      }
+      body.fnw-themed input::placeholder,
+      body.fnw-themed textarea::placeholder {
+        color: var(--fnw-ph) !important;
+        opacity: 1 !important;
+      }
+      body.fnw-themed label,
+      body.fnw-themed .lbl,
+      body.fnw-themed .kpi-lbl,
+      body.fnw-themed .kpi-sub,
       body.fnw-themed .card-sub,
-      body.fnw-themed .expand-hint,
-      body.fnw-themed label.lbl {
+      body.fnw-themed .q-meta,
+      body.fnw-themed .hint,
+      body.fnw-themed .sub,
+      body.fnw-themed .expand-hint {
         color: var(--fnw-muted) !important;
       }
-      body.fnw-themed[data-fnw-light="1"] input,
-      body.fnw-themed[data-fnw-light="1"] select,
-      body.fnw-themed[data-fnw-light="1"] textarea {
+      body.fnw-themed h1, body.fnw-themed h2, body.fnw-themed h3,
+      body.fnw-themed .card-title, body.fnw-themed .kpi-val, body.fnw-themed .q-title {
+        color: var(--fnw-text);
+      }
+      body.fnw-themed[data-fnw-light="1"] .btn:not(.btn-primary):not(.btn-success):not(.btn-rec):not(.btn-green):not(.btn-amber),
+      body.fnw-themed[data-fnw-light="1"] .tab-btn:not(.active),
+      body.fnw-themed[data-fnw-light="1"] .filter-pill:not(.active) {
+        background: #e2e8f0 !important;
+        color: #0f172a !important;
+        border-color: #cbd5e1 !important;
+      }
+      body.fnw-themed[data-fnw-light="1"] #addonsDropdown {
         background: #ffffff !important;
+        border-color: #cbd5e1 !important;
         color: #0f172a !important;
-        border-color: #cbd5e1 !important;
-      }
-      body.fnw-themed[data-fnw-light="1"] .btn:not(.btn-primary):not(.btn-success):not(.btn-rec):not(.btn-green) {
-        background: #e2e8f0 !important;
-        color: #0f172a !important;
-        border-color: #cbd5e1 !important;
-      }
-      body.fnw-themed[data-fnw-light="1"] .filter-pill {
-        background: #e2e8f0 !important;
-        color: #1e293b !important;
-        border-color: #cbd5e1 !important;
-      }
-      body.fnw-themed[data-fnw-light="1"] .filter-pill.active {
-        background: var(--fnw-accent) !important;
-        color: #ffffff !important;
       }
       body.fnw-themed .btn-primary,
-      body.fnw-themed .btn-big-import {
+      body.fnw-themed .btn-big-import,
+      body.fnw-themed .tab-btn.active,
+      body.fnw-themed .filter-pill.active {
         background: var(--fnw-accent) !important;
         border-color: var(--fnw-accent) !important;
+        color: #ffffff !important;
       }
     `;
     document.head.appendChild(st);
@@ -144,10 +255,14 @@
     const isLight = state.customBg ? isLightColor(state.customBg) : base.isLight;
     const card = state.customBg ? shiftHex(bg, isLight ? -8 : 14) : base.card;
     const card2 = state.customBg ? shiftHex(bg, isLight ? -14 : 24) : base.card2;
-    const border = state.customBg ? shiftHex(bg, isLight ? -28 : 38) : base.border;
+    const border = state.customBg ? shiftHex(bg, isLight ? -30 : 38) : base.border;
     const text = isLight ? "#0f172a" : "#f8fafc";
     const muted = isLight ? "#475569" : "#94a3b8";
     const accent = state.accent || base.accent;
+    const inBg = state.customBg ? (isLight ? "#ffffff" : shiftHex(bg, -8)) : base.inBg;
+    const inText = isLight ? "#0f172a" : "#f8fafc";
+    const inBorder = isLight ? "#94a3b8" : shiftHex(border, 16);
+    const ph = isLight ? "#64748b" : "#94a3b8";
 
     const root = document.documentElement.style;
     root.setProperty("--fnw-bg", bg);
@@ -157,8 +272,14 @@
     root.setProperty("--fnw-text", text);
     root.setProperty("--fnw-muted", muted);
     root.setProperty("--fnw-accent", accent);
+    root.setProperty("--fnw-in-bg", inBg);
+    root.setProperty("--fnw-in-text", inText);
+    root.setProperty("--fnw-in-border", inBorder);
+    root.setProperty("--fnw-ph", ph);
+
     root.setProperty("--bg", bg);
     root.setProperty("--card", card);
+    root.setProperty("--card2", card2);
     root.setProperty("--border", border);
     root.setProperty("--text", text);
     root.setProperty("--muted", muted);
@@ -170,104 +291,132 @@
   }
 
   function refreshMenus(state) {
-    document.querySelectorAll(".fnw-ap-tbtn").forEach(b => {
-      b.classList.toggle("active", b.dataset.theme === state.theme);
-    });
-    document.querySelectorAll(".fnw-ap-dot").forEach(d => {
-      d.classList.toggle("active", d.dataset.color === state.accent);
-    });
-    document.querySelectorAll(".fnw-ap-bgpicker").forEach(inp => {
-      inp.value = state.customBg || (THEMES[state.theme] || THEMES.fnw).bg;
-    });
-    document.querySelectorAll(".fnw-ap-acpicker").forEach(inp => {
-      inp.value = state.accent || (THEMES[state.theme] || THEMES.fnw).accent;
-    });
+    document.querySelectorAll(".fnw-ap-tbtn").forEach(b => b.classList.toggle("active", b.dataset.theme === state.theme));
+    document.querySelectorAll(".fnw-ap-dot").forEach(d => d.classList.toggle("active", d.dataset.color === state.accent));
+    document.querySelectorAll(".fnw-ap-bgpicker").forEach(inp => inp.value = state.customBg || (THEMES[state.theme] || THEMES.fnw).bg);
+    document.querySelectorAll(".fnw-ap-acpicker").forEach(inp => inp.value = state.accent || (THEMES[state.theme] || THEMES.fnw).accent);
   }
 
-  function mount(selector) {
+  function mount(selector, opts = {}) {
     injectBaseStyles();
     const host = typeof selector === "string" ? document.querySelector(selector) : selector;
     if (!host) return;
-    const wrap = document.createElement("div");
-    wrap.className = "fnw-ap-wrap";
-    wrap.innerHTML = `
-      <button type="button" class="btn fnw-ap-trigger">🎨 Aparência ▾</button>
-      <div class="fnw-ap-menu">
-        <div class="fnw-ap-lbl">Tema Visual</div>
-        <div class="fnw-ap-grid">
-          <button type="button" class="fnw-ap-tbtn" data-theme="fnw">FNW</button>
-          <button type="button" class="fnw-ap-tbtn" data-theme="dark">Escuro</button>
-          <button type="button" class="fnw-ap-tbtn" data-theme="graphite">Grafite</button>
-          <button type="button" class="fnw-ap-tbtn" data-theme="light">Claro</button>
+    const showIa = opts.showIa !== false;
+
+    const bar = document.createElement("span");
+    bar.className = "fnw-kit-bar";
+    bar.innerHTML = `
+      ${showIa ? `
+      <div class="fnw-ia-wrap">
+        <button type="button" class="btn fnw-ia-trigger" style="padding:6px 10px;font-size:12px;width:auto;margin:0;">🔑 IA</button>
+        <div class="fnw-ia-menu">
+          <div class="fnw-ap-lbl">🔑 FNW IA Kit (Chave Compartilhada)</div>
+          <div style="font-size:11px;color:#475569;margin-bottom:8px;">A chave salva aqui funciona automaticamente em todos os addons FNW.</div>
+          <input type="password" class="fnw-ia-gem" placeholder="Chave Gemini (AIza...)" />
+          <input type="password" class="fnw-ia-or" placeholder="Opcional: Chave OpenRouter (sk-or-...)" />
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <a href="https://aistudio.google.com/apikey" target="_blank" style="font-size:11px;color:#0284c7;text-decoration:none;">↗ Criar chave Gemini</a>
+            <button type="button" class="fnw-ap-reset fnw-ia-save" style="background:#0284c7 !important;color:#fff !important;border-color:#0284c7 !important;">Salvar</button>
+          </div>
         </div>
-        <div class="fnw-ap-lbl">Paleta Pastel &amp; Cor Livre</div>
-        <div class="fnw-ap-swatches">
-          ${PASTELS.map(c => `<button type="button" class="fnw-ap-dot" data-color="${c}" style="background:${c};" title="${c}"></button>`).join("")}
-          <input type="color" class="fnw-ap-acpicker" title="Cor livre de destaque" style="width:28px;height:24px;padding:0;border:1px solid #cbd5e1;border-radius:6px;cursor:pointer;" />
-        </div>
-        <div class="fnw-ap-lbl">Cor do Fundo (Contraste Automático)</div>
-        <div class="fnw-ap-row">
-          <label style="display:flex;align-items:center;gap:7px;cursor:pointer;">
-            <input type="color" class="fnw-ap-bgpicker" style="width:24px;height:22px;padding:0;border:1px solid #cbd5e1;border-radius:5px;cursor:pointer;" />
-            <span>Fundo livre</span>
-          </label>
-          <button type="button" class="fnw-ap-reset">Padrão</button>
+      </div>` : ""}
+      <div class="fnw-ap-wrap">
+        <button type="button" class="btn fnw-ap-trigger" style="padding:6px 10px;font-size:12px;width:auto;margin:0;">🎨 Aparência ▾</button>
+        <div class="fnw-ap-menu">
+          <div class="fnw-ap-lbl">Tema Visual</div>
+          <div class="fnw-ap-grid">
+            <button type="button" class="fnw-ap-tbtn" data-theme="fnw">FNW</button>
+            <button type="button" class="fnw-ap-tbtn" data-theme="dark">Escuro</button>
+            <button type="button" class="fnw-ap-tbtn" data-theme="graphite">Grafite</button>
+            <button type="button" class="fnw-ap-tbtn" data-theme="light">Claro</button>
+          </div>
+          <div class="fnw-ap-lbl">Paleta Pastel &amp; Cor Livre</div>
+          <div class="fnw-ap-swatches">
+            ${PASTELS.map(c => `<button type="button" class="fnw-ap-dot" data-color="${c}" style="background:${c};" title="${c}"></button>`).join("")}
+            <input type="color" class="fnw-ap-acpicker" title="Cor livre de destaque" style="width:28px;height:24px;padding:0;border:1px solid #cbd5e1;border-radius:6px;cursor:pointer;" />
+          </div>
+          <div class="fnw-ap-lbl">Cor do Fundo (Contraste Automático)</div>
+          <div class="fnw-ap-row">
+            <label style="display:flex;align-items:center;gap:7px;cursor:pointer;margin:0;color:#334155 !important;">
+              <input type="color" class="fnw-ap-bgpicker" style="width:24px;height:22px;padding:0;border:1px solid #cbd5e1;border-radius:5px;cursor:pointer;" />
+              <span>Fundo livre</span>
+            </label>
+            <button type="button" class="fnw-ap-reset">Padrão</button>
+          </div>
         </div>
       </div>
     `;
-    host.appendChild(wrap);
+    host.appendChild(bar);
 
-    const trigger = wrap.querySelector(".fnw-ap-trigger");
-    const menu = wrap.querySelector(".fnw-ap-menu");
-    trigger.addEventListener("click", (e) => {
+    const apTrigger = bar.querySelector(".fnw-ap-trigger");
+    const apMenu = bar.querySelector(".fnw-ap-menu");
+    apTrigger.addEventListener("click", (e) => {
       e.stopPropagation();
-      menu.classList.toggle("open");
-    });
-    document.addEventListener("click", (e) => {
-      if (!wrap.contains(e.target)) menu.classList.remove("open");
+      bar.querySelector(".fnw-ia-menu")?.classList.remove("open");
+      apMenu.classList.toggle("open");
     });
 
-    wrap.querySelectorAll(".fnw-ap-tbtn").forEach(btn => {
+    const iaTrigger = bar.querySelector(".fnw-ia-trigger");
+    const iaMenu = bar.querySelector(".fnw-ia-menu");
+    if (iaTrigger && iaMenu) {
+      iaTrigger.addEventListener("click", (e) => {
+        e.stopPropagation();
+        apMenu.classList.remove("open");
+        const k = getIaKeys();
+        iaMenu.querySelector(".fnw-ia-gem").value = k.gemini;
+        iaMenu.querySelector(".fnw-ia-or").value = k.openrouter;
+        iaMenu.classList.toggle("open");
+      });
+      iaMenu.querySelector(".fnw-ia-save").addEventListener("click", () => {
+        saveIaKeys(
+          iaMenu.querySelector(".fnw-ia-gem").value,
+          iaMenu.querySelector(".fnw-ia-or").value
+        );
+        iaMenu.classList.remove("open");
+      });
+    }
+
+    document.addEventListener("click", (e) => {
+      if (!bar.contains(e.target)) {
+        apMenu.classList.remove("open");
+        iaMenu?.classList.remove("open");
+      }
+    });
+
+    bar.querySelectorAll(".fnw-ap-tbtn").forEach(btn => {
       btn.addEventListener("click", () => {
-        const st = loadState();
-        st.theme = btn.dataset.theme;
-        st.customBg = "";
-        saveState(st);
-        applyTheme(st);
+        const st = loadState(); st.theme = btn.dataset.theme; st.customBg = "";
+        saveState(st); applyTheme(st);
       });
     });
-    wrap.querySelectorAll(".fnw-ap-dot").forEach(dot => {
+    bar.querySelectorAll(".fnw-ap-dot").forEach(dot => {
       dot.addEventListener("click", () => {
-        const st = loadState();
-        st.accent = dot.dataset.color;
-        saveState(st);
-        applyTheme(st);
+        const st = loadState(); st.accent = dot.dataset.color;
+        saveState(st); applyTheme(st);
       });
     });
-    wrap.querySelector(".fnw-ap-acpicker").addEventListener("input", (e) => {
-      const st = loadState();
-      st.accent = e.target.value;
-      saveState(st);
-      applyTheme(st);
+    bar.querySelector(".fnw-ap-acpicker").addEventListener("input", (e) => {
+      const st = loadState(); st.accent = e.target.value;
+      saveState(st); applyTheme(st);
     });
-    wrap.querySelector(".fnw-ap-bgpicker").addEventListener("input", (e) => {
-      const st = loadState();
-      st.customBg = e.target.value;
-      saveState(st);
-      applyTheme(st);
+    bar.querySelector(".fnw-ap-bgpicker").addEventListener("input", (e) => {
+      const st = loadState(); st.customBg = e.target.value;
+      saveState(st); applyTheme(st);
     });
-    wrap.querySelector(".fnw-ap-reset").addEventListener("click", () => {
+    bar.querySelector(".fnw-ap-reset").addEventListener("click", () => {
       const st = { theme: "fnw", accent: "", customBg: "" };
-      saveState(st);
-      applyTheme(st);
+      saveState(st); applyTheme(st);
     });
 
     applyTheme(loadState());
+    refreshIaBadges();
   }
 
   window.addEventListener("storage", (e) => {
     if (e.key === STORE_KEY) applyTheme(loadState());
+    if (e.key === IA_STORE_KEY) refreshIaBadges();
   });
 
   window.FNWThemeKit = { mount, apply: () => applyTheme(loadState()) };
+  window.FNWIAKit = { getKeys: getIaKeys, saveKeys: saveIaKeys, call: callIa };
 })();
