@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FNW Video Pitch Studio — Addon Pro</title>
+<style>
+  :root {
+    --bg: #070d19;
+    --card: #0f172a;
+    --card2: #111c33;
+    --border: #24344f;
+    --accent: #38bdf8;
+    --accent2: #f97316;
+    --green: #10b981;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+  body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 16px 20px 40px; }
+  .topbar {
+    max-width: 1360px; margin: 0 auto 16px;
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 12px 18px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .logo-badge { background: linear-gradient(135deg, #f97316, #ea580c); color: #fff; font-weight: 800; padding: 7px 12px; border-radius: 10px; font-size: 14px; letter-spacing: .04em; }
+  .brand h1 { font-size: 16px; font-weight: 700; }
+  .brand p { font-size: 12px; color: var(--muted); }
+  .top-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .btn {
+    border: 1px solid var(--border); background: #1e293b; color: #f8fafc;
+    padding: 8px 13px; border-radius: 9px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px; transition: .15s;
+  }
+  .btn:hover { filter: brightness(1.1); }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .btn-primary { background: linear-gradient(135deg, #0284c7, #4f46e5); border: none; }
+  .btn-rec { background: linear-gradient(135deg, #dc2626, #ea580c); border: none; }
+  .btn-green { background: linear-gradient(135deg, #059669, #10b981); border: none; }
+
+  .layout {
+    max-width: 1360px; margin: 0 auto;
+    display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 18px; align-items: start;
+  }
+  @media (max-width: 1040px) { .layout { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 14px;
+  }
+  .panel h2 { font-size: 14.5px; color: #38bdf8; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+  label.lbl { display: block; font-size: 11px; color: var(--muted); text-transform: uppercase; font-weight: 700; margin-bottom: 4px; }
+  input, select, textarea {
+    width: 100%; background: #070e1d; border: 1px solid #334155; color: #f8fafc;
+    border-radius: 8px; padding: 7px 10px; font-size: 12.5px; font-family: inherit;
+  }
+  textarea { resize: vertical; line-height: 1.45; }
+
+  .scene-card {
+    background: #0a1324; border: 1px solid #24344f; border-radius: 12px; padding: 12px; margin-bottom: 10px;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .scene-card.active { border-color: #38bdf8; box-shadow: 0 0 0 1px rgba(56,189,248,.35); }
+  .scene-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; }
+  .scene-tag { font-size: 11.5px; font-weight: 700; color: #fb923c; background: rgba(249,115,22,.12); border: 1px solid rgba(249,115,22,.35); padding: 3px 9px; border-radius: 99px; }
+
+  .stage-wrap {
+    position: sticky; top: 14px;
+    background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px;
+    display: flex; flex-direction: column; align-items: center; gap: 12px;
+  }
+  .canvas-box {
+    width: 100%; display: flex; justify-content: center; align-items: center;
+    background: #040812; border: 1px solid #1e293b; border-radius: 14px; padding: 12px; overflow: hidden;
+  }
+  canvas#stageCanvas {
+    max-width: 100%; max-height: 64vh; border-radius: 12px; box-shadow: 0 16px 40px rgba(0,0,0,.6);
+    background: #091122;
+  }
+  .teleprompter-live {
+    width: 100%; background: #070e1d; border: 1px solid #24344f; border-radius: 10px; padding: 10px 12px;
+    font-size: 13px; line-height: 1.5; color: #e2e8f0; min-height: 62px;
+  }
+  .teleprompter-live strong { color: #38bdf8; display: block; font-size: 11px; text-transform: uppercase; margin-bottom: 3px; }
+  .status-pill {
+    font-size: 12px; padding: 5px 11px; border-radius: 99px;
+    background: rgba(16,185,129,.12); border: 1px solid rgba(16,185,129,.35); color: #6ee7b7; font-weight: 600;
+  }
+  .status-pill.rec { background: rgba(220,38,38,.18); border-color: rgba(248,113,113,.5); color: #fca5a5; }
+  .toast {
+    position: fixed; bottom: 18px; right: 18px; background: #0f172a; border: 1px solid #38bdf8;
+    color: #f8fafc; padding: 10px 16px; border-radius: 10px; font-size: 12.5px; font-weight: 600;
+    opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 9999;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="logo-badge">🎬 VIDEO</div>
+    <div>
+      <h1>FNW Video Pitch Studio</h1>
+      <p id="subHeader">Vídeo personalizado em 4 cenas com teleprompter, narração e exportação direta no navegador</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <span class="status-pill" id="statusPill">Pronto</span>
+    <button class="btn" onclick="copyFullScript()">📋 Copiar Roteiro</button>
+    <button class="btn" onclick="exportProjectJson()">⬇️ JSON</button>
+    <button class="btn btn-primary" id="btnPlay" onclick="togglePreview()">▶️ Pré-visualizar</button>
+    <button class="btn btn-rec" id="btnRecord" onclick="startRecording()">🔴 Gravar &amp; Baixar Vídeo</button>
+  </div>
+</div>
+
+<div class="layout">
+  <!-- COLUNA ESQUERDA: CONFIG + 4 CENAS -->
+  <div>
+    <div class="panel">
+      <h2>⚙️ Configurações do Vídeo</h2>
+      <div class="grid2">
+        <div>
+          <label class="lbl">Empresa Prospecto</label>
+          <input id="inpEmpresa" placeholder="Ex: Rocha Auto Peças" oninput="syncMetaAndDraw()" />
+        </div>
+        <div>
+          <label class="lbl">Decisor</label>
+          <input id="inpDecisor" placeholder="Ex: Roberto" oninput="syncMetaAndDraw()" />
+        </div>
+      </div>
+      <div class="grid3">
+        <div>
+          <label class="lbl">Formato</label>
+          <select id="selFormat" onchange="updateCanvasFormat()">
+            <option value="9:16">📱 Vertical 9:16 (WhatsApp / Reels)</option>
+            <option value="16:9">🖥️ Horizontal 16:9 (Demo / YouTube)</option>
+          </select>
+        </div>
+        <div>
+          <label class="lbl">Tema Visual</label>
+          <select id="selTheme" onchange="drawCurrentFrame()">
+            <option value="navy">Deep Navy (FNW)</option>
+            <option value="emerald">Emerald Growth</option>
+            <option value="amber">Amber Executive</option>
+            <option value="light">Clean White</option>
+          </select>
+        </div>
+        <div>
+          <label class="lbl">Áudio na Gravação</label>
+          <select id="selAudioMode">
+            <option value="tts_preview">Legendas Dinâmicas (Silencioso p/ WhatsApp + Preview Voz)</option>
+            <option value="mic">🎤 Gravar Minha Voz (Microfone + Teleprompter)</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid2" style="margin-bottom:0;">
+        <div>
+          <label class="lbl">Voz IA (Preview no Navegador)</label>
+          <select id="selVoice"></select>
+        </div>
+        <div>
+          <label class="lbl">Assinatura / Licenciado</label>
+          <input id="inpBrand" value="FNW Radar B2B" oninput="syncMetaAndDraw()" />
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>
+        <span>🎞️ Roteiro &amp; Cenas (4 Blocos)</span>
+        <span style="font-size:11.5px;color:#94a3b8;font-weight:500;" id="totalDurLabel">Total: 28s</span>
+      </h2>
+      <div id="scenesContainer"></div>
+    </div>
+  </div>
+
+  <!-- COLUNA DIREITA: PALCO HD + TELEPROMPTER -->
+  <div class="stage-wrap">
+    <div style="width:100%;display:flex;justify-content:space-between;align-items:center;">
+      <strong style="font-size:13px;color:#cbd5e1;">📺 Prévia HD ao Vivo</strong>
+      <div style="display:flex;gap:6px;">
+        <button class="btn" style="padding:5px 10px;font-size:11.5px;" onclick="stepScene(-1)">← Cena</button>
+        <button class="btn" style="padding:5px 10px;font-size:11.5px;" onclick="stepScene(1)">Cena →</button>
+      </div>
+    </div>
+    <div class="canvas-box">
+      <canvas id="stageCanvas" width="720" height="1280"></canvas>
+    </div>
+    <div class="teleprompter-live" id="teleprompterBox">
+      <strong>🎙️ Teleprompter (Cena 1)</strong>
+      <span id="teleprompterText">Selecione uma cena ou clique em Pré-visualizar.</span>
+    </div>
+    <div style="font-size:11.5px;color:#94a3b8;text-align:center;line-height:1.45;">
+      Dica: para gravar com sua própria voz narrando o teleprompter acima, escolha <strong>🎤 Gravar Minha Voz</strong> e clique em <strong>🔴 Gravar &amp; Baixar Vídeo</strong>.
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const THEMES = {
+  navy:    { bg1: "#070f21", bg2: "#0f2042", card: "rgba(15,23,42,0.88)", border: "#38bdf8", accent: "#38bdf8", accent2: "#f97316", title: "#f8fafc", text: "#cbd5e1", muted: "#94a3b8" },
+  emerald: { bg1: "#041b15", bg2: "#0a2e25", card: "rgba(6,40,32,0.88)",  border: "#34d399", accent: "#34d399", accent2: "#fbbf24", title: "#f8fafc", text: "#d1fae5", muted: "#86efac" },
+  amber:   { bg1: "#181007", bg2: "#2d1b0a", card: "rgba(30,20,10,0.9)",  border: "#fb923c", accent: "#fb923c", accent2: "#38bdf8", title: "#fffbeb", text: "#fde68a", muted: "#fdba74" },
+  light:   { bg1: "#f1f5f9", bg2: "#e2e8f0", card: "rgba(255,255,255,0.94)", border: "#0284c7", accent: "#0284c7", accent2: "#ea580c", title: "#0f172a", text: "#334155", muted: "#64748b" }
+};
+
+let project = {
+  empresa: "Empresa Prospecto",
+  decisor: "Decisor",
+  brand: "FNW Radar B2B",
+  format: "9:16",
+  theme: "navy",
+  scenes: [
+    { tag: "1. GANCHO", headline: "Oi, Roberto — olhei a operação de vocês", highlight: "Sinal real de expansão comercial identificado agora", caption: "Abordagem direta baseada em fato verificável", script: "Oi Roberto, tudo bem? Dei uma olhada na operação da empresa hoje e notei um ponto claro de expansão comercial.", duration: 7 },
+    { tag: "2. GARGALO", headline: "Onde está o vazamento hoje", highlight: "Prospecção manual consome tempo do time comercial", caption: "Sem previsibilidade de decisores qualificados", script: "Hoje a maior trava de crescimento B2B é depender de indicação ou perder horas procurando quem realmente decide.", duration: 7 },
+    { tag: "3. SOLUÇÃO & ROI", headline: "Motor de Oportunidades Qualificadas", highlight: "Empresas auditadas com decisor, WhatsApp e sinal de momento", caption: "1 único fechamento já paga o investimento com folga", script: "Com o nosso motor, vocês recebem empresas filtradas por porte e momento, com decisor e abordagem pronta — um fechamento já paga o projeto.", duration: 8 },
+    { tag: "4. PRÓXIMO PASSO", headline: "Bora rodar uma demo de 5 minutos?", highlight: "Mostro ao vivo para o seu segmento", caption: "Responda aqui no WhatsApp para liberarmos hoje", script: "Se fizer sentido, me responde aqui que eu te mostro em 5 minutos rodando ao vivo para o seu mercado.", duration: 6 }
+  ]
+};
+
+let activeSceneIdx = 0;
+let isPlaying = false;
+let isRecording = false;
+let animFrameId = null;
+let mediaRecorder = null;
+let recordedChunks = [];
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2600);
+}
+
+function setStatus(text, rec = false) {
+  const el = document.getElementById("statusPill");
+  el.textContent = text;
+  el.className = "status-pill" + (rec ? " rec" : "");
+}
+
+function loadVoices() {
+  const sel = document.getElementById("selVoice");
+  if (!sel || !("speechSynthesis" in window)) return;
+  const voices = window.speechSynthesis.getVoices() || [];
+  const pt = voices.filter(v => (v.lang || "").toLowerCase().startsWith("pt"));
+  const list = pt.length ? pt : voices.slice(0, 8);
+  sel.innerHTML = list.length
+    ? list.map((v, i) => `<option value="${v.name}">${v.name} (${v.lang})</option>`).join("")
+    : '<option value="">Voz padrão do navegador</option>';
+}
+if ("speechSynthesis" in window) {
+  window.speechSynthesis.onvoiceschanged = loadVoices;
+}
+
+function renderScenesEditor() {
+  const box = document.getElementById("scenesContainer");
+  box.innerHTML = "";
+  let total = 0;
+  project.scenes.forEach((s, idx) => {
+    total += Number(s.duration || 6);
+    const card = document.createElement("div");
+    card.className = "scene-card" + (idx === activeSceneIdx ? " active" : "");
+    card.onclick = () => { activeSceneIdx = idx; highlightActiveScene(); drawCurrentFrame(); };
+    card.innerHTML = `
+      <div class="scene-head">
+        <span class="scene-tag">${s.tag || ("CENA " + (idx + 1))}</span>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <label style="font-size:11px;color:#94a3b8;">Duração (s):</label>
+          <input type="number" min="3" max="20" value="${s.duration || 7}" style="width:58px;padding:4px 6px;" oninput="updateScene(${idx}, 'duration', Number(this.value)||6)" onclick="event.stopPropagation()" />
+        </div>
+      </div>
+      <div style="margin-bottom:6px;">
+        <label class="lbl">Título na Tela</label>
+        <input value="${escAttr(s.headline)}" oninput="updateScene(${idx}, 'headline', this.value)" onclick="event.stopPropagation()" />
+      </div>
+      <div class="grid2" style="margin-bottom:6px;">
+        <div>
+          <label class="lbl">Destaque / Prova</label>
+          <input value="${escAttr(s.highlight)}" oninput="updateScene(${idx}, 'highlight', this.value)" onclick="event.stopPropagation()" />
+        </div>
+        <div>
+          <label class="lbl">Rodapé / Sub-legenda</label>
+          <input value="${escAttr(s.caption)}" oninput="updateScene(${idx}, 'caption', this.value)" onclick="event.stopPropagation()" />
+        </div>
+      </div>
+      <div>
+        <label class="lbl">Narração / Teleprompter</label>
+        <textarea rows="2" oninput="updateScene(${idx}, 'script', this.value)" onclick="event.stopPropagation()">${escHtml(s.script)}</textarea>
+      </div>`;
+    box.appendChild(card);
+  });
+  document.getElementById("totalDurLabel").textContent = `Total: ${total}s`;
+  updateTeleprompter();
+}
+
+function escHtml(s) { return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function escAttr(s) { return escHtml(s).replace(/"/g,"&quot;"); }
+
+function updateScene(idx, key, val) {
+  if (!project.scenes[idx]) return;
+  project.scenes[idx][key] = val;
+  if (key === "duration") {
+    const total = project.scenes.reduce((a, b) => a + Number(b.duration || 6), 0);
+    document.getElementById("totalDurLabel").textContent = `Total: ${total}s`;
+  }
+  if (idx === activeSceneIdx) {
+    updateTeleprompter();
+    drawCurrentFrame();
+  }
+}
+
+function highlightActiveScene() {
+  document.querySelectorAll(".scene-card").forEach((el, i) => {
+    el.classList.toggle("active", i === activeSceneIdx);
+  });
+  updateTeleprompter();
+}
+
+function updateTeleprompter() {
+  const s = project.scenes[activeSceneIdx];
+  const box = document.getElementById("teleprompterBox");
+  if (!s || !box) return;
+  box.innerHTML = `<strong>🎙️ Teleprompter (${s.tag || ("Cena " + (activeSceneIdx + 1))})</strong><span>${escHtml(s.script)}</span>`;
+}
+
+function syncMetaAndDraw() {
+  project.empresa = document.getElementById("inpEmpresa").value.trim() || "Empresa";
+  project.decisor = document.getElementById("inpDecisor").value.trim() || "";
+  project.brand = document.getElementById("inpBrand").value.trim() || "FNW Radar B2B";
+  drawCurrentFrame();
+}
+
+function updateCanvasFormat() {
+  const fmt = document.getElementById("selFormat").value;
+  project.format = fmt;
+  const c = document.getElementById("stageCanvas");
+  if (fmt === "16:9") { c.width = 1280; c.height = 720; }
+  else { c.width = 720; c.height = 1280; }
+  drawCurrentFrame();
+}
+
+function stepScene(delta) {
+  activeSceneIdx = Math.max(0, Math.min(project.scenes.length - 1, activeSceneIdx + delta));
+  highlightActiveScene();
+  drawCurrentFrame();
+}
+
+function wrapLines(ctx, text, maxWidth) {
+  const words = String(text || "").split(/\s+/).filter(Boolean);
+  const lines = [];
+  let cur = "";
+  for (const w of words) {
+    const test = cur ? cur + " " + w : w;
+    if (ctx.measureText(test).width > maxWidth && cur) {
+      lines.push(cur);
+      cur = w;
+    } else cur = test;
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function drawFrame(sceneIdx, progress = 1, globalProgress = 0) {
+  const c = document.getElementById("stageCanvas");
+  const ctx = c.getContext("2d");
+  const W = c.width, H = c.height;
+  const isVert = H > W;
+  const th = THEMES[document.getElementById("selTheme").value || "navy"] || THEMES.navy;
+  const s = project.scenes[sceneIdx] || project.scenes[0];
+
+  // Fundo gradiente animado
+  const grad = ctx.createLinearGradient(0, 0, W, H);
+  grad.addColorStop(0, th.bg1);
+  grad.addColorStop(1, th.bg2);
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+
+  // Glow sutil animado
+  const pulse = Math.sin(progress * Math.PI) * 35;
+  const rg = ctx.createRadialGradient(W * 0.8, H * 0.18, 20, W * 0.8, H * 0.18, W * 0.75 + pulse);
+  rg.addColorStop(0, th.accent + "28");
+  rg.addColorStop(1, "transparent");
+  ctx.fillStyle = rg;
+  ctx.fillRect(0, 0, W, H);
+
+  const pad = isVert ? 54 : 74;
+  const contentW = W - pad * 2;
+  const ease = Math.min(1, progress * 3.2);
+  const slideOffset = (1 - ease) * 26;
+
+  // Barra de progresso global no topo
+  ctx.fillStyle = "rgba(148,163,184,0.2)";
+  ctx.fillRect(0, 0, W, 8);
+  ctx.fillStyle = th.accent2;
+  ctx.fillRect(0, 0, W * Math.max(globalProgress, (sceneIdx + progress) / project.scenes.length), 8);
+
+  // Cabeçalho marca + empresa
+  ctx.globalAlpha = 0.95;
+  ctx.fillStyle = th.accent;
+  ctx.font = `700 ${isVert ? 22 : 20}px "Segoe UI", sans-serif`;
+  ctx.fillText(project.brand.toUpperCase(), pad, pad + 18);
+
+  ctx.fillStyle = th.muted;
+  ctx.font = `600 ${isVert ? 20 : 18}px "Segoe UI", sans-serif`;
+  const targetLabel = project.empresa + (project.decisor ? " • " + project.decisor : "");
+  ctx.fillText(targetLabel.slice(0, 46), pad, pad + (isVert ? 50 : 46));
+
+  // Pill da Cena
+  const tagY = isVert ? 190 : 140;
+  ctx.save();
+  ctx.globalAlpha = ease;
+  ctx.font = `800 ${isVert ? 22 : 19}px "Segoe UI", sans-serif`;
+  const tagText = s.tag || `CENA ${sceneIdx + 1}`;
+  const tagW = ctx.measureText(tagText).width + 38;
+  roundRect(ctx, pad, tagY + slideOffset, tagW, 42, 21);
+  ctx.fillStyle = th.accent2 + "26";
+  ctx.fill();
+  ctx.strokeStyle = th.accent2;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.fillStyle = th.accent2;
+  ctx.fillText(tagText, pad + 19, tagY + 28 + slideOffset);
+
+  // Headline principal
+  const titleSize = isVert ? 52 : 48;
+  ctx.font = `800 ${titleSize}px "Segoe UI", sans-serif`;
+  ctx.fillStyle = th.title;
+  const titleLines = wrapLines(ctx, s.headline, contentW);
+  let y = tagY + (isVert ? 112 : 98) + slideOffset;
+  titleLines.slice(0, 4).forEach(line => {
+    ctx.fillText(line, pad, y);
+    y += titleSize * 1.2;
+  });
+
+  // Card de destaque
+  y += isVert ? 34 : 20;
+  ctx.font = `700 ${isVert ? 32 : 28}px "Segoe UI", sans-serif`;
+  const hlLines = wrapLines(ctx, s.highlight, contentW - 56);
+  const cardH = Math.max(115, hlLines.length * (isVert ? 44 : 38) + 54);
+  roundRect(ctx, pad, y, contentW, cardH, 20);
+  ctx.fillStyle = th.card;
+  ctx.fill();
+  ctx.strokeStyle = th.border;
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+
+  ctx.fillStyle = th.accent;
+  let hy = y + (isVert ? 52 : 46);
+  hlLines.slice(0, 4).forEach(line => {
+    ctx.fillText(line, pad + 28, hy);
+    hy += isVert ? 42 : 36;
+  });
+
+  // Legenda dinâmica (Script da cena)
+  const capY = isVert ? H - 280 : H - 150;
+  ctx.font = `500 ${isVert ? 27 : 22}px "Segoe UI", sans-serif`;
+  const scriptLines = wrapLines(ctx, s.script, contentW - 44).slice(0, isVert ? 4 : 2);
+  const capBoxH = scriptLines.length * (isVert ? 38 : 30) + 34;
+  roundRect(ctx, pad, capY, contentW, capBoxH, 16);
+  ctx.fillStyle = "rgba(2,6,23,0.72)";
+  ctx.fill();
+  ctx.fillStyle = "#f8fafc";
+  let sy = capY + (isVert ? 42 : 34);
+  scriptLines.forEach(line => {
+    ctx.fillText(line, pad + 22, sy);
+    sy += isVert ? 38 : 30;
+  });
+
+  // Rodapé CTA / sub-legenda
+  ctx.fillStyle = th.muted;
+  ctx.font = `600 ${isVert ? 20 : 18}px "Segoe UI", sans-serif`;
+  ctx.fillText(s.caption || "", pad, H - 46);
+
+  // Indicador de cena 1/4
+  const counter = `${sceneIdx + 1} / ${project.scenes.length}`;
+  const cw = ctx.measureText(counter).width;
+  ctx.fillText(counter, W - pad - cw, H - 46);
+  ctx.restore();
+}
+
+function drawCurrentFrame() {
+  drawFrame(activeSceneIdx, 1, (activeSceneIdx + 1) / project.scenes.length);
+}
+
+function speakText(text) {
+  if (!("speechSynthesis" in window)) return;
+  try {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "pt-BR";
+    u.rate = 1.05;
+    const chosen = document.getElementById("selVoice")?.value;
+    if (chosen) {
+      const v = window.speechSynthesis.getVoices().find(x => x.name === chosen);
+      if (v) u.voice = v;
+    }
+    window.speechSynthesis.speak(u);
+  } catch {}
+}
+
+function stopPlayback() {
+  isPlaying = false;
+  if (animFrameId) cancelAnimationFrame(animFrameId);
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  document.getElementById("btnPlay").textContent = "▶️ Pré-visualizar";
+  if (!isRecording) setStatus("Pronto");
+}
+
+function runTimeline(withTts, onFinish) {
+  isPlaying = true;
+  document.getElementById("btnPlay").textContent = "⏹️ Parar";
+  const durations = project.scenes.map(s => Math.max(3, Number(s.duration || 7)) * 1000);
+  const totalMs = durations.reduce((a, b) => a + b, 0);
+  const startTime = performance.now();
+  let lastSpoken = -1;
+
+  function tick(now) {
+    if (!isPlaying) return;
+    const elapsed = now - startTime;
+    if (elapsed >= totalMs) {
+      drawFrame(project.scenes.length - 1, 1, 1);
+      stopPlayback();
+      if (onFinish) onFinish();
+      return;
+    }
+    let acc = 0, idx = 0, localElapsed = 0;
+    for (let i = 0; i < durations.length; i++) {
+      if (elapsed < acc + durations[i]) {
+        idx = i;
+        localElapsed = elapsed - acc;
+        break;
+      }
+      acc += durations[i];
+    }
+    if (idx !== activeSceneIdx || idx !== lastSpoken) {
+      activeSceneIdx = idx;
+      highlightActiveScene();
+      if (withTts && idx !== lastSpoken) {
+        speakText(project.scenes[idx].script || project.scenes[idx].headline);
+      }
+      lastSpoken = idx;
+    }
+    drawFrame(idx, localElapsed / durations[idx], elapsed / totalMs);
+    animFrameId = requestAnimationFrame(tick);
+  }
+  animFrameId = requestAnimationFrame(tick);
+}
+
+function togglePreview() {
+  if (isPlaying) { stopPlayback(); return; }
+  setStatus("▶️ Reproduzindo prévia...");
+  runTimeline(true, () => showToast("Prévia concluída!"));
+}
+
+async function startRecording() {
+  if (isRecording) return;
+  stopPlayback();
+  const canvas = document.getElementById("stageCanvas");
+  const audioMode = document.getElementById("selAudioMode").value;
+  let stream = canvas.captureStream(30);
+  let micStream = null;
+
+  if (audioMode === "mic") {
+    try {
+      micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const combined = new MediaStream([...stream.getVideoTracks(), ...micStream.getAudioTracks()]);
+      stream = combined;
+    } catch (err) {
+      showToast("⚠️ Microfone não permitido — gravando vídeo sem áudio.");
+    }
+  }
+
+  const mimeCandidates = [
+    "video/mp4;codecs=avc1.42E01E,mp4a.40.2",
+    "video/mp4",
+    "video/webm;codecs=vp9,opus",
+    "video/webm;codecs=vp8,opus",
+    "video/webm"
+  ];
+  const mimeType = mimeCandidates.find(m => MediaRecorder.isTypeSupported(m)) || "";
+  recordedChunks = [];
+  mediaRecorder = mimeType ? new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 3500000 }) : new MediaRecorder(stream);
+
+  mediaRecorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) recordedChunks.push(e.data); };
+  mediaRecorder.onstop = () => {
+    isRecording = false;
+    document.getElementById("btnRecord").disabled = false;
+    document.getElementById("btnRecord").textContent = "🔴 Gravar & Baixar Vídeo";
+    setStatus("✅ Vídeo baixado!");
+    if (micStream) micStream.getTracks().forEach(t => t.stop());
+
+    const isMp4 = (mediaRecorder.mimeType || "").includes("mp4");
+    const ext = isMp4 ? "mp4" : "webm";
+    const blob = new Blob(recordedChunks, { type: mediaRecorder.mimeType || "video/webm" });
+    const slug = (project.empresa || "video_pitch").replace(/[^a-zA-Z0-9_-]/g, "_");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `FNW_VideoPitch_${slug}.${ext}`;
+    a.click();
+    showToast(`🎬 Vídeo salvo: FNW_VideoPitch_${slug}.${ext}`);
+  };
+
+  isRecording = true;
+  document.getElementById("btnRecord").disabled = true;
+  document.getElementById("btnRecord").textContent = "⏺️ Gravando...";
+  setStatus(audioMode === "mic" ? "🔴 Gravando com Microfone — leia o teleprompter!" : "🔴 Gravando vídeo HD...", true);
+  mediaRecorder.start(250);
+
+  runTimeline(false, () => {
+    if (mediaRecorder && mediaRecorder.state !== "inactive") mediaRecorder.stop();
+  });
+}
+
+function copyFullScript() {
+  const txt = project.scenes.map((s, i) => `[${s.tag || ("CENA " + (i + 1))}]\nTítulo: ${s.headline}\nDestaque: ${s.highlight}\nNarração: ${s.script}`).join("\n\n");
+  navigator.clipboard.writeText(txt).then(() => showToast("📋 Roteiro completo copiado!"));
+}
+
+function exportProjectJson() {
+  const slug = (project.empresa || "video_pitch").replace(/[^a-zA-Z0-9_-]/g, "_");
+  const blob = new Blob([JSON.stringify(project, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `fnw_video_pitch_${slug}.json`;
+  a.click();
+  showToast("⬇️ JSON do projeto exportado!");
+}
+
+// Boot + Auto-load vindo do Painel Web (index.html)
+window.addEventListener("DOMContentLoaded", () => {
+  loadVoices();
+  try {
+    const raw = localStorage.getItem("fnw_video_pitch_pending");
+    if (raw) {
+      const data = JSON.parse(raw);
+      if (data && Array.isArray(data.scenes) && data.scenes.length) {
+        project = Object.assign(project, data);
+        localStorage.removeItem("fnw_video_pitch_pending");
+        showToast(`🎬 Roteiro de ${project.empresa} carregado automaticamente!`);
+      }
+    }
+  } catch (e) {}
+
+  document.getElementById("inpEmpresa").value = project.empresa || "";
+  document.getElementById("inpDecisor").value = project.decisor || "";
+  document.getElementById("inpBrand").value = project.brand || "FNW Radar B2B";
+  document.getElementById("selFormat").value = project.format || "9:16";
+  document.getElementById("selTheme").value = project.theme || "navy";
+  updateCanvasFormat();
+  renderScenesEditor();
+  drawCurrentFrame();
+});
+</script>
+</body>
+</html>

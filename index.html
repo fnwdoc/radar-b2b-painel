@@ -523,7 +523,8 @@
           <button class="btn" id="btnAddonContrato" style="width:100%;text-align:left;margin-bottom:6px;justify-content:flex-start;" onclick="closeAddonsMenu();openContratoModal()">📄 Termos &amp; Contrato</button>
           <div style="border-top:1px solid #334155;margin:4px 0 6px;"></div>
           <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#fbbf24;padding:2px 6px 5px;">💎 Módulos Pro (Paid)</div>
-          <button class="btn" id="btnAddonDeck" style="width:100%;text-align:left;justify-content:flex-start;" onclick="closeAddonsMenu();openDeckModal()">🎯 SmartCloser Deck</button>
+          <button class="btn" id="btnAddonDeck" style="width:100%;text-align:left;margin-bottom:4px;justify-content:flex-start;" onclick="closeAddonsMenu();openDeckModal()">🎯 SmartCloser Deck</button>
+          <button class="btn" id="btnAddonVideo" style="width:100%;text-align:left;justify-content:flex-start;" onclick="closeAddonsMenu();openVideoModal()">🎬 Video Pitch Studio</button>
         </div>
       </div>
       <button class="btn btn-success" id="btnAddCsv">+ Somar Lote</button>
@@ -674,6 +675,41 @@
     </div>
     <div style="margin-top:10px;text-align:right;">
       <a href="studio.html" target="fnwSmartCloserStudio" onclick="window.open('studio.html','fnwSmartCloserStudio','width=1280,height=800,resizable=yes,scrollbars=yes');return false;" style="font-size:11.5px;color:#38bdf8;text-decoration:none;">↗ Abrir SmartCloser Studio direto</a>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Addon Pro: Video Pitch Studio -->
+<div id="videoModal" style="display:none;position:fixed;inset:0;background:rgba(2,6,23,.82);z-index:9999;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(4px);">
+  <div style="width:100%;max-width:560px;max-height:90vh;overflow-y:auto;background:#1e293b;border:1px solid #334155;border-radius:14px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.6);">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <h3 style="margin:0;font-size:15px;color:#fb7185;">🎬 Addon Pro — Video Pitch Studio</h3>
+      <button type="button" class="btn" style="padding:4px 10px;" onclick="document.getElementById('videoModal').style.display='none'">×</button>
+    </div>
+    <label style="display:block;font-size:12px;color:#cbd5e1;margin-bottom:4px;">Selecionar Lead do Painel (ou preencher manual abaixo)</label>
+    <select id="videoLeadSelect" onchange="fillVideoFromLead()" style="width:100%;padding:8px;border-radius:6px;border:1px solid #475569;background:#0f172a;color:#f8fafc;font-size:12.5px;margin-bottom:8px;">
+      <option value="">— Preencher prospecto manualmente —</option>
+    </select>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+      <input id="videoEmpresa" placeholder="Nome da Empresa Prospecto" style="padding:7px;border-radius:6px;border:1px solid #475569;background:#0f172a;color:#f8fafc;font-size:12px;" />
+      <input id="videoDecisor" placeholder="Decisor (ex: Roberto)" style="padding:7px;border-radius:6px;border:1px solid #475569;background:#0f172a;color:#f8fafc;font-size:12px;" />
+    </div>
+    <div style="display:grid;grid-template-columns:1.3fr 0.7fr;gap:8px;margin-bottom:6px;">
+      <select id="videoOfertaPreset" onchange="applyVideoOfferPreset()" style="width:100%;padding:7px 8px;border-radius:6px;border:1px solid #475569;background:#0f172a;color:#f8fafc;font-size:12px;"></select>
+      <select id="videoFormato" style="width:100%;padding:7px 8px;border-radius:6px;border:1px solid #475569;background:#0f172a;color:#f8fafc;font-size:12px;">
+        <option value="9:16">📱 Vertical 9:16</option>
+        <option value="16:9">🖥️ Horizontal 16:9</option>
+      </select>
+    </div>
+    <input id="videoOferta" placeholder="Sua Oferta & Condição" style="width:100%;padding:7px;border-radius:6px;border:1px solid #475569;background:#0f172a;color:#f8fafc;font-size:12px;margin-bottom:8px;" />
+    <textarea id="videoContexto" placeholder="Dor / Sinal de Momento / ROI do prospecto..." style="width:100%;min-height:66px;padding:8px;border-radius:6px;border:1px solid #475569;background:#0f172a;color:#f8fafc;font-size:12px;font-family:inherit;margin-bottom:10px;"></textarea>
+    <button type="button" id="btnRunVideo" class="btn btn-primary" style="width:100%;padding:10px;background:linear-gradient(135deg,#e11d48,#f97316);border:none;" onclick="runGerarVideoPitch()">🎬 Gerar Vídeo Pitch &amp; Abrir Studio (4 Cenas)</button>
+    <div id="videoStatus" style="display:none;margin-top:10px;padding:8px 10px;border-radius:8px;background:#0f172a;border:1px solid #334155;font-size:12px;"></div>
+    <div id="videoReadyBtns" style="display:none;flex-wrap:wrap;gap:8px;margin-top:10px;">
+      <button type="button" class="btn btn-primary" style="flex:1;background:linear-gradient(135deg,#e11d48,#f97316);border:none;" onclick="abrirNoVideoStudio()">🎬 Reabrir no Video Studio</button>
+    </div>
+    <div style="margin-top:10px;text-align:right;">
+      <a href="video_studio.html" target="fnwVideoPitchStudio" onclick="window.open('video_studio.html','fnwVideoPitchStudio','width=1280,height=820,resizable=yes,scrollbars=yes');return false;" style="font-size:11.5px;color:#fb7185;text-decoration:none;">↗ Abrir Video Studio direto</a>
     </div>
   </div>
 </div>
@@ -1567,6 +1603,7 @@ function updateAddonButtons() {
   const bRef = document.getElementById("btnAddonRefinar");
   const bCon = document.getElementById("btnAddonContrato");
   const bDeck = document.getElementById("btnAddonDeck");
+  const bVid = document.getElementById("btnAddonVideo");
   if (bRef) {
     const ok = hasAddon("refinar-texto");
     bRef.textContent = ok ? "✨ Refinar Texto" : "🔒 Refinar Texto";
@@ -1581,6 +1618,11 @@ function updateAddonButtons() {
     const ok = hasAddon("smartcloser-deck");
     bDeck.textContent = ok ? "🎯 SmartCloser Deck" : "🔒 SmartCloser Deck (Pro)";
     bDeck.style.opacity = ok ? "1" : "0.65";
+  }
+  if (bVid) {
+    const ok = hasAddon("video-studio") || hasAddon("video-pitch") || hasAddon("gerar-video");
+    bVid.textContent = ok ? "🎬 Video Pitch Studio" : "🔒 Video Pitch Studio (Pro)";
+    bVid.style.opacity = ok ? "1" : "0.65";
   }
 }
 
@@ -1984,6 +2026,140 @@ function apresentarDeckGerado() {
   const safeJson = JSON.stringify(lastGeneratedDeck).replace(/<\//g, "<\\/");
   w.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>${lastGeneratedDeck.deckSettings.deckTitle}</title><style>body{margin:0;background:#0b1120;color:#e2e8f0;font-family:'Segoe UI',sans-serif;display:flex;flex-direction:column;height:100vh}.top{padding:12px 24px;background:#0f172a;border-bottom:1px solid #1e293b;display:flex;justify-content:space-between;align-items:center}.slide{flex:1;display:flex;gap:28px;align-items:center;padding:36px 48px;max-width:1180px;margin:0 auto}.txt{flex:1.2}.topic{color:#38bdf8;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em}h1{font-size:32px;margin:8px 0 6px;color:#f8fafc}h2{font-size:17px;font-weight:500;color:#94a3b8;margin:0 0 16px}p{font-size:15px;line-height:1.55;color:#cbd5e1}ul{padding-left:20px;font-size:15px;line-height:1.6}li{margin-bottom:8px}.img{flex:0.85}.img img{width:100%;border-radius:14px;box-shadow:0 20px 45px rgba(0,0,0,.5)}.notes{background:#0f172a;border-top:1px solid #1e293b;padding:12px 24px;font-size:12.5px;color:#94a3b8;display:flex;justify-content:space-between;align-items:center;gap:16px}button{background:#0284c7;color:#fff;border:none;padding:8px 14px;border-radius:7px;font-weight:600;cursor:pointer}</style></head><body><div class="top"><strong id="dTitle"></strong><div id="dCounter"></div></div><div class="slide" id="dSlide"></div><div class="notes"><div id="dNotes"></div><div style="display:flex;gap:8px;flex-shrink:0;"><button onclick="go(-1)">← Anterior</button><button onclick="go(1)">Próximo →</button></div></div><script>const DECK=${safeJson};let idx=0;function render(){const s=DECK.slides[idx];document.getElementById("dTitle").textContent=DECK.deckSettings.deckTitle;document.getElementById("dCounter").textContent=(idx+1)+" / "+DECK.slides.length;document.getElementById("dSlide").innerHTML='<div class="txt"><div class="topic">'+s.topic+'</div><h1>'+s.title+'</h1><h2>'+s.subtitle+'</h2><p>'+s.leadText+'</p><ul>'+s.bullets.map(b=>'<li>'+b+'</li>').join('')+'</ul></div><div class="img"><img src="'+s.image+'"/></div>';document.getElementById("dNotes").innerHTML='<strong>Fala:</strong> '+(s.notes?.fala||'')+' &nbsp;|&nbsp; <strong>Pergunta:</strong> '+(s.notes?.pergunta||'');}function go(d){idx=Math.max(0,Math.min(DECK.slides.length-1,idx+d));render();}document.addEventListener("keydown",e=>{if(e.key==="ArrowRight")go(1);if(e.key==="ArrowLeft")go(-1);});render();<\/script></body></html>`);
   w.document.close();
+}
+
+// Addon Pro: Video Pitch Studio (4 cenas + Video Studio Web com exportacao MP4/WebM)
+let lastGeneratedVideo = null;
+
+function openVideoModal() {
+  const ok = hasAddon("video-studio") || hasAddon("video-pitch") || hasAddon("gerar-video");
+  if (!ok) {
+    showToast("🔒 O módulo Pro Video Pitch Studio não está ativo no seu plano. Fale com o suporte FNW para liberar ou trocar um slot.");
+    return;
+  }
+  const sel = document.getElementById("videoLeadSelect");
+  sel.innerHTML = '<option value="">— Preencher prospecto manualmente —</option>' +
+    leads.map((l, i) => `<option value="${i}">${l.nome_fantasia || l.razao_social} (${l.cidade_uf || ""})</option>`).join("");
+  const presetSel = document.getElementById("videoOfertaPreset");
+  const ofertaEl = document.getElementById("videoOferta");
+  if (presetSel) {
+    const presets = getOfferPresetsFromLicense();
+    presetSel.innerHTML = presets.map(p => `<option value="${escHtml(p.value)}">${escHtml(p.label)}</option>`).join("");
+    if (ofertaEl && !ofertaEl.value.trim() && presets.length) {
+      presetSel.selectedIndex = 0;
+      ofertaEl.value = presets[0].value === "__CUSTOM__" ? "" : presets[0].value;
+    }
+  }
+  document.getElementById("videoStatus").style.display = "none";
+  document.getElementById("videoReadyBtns").style.display = lastGeneratedVideo ? "flex" : "none";
+  document.getElementById("videoModal").style.display = "flex";
+}
+
+function applyVideoOfferPreset() {
+  const sel = document.getElementById("videoOfertaPreset");
+  const inp = document.getElementById("videoOferta");
+  if (!sel || !inp) return;
+  if (sel.value === "__CUSTOM__") { inp.value = ""; inp.focus(); }
+  else inp.value = sel.value;
+}
+
+function fillVideoFromLead() {
+  const idx = document.getElementById("videoLeadSelect").value;
+  if (idx === "") return;
+  const l = leads[Number(idx)];
+  if (!l) return;
+  document.getElementById("videoEmpresa").value = l.nome_fantasia || l.razao_social || "";
+  document.getElementById("videoDecisor").value = l.decisor_nome || "";
+  document.getElementById("videoContexto").value =
+    `Fato/Momento: ${l.fato_verificavel || ""}\nDor: ${l.dor_operacional || ""}\nROI: ${l.argumento_roi || ""}`.trim();
+}
+
+function abrirNoVideoStudio() {
+  if (lastGeneratedVideo) {
+    try { localStorage.setItem("fnw_video_pitch_pending", JSON.stringify(lastGeneratedVideo)); } catch (e) {}
+  }
+  window.open("video_studio.html?autoload=1", "fnwVideoPitchStudio", "width=1280,height=820,resizable=yes,scrollbars=yes");
+}
+
+async function runGerarVideoPitch() {
+  const emp = document.getElementById("videoEmpresa").value.trim();
+  const dec = document.getElementById("videoDecisor").value.trim();
+  const ofe = document.getElementById("videoOferta").value.trim() || "Proposta personalizada sob medida";
+  const fmt = document.getElementById("videoFormato").value || "9:16";
+  const ctx = document.getElementById("videoContexto").value.trim();
+  const st = document.getElementById("videoStatus");
+  const btn = document.getElementById("btnRunVideo");
+  const btns = document.getElementById("videoReadyBtns");
+  if (!emp) { showToast("Informe o nome da empresa prospecto."); return; }
+
+  btn.disabled = true; btn.textContent = "Gerando roteiro de vídeo (4 cenas)...";
+  st.style.display = "block"; st.style.color = "#93c5fd"; st.textContent = "Montando roteiro, legendas e teleprompter personalizado...";
+  btns.style.display = "none";
+
+  let vidWin = null;
+  try {
+    vidWin = window.open("", "fnwVideoPitchStudio", "width=1280,height=820,resizable=yes,scrollbars=yes");
+    if (vidWin) {
+      vidWin.document.open();
+      vidWin.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Gerando Vídeo Pitch...</title><style>body{margin:0;height:100vh;background:#070d19;color:#e2e8f0;font-family:'Segoe UI',sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}.sp{width:44px;height:44px;border:4px solid #1e293b;border-top-color:#fb7185;border-radius:50%;animation:r .85s linear infinite}@keyframes r{to{transform:rotate(360deg)}}</style></head><body><div class="sp"></div><div style="font-size:19px;font-weight:700;color:#f8fafc;">🎬 Montando Vídeo Pitch Studio</div><div style="font-size:13.5px;color:#94a3b8;max-width:420px;">Criando 4 cenas animadas + teleprompter personalizado para <strong style="color:#fb7185;">${escHtml(emp)}</strong>...</div></body></html>`);
+      vidWin.document.close();
+    }
+  } catch (e) {}
+
+  const prompt = [
+    `Crie um roteiro curto de vídeo comercial personalizado (~28 segundos, 4 cenas) em português do Brasil para enviar no WhatsApp para "${emp}" (Decisor: ${dec || "Responsável Comercial"}).`,
+    `Remetente/Licenciado: ${activeLicense.cliente}.`,
+    `Oferta & Condição: ${ofe}.`,
+    `Contexto / Momento / Dor / ROI: ${ctx || "Geração previsível de oportunidades B2B qualificadas"}.`,
+    'Retorne APENAS um objeto JSON válido (sem texto fora do JSON e sem usar aspas duplas dentro dos textos — use aspas simples se precisar) no formato exato: {"scenes":[{"tag":"1. GANCHO","headline":"título curto até 7 palavras","highlight":"destaque objetivo até 12 palavras","caption":"rodapé curto","script":"fala natural de 1-2 frases para teleprompter","duration":7}]} com exatamente 4 cenas: 1. GANCHO (chamar decisor pelo nome + fato real), 2. GARGALO (dor concreta), 3. SOLUÇÃO & ROI (oferta e retorno), 4. PRÓXIMO PASSO (CTA direto para responder no WhatsApp).'
+  ].join("\n");
+
+  try {
+    let parsed = null;
+    let lastErr = null;
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      if (attempt === 2) st.textContent = "Refinando estrutura JSON (tentativa 2/2)...";
+      const raw = await callSharedWebIa(prompt, true);
+      try {
+        parsed = parseJsonObjectRobust(raw);
+        if (parsed && Array.isArray(parsed.scenes) && parsed.scenes.length) break;
+      } catch (pe) { lastErr = pe; }
+    }
+    if (!parsed || !Array.isArray(parsed.scenes) || !parsed.scenes.length) {
+      throw lastErr || new Error("A IA não retornou as 4 cenas em JSON válido. Tente novamente.");
+    }
+    lastGeneratedVideo = {
+      empresa: emp,
+      decisor: dec,
+      brand: activeLicense.cliente || "FNW Radar B2B",
+      format: fmt,
+      theme: "navy",
+      scenes: parsed.scenes.map((s, i) => ({
+        tag: s.tag || `CENA ${i + 1}`,
+        headline: s.headline || "",
+        highlight: s.highlight || "",
+        caption: s.caption || "",
+        script: s.script || "",
+        duration: Number(s.duration) || 7
+      }))
+    };
+    st.style.color = "#6ee7b7";
+    st.textContent = `✅ Vídeo de ${lastGeneratedVideo.scenes.length} cenas pronto para ${emp}! Abrindo Video Studio...`;
+    btns.style.display = "flex";
+    try { localStorage.setItem("fnw_video_pitch_pending", JSON.stringify(lastGeneratedVideo)); } catch (e) {}
+    if (vidWin && !vidWin.closed) {
+      vidWin.location.href = "video_studio.html?autoload=1";
+      vidWin.focus();
+    } else {
+      abrirNoVideoStudio();
+    }
+  } catch (err) {
+    if (vidWin && !vidWin.closed) { try { vidWin.close(); } catch (e) {} }
+    st.style.color = "#fca5a5";
+    st.textContent = "Erro: " + err.message;
+  } finally {
+    btn.disabled = false; btn.textContent = "🎬 Gerar Vídeo Pitch & Abrir Studio (4 Cenas)";
+  }
 }
 
 // Boot
