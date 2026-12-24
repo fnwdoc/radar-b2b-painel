@@ -172,12 +172,22 @@
       body.fnw-themed .topbar,
       body.fnw-themed .panel,
       body.fnw-themed .card,
+      body.fnw-themed .gate-card,
       body.fnw-themed .kpi-card,
       body.fnw-themed .stage-wrap,
       body.fnw-themed .icp-bar,
       body.fnw-themed .empty-state {
         background: var(--fnw-card) !important;
         border-color: var(--fnw-border) !important;
+        color: var(--fnw-text) !important;
+      }
+      body.fnw-themed .gate-overlay {
+        background: var(--fnw-bg) !important;
+        color: var(--fnw-text) !important;
+      }
+      body.fnw-themed .gate-card h1,
+      body.fnw-themed .gate-card h2,
+      body.fnw-themed .gate-card p {
         color: var(--fnw-text) !important;
       }
       body.fnw-themed .scene-card,
@@ -415,6 +425,9 @@
   window.addEventListener("storage", (e) => {
     if (e.key === STORE_KEY) applyTheme(loadState());
     if (e.key === IA_STORE_KEY) refreshIaBadges();
+  });
+  window.addEventListener("message", (e) => {
+    if (e.data && e.data.type === "fnw_theme_sync") applyTheme(loadState());
   });
 
   window.FNWThemeKit = { mount, apply: () => applyTheme(loadState()) };
