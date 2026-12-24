@@ -127,7 +127,7 @@
       .fnw-kit-bar { display: inline-flex; align-items: center; gap: 6px; position: relative; }
       .fnw-ap-wrap, .fnw-ia-wrap { position: relative; display: inline-block; }
       .fnw-ap-menu, .fnw-ia-menu {
-        display: none; position: absolute; top: calc(100% + 6px); right: 0; width: 282px;
+        display: none; position: absolute; top: calc(100% + 6px); right: 0; width: 276px; box-sizing: border-box !important;
         background: #ffffff !important; color: #0f172a !important; border: 1px solid #cbd5e1 !important;
         border-radius: 14px; padding: 13px; box-shadow: 0 18px 40px rgba(2,6,23,.38); z-index: 9999; text-align: left;
       }
@@ -362,17 +362,20 @@
 
     function positionMenu(trigger, menu) {
       const r = trigger.getBoundingClientRect();
-      const menuW = Math.min(286, window.innerWidth - 16);
+      const vw = document.documentElement.clientWidth || window.innerWidth;
+      const vh = document.documentElement.clientHeight || window.innerHeight;
+      const menuW = Math.min(276, vw - 20);
       menu.style.position = "fixed";
+      menu.style.boxSizing = "border-box";
       menu.style.width = menuW + "px";
-      menu.style.maxHeight = (window.innerHeight - 24) + "px";
+      menu.style.maxHeight = (vh - 24) + "px";
       menu.style.overflowY = "auto";
       let left = r.left;
-      if (left + menuW > window.innerWidth - 8) left = window.innerWidth - menuW - 8;
-      if (left < 8) left = 8;
+      if (left + menuW > vw - 12) left = vw - menuW - 12;
+      if (left < 10) left = 10;
       menu.style.left = left + "px";
       menu.style.right = "auto";
-      menu.style.top = Math.min(window.innerHeight - 40, r.bottom + 6) + "px";
+      menu.style.top = Math.min(vh - 40, r.bottom + 6) + "px";
     }
 
     const apTrigger = bar.querySelector(".fnw-ap-trigger");
