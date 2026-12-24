@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Radar B2B Licenciado</title>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; background: #0f172a; color: #e2e8f0; margin: 0; padding: 16px; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 16px; max-width: 540px; margin: 0 auto 14px; }
+    .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .brand img { height: 32px; width: auto; object-fit: contain; border-radius: 6px; }
+    h1 { font-size: 16px; margin: 0 0 2px; color: #38bdf8; }
+    p.sub { font-size: 12px; color: #94a3b8; margin: 0; }
+    label { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #cbd5e1; margin: 10px 0 4px; }
+    .tip { display: inline-flex; align-items: center; justify-content: center; width: 15px; height: 15px; border-radius: 50%; background: #334155; color: #38bdf8; font-size: 10px; font-weight: 700; cursor: help; }
+    input, select, textarea { width: 100%; box-sizing: border-box; padding: 8px 10px; border-radius: 6px; border: 1px solid #475569; background: #0f172a; color: #f8fafc; font-size: 13px; font-family: inherit; }
+    textarea { resize: vertical; min-height: 70px; }
+    .row { display: flex; gap: 8px; margin-top: 12px; }
+    button { flex: 1; padding: 10px; border: none; border-radius: 6px; background: #0284c7; color: #fff; font-weight: 600; cursor: pointer; font-size: 13px; }
+    button:hover { background: #0369a1; }
+    button.sec { background: #334155; }
+    button.sec:hover { background: #475569; }
+    .status { margin-top: 10px; padding: 8px 10px; border-radius: 6px; font-size: 12px; display: none; }
+    .ok { display: block; background: #064e3b; color: #6ee7b7; border: 1px solid #059669; }
+    .err { display: block; background: #7f1d1d; color: #fca5a5; border: 1px solid #dc2626; }
+    pre { background: #0f172a; padding: 10px; border-radius: 6px; font-size: 12px; white-space: pre-wrap; border: 1px solid #334155; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="brand">
+      <img src="https://d1yei2z3i6k35z.cloudfront.net/3119789/69971d1031628_FNWNEWLogo_26.png" alt="FNW Logo" />
+      <div>
+        <h1>Radar B2B Licenciado <span style="font-size:11px; color:#94a3b8; font-weight:normal;">v1.2.6</span></h1>
+        <p class="sub">Gerenciador de Perfis, Licença &amp; Comando FNW RadarB2B</p>
+      </div>
+    </div>
+
+    <div class="row" style="margin-top:0; margin-bottom:10px;">
+      <button class="sec" title="Salva os campos preenchidos em um arquivo .json nomeado com o cliente" onclick="exportarJSON()">Exportar JSON do Cliente</button>
+      <button class="sec" title="Carrega um arquivo .json salvo anteriormente para trocar de cliente em 1 clique" onclick="document.getElementById('importFile').click()">Importar JSON</button>
+      <input id="importFile" type="file" accept=".json" style="display:none" onchange="importarJSON(event)" />
+    </div>
+
+    <label>
+      Colar linha da planilha (3 células ou linha inteira)
+      <span class="tip" title="Copie as 3 primeiras células (Cliente, E-mail, Chave) ou a linha inteira do Google Sheets e cole aqui. Os dados de inteligência são carregados automaticamente sem expor o JSON.">?</span>
+    </label>
+    <input id="pasteRow" type="text" placeholder="Cole aqui direto do Google Sheets (Cliente [TAB] Email [TAB] Chave...)" oninput="importarLinhaPlanilha(this)" />
+    <div id="icpBadge" class="status" style="margin-top:6px;"></div>
+
+    <details id="adminSearchBox" style="margin-top:8px; background:#0f172a; border:1px solid #334155; border-radius:8px; padding:8px 10px;">
+      <summary style="cursor:pointer; font-size:12px; color:#38bdf8; font-weight:600;">Buscar licença na nuvem (somente Admin)</summary>
+      <div style="display:flex; gap:6px; margin-top:8px;">
+        <input id="adminQuery" type="text" placeholder="Nome, e-mail ou chave..." onkeydown="if(event.key==='Enter'){event.preventDefault();buscarLicencaAdmin();}" />
+        <button type="button" style="flex:0 0 auto; padding:8px 12px; font-size:12px;" onclick="buscarLicencaAdmin()">Buscar</button>
+      </div>
+      <select id="adminLicList" style="display:none; margin-top:8px;" onchange="selecionarLicencaAdmin(this.value)"></select>
+      <div id="adminSearchStatus" style="font-size:11px; color:#94a3b8; margin-top:5px;"></div>
+    </details>
+
+    <label>
+      Nome do Cliente / Perfil
+      <span class="tip" title="Identificação interna do cliente usada para nomear o arquivo JSON exportado.">?</span>
+    </label>
+    <input id="clienteNome" name="organization" type="text" autocomplete="organization" placeholder="Ex: Empresa_Exemplo" oninput="salvarCampos()" />
+
+    <label>
+      E-mail cadastrado
+      <span class="tip" title="E-mail exato aprovado na coluna B da planilha RadarB2B_Licencas (obrigatório conter @).">?</span>
+    </label>
+    <input id="email" name="email" type="email" autocomplete="email" placeholder="contato@suaempresa.com.br" oninput="salvarCampos()" />
+
+    <label>
+      Chave de licença
+      <span class="tip" title="Código exato da coluna C da planilha RadarB2B_Licencas (ex.: FNW-TESTE-002). Não coloque e-mail aqui.">?</span>
+    </label>
+    <input id="key" name="license_key" type="text" autocomplete="on" placeholder="Ex: FNW-XXXX-001" oninput="salvarCampos()" />
+
+    <button onclick="validarLicenca()">Validar Licença</button>
+    <div id="statusBox" class="status"></div>
+  </div>
+
+  <div class="card">
+    <label>
+      URL, @Instagram ou LinkedIn da Sua Empresa / Oferta (opcional)
+      <span class="tip" title="Detectado automaticamente da planilha (ICP ou domínio do e-mail corporativo). Se não achar, clique para buscar no Google ou deixe o agente localizar automaticamente.">?</span>
+    </label>
+    <input id="urlAlvo" name="url" type="text" autocomplete="url" placeholder="https://suaempresa.com.br, @instagram ou linkedin.com/company/... (opcional)" oninput="salvarCampos()" />
+    <div id="urlAutoHint" style="font-size:11px; color:#94a3b8; margin-top:4px; display:flex; align-items:center; justify-content:space-between; gap:8px;">
+      <span id="urlAutoText"></span>
+      <button type="button" id="btnBuscarWebUrl" class="sec" style="display:none; flex:0 0 auto; padding:4px 9px; font-size:11px;" onclick="buscarSiteNoGoogle()">Buscar site/@Instagram no Google</button>
+    </div>
+
+    <label>
+      Eixo
+      <span class="tip" title="Normal = busca compradores/clientes. Invertido = busca fornecedores/parceiros.">?</span>
+    </label>
+    <select id="eixo" onchange="atualizarEixoHelp()">
+      <option value="Normal">Eixo Normal — Buscar Clientes (Compradores)</option>
+      <option value="Invertido">Eixo Invertido — Buscar Fornecedores / Parceiros</option>
+    </select>
+    <div id="eixoHelp" style="font-size:11.5px; color:#94a3b8; margin-top:5px; line-height:1.4;">
+      <strong>Eixo Normal:</strong> mapeia empresas que têm potencial para <strong>comprar</strong> a solução da empresa-alvo (prospecção comercial de clientes).
+    </div>
+
+    <label>
+      Quantidade de oportunidades (máx. 7)
+      <span class="tip" title="Quantidade de empresas auditadas por lote (recomendado e limitado a 7 por rodada).">?</span>
+    </label>
+    <input id="qtd" type="number" value="7" min="1" max="7" oninput="if(this.value > 7) this.value = 7; if(this.value !== '' && this.value < 1) this.value = 1;" />
+
+    <label>
+      Abordagem WhatsApp (pré-preenchida ao clicar)
+      <span class="tip" title="Define o texto automático que já abre preenchido no WhatsApp. No modo Automático, o agente escolhe conforme o Eixo e o ICP.">?</span>
+    </label>
+    <select id="abordagem" onchange="atualizarAbordagemHelp()">
+      <option value="auto">Automática (conforme licença e ICP)</option>
+    </select>
+    <div id="abordagemHelp" style="font-size:11.5px; color:#94a3b8; margin-top:5px; line-height:1.4;">
+      <strong>Automática:</strong> usa o script ativo da sua licença (ou adapta automaticamente ao ICP com saudação pelo horário).
+    </div>
+
+    <label>
+      Instrução para FNW RadarB2B Licenciado (texto livre ou JSON do ICP)
+      <span class="tip" title="Aceita texto livre, exclusões de rodadas anteriores ou JSON copiado da planilha/ICP.">?</span>
+    </label>
+    <textarea id="instrucao" placeholder="Ex: Cole aqui sua estratégia, região, porte, exclusões ou JSON do ICP..."></textarea>
+
+    <button onclick="gerarComando()">Gerar Comando FNW RadarB2B Licenciado</button>
+    <pre id="cmdOut" style="display:none; margin-top:10px;"></pre>
+    <button id="btnCopiar" class="sec" style="display:none; margin-top:8px; background:#059669;" onclick="copiarComando()">Copiar Comando para o Antigravity</button>
+  </div>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycby2_Ac3uSksuJCybRcX1djvKyD2c86oX44hwrG2kNYdYNcP5giT-grBu5u8tvpz6_nU/exec";
+    const FORM_KEY = "radarb2b_licenciado_form";
+    const TOKEN_KEY = "fnw_wormhole_operator_token";
+    let icpResumoAtual = "";
+    let scriptsLicencaAtual = {};
+    let adminLicCache = [];
+
+    async function buscarLicencaAdmin() {
+      const st = document.getElementById("adminSearchStatus");
+      const sel = document.getElementById("adminLicList");
+      let token = "";
+      try { token = (localStorage.getItem(TOKEN_KEY) || "").trim(); } catch {}
+      if (!token) {
+        token = (prompt("Informe o Token Admin FNW (salvo apenas neste navegador):") || "").trim();
+        if (!token) return;
+        try { localStorage.setItem(TOKEN_KEY, token); } catch {}
+      }
+      const query = document.getElementById("adminQuery").value.trim();
+      st.textContent = "Buscando na aba Licencas...";
+      try {
+        const resp = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "listar_licencas", token, query, limit: 30 })
+        });
+        const data = await resp.json();
+        if (!data.ok) {
+          st.textContent = data.error || "Acesso negado.";
+          sel.style.display = "none";
+          return;
+        }
+        adminLicCache = data.licencas || [];
+        if (!adminLicCache.length) {
+          st.textContent = "Nenhuma licença encontrada.";
+          sel.style.display = "none";
+          return;
+        }
+        sel.innerHTML = '<option value="">-- Selecione a licença --</option>';
+        adminLicCache.forEach((l, idx) => {
+          const opt = document.createElement("option");
+          opt.value = String(idx);
+          opt.textContent = `${l.cliente} | ${l.chave} (${l.status})`;
+          sel.appendChild(opt);
+        });
+        sel.style.display = "block";
+        st.textContent = `${adminLicCache.length} licença(s) encontrada(s).`;
+        if (adminLicCache.length === 1) {
+          sel.value = "0";
+          selecionarLicencaAdmin("0");
+        }
+      } catch {
+        st.textContent = "Erro de conexão com o servidor.";
+      }
+    }
+
+    function selecionarLicencaAdmin(idxStr) {
+      if (idxStr === "") return;
+      const l = adminLicCache[Number(idxStr)];
+      if (!l) return;
+      document.getElementById("clienteNome").value = l.cliente || "";
+      document.getElementById("email").value = l.email || "";
+      document.getElementById("key").value = l.chave || "";
+      salvarCampos();
+      validarLicenca();
+    }
+
+    function carregarScriptsLicenca(scriptsStr) {
+      const sel = document.getElementById("abordagem");
+      const atual = sel.value || "auto";
+      sel.innerHTML = '<option value="auto">Automática (conforme licença e ICP)</option>';
+      scriptsLicencaAtual = {};
+      if (!scriptsStr) {
+        atualizarAbordagemHelp();
+        return;
+      }
+      try {
+        const parsed = typeof scriptsStr === "string" ? JSON.parse(scriptsStr) : scriptsStr;
+        if (parsed && typeof parsed === "object") {
+          Object.keys(parsed).forEach((k) => {
+            const item = parsed[k];
+            if (item && item.ativo !== false) {
+              scriptsLicencaAtual[k] = item;
+              const opt = document.createElement("option");
+              opt.value = k;
+              opt.textContent = `Script da Licença: ${k}`;
+              sel.appendChild(opt);
+            }
+          });
+        }
+      } catch {}
+      if ([...sel.options].some(o => o.value === atual)) sel.value = atual;
+      else if (Object.keys(scriptsLicencaAtual).length === 1) sel.value = Object.keys(scriptsLicencaAtual)[0];
+      atualizarAbordagemHelp();
+    }
+
+    const DOMINIOS_PUBLICOS = new Set([
+      "gmail.com","hotmail.com","outlook.com","live.com","yahoo.com","yahoo.com.br",
+      "uol.com.br","bol.com.br","terra.com.br","ig.com.br","icloud.com","me.com","proton.me","protonmail.com"
+    ]);
+
+    function detectarUrlDaLicenca(icpStr, emailStr) {
+      const texto = String(icpStr || "");
+      const mUrl = texto.match(/https?:\/\/[^\s"'<>),;]+/i);
+      if (mUrl) return { url: mUrl[0].replace(/[.,;]+$/, ""), origem: "ICP da planilha" };
+
+      const mWww = texto.match(/\b(?:www\.|linkedin\.com\/company\/|instagram\.com\/)[^\s"'<>),;]+/i);
+      if (mWww) return { url: "https://" + mWww[0].replace(/[.,;]+$/, ""), origem: "ICP da planilha" };
+
+      const mInsta = texto.match(/(?:^|[\s(])(@[a-zA-Z0-9._]{3,30})\b/);
+      if (mInsta) return { url: mInsta[1], origem: "@Instagram no ICP" };
+
+      const em = String(emailStr || "").trim().toLowerCase();
+      if (em.includes("@")) {
+        const dom = em.split("@")[1];
+        if (dom && dom.includes(".") && !DOMINIOS_PUBLICOS.has(dom)) {
+          return { url: "https://" + dom, origem: "domínio do e-mail corporativo" };
+        }
+      }
+      return null;
+    }
+
+    function buscarSiteNoGoogle() {
+      const cliente = document.getElementById("clienteNome").value.trim() || document.getElementById("email").value.trim();
+      const q = encodeURIComponent(`${cliente} site oficial OR instagram`);
+      const w = 400;
+      const availH = window.screen.availHeight || 800;
+      const availW = window.screen.availWidth || 1366;
+      const h = Math.min(660, Math.max(500, Math.floor(availH * 0.80)));
+      const left = Math.max(0, availW - w - 16);
+      const top = Math.max(24, Math.floor((availH - h) / 2));
+      window.open(`https://www.google.com/search?q=${q}`, "fnw_busca_url", `popup=yes,width=${w},height=${h},left=${left},top=${top},resizable=yes,scrollbars=yes`);
+    }
+
+    function atualizarSugestaoUrl(icpStr, emailStr) {
+      const urlEl = document.getElementById("urlAlvo");
+      const txtEl = document.getElementById("urlAutoText");
+      const btnEl = document.getElementById("btnBuscarWebUrl");
+      const achou = detectarUrlDaLicenca(icpStr, emailStr);
+      if (achou) {
+        urlEl.value = achou.url;
+        salvarCampos();
+        txtEl.style.color = "#6ee7b7";
+        txtEl.textContent = `Detectado automaticamente (${achou.origem}).`;
+        btnEl.style.display = "none";
+      } else {
+        txtEl.style.color = "#fbbf24";
+        txtEl.textContent = "URL não encontrada na planilha — busque fora ou o agente localizará na web.";
+        btnEl.style.display = "inline-block";
+      }
+    }
+
+    function montarMicroResumoICP(icpStr) {
+      if (!icpStr) return "";
+      try {
+        const obj = JSON.parse(icpStr);
+        const partes = [];
+        if (obj.cliente) partes.push(obj.cliente);
+        if (obj.segmento) partes.push(obj.segmento.slice(0, 55));
+        if (obj.regiao) partes.push("Região: " + obj.regiao.slice(0, 45));
+        if (obj.faturamento_minimo_mensal) partes.push("Fat. mín.: R$ " + Number(obj.faturamento_minimo_mensal).toLocaleString("pt-BR"));
+        return partes.join(" | ");
+      } catch {
+        return "ICP personalizado carregado";
+      }
+    }
+
+    function atualizarEixoHelp() {
+      const val = document.getElementById("eixo").value;
+      const help = document.getElementById("eixoHelp");
+      help.innerHTML = val === "Invertido"
+        ? "<strong>Eixo Invertido:</strong> mapeia empresas que <strong>fornecem</strong> insumos, serviços ou parcerias para a empresa-alvo (prospecção de fornecedores)."
+        : "<strong>Eixo Normal:</strong> mapeia empresas que têm potencial para <strong>comprar</strong> a solução da empresa-alvo (prospecção comercial de clientes).";
+    }
+
+    function atualizarAbordagemHelp() {
+      const val = document.getElementById("abordagem").value;
+      const help = document.getElementById("abordagemHelp");
+      const custom = scriptsLicencaAtual[val];
+      if (custom) {
+        help.innerHTML = `<strong>Script ativo (${val}):</strong> carregado da sua licença na nuvem (canal: ${custom.canal || "whatsapp"}).`;
+      } else {
+        help.innerHTML = "<strong>Automática:</strong> usa o script ativo da sua licença (ou adapta automaticamente ao ICP com saudação pelo horário).";
+      }
+    }
+
+    function checarInversaoEmailChave() {
+      const emailEl = document.getElementById("email");
+      const keyEl = document.getElementById("key");
+      const email = emailEl.value.trim();
+      const key = keyEl.value.trim();
+      if (email && key && !email.includes("@") && key.includes("@")) {
+        // Corrige automaticamente se o usuário inverteu e-mail e chave
+        emailEl.value = key;
+        keyEl.value = email;
+        salvarCampos();
+        return true;
+      }
+      return false;
+    }
+
+    function salvarCampos() {
+      try {
+        localStorage.setItem(FORM_KEY, JSON.stringify({
+          clienteNome: document.getElementById("clienteNome").value,
+          email: document.getElementById("email").value,
+          key: document.getElementById("key").value,
+          urlAlvo: document.getElementById("urlAlvo").value
+        }));
+      } catch {}
+    }
+
+    (function carregarCampos() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(FORM_KEY) || "{}");
+        if (saved.clienteNome) document.getElementById("clienteNome").value = saved.clienteNome;
+        if (saved.email) document.getElementById("email").value = saved.email;
+        if (saved.key) document.getElementById("key").value = saved.key;
+        if (saved.urlAlvo) document.getElementById("urlAlvo").value = saved.urlAlvo;
+      } catch {}
+      try {
+        const p = new URLSearchParams(window.location.search);
+        if (p.get("cliente")) document.getElementById("clienteNome").value = p.get("cliente");
+        if (p.get("email")) document.getElementById("email").value = p.get("email");
+        if (p.get("key")) document.getElementById("key").value = p.get("key");
+        if (p.get("email") && p.get("key")) {
+          salvarCampos();
+          setTimeout(validarLicenca, 100);
+        }
+      } catch {}
+    })();
+
+    function importarLinhaPlanilha(input) {
+      const raw = input.value;
+      if (!raw || !raw.includes("\t")) return;
+      const cols = raw.split("\t").map(c => c.trim());
+      if (cols[0]) document.getElementById("clienteNome").value = cols[0];
+      if (cols[1]) document.getElementById("email").value = cols[1];
+      if (cols[2]) document.getElementById("key").value = cols[2];
+      // Nao expoe o JSON bruto na tela; mostra apenas confirmacao limpa
+      const badge = document.getElementById("icpBadge");
+      if (cols[6] && cols[6].length > 5) {
+        icpResumoAtual = montarMicroResumoICP(cols[6]);
+        badge.className = "status ok";
+        badge.textContent = "Inteligência carregada: " + icpResumoAtual;
+      } else {
+        badge.className = "status";
+        badge.style.display = "none";
+      }
+      input.value = "";
+      salvarCampos();
+      if (cols[1] && cols[2]) validarLicenca();
+    }
+
+    async function validarLicenca() {
+      const trocou = checarInversaoEmailChave();
+      const email = document.getElementById("email").value.trim();
+      const key = document.getElementById("key").value.trim();
+      const box = document.getElementById("statusBox");
+      box.className = "status";
+      box.style.display = "block";
+
+      if (!email || !email.includes("@")) {
+        box.className = "status err";
+        box.textContent = "Informe um e-mail válido no campo E-mail cadastrado (precisa conter @).";
+        return;
+      }
+      if (!key) {
+        box.className = "status err";
+        box.textContent = "Informe a Chave de licença.";
+        return;
+      }
+
+      box.textContent = trocou ? "E-mail e Chave estavam invertidos — corrigido! Validando..." : "Validando...";
+
+      try {
+        const res = await fetch(`${API_URL}?key=${encodeURIComponent(key)}&email=${encodeURIComponent(email)}`);
+        const data = await res.json();
+        if (data.valid) {
+          box.className = "status ok";
+          const freeList = Array.isArray(data.addons_free) ? data.addons_free : [];
+          const paidList = Array.isArray(data.addons_paid) ? data.addons_paid : [];
+          const addonParts = [];
+          if (freeList.length) addonParts.push("Free: " + freeList.map(a => "/" + a).join(", "));
+          if (paidList.length) addonParts.push("Paid: " + paidList.map(a => "/" + a).join(", "));
+          let cfgLabel = "";
+          if (data.codigo_config) {
+            try {
+              const cfg = typeof data.codigo_config === "string" ? JSON.parse(data.codigo_config) : data.codigo_config;
+              if (cfg.tipo === "demo") cfgLabel = ` | Demo (${cfg.max_rodadas || 3} rodadas)`;
+              else if (cfg.nichos_ativos) cfgLabel = ` | Produção (${cfg.nichos_ativos} nicho(s))`;
+            } catch {}
+          }
+          box.textContent = `Licença ATIVA: ${data.cliente} (válida até ${data.validade})` +
+            cfgLabel +
+            (addonParts.length ? ` | Addons → ${addonParts.join(" • ")}` : "");
+          carregarScriptsLicenca(data.scripts_json);
+          const badge = document.getElementById("icpBadge");
+          if (data.icp) {
+            icpResumoAtual = montarMicroResumoICP(data.icp);
+            badge.className = "status ok";
+            badge.textContent = "Inteligência carregada: " + icpResumoAtual;
+          }
+          atualizarSugestaoUrl(data.icp, email);
+        } else {
+          box.className = "status err";
+          box.textContent = `Bloqueada: ${data.error || "Licença inválida ou inativa."}`;
+        }
+      } catch (e) {
+        box.className = "status err";
+        box.textContent = "Erro de conexão ao validar licença.";
+      }
+    }
+
+    function gerarComando() {
+      checarInversaoEmailChave();
+      const email = document.getElementById("email").value.trim();
+      const key = document.getElementById("key").value.trim();
+      const url = document.getElementById("urlAlvo").value.trim();
+      const eixo = document.getElementById("eixo").value;
+      const qtd = Math.min(7, Math.max(1, parseInt(document.getElementById("qtd").value, 10) || 7));
+      const abordagem = document.getElementById("abordagem").value;
+      const instrucao = document.getElementById("instrucao").value.trim();
+      const out = document.getElementById("cmdOut");
+      const btn = document.getElementById("btnCopiar");
+
+      const clienteNome = document.getElementById("clienteNome").value.trim();
+      const alvoTexto = url
+        ? url
+        : `(Sem URL na planilha — localizar site/@Instagram oficial de "${clienteNome || email}" na web antes de mapear e usar o ICP cadastrado)`;
+      const icpLinha = icpResumoAtual ? `\nICP Ativo: ${icpResumoAtual}` : "\nICP Ativo: Carregado da licença";
+
+      out.style.display = "block";
+      btn.style.display = "block";
+      btn.textContent = "Copiar Comando para o Antigravity";
+      out.textContent =
+        `/radar-b2b-licenciado\nEmail: ${email}\nChave: ${key}\nEmpresa/Oferta: ${alvoTexto}\nEixo: ${eixo}\nQuantidade: ${qtd}\nAbordagem: ${abordagem}` +
+        (instrucao ? `\nInstrução: ${instrucao}` : icpLinha);
+    }
+
+    async function copiarComando() {
+      const text = document.getElementById("cmdOut").textContent;
+      const btn = document.getElementById("btnCopiar");
+      try {
+        await navigator.clipboard.writeText(text);
+        btn.textContent = "Copiado! Só colar (Ctrl+V) no Antigravity";
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        btn.textContent = "Copiado! Só colar (Ctrl+V) no Antigravity";
+      }
+    }
+
+    function exportarJSON() {
+      const nome = (document.getElementById("clienteNome").value.trim() || document.getElementById("key").value.trim() || "cliente")
+        .replace(/[^a-zA-Z0-9_-]/g, "_");
+      const data = {
+        clienteNome: document.getElementById("clienteNome").value.trim(),
+        email: document.getElementById("email").value.trim(),
+        key: document.getElementById("key").value.trim(),
+        urlAlvo: document.getElementById("urlAlvo").value.trim(),
+        eixo: document.getElementById("eixo").value,
+        qtd: document.getElementById("qtd").value,
+        abordagem: document.getElementById("abordagem").value,
+        instrucao: document.getElementById("instrucao").value.trim()
+      };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `radarb2b_${nome}.json`;
+      a.click();
+    }
+
+    function importarJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = JSON.parse(e.target.result);
+          document.getElementById("clienteNome").value = data.clienteNome || "";
+          document.getElementById("email").value = data.email || "";
+          document.getElementById("key").value = data.key || "";
+          document.getElementById("urlAlvo").value = data.urlAlvo || "";
+          document.getElementById("eixo").value = data.eixo || "Normal";
+          document.getElementById("qtd").value = data.qtd || "7";
+          document.getElementById("abordagem").value = data.abordagem || "auto";
+          document.getElementById("instrucao").value = data.instrucao || "";
+          atualizarEixoHelp();
+          atualizarAbordagemHelp();
+        } catch {
+          alert("Arquivo JSON inválido.");
+        }
+      };
+      reader.readAsText(file);
+    }
+  </script>
+<div style="position:fixed;top:10px;right:12px;z-index:999;"><span id="fnwThemeMount"></span></div>
+<script src="fnw_theme_kit.js"></script>
+<script>if (window.FNWThemeKit) window.FNWThemeKit.mount("#fnwThemeMount");</script>
+</body>
+</html>
