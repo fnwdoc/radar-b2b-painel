@@ -762,26 +762,54 @@ function leadsStorageKey() {
 }
 
 function loadLeads() {
+  const sk = leadsStorageKey();
   try {
-    const raw = localStorage.getItem(leadsStorageKey());
+    const raw = localStorage.getItem(sk);
     leads = raw ? JSON.parse(raw) : [];
     if (!Array.isArray(leads)) leads = [];
-    leads.forEach(l => {
-      if (!l.crm_status) l.crm_status = "Novo";
-      if (!l.crm_followup) l.crm_followup = "";
-      if (!l.crm_notes) l.crm_notes = "";
-    });
   } catch (e) {
     leads = [];
   }
+  if (!leads.length) {
+    try {
+      const sess = JSON.parse(sessionStorage.getItem("fnw_radar_b2b_active_leads_session") || "null");
+      if (sess && Array.isArray(sess.leads) && sess.leads.length) {
+        leads = sess.leads;
+      }
+    } catch (e) {}
+  }
+  leads.forEach(l => {
+    if (!l.crm_status) l.crm_status = "Novo";
+    if (!l.crm_followup) l.crm_followup = "";
+    if (!l.crm_notes) l.crm_notes = "";
+  });
 }
 
 function saveLeads() {
+  const sk = leadsStorageKey();
+  const payload = JSON.stringify(leads);
   try {
-    const sk = leadsStorageKey();
-    localStorage.setItem(sk, JSON.stringify(leads));
-    if (leads.length > 0) localStorage.setItem("fnw_radar_b2b_last_leads_key", sk);
+    sessionStorage.setItem("fnw_radar_b2b_active_leads_session", JSON.stringify({
+      key: (activeLicense && activeLicense.key) ? activeLicense.key.toUpperCase() : "DEFAULT",
+      email: (activeLicense && activeLicense.email) || "",
+      cliente: (activeLicense && activeLicense.cliente) || "",
+      icp: (activeLicense && activeLicense.icp) || "",
+      leads
+    }));
   } catch (e) {}
+  try {
+    localStorage.setItem(sk, payload);
+    if (leads.length > 0) localStorage.setItem("fnw_radar_b2b_last_leads_key", sk);
+  } catch (e) {
+    // QuotaExceededError (ex: Studio salvou imagens pesadas no mesmo dominio) -> limpa caches temporarios e tenta de novo
+    try {
+      ["fnw_smartcloser_pending_deck", "fnw_video_pitch_pending", "studio_v3_dual_sync", "studio_v3_custom_logo"].forEach(k => localStorage.removeItem(k));
+      localStorage.setItem(sk, payload);
+      if (leads.length > 0) localStorage.setItem("fnw_radar_b2b_last_leads_key", sk);
+    } catch (e2) {
+      if (typeof showToast === "function") showToast("⚠️ Memória local cheia — dados mantidos na sessão ativa.");
+    }
+  }
 }
 
 function formatDateBr(iso) {
@@ -2217,8 +2245,9 @@ function openAssistenteExecutivo() {
     } else showToast("🔒 O módulo Pro Assistente Executivo não está ativo no seu plano.");
     return;
   }
+  // Garante flush imediato dos leads + ICP ativos antes de abrir o Assistente Executivo
+  saveLeads();
   if (window.self !== window.top) {
-    // Dentro do Drawer lateral do Cockpit: abre direto na própria lateral (com botão "← Painel Web" no topo)
     window.location.href = "assistente_executivo.html";
     return;
   }

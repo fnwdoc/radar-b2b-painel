@@ -398,7 +398,17 @@ function reloadPipeline() {
     } catch { return []; }
   };
 
-  leads = tryLoad(primaryKey);
+  // 1) Prioriza sessao ativa recem-importada no Painel Web (imune a QuotaExceededError do localStorage)
+  try {
+    const sess = JSON.parse(sessionStorage.getItem("fnw_radar_b2b_active_leads_session") || "null");
+    if (sess && Array.isArray(sess.leads) && sess.leads.length) {
+      leads = sess.leads;
+      usedKey = "fnw_radar_b2b_leads_" + (sess.key || key);
+      if (!activeCred && sess.email) activeCred = { key: sess.key || key, email: sess.email };
+    }
+  } catch {}
+
+  if (!leads.length) leads = tryLoad(primaryKey);
   if (!leads.length && lastKey) {
     const fallback = tryLoad(lastKey);
     if (fallback.length) { leads = fallback; usedKey = lastKey; }
