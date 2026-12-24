@@ -151,19 +151,38 @@
         <div>
           <label class="lbl">Áudio na Gravação</label>
           <select id="selAudioMode">
-            <option value="tts_preview">Legendas Dinâmicas (Silencioso p/ WhatsApp + Preview Voz)</option>
+            <option value="edge_tts">🎙️ Voz Neural Edge-TTS (Remy / Thalita — Mixado no Vídeo)</option>
             <option value="mic">🎤 Gravar Minha Voz (Microfone + Teleprompter)</option>
+            <option value="silent">🔇 Silencioso (Apenas Legendas Dinâmicas)</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid3" style="margin-bottom:8px;">
+        <div style="grid-column:span 2;">
+          <label class="lbl">Voz Neural (Edge-TTS — Remy PT-BR + 8 Vozes)</label>
+          <div style="display:flex;gap:6px;">
+            <select id="selVoice" style="flex:1;"></select>
+            <button type="button" class="btn" style="padding:6px 10px;white-space:nowrap;" onclick="testSelectedVoice()">🔊 Testar</button>
+          </div>
+        </div>
+        <div>
+          <label class="lbl">Ritmo da Fala</label>
+          <select id="selRate">
+            <option value="+0%">Normal (0%)</option>
+            <option value="+5%" selected>Dinâmico (+5%)</option>
+            <option value="+10%">Rápido (+10%)</option>
+            <option value="-5%">Calmo (-5%)</option>
           </select>
         </div>
       </div>
       <div class="grid2" style="margin-bottom:0;">
         <div>
-          <label class="lbl">Voz IA (Preview no Navegador)</label>
-          <select id="selVoice"></select>
-        </div>
-        <div>
           <label class="lbl">Assinatura / Licenciado</label>
           <input id="inpBrand" value="FNW Radar B2B" oninput="syncMetaAndDraw()" />
+        </div>
+        <div>
+          <label class="lbl">Servidor Edge-TTS (Local ou Vercel Nuvem)</label>
+          <input id="inpTtsUrl" value="http://127.0.0.1:8765/api/tts" onchange="localStorage.setItem('fnw_video_tts_url', this.value.trim())" />
         </div>
       </div>
     </div>
@@ -243,18 +262,59 @@ function setStatus(text, rec = false) {
   el.className = "status-pill" + (rec ? " rec" : "");
 }
 
+const EDGE_VOICES = [
+  { id: "fr-FR-RemyMultilingualNeural", label: "⭐ Remy Multilíngue (PT-BR — Masculina Campeã FNW)" },
+  { id: "pt-BR-ThalitaMultilingualNeural", label: "Thalita Multilíngue (PT-BR — Feminina Natural)" },
+  { id: "en-US-AndrewMultilingualNeural", label: "Andrew Multilíngue (PT-BR — Executiva Masculina)" },
+  { id: "en-US-AvaMultilingualNeural", label: "Ava Multilíngue (PT-BR — Feminina Fluida)" },
+  { id: "en-US-BrianMultilingualNeural", label: "Brian Multilíngue (PT-BR — Grave / Autoridade)" },
+  { id: "pt-BR-AntonioNeural", label: "Antônio Neural (PT-BR — Clássica Masculina)" },
+  { id: "pt-BR-FranciscaNeural", label: "Francisca Neural (PT-BR — Clássica Feminina)" },
+  { id: "en-GB-RyanNeural", label: "Ryan Neural (EN-GB — Britânica)" },
+  { id: "pt-PT-RaquelNeural", label: "Raquel Neural (PT-PT — Portuguesa)" }
+];
+
 function loadVoices() {
   const sel = document.getElementById("selVoice");
-  if (!sel || !("speechSynthesis" in window)) return;
-  const voices = window.speechSynthesis.getVoices() || [];
-  const pt = voices.filter(v => (v.lang || "").toLowerCase().startsWith("pt"));
-  const list = pt.length ? pt : voices.slice(0, 8);
-  sel.innerHTML = list.length
-    ? list.map((v, i) => `<option value="${v.name}">${v.name} (${v.lang})</option>`).join("")
-    : '<option value="">Voz padrão do navegador</option>';
+  if (!sel) return;
+  sel.innerHTML = EDGE_VOICES.map(v => `<option value="${v.id}">${v.label}</option>`).join("");
+  const savedUrl = localStorage.getItem("fnw_video_tts_url");
+  if (savedUrl && document.getElementById("inpTtsUrl")) {
+    document.getElementById("inpTtsUrl").value = savedUrl;
+  }
 }
-if ("speechSynthesis" in window) {
-  window.speechSynthesis.onvoiceschanged = loadVoices;
+
+async function fetchEdgeTtsBuffer(text, audioCtx) {
+  const endpoint = (document.getElementById("inpTtsUrl")?.value || "http://127.0.0.1:8765/api/tts").trim();
+  const voice = document.getElementById("selVoice")?.value || "fr-FR-RemyMultilingualNeural";
+  const rate = document.getElementById("selRate")?.value || "+5%";
+  const res = await fetch(endpoint, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text, voice, rate })
+  });
+  if (!res.ok) throw new Error("TTS HTTP " + res.status);
+  const arr = await res.arrayBuffer();
+  return await audioCtx.decodeAudioData(arr.slice(0));
+}
+
+async function testSelectedVoice() {
+  const voiceLabel = document.getElementById("selVoice")?.selectedOptions?.[0]?.text || "Remy";
+  setStatus("🔊 Testando " + voiceLabel.split("(")[0].trim() + "...");
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const buf = await fetchEdgeTtsBuffer("Olá! Aqui é a voz neural do FNW Video Pitch Studio falando em português com naturalidade.", ctx);
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.connect(ctx.destination);
+    src.onended = () => setStatus("Pronto");
+    src.start(0);
+    showToast("🔊 Reproduzindo voz neural Edge-TTS!");
+  } catch (err) {
+    setStatus("Servidor Edge-TTS offline");
+    showToast("⚠️ Edge-TTS não respondeu em " + (document.getElementById("inpTtsUrl")?.value || "") + " — usando voz do navegador.");
+    speakText("Olá! Aqui é a voz do navegador no FNW Video Pitch Studio.");
+  }
 }
 
 function renderScenesEditor() {
@@ -513,18 +573,24 @@ function speakText(text) {
   } catch {}
 }
 
+let activeAudioCtx = null;
+
 function stopPlayback() {
   isPlaying = false;
   if (animFrameId) cancelAnimationFrame(animFrameId);
   if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  if (activeAudioCtx) {
+    try { activeAudioCtx.close(); } catch {}
+    activeAudioCtx = null;
+  }
   document.getElementById("btnPlay").textContent = "▶️ Pré-visualizar";
   if (!isRecording) setStatus("Pronto");
 }
 
-function runTimeline(withTts, onFinish) {
+function runTimeline(withBrowserTts, onFinish, customDurationsMs = null) {
   isPlaying = true;
   document.getElementById("btnPlay").textContent = "⏹️ Parar";
-  const durations = project.scenes.map(s => Math.max(3, Number(s.duration || 7)) * 1000);
+  const durations = customDurationsMs || project.scenes.map(s => Math.max(3, Number(s.duration || 7)) * 1000);
   const totalMs = durations.reduce((a, b) => a + b, 0);
   const startTime = performance.now();
   let lastSpoken = -1;
@@ -550,7 +616,7 @@ function runTimeline(withTts, onFinish) {
     if (idx !== activeSceneIdx || idx !== lastSpoken) {
       activeSceneIdx = idx;
       highlightActiveScene();
-      if (withTts && idx !== lastSpoken) {
+      if (withBrowserTts && idx !== lastSpoken) {
         speakText(project.scenes[idx].script || project.scenes[idx].headline);
       }
       lastSpoken = idx;
@@ -561,8 +627,50 @@ function runTimeline(withTts, onFinish) {
   animFrameId = requestAnimationFrame(tick);
 }
 
-function togglePreview() {
+async function synthesizeAllScenes(audioCtx) {
+  const buffers = [];
+  for (let i = 0; i < project.scenes.length; i++) {
+    setStatus(`🎙️ Sintetizando Remy (Cena ${i + 1}/${project.scenes.length})...`);
+    const txt = (project.scenes[i].script || project.scenes[i].headline || " ").trim();
+    const buf = await fetchEdgeTtsBuffer(txt, audioCtx);
+    buffers.push(buf);
+  }
+  return buffers;
+}
+
+function scheduleSceneBuffers(audioCtx, buffers, destNode) {
+  const durationsMs = [];
+  let offset = audioCtx.currentTime + 0.15;
+  buffers.forEach((buf, idx) => {
+    const src = audioCtx.createBufferSource();
+    src.buffer = buf;
+    src.connect(audioCtx.destination);
+    if (destNode) src.connect(destNode);
+    src.start(offset);
+    const durSec = Math.max(3, buf.duration + 0.55);
+    project.scenes[idx].duration = Math.ceil(durSec);
+    durationsMs.push(durSec * 1000);
+    offset += durSec;
+  });
+  return durationsMs;
+}
+
+async function togglePreview() {
   if (isPlaying) { stopPlayback(); return; }
+  const mode = document.getElementById("selAudioMode").value;
+  if (mode === "edge_tts") {
+    try {
+      activeAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const buffers = await synthesizeAllScenes(activeAudioCtx);
+      const durationsMs = scheduleSceneBuffers(activeAudioCtx, buffers, null);
+      setStatus("▶️ Reproduzindo com Voz Neural Edge-TTS...");
+      runTimeline(false, () => showToast("Prévia concluída!"), durationsMs);
+      return;
+    } catch (err) {
+      showToast("⚠️ Edge-TTS offline — reproduzindo com voz do navegador.");
+      if (activeAudioCtx) { try { activeAudioCtx.close(); } catch {} activeAudioCtx = null; }
+    }
+  }
   setStatus("▶️ Reproduzindo prévia...");
   runTimeline(true, () => showToast("Prévia concluída!"));
 }
@@ -574,12 +682,25 @@ async function startRecording() {
   const audioMode = document.getElementById("selAudioMode").value;
   let stream = canvas.captureStream(30);
   let micStream = null;
+  let customDurationsMs = null;
 
-  if (audioMode === "mic") {
+  document.getElementById("btnRecord").disabled = true;
+
+  if (audioMode === "edge_tts") {
+    try {
+      activeAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const buffers = await synthesizeAllScenes(activeAudioCtx);
+      const dest = activeAudioCtx.createMediaStreamDestination();
+      customDurationsMs = scheduleSceneBuffers(activeAudioCtx, buffers, dest);
+      stream = new MediaStream([...stream.getVideoTracks(), ...dest.stream.getAudioTracks()]);
+    } catch (err) {
+      showToast("⚠️ Edge-TTS não respondeu — gravando vídeo sem áudio neural.");
+      if (activeAudioCtx) { try { activeAudioCtx.close(); } catch {} activeAudioCtx = null; }
+    }
+  } else if (audioMode === "mic") {
     try {
       micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const combined = new MediaStream([...stream.getVideoTracks(), ...micStream.getAudioTracks()]);
-      stream = combined;
+      stream = new MediaStream([...stream.getVideoTracks(), ...micStream.getAudioTracks()]);
     } catch (err) {
       showToast("⚠️ Microfone não permitido — gravando vídeo sem áudio.");
     }
@@ -612,18 +733,17 @@ async function startRecording() {
     a.href = URL.createObjectURL(blob);
     a.download = `FNW_VideoPitch_${slug}.${ext}`;
     a.click();
-    showToast(`🎬 Vídeo salvo: FNW_VideoPitch_${slug}.${ext}`);
+    showToast(`🎬 Vídeo salvo com áudio: FNW_VideoPitch_${slug}.${ext}`);
   };
 
   isRecording = true;
-  document.getElementById("btnRecord").disabled = true;
   document.getElementById("btnRecord").textContent = "⏺️ Gravando...";
-  setStatus(audioMode === "mic" ? "🔴 Gravando com Microfone — leia o teleprompter!" : "🔴 Gravando vídeo HD...", true);
+  setStatus(audioMode === "edge_tts" ? "🔴 Gravando HD com Voz Neural Remy..." : (audioMode === "mic" ? "🔴 Gravando com Microfone — leia o teleprompter!" : "🔴 Gravando vídeo HD..."), true);
   mediaRecorder.start(250);
 
   runTimeline(false, () => {
     if (mediaRecorder && mediaRecorder.state !== "inactive") mediaRecorder.stop();
-  });
+  }, customDurationsMs);
 }
 
 function copyFullScript() {
