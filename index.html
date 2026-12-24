@@ -2185,7 +2185,15 @@ function openAssistenteExecutivo() {
     showToast("🔒 O módulo Pro Assistente Executivo não está ativo no seu plano. Fale com o suporte FNW para liberar ou trocar um slot.");
     return;
   }
-  window.open("assistente_executivo.html", "fnwAssistenteExecutivo", "width=1320,height=860,resizable=yes,scrollbars=yes");
+  if (window.self !== window.top) {
+    // Dentro do Drawer lateral do Cockpit: abre direto na própria lateral (com botão "← Painel Web" no topo)
+    window.location.href = "assistente_executivo.html";
+    return;
+  }
+  const w = Math.max(540, Math.round(window.screen.availWidth * 0.48));
+  const h = window.screen.availHeight;
+  const left = Math.max(0, window.screen.availWidth - w);
+  window.open("assistente_executivo.html", "fnwAssistenteExecutivo", `width=${w},height=${h},left=${left},top=0,resizable=yes,scrollbars=yes`);
 }
 
 // Boot
