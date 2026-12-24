@@ -157,11 +157,13 @@
         border: 1px solid #cbd5e1 !important; background: #ffffff !important; color: #0f172a !important; border-radius: 7px;
         padding: 4px 9px !important; font-size: 11px !important; font-weight: 700; cursor: pointer; width: auto !important; margin: 0 !important;
       }
-      .fnw-ia-menu input {
+      .fnw-ia-menu input,
+      body.fnw-themed .fnw-ia-menu input {
         background: #ffffff !important; color: #0f172a !important; border: 1px solid #94a3b8 !important;
         padding: 7px 9px !important; border-radius: 7px !important; font-size: 12px !important; width: 100% !important; margin-bottom: 7px;
       }
-      .fnw-ia-menu input::placeholder { color: #64748b !important; }
+      .fnw-ia-menu input::placeholder,
+      body.fnw-themed .fnw-ia-menu input::placeholder { color: #64748b !important; }
 
       /* ===== CONTRASTE RIGOROSO GLOBAL EM TODOS OS CAMPOS E BLOCOS ===== */
       body.fnw-themed {
@@ -358,12 +360,29 @@
     `;
     host.appendChild(bar);
 
+    function positionMenu(trigger, menu) {
+      const r = trigger.getBoundingClientRect();
+      const menuW = Math.min(286, window.innerWidth - 16);
+      menu.style.position = "fixed";
+      menu.style.width = menuW + "px";
+      menu.style.maxHeight = (window.innerHeight - 24) + "px";
+      menu.style.overflowY = "auto";
+      let left = r.left;
+      if (left + menuW > window.innerWidth - 8) left = window.innerWidth - menuW - 8;
+      if (left < 8) left = 8;
+      menu.style.left = left + "px";
+      menu.style.right = "auto";
+      menu.style.top = Math.min(window.innerHeight - 40, r.bottom + 6) + "px";
+    }
+
     const apTrigger = bar.querySelector(".fnw-ap-trigger");
     const apMenu = bar.querySelector(".fnw-ap-menu");
     apTrigger.addEventListener("click", (e) => {
       e.stopPropagation();
       bar.querySelector(".fnw-ia-menu")?.classList.remove("open");
+      const willOpen = !apMenu.classList.contains("open");
       apMenu.classList.toggle("open");
+      if (willOpen) positionMenu(apTrigger, apMenu);
     });
 
     const iaTrigger = bar.querySelector(".fnw-ia-trigger");
@@ -375,7 +394,9 @@
         const k = getIaKeys();
         iaMenu.querySelector(".fnw-ia-gem").value = k.gemini;
         iaMenu.querySelector(".fnw-ia-or").value = k.openrouter;
+        const willOpen = !iaMenu.classList.contains("open");
         iaMenu.classList.toggle("open");
+        if (willOpen) positionMenu(iaTrigger, iaMenu);
       });
       iaMenu.querySelector(".fnw-ia-save").addEventListener("click", () => {
         saveIaKeys(
