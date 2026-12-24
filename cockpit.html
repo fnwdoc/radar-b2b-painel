@@ -860,8 +860,13 @@
         });
         const data = await resp.json();
         if (!data.ok) {
-          st.textContent = data.error || "Acesso negado.";
+          const errMsg = data.error || "Acesso negado.";
+          st.textContent = errMsg;
           sel.style.display = "none";
+          if (errMsg.toLowerCase().includes("token")) {
+            try { localStorage.removeItem(TOKEN_KEY); } catch {}
+            st.innerHTML = `${errMsg} <button type="button" class="pill" style="padding:2px 8px;font-size:11px;margin-left:6px;" onclick="buscarLeadsCockpit()">🔑 Informar Token Admin novamente</button>`;
+          }
           return;
         }
         cockpitLeadsCache = data.leads || [];
