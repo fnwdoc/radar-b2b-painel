@@ -147,9 +147,21 @@
       position: sticky; top: 0; height: 100vh;
       background: var(--card); border-right: 1px solid var(--border);
       display: flex; flex-direction: column; flex-shrink: 0; z-index: 120;
-      padding: 14px 14px;
+      padding: 14px 14px; overflow: hidden;
+      opacity: 1; transform: translateX(0);
+      transition: width 2s cubic-bezier(0.22, 1, 0.36, 1),
+                  min-width 2s cubic-bezier(0.22, 1, 0.36, 1),
+                  padding 2s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 2s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 1.4s ease;
     }
-    aside#copilotDrawer.collapsed { display: none; }
+    aside#copilotDrawer.resizing { transition: none !important; }
+    aside#copilotDrawer.collapsed {
+      width: 0 !important; min-width: 0 !important;
+      padding-left: 0 !important; padding-right: 0 !important;
+      border-right-width: 0 !important;
+      opacity: 0; transform: translateX(-28px); pointer-events: none;
+    }
     aside#sideDrawer {
       width: 410px; max-width: 55vw; min-width: 280px;
       position: sticky; top: 0; height: 100vh;
