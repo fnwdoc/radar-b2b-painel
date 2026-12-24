@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FNW Wormhole — Gerador de Licenças</title>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; background: #0b1120; color: #e2e8f0; margin: 0; padding: 18px; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 18px; max-width: 620px; margin: 0 auto 14px; }
+    .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .brand img { height: 32px; width: auto; border-radius: 6px; }
+    h1 { font-size: 17px; margin: 0 0 2px; color: #38bdf8; }
+    p.sub { font-size: 12px; color: #94a3b8; margin: 0; }
+    label { display: block; font-size: 12px; color: #cbd5e1; margin: 11px 0 4px; font-weight: 600; }
+    input, select, textarea { width: 100%; box-sizing: border-box; padding: 9px 10px; border-radius: 6px; border: 1px solid #475569; background: #0f172a; color: #f8fafc; font-size: 13px; font-family: inherit; }
+    textarea { resize: vertical; min-height: 76px; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 440px) {
+      body { padding: 10px; }
+      .card { padding: 12px; }
+      .grid2 { grid-template-columns: 1fr; }
+    }
+    button { width: 100%; padding: 11px; margin-top: 14px; border: none; border-radius: 7px; background: #0284c7; color: #fff; font-weight: 700; cursor: pointer; font-size: 13px; }
+    button:hover { background: #0369a1; }
+    button.copy { background: #059669; margin-top: 8px; padding: 8px; font-size: 12px; }
+    button.copy:hover { background: #047857; }
+    .status { margin-top: 12px; padding: 10px; border-radius: 7px; font-size: 12.5px; display: none; }
+    .ok { display: block; background: #064e3b; color: #6ee7b7; border: 1px solid #059669; }
+    .err { display: block; background: #7f1d1d; color: #fca5a5; border: 1px solid #dc2626; }
+    .hint { font-size: 11px; color: #94a3b8; margin-top: 4px; }
+    pre { background: #0f172a; padding: 10px; border-radius: 6px; font-size: 12px; white-space: pre-wrap; border: 1px solid #334155; margin: 6px 0 0; }
+    .out-block { margin-top: 12px; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; background: #0f172a; border: 1px solid #38bdf8; color: #38bdf8; margin-left: 6px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="brand" style="justify-content:space-between;flex-wrap:wrap;">
+      <div style="display:flex;align-items:center;gap:10px;">
+      <img src="https://d1yei2z3i6k35z.cloudfront.net/3119789/69971d1031628_FNWNEWLogo_26.png" alt="FNW Logo" />
+      <div>
+        <h1>Gerador de Licenças FNW <span class="badge">Wormhole Privado</span></h1>
+        <p class="sub">Uso exclusivo da equipe FNW autorizada — nunca incluir no ZIP de clientes</p>
+      </div>
+      </div>
+      <span id="fnwThemeMount"></span>
+    </div>
+
+    <label>Seu Token de Operador</label>
+    <input id="token" type="password" placeholder="Cole seu token individual (aba Operadores)" oninput="salvarToken()" />
+    <div class="hint">Tokens comerciais geram apenas <strong>Demo (4 dias / 3 rodadas)</strong>. Produção e busca de Leads requerem token <strong>Admin</strong>.</div>
+
+    <div style="margin-top:12px; padding:10px; background:#0f172a; border:1px solid #334155; border-radius:8px;">
+      <label style="margin-top:0; color:#38bdf8;">Buscar em Leads_Demo por nome/empresa (somente Admin)</label>
+      <div style="display:flex; gap:6px; margin-top:4px;">
+        <input id="buscaLead" type="text" placeholder="Digite nome, empresa ou e-mail..." onkeydown="if(event.key==='Enter'){event.preventDefault();buscarLeadsDemo();}" />
+        <button type="button" style="width:auto; margin:0; padding:8px 12px; font-size:12px;" onclick="buscarLeadsDemo()">Buscar</button>
+      </div>
+      <select id="listaLeads" style="display:none; margin-top:8px;" onchange="selecionarLeadDemo(this.value)"></select>
+      <div id="buscaStatus" class="hint"></div>
+    </div>
+
+    <div class="grid2">
+      <div>
+        <label>Nome do Cliente / Agência</label>
+        <input id="cliente" type="text" placeholder="Ex: Prospect Brasil" />
+      </div>
+      <div>
+        <label>E-mail do Cliente</label>
+        <input id="email" type="email" placeholder="contato@agencia.com.br" />
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div>
+        <label>Tipo de Licença</label>
+        <select id="tipo" onchange="toggleCamposProducao()">
+          <option value="demo">Demo Guiada (4 dias • 3 rodadas de 7)</option>
+          <option value="producao">Produção (requer token Admin)</option>
+        </select>
+      </div>
+      <div>
+        <label>Função Responsável pela Implementação</label>
+        <select id="responsavel">
+          <option value="Implementação">Implementação</option>
+          <option value="Gestão de Contas / Regional">Gestão de Contas / Regional</option>
+          <option value="Comercial / Distribuição">Comercial / Distribuição</option>
+          <option value="Direção FNW">Direção FNW</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div>
+        <label>Janela de Implementação (Ter / Qui)</label>
+        <select id="horario">
+          <option value="Terça 11h30">Terça-feira • 11h30</option>
+          <option value="Terça 15h30">Terça-feira • 15h30</option>
+          <option value="Quinta 11h30">Quinta-feira • 11h30</option>
+          <option value="Quinta 15h30">Quinta-feira • 15h30</option>
+          <option value="A combinar na Demo">A combinar após Rodada 3</option>
+        </select>
+      </div>
+      <div id="prodFields" style="display:none;">
+        <label>Nichos Ativos / Validade (dias)</label>
+        <div class="grid2">
+          <input id="nichos" type="number" value="5" min="1" max="30" title="Quantidade de nichos" />
+          <input id="validadeDias" type="number" value="30" min="7" max="1825" title="Validade em dias" />
+        </div>
+      </div>
+    </div>
+
+    <label>Briefing / ICP Inicial (texto livre ou JSON)</label>
+    <textarea id="icp" placeholder="Ex: Agência B2B em SP, atende indústrias e distribuidoras, faturamento mínimo R$ 100k/mês..."></textarea>
+
+    <button id="btnGerar" onclick="gerarLicenca()">Gerar Licença Agora</button>
+    <div id="statusBox" class="status"></div>
+  </div>
+
+  <div id="resultadoCard" class="card" style="display:none;">
+    <h1 style="margin-bottom:8px;">Licença Criada com Sucesso</h1>
+
+    <div class="out-block">
+      <label>1. Colar direto no app.html (3 células: Cliente [TAB] Email [TAB] Chave)</label>
+      <pre id="outLinha"></pre>
+      <button class="copy" onclick="copiar('outLinha', this)">Copiar 3 Células para o app.html</button>
+      <button class="copy" style="background:#0284c7;" onclick="abrirNoAppHtml()">Abrir direto no app.html (já validado)</button>
+    </div>
+
+    <div class="out-block">
+      <label>2. Mensagem pronta para o Cliente / Agência (WhatsApp)</label>
+      <pre id="outCliente"></pre>
+      <button class="copy" onclick="copiar('outCliente', this)">Copiar Mensagem do Cliente</button>
+    </div>
+
+    <div class="out-block">
+      <label>3. Ficha pronta para a Equipe de Implementação (WhatsApp)</label>
+      <pre id="outEquipe"></pre>
+      <button class="copy" onclick="copiar('outEquipe', this)">Copiar Ficha da Equipe</button>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycby2_Ac3uSksuJCybRcX1djvKyD2c86oX44hwrG2kNYdYNcP5giT-grBu5u8tvpz6_nU/exec";
+    const TOKEN_KEY = "fnw_wormhole_operator_token";
+
+    (function carregarTokenEParams() {
+      try {
+        const t = localStorage.getItem(TOKEN_KEY);
+        if (t) document.getElementById("token").value = t;
+      } catch {}
+      try {
+        const p = new URLSearchParams(window.location.search);
+        if (p.get("cliente")) document.getElementById("cliente").value = p.get("cliente");
+        if (p.get("email")) document.getElementById("email").value = p.get("email");
+        if (p.get("tipo")) {
+          document.getElementById("tipo").value = p.get("tipo");
+          toggleCamposProducao();
+        }
+        if (p.get("responsavel")) document.getElementById("responsavel").value = p.get("responsavel");
+        if (p.get("horario")) document.getElementById("horario").value = p.get("horario");
+        if (p.get("nichos")) document.getElementById("nichos").value = p.get("nichos");
+        if (p.get("icp")) document.getElementById("icp").value = p.get("icp");
+      } catch {}
+    })();
+
+    function salvarToken() {
+      try { localStorage.setItem(TOKEN_KEY, document.getElementById("token").value.trim()); } catch {}
+    }
+
+    let leadsCache = [];
+
+    async function buscarLeadsDemo() {
+      const token = document.getElementById("token").value.trim();
+      const query = document.getElementById("buscaLead").value.trim();
+      const st = document.getElementById("buscaStatus");
+      const sel = document.getElementById("listaLeads");
+      if (!token) {
+        st.textContent = "Informe seu Token Admin acima primeiro.";
+        return;
+      }
+      st.textContent = "Buscando em Leads_Demo...";
+      try {
+        const resp = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "listar_leads_demo", token, query, limit: 30 })
+        });
+        const data = await resp.json();
+        if (!data.ok) {
+          st.textContent = data.error || "Erro ao consultar Leads_Demo.";
+          sel.style.display = "none";
+          return;
+        }
+        leadsCache = data.leads || [];
+        if (!leadsCache.length) {
+          st.textContent = "Nenhum lead encontrado com esse filtro.";
+          sel.style.display = "none";
+          return;
+        }
+        sel.innerHTML = '<option value="">-- Selecione para preencher automaticamente --</option>';
+        leadsCache.forEach((l, idx) => {
+          const opt = document.createElement("option");
+          opt.value = String(idx);
+          opt.textContent = `${l.empresa || l.nome} (${l.nome || l.email})${l.data ? " • " + l.data : ""}`;
+          sel.appendChild(opt);
+        });
+        sel.style.display = "block";
+        st.textContent = `${leadsCache.length} lead(s) encontrado(s).`;
+        if (leadsCache.length === 1) {
+          sel.value = "0";
+          selecionarLeadDemo("0");
+        }
+      } catch {
+        st.textContent = "Erro de conexão com o Apps Script.";
+      }
+    }
+
+    function selecionarLeadDemo(idxStr) {
+      if (idxStr === "") return;
+      const l = leadsCache[Number(idxStr)];
+      if (!l) return;
+      if (l.empresa) document.getElementById("cliente").value = l.empresa;
+      else if (l.nome) document.getElementById("cliente").value = l.nome;
+      if (l.email) document.getElementById("email").value = l.email;
+      const partes = [];
+      if (l.nome) partes.push("Decisor: " + l.nome + (l.cargo ? " (" + l.cargo + ")" : ""));
+      if (l.cnpj) partes.push("CNPJ: " + l.cnpj);
+      if (l.whatsapp) partes.push("WhatsApp: " + l.whatsapp);
+      if (l.assentos) partes.push("Assentos: " + l.assentos);
+      if (partes.length) document.getElementById("icp").value = partes.join(" | ");
+    }
+
+    function toggleCamposProducao() {
+      const isProd = document.getElementById("tipo").value === "producao";
+      document.getElementById("prodFields").style.display = isProd ? "block" : "none";
+    }
+
+    let ultimaLicencaCriada = null;
+
+    function abrirNoAppHtml() {
+      if (!ultimaLicencaCriada) return;
+      const p = new URLSearchParams({
+        cliente: ultimaLicencaCriada.cliente || "",
+        email: ultimaLicencaCriada.email || "",
+        key: ultimaLicencaCriada.chave || ""
+      });
+      const url = `https://fnwdoc.github.io/radar-b2b-painel/?${p.toString()}`;
+      const w = 400;
+      const availH = window.screen.availHeight || 800;
+      const availW = window.screen.availWidth || 1366;
+      const h = Math.min(660, Math.max(500, Math.floor(availH * 0.80)));
+      const left = Math.max(0, availW - w - 16);
+      const top = Math.max(24, Math.floor((availH - h) / 2));
+      window.open(url, "fnw_app_html", `popup=yes,width=${w},height=${h},left=${left},top=${top},resizable=yes,scrollbars=yes`);
+    }
+
+    async function gerarLicenca() {
+      const box = document.getElementById("statusBox");
+      const btn = document.getElementById("btnGerar");
+      const resCard = document.getElementById("resultadoCard");
+
+      const payload = {
+        action: "criar_licenca",
+        token: document.getElementById("token").value.trim(),
+        cliente: document.getElementById("cliente").value.trim(),
+        email: document.getElementById("email").value.trim(),
+        tipo: document.getElementById("tipo").value,
+        responsavel: document.getElementById("responsavel").value,
+        horario: document.getElementById("horario").value,
+        nichos_ativos: document.getElementById("nichos").value,
+        validade_dias: document.getElementById("validadeDias").value,
+        icp: document.getElementById("icp").value.trim()
+      };
+
+      if (!payload.token || !payload.cliente || !payload.email) {
+        box.className = "status err";
+        box.textContent = "Preencha Token, Nome do Cliente e E-mail.";
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Gerando licença no servidor...";
+      box.className = "status";
+      box.style.display = "none";
+      resCard.style.display = "none";
+
+      try {
+        const resp = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        const data = await resp.json();
+
+        if (!data.ok) {
+          box.className = "status err";
+          box.textContent = "Bloqueado: " + (data.error || "Erro ao criar licença.");
+        } else {
+          ultimaLicencaCriada = data;
+          box.className = "status ok";
+          box.textContent = `Criada por ${data.criado_por} (${data.perfil}) → ${data.chave} | Tipo: ${data.tipo.toUpperCase()} | Válida até ${data.validade}`;
+          document.getElementById("outLinha").textContent = data.linha_3_celulas;
+          document.getElementById("outCliente").textContent = data.msg_cliente;
+          document.getElementById("outEquipe").textContent = data.msg_equipe;
+          resCard.style.display = "block";
+        }
+      } catch (err) {
+        box.className = "status err";
+        box.textContent = "Erro de conexão com o Apps Script. Verifique se a nova versão foi implantada.";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Gerar Licença Agora";
+      }
+    }
+
+    async function copiar(id, btn) {
+      const texto = document.getElementById(id).textContent;
+      const orig = btn.textContent;
+      try {
+        await navigator.clipboard.writeText(texto);
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = texto;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+      }
+      btn.textContent = "Copiado!";
+      setTimeout(() => { btn.textContent = orig; }, 1600);
+    }
+  </script>
+<script src="fnw_theme_kit.js"></script>
+<script>if (window.FNWThemeKit) window.FNWThemeKit.mount("#fnwThemeMount");</script>
+</body>
+</html>
