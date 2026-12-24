@@ -109,6 +109,7 @@
   </div>
   <div class="top-actions">
     <span class="status-pill" id="statusPill">Pronto</span>
+    <span id="fnwThemeMount"></span>
     <input type="file" id="inpImportDeckJson" accept=".json,application/json" style="display:none" onchange="handleImportDeckJson(event)" />
     <button class="btn btn-green" onclick="document.getElementById('inpImportDeckJson').click()">📂 Importar JSON (Deck / Vídeo)</button>
     <button class="btn" onclick="copyFullScript()">📋 Copiar Roteiro</button>
@@ -1015,5 +1016,7 @@ window.addEventListener("DOMContentLoaded", () => {
   drawCurrentFrame();
 });
 </script>
+<script src="fnw_theme_kit.js"></script>
+<script>if (window.FNWThemeKit) window.FNWThemeKit.mount("#fnwThemeMount");</script>
 </body>
 </html>

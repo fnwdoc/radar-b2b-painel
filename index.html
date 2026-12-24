@@ -514,6 +514,7 @@
         <option value="produtos_b2b">3. Produtos B2B / Fornecimento</option>
       </select>
       <button class="btn" id="btnToggleMode">Modo: Resumido</button>
+      <span id="fnwThemeMount"></span>
       <button class="btn btn-primary" id="btnOpenGenModal" style="background:linear-gradient(135deg,#0284c7,#6366f1);border:none;">⚡ Gerar Lote (7)</button>
       <div style="position:relative;display:inline-block;" id="addonsMenuWrap">
         <button class="btn" id="btnAddonsDropdown" onclick="toggleAddonsMenu(event)">🧩 Addons ▾</button>
@@ -2192,6 +2193,8 @@ async function runGerarVideoPitch() {
   } catch (e) {}
 })();
 </script>
+<script src="fnw_theme_kit.js"></script>
+<script>if (window.FNWThemeKit) window.FNWThemeKit.mount("#fnwThemeMount");</script>
 </body>
 </html>
 
