@@ -197,6 +197,7 @@
   <!-- ABAS OPERACIONAIS -->
   <div class="tabs">
     <button class="tab-btn active" onclick="openTab('tabBriefing', this)">☀️ Briefing &amp; Prioridades do Dia</button>
+    <button class="tab-btn" onclick="openTab('tabBiCross', this)">🔗 Cruzamento BI (Auto)</button>
     <button class="tab-btn" onclick="openTab('tabAta', this)">📝 Pós-Reunião &amp; Ata Executiva</button>
     <button class="tab-btn" onclick="openTab('tabChief', this)">⚡ Comandos Chief of Staff (IA)</button>
     <button class="tab-btn" onclick="openTab('tabMetas', this)">🎯 Simulador CAC / LTV &amp; Meta</button>
@@ -220,6 +221,25 @@
         </div>
         <div id="freshQueue"></div>
       </div>
+    </div>
+  </div>
+
+  <!-- TAB 1B: CRUZAMENTO BI AUTOMÁTICO (ZERO CADASTRO MANUAL) -->
+  <div id="tabBiCross" class="tab-pane">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>🔗 Cruzamento BI Automático (Cliente do Cliente &amp; Pontes B2B)</h2>
+        <button class="btn btn-primary" id="btnRunBiCross" onclick="runBiCrossMatch()">⚡ Cruzar Oportunidades Agora (Auto)</button>
+      </div>
+      <p style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">
+        Lê automaticamente o <strong>ICP / referências da sua licença</strong> + <strong>todos os leads carregados no Painel Web</strong> (produtos, CNAE e perfil) para descobrir <strong>clientes para seus clientes</strong> e <strong>pontes comerciais entre empresas do lote</strong> — sem cadastrar nada manualmente.
+      </p>
+      <details style="margin-bottom:10px;">
+        <summary style="font-size:12px;color:var(--accent);cursor:pointer;font-weight:600;">+ Opcional: acrescentar 1 cliente extra da carteira que não esteja no ICP</summary>
+        <input id="biExtraClient" style="margin-top:6px;" placeholder="Opcional — ex: GSB (vende equipamentos para locadoras de áudio)" />
+      </details>
+      <div id="biCrossResults"></div>
+      <pre class="ai-out" id="biCrossRaw" style="display:none;"></pre>
     </div>
   </div>
 
@@ -563,6 +583,78 @@ function pipelineSnapshotText() {
   leads.forEach(l => { const s = l.crm_status || "Novo"; bySt[s] = (bySt[s] || 0) + 1; });
   const sample = leads.slice(0, 12).map(l => `- ${l.nome_fantasia} (${l.decisor_nome || "?"}) | Status: ${l.crm_status || "Novo"} | FUP: ${l.crm_followup || "-"} | Notas: ${(l.crm_notes || "").slice(0, 100)}`).join("\n");
   return `Total: ${leads.length}\nContagem por status: ${JSON.stringify(bySt)}\nAmostra de leads:\n${sample}`;
+}
+
+async function runBiCrossMatch() {
+  const btn = document.getElementById("btnRunBiCross");
+  const box = document.getElementById("biCrossResults");
+  const rawEl = document.getElementById("biCrossRaw");
+  if (!leads.length) {
+    box.innerHTML = '<div style="font-size:12.5px;color:var(--muted);">Gere ou importe pelo menos 1 lote no Painel Web para rodar o cruzamento automático de BI.</div>';
+    return;
+  }
+  btn.disabled = true; btn.textContent = "Cruzando cadeia B2B com IA...";
+  box.innerHTML = '<div style="font-size:12.5px;color:var(--muted);">Analisando automaticamente seu ICP + produtos/CNAE de ' + leads.length + ' empresas...</div>';
+  rawEl.style.display = "none";
+
+  const key = (activeCred && activeCred.key) ? activeCred.key.toUpperCase() : "DEFAULT";
+  let icpSnap = "";
+  try {
+    const saved = JSON.parse(localStorage.getItem("fnw_radar_b2b_active_icp_" + key) || "null");
+    if (saved) icpSnap = `Licenciado: ${saved.cliente || ""}\nICP/Referencias da licenca: ${typeof saved.icp === "string" ? saved.icp : JSON.stringify(saved.icp)}`;
+  } catch {}
+  const extra = (document.getElementById("biExtraClient")?.value || "").trim();
+  const leadsList = leads.slice(0, 30).map((l, i) =>
+    `#${i} ${l.nome_fantasia || l.razao_social} | CNAE: ${l.cnae_principal || "-"} | Produtos: ${l.principais_produtos || "-"} | Decisor: ${l.decisor_nome || "-"} | Fato: ${(l.fato_verificavel || "").slice(0, 90)}`
+  ).join("\n");
+
+  const prompt = [
+    "Voce e um motor de BI e Matchmaking B2B (Cross-Opportunity).",
+    icpSnap || "Sem ICP salvo no cache (use apenas os leads abaixo).",
+    extra ? `Cliente extra informado: ${extra}` : "",
+    `\nEMPRESAS NO PAINEL:\n${leadsList}`,
+    '\nTAREFA: Cruze automaticamente a cadeia comercial e encontre ate 5 oportunidades de alto valor (tipo: "MATCH_CARTEIRA" quando um lead pode ser CLIENTE de um cliente/referencia citado no ICP, ou "PONTE_B2B" quando uma empresa do lote pode comprar/fornecer para outra empresa do mesmo lote).',
+    'Retorne APENAS um array JSON valido (sem texto fora do JSON) neste formato: [{"tipo":"MATCH_CARTEIRA","lead_idx":0,"empresa":"","relacao_com":"","oportunidade":"explicacao curta em 1 frase","jogada_comercial":"mensagem pronta curta de WhatsApp para acionar"}]'
+  ].join("\n");
+
+  try {
+    const res = await callSharedIa(prompt);
+    const cleaned = res.replace(/```json|```/gi, "").trim();
+    const m = cleaned.match(/\[[\s\S]*\]/);
+    if (!m) {
+      box.innerHTML = "";
+      rawEl.textContent = res;
+      rawEl.style.display = "block";
+      return;
+    }
+    const matches = JSON.parse(m[0].replace(/,\s*([}\]])/g, "$1"));
+    if (!Array.isArray(matches) || !matches.length) {
+      box.innerHTML = '<div style="font-size:12.5px;color:var(--muted);">Nenhum cruzamento óbvio detectado neste lote. Some mais lotes no Painel Web para ampliar a malha de BI.</div>';
+      return;
+    }
+    box.innerHTML = matches.map(mt => {
+      const l = leads[Number(mt.lead_idx)];
+      const isCarteira = String(mt.tipo || "").toUpperCase().includes("CARTEIRA");
+      const badge = isCarteira ? "🔗 MATCH DE CARTEIRA (Cliente do Cliente)" : "🤝 PONTE B2B (Sinergia no Lote)";
+      const waBtn = l ? `<a class="btn btn-success" href="${waDirectUrl(l, mt.jogada_comercial || "")}" target="_blank">💬 Acionar no WhatsApp</a>` : "";
+      return `
+        <div class="queue-item ${isCarteira ? "hot" : "fresh"}">
+          <div style="flex:1;min-width:220px;">
+            <div style="font-size:11px;font-weight:800;color:${isCarteira ? "#fbbf24" : "#34d399"};margin-bottom:3px;">${badge}</div>
+            <div class="q-title">${escHtml(mt.empresa || (l && l.nome_fantasia) || "Oportunidade")} <span style="font-size:11.5px;color:var(--muted);font-weight:500;">↔ ${escHtml(mt.relacao_com || "")}</span></div>
+            <div class="q-note">${escHtml(mt.oportunidade || "")}</div>
+            ${mt.jogada_comercial ? `<div class="q-meta" style="margin-top:6px;"><strong>Sugestão de abordagem:</strong> ${escHtml(mt.jogada_comercial)}</div>` : ""}
+          </div>
+          <div class="q-actions">${waBtn}</div>
+        </div>`;
+    }).join("");
+  } catch (err) {
+    box.innerHTML = "";
+    rawEl.textContent = "Erro: " + err.message;
+    rawEl.style.display = "block";
+  } finally {
+    btn.disabled = false; btn.textContent = "⚡ Cruzar Oportunidades Agora (Auto)";
+  }
 }
 
 async function runFunnelDiagnosis() {

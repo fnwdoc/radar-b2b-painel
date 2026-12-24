@@ -843,6 +843,12 @@ async function validateLicense(email, key, saveOnSuccess = true) {
       if (saveOnSuccess) {
         localStorage.setItem(CRED_STORAGE_KEY, JSON.stringify({ email: activeLicense.email, key: activeLicense.key }));
       }
+      try {
+        localStorage.setItem("fnw_radar_b2b_active_icp_" + activeLicense.key.toUpperCase(), JSON.stringify({
+          cliente: activeLicense.cliente,
+          icp: activeLicense.icp || ""
+        }));
+      } catch {}
       document.getElementById("licenseBadge").textContent =
         `● Licença Ativa • ${activeLicense.cliente}` + (activeLicense.validade ? ` • Validade ${formatDateBr(activeLicense.validade)}` : "");
       document.getElementById("icpSummary").innerHTML = summarizeIcp(activeLicense.icp, activeLicense.cliente);
