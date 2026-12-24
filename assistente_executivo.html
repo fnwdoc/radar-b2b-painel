@@ -635,16 +635,19 @@ async function runBiCrossMatch() {
   } catch {}
   const extra = (document.getElementById("biExtraClient")?.value || "").trim();
   const leadsList = leads.slice(0, 30).map((l, i) =>
-    `#${i} ${l.nome_fantasia || l.razao_social} | CNAE: ${l.cnae_principal || "-"} | Produtos: ${l.principais_produtos || "-"} | Decisor: ${l.decisor_nome || "-"} | Fato: ${(l.fato_verificavel || "").slice(0, 90)}`
+    `#${i} ${l.nome_fantasia || l.razao_social} (${l.razao_social || ""}) | CNAE: ${l.cnae_principal || "-"} | Produtos/Atividade: ${l.principais_produtos || "-"} | Decisor: ${l.decisor_nome || "-"} | Fato: ${(l.fato_verificavel || "").slice(0, 90)} | Contexto: ${(l.dor_operacional || "").slice(0, 90)}`
   ).join("\n");
 
   const prompt = [
-    "Voce e um motor de BI e Matchmaking B2B (Cross-Opportunity).",
+    "Voce e um motor de BI e Matchmaking B2B de alta precisao (Cross-Opportunity).",
     icpSnap || "Sem ICP salvo no cache (use apenas os leads abaixo).",
-    extra ? `Cliente extra informado: ${extra}` : "",
+    extra ? `CLIENTE DA CARTEIRA (PRIORIDADE MAXIMA): ${extra}` : "",
     `\nEMPRESAS NO PAINEL:\n${leadsList}`,
-    '\nTAREFA: Cruze automaticamente a cadeia comercial e encontre ate 5 oportunidades de alto valor (tipo: "MATCH_CARTEIRA" quando um lead pode ser CLIENTE de um cliente/referencia citado no ICP, ou "PONTE_B2B" quando uma empresa do lote pode comprar/fornecer para outra empresa do mesmo lote).',
-    'Retorne APENAS um array JSON valido (sem texto fora do JSON) neste formato: [{"tipo":"MATCH_CARTEIRA","lead_idx":0,"empresa":"","relacao_com":"","oportunidade":"explicacao curta em 1 frase","jogada_comercial":"mensagem pronta curta de WhatsApp para acionar"}]'
+    '\nREGRAS RIGOROSAS DE MATCH:',
+    '1. Respeite EXATAMENTE o perfil de comprador do cliente da carteira (ex.: se o cliente vende para LOCADORAS/EVENTOS, priorize primeiro as empresas de locacao/eventos como MATCH_CARTEIRA, e NAO confunda com concorrentes ou distribuidoras a menos que sejam claramente compradoras).',
+    '2. Encontre ate 5 cruzamentos reais (tipo: "MATCH_CARTEIRA" para comprador direto do cliente da carteira, ou "PONTE_B2B" para sinergia real entre duas empresas do lote).',
+    '3. PROIBIDO inventar ou presumir que uma empresa "esta buscando fornecedor" ou "esta precisando". Na "jogada_comercial", escreva uma mensagem curta, consultiva e natural de WhatsApp validando sinergia real sem presumir dor.',
+    'Retorne APENAS um array JSON valido (sem texto fora do JSON) neste formato: [{"tipo":"MATCH_CARTEIRA","lead_idx":0,"empresa":"","relacao_com":"","oportunidade":"explicacao objetiva em 1 frase","jogada_comercial":"mensagem consultiva curta de WhatsApp sem presuncao"}]'
   ].join("\n");
 
   try {
