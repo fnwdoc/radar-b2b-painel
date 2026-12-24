@@ -521,7 +521,7 @@
           </div>
           <div>
             <label>E-mail do Prospecto</label>
-            <input id="pEmail" type="email" placeholder="contato@agencia.com.br" oninput="atualizarContexto()" />
+            <input id="pEmail" type="email" placeholder="contato@agencia.com.br" oninput="atualizarContexto(); agendarCheckLicencaProspecto();" />
           </div>
           <div>
             <label>Seu Nome (Remetente)</label>
@@ -535,6 +535,10 @@
             <label>Briefing / ICP rápido</label>
             <input id="pIcp" type="text" placeholder="Ex: Agência B2B SP, multi-nicho" oninput="atualizarContexto()" />
           </div>
+        </div>
+        <div id="prospectLicenseBar" style="margin-top:10px;padding:9px 12px;border-radius:9px;border:1px solid var(--border);background:var(--card2);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;">
+          <span id="prospectLicTxt" style="color:var(--muted);">Selecione ou preencha um prospecto para verificar a licença e sincronizar com o Painel Web.</span>
+          <div id="prospectLicBtns" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;"></div>
         </div>
       </div>
 
@@ -906,6 +910,113 @@
       if (l.assentos) partes.push("Assentos: " + l.assentos);
       document.getElementById("pIcp").value = partes.join(" | ");
       atualizarContexto();
+      verificarLicencaProspectoAtivo(true);
+    }
+
+    let licCheckTimer = null;
+    function agendarCheckLicencaProspecto() {
+      clearTimeout(licCheckTimer);
+      licCheckTimer = setTimeout(() => verificarLicencaProspectoAtivo(false), 600);
+    }
+
+    function trocarTokenOperadorUnificado() {
+      const atual = (localStorage.getItem(TOKEN_KEY) || "").trim();
+      const novo = prompt("Token de Operador FNW unificado (aba Operadores, coluna C):", atual);
+      if (novo === null) return;
+      try {
+        if (novo.trim()) localStorage.setItem(TOKEN_KEY, novo.trim());
+        else localStorage.removeItem(TOKEN_KEY);
+      } catch {}
+      verificarLicencaProspectoAtivo(false);
+    }
+
+    function solicitarLicencaProspecto() {
+      const c = getCtx();
+      const msg = `Olá FNW! Preciso solicitar a ativação de licença para o prospecto ${c.empresa || "(sem nome)"} (${c.email || "sem e-mail"}).`;
+      window.open(`https://wa.me/5511911595028?text=${encodeURIComponent(msg)}`, "_blank");
+    }
+
+    async function verificarLicencaProspectoAtivo(autoSyncDrawer = false) {
+      const bar = document.getElementById("prospectLicenseBar");
+      const txt = document.getElementById("prospectLicTxt");
+      const btns = document.getElementById("prospectLicBtns");
+      if (!bar || !txt || !btns) return;
+
+      const email = (document.getElementById("pEmail")?.value || "").trim().toLowerCase();
+      const empresa = (document.getElementById("pEmpresa")?.value || "").trim() || "Este prospecto";
+      const token = (localStorage.getItem(TOKEN_KEY) || "").trim();
+
+      if (!email || !email.includes("@")) {
+        txt.style.color = "var(--muted)";
+        txt.textContent = "Informe o e-mail do prospecto para verificar a licença e sincronizar o Painel Web.";
+        btns.innerHTML = `<button type="button" class="pill" style="padding:4px 9px;font-size:11px;" onclick="trocarTokenOperadorUnificado()">🔑 Token Operador</button>`;
+        return;
+      }
+
+      if (!token) {
+        txt.style.color = "#fbbf24";
+        txt.innerHTML = `⚠️ <strong>${empresa}</strong> (${email}): informe seu Token de Operador para verificar/gerar licença, ou solicite à FNW.`;
+        btns.innerHTML = `
+          <button type="button" class="pill primary" style="padding:4px 9px;font-size:11px;" onclick="trocarTokenOperadorUnificado()">🔑 Informar Token</button>
+          <button type="button" class="pill green" style="padding:4px 9px;font-size:11px;" onclick="solicitarLicencaProspecto()">💬 Solicitar Licença</button>`;
+        return;
+      }
+
+      txt.style.color = "var(--muted)";
+      txt.textContent = `Verificando licença de ${empresa} na planilha...`;
+      btns.innerHTML = "";
+
+      try {
+        const resp = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "listar_licencas", token, query: email, limit: 10 })
+        });
+        const data = await resp.json();
+
+        if (!data.ok) {
+          // Não é Admin (ex: comercial/licenciado/cliente_final) -> oferece LicGen Demo ou Solicitar à FNW
+          const isUpgrade = !!data.upgrade_required;
+          txt.style.color = "#fbbf24";
+          txt.innerHTML = isUpgrade
+            ? `ℹ️ Consulta direta de licenças é Admin. Você pode gerar uma Demo ou solicitar ativação para <strong>${empresa}</strong>.`
+            : `⚠️ ${data.error || "Não foi possível consultar a licença."}`;
+          btns.innerHTML = `
+            <button type="button" class="pill primary" style="padding:4px 9px;font-size:11px;" onclick="abrirWormhole('demo')">🔑 Gerar Demo (LicGen)</button>
+            <button type="button" class="pill green" style="padding:4px 9px;font-size:11px;" onclick="solicitarLicencaProspecto()">💬 Solicitar à FNW</button>
+            <button type="button" class="pill" style="padding:4px 8px;font-size:11px;" onclick="trocarTokenOperadorUnificado()">🔑 Token</button>`;
+          return;
+        }
+
+        const lista = Array.isArray(data.licencas) ? data.licencas : [];
+        const match = lista.find(x => String(x.email || "").trim().toLowerCase() === email);
+
+        if (match && (match.chave || match.chave_licenca)) {
+          const chave = match.chave || match.chave_licenca;
+          const statusLic = String(match.status || "ativo").toLowerCase();
+          const painelUrl = `https://fnwdoc.github.io/radar-b2b-painel/?email=${encodeURIComponent(email)}&key=${encodeURIComponent(chave)}`;
+          txt.style.color = statusLic === "ativo" ? "#34d399" : "#f87171";
+          txt.innerHTML = statusLic === "ativo"
+            ? `✅ <strong>Licença ativa:</strong> ${chave} (${match.cliente || empresa})`
+            : `⚠️ <strong>Licença ${statusLic.toUpperCase()}:</strong> ${chave} (${match.cliente || empresa})`;
+          btns.innerHTML = `
+            <button type="button" class="pill primary" style="padding:4px 10px;font-size:11px;" onclick="abrirNoDrawer('${painelUrl}', 'Painel Web • ${empresa.replace(/'/g, "")}')">⚡ Abrir Painel deste Cliente</button>
+            <button type="button" class="pill" style="padding:4px 8px;font-size:11px;" onclick="abrirWormhole('producao')">LicGen</button>`;
+          if (autoSyncDrawer && statusLic === "ativo") {
+            abrirNoDrawer(painelUrl, `Painel Web • ${match.cliente || empresa}`);
+          }
+        } else {
+          txt.style.color = "#fbbf24";
+          txt.innerHTML = `⚠️ <strong>${empresa}</strong> (${email}) ainda <strong>não possui licença ativa</strong> — o Painel Web permanece na sua conta atual.`;
+          btns.innerHTML = `
+            <button type="button" class="pill primary" style="padding:4px 10px;font-size:11px;" onclick="abrirWormhole('demo')">🔑 Gerar Licença Demo (LicGen)</button>
+            <button type="button" class="pill amber" style="padding:4px 10px;font-size:11px;" onclick="abrirWormhole('producao')">💎 Gerar Produção</button>
+            <button type="button" class="pill green" style="padding:4px 9px;font-size:11px;" onclick="solicitarLicencaProspecto()">💬 Solicitar</button>`;
+        }
+      } catch {
+        txt.style.color = "var(--muted)";
+        txt.textContent = "Não foi possível consultar a licença agora.";
+      }
     }
 
     function saudacaoAgora() {
