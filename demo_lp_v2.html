@@ -295,34 +295,63 @@
     <form id="demoLeadForm" onsubmit="enviarLeadDemo(event)">
       <div class="grid2">
         <div>
-          <label class="lbl">Seu Nome</label>
+          <label class="lbl">Seu Nome *</label>
           <input id="fNome" required placeholder="Ex: Roberto Silva" />
         </div>
         <div>
-          <label class="lbl">Empresa / Agência</label>
-          <input id="fEmpresa" required placeholder="Ex: Rocha Assessoria B2B" />
+          <label class="lbl">Cargo / Função *</label>
+          <input id="fCargo" required placeholder="Ex: Sócio-Diretor / Head Comercial" />
         </div>
       </div>
       <div class="grid2">
         <div>
-          <label class="lbl">E-mail Profissional</label>
+          <label class="lbl">Empresa / Agência *</label>
+          <input id="fEmpresa" required placeholder="Ex: Rocha Assessoria B2B" />
+        </div>
+        <div>
+          <label class="lbl">CNPJ</label>
+          <input id="fCnpj" placeholder="00.000.000/0001-00" />
+        </div>
+      </div>
+      <div class="grid2">
+        <div>
+          <label class="lbl">E-mail Profissional *</label>
           <input id="fEmail" type="email" required placeholder="contato@suaempresa.com.br" />
         </div>
         <div>
-          <label class="lbl">WhatsApp (com DDD)</label>
+          <label class="lbl">WhatsApp (com DDD) *</label>
           <input id="fWhats" required placeholder="(11) 99999-9999" />
         </div>
       </div>
-      <label class="lbl">Qual modelo faz mais sentido para você hoje?</label>
-      <select id="fPerfil">
-        <option value="Licenciado (Agência / Assessoria Multi-Clientes)">Agência / Assessoria (Parceria Regional — Licença Repassada)</option>
-        <option value="Cliente Final (Licença Autônoma)">Empresa Final (Licença Autônoma para time comercial)</option>
-        <option value="Comercial / Distribuidor Regional">Comercial / Distribuidor Regional</option>
-        <option value="Franqueado White Label">Franqueado White Label (Marca Própria)</option>
-      </select>
-      <label class="lbl">Qual segmento/nicho você quer prospectar primeiro? (opcional)</label>
-      <textarea id="fIcp" rows="2" placeholder="Ex: Indústrias metalúrgicas em SP com faturamento acima de R$ 200k/mês..."></textarea>
-      <button type="submit" id="btnEnviarDemo" class="btn btn-cta" style="width:100%;margin-top:14px;">🚀 Agendar Demo Ao Vivo Agora</button>
+      <div class="grid2">
+        <div>
+          <label class="lbl">Perfil / Nichos (Assentos)</label>
+          <select id="fAssentos">
+            <option value="Licenciado (Agência Multi-Clientes)">Agência / Assessoria (Parceria Regional — Licença Repassada)</option>
+            <option value="Cliente Final (1 Operação)">Empresa Final (Licença Autônoma)</option>
+            <option value="Comercial / Distribuidor Regional">Comercial / Distribuidor Regional</option>
+            <option value="Franqueado White Label">Franqueado White Label (Marca Própria)</option>
+          </select>
+        </div>
+        <div>
+          <label class="lbl">Janela da Demo Ao Vivo (Google Calendar)</label>
+          <select id="fJanela">
+            <option value="">Carregando horários disponíveis...</option>
+          </select>
+        </div>
+      </div>
+      <label class="lbl">Addons que deseja ver na Demo</label>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;margin:4px 0 8px;">
+        <label style="display:flex;align-items:center;gap:5px;cursor:pointer;text-transform:none;font-weight:500;"><input type="checkbox" class="fAddonChk" value="smartcloser-deck" checked style="width:auto;" /> 🎯 SmartCloser Deck</label>
+        <label style="display:flex;align-items:center;gap:5px;cursor:pointer;text-transform:none;font-weight:500;"><input type="checkbox" class="fAddonChk" value="video-studio" checked style="width:auto;" /> 🎬 Video Pitch Studio</label>
+        <label style="display:flex;align-items:center;gap:5px;cursor:pointer;text-transform:none;font-weight:500;"><input type="checkbox" class="fAddonChk" value="assistente-executivo" checked style="width:auto;" /> 🧠 Assistente Executivo</label>
+        <label style="display:flex;align-items:center;gap:5px;cursor:pointer;text-transform:none;font-weight:500;"><input type="checkbox" class="fAddonChk" value="termos-contrato" style="width:auto;" /> 📄 Termos &amp; Contrato</label>
+      </div>
+      <label style="display:flex;align-items:flex-start;gap:8px;font-size:12px;margin-top:10px;cursor:pointer;text-transform:none;font-weight:500;">
+        <input type="checkbox" id="fLgpd" required checked style="width:auto;margin-top:3px;" />
+        <span>Concordo em receber o contato da equipe FNW para a demonstração do Radar B2B conforme a LGPD.</span>
+      </label>
+      <button type="submit" id="btnEnviarDemo" class="btn btn-cta" style="width:100%;margin-top:14px;">🚀 Confirmar &amp; Agendar Demo Ao Vivo</button>
       <div id="demoFormMsg" style="display:none;margin-top:12px;padding:10px;border-radius:9px;font-size:13px;text-align:center;"></div>
     </form>
   </div>
@@ -334,51 +363,84 @@
 
 <script>
 const API_URL = "https://script.google.com/macros/s/AKfycby2_Ac3uSksuJCybRcX1djvKyD2c86oX44hwrG2kNYdYNcP5giT-grBu5u8tvpz6_nU/exec";
+let liveSlots = [];
+
+async function carregarSlotsDemo() {
+  const sel = document.getElementById("fJanela");
+  if (!sel) return;
+  try {
+    const res = await fetch(`${API_URL}?action=listar_slots`);
+    const data = await res.json();
+    liveSlots = Array.isArray(data.slots) ? data.slots : [];
+    if (liveSlots.length) {
+      sel.innerHTML = liveSlots.map((s, i) => `<option value="${i}">${s.label || s.start}</option>`).join("") +
+        '<option value="combinar">Combinar outro horário no WhatsApp</option>';
+    } else {
+      sel.innerHTML = '<option value="combinar">Combinar melhor horário no WhatsApp (Ter/Qui 11h30 ou 15h30)</option>';
+    }
+  } catch {
+    sel.innerHTML = '<option value="combinar">Combinar melhor horário no WhatsApp (Ter/Qui 11h30 ou 15h30)</option>';
+  }
+}
 
 async function enviarLeadDemo(e) {
   e.preventDefault();
   const btn = document.getElementById("btnEnviarDemo");
   const msg = document.getElementById("demoFormMsg");
   btn.disabled = true;
-  btn.textContent = "Enviando solicitação...";
+  btn.textContent = "Registrando em Leads_Demo...";
   msg.style.display = "none";
+
+  const slotVal = document.getElementById("fJanela").value;
+  const chosenSlot = (slotVal !== "" && slotVal !== "combinar") ? liveSlots[Number(slotVal)] : null;
+  const addons = Array.from(document.querySelectorAll(".fAddonChk:checked")).map(c => c.value).join(", ");
 
   const payload = {
     tipo: "lead_demo",
-    nome: document.getElementById("fNome").value.trim(),
     empresa: document.getElementById("fEmpresa").value.trim(),
-    email: document.getElementById("fEmail").value.trim(),
+    cnpj: document.getElementById("fCnpj").value.trim(),
+    nome: document.getElementById("fNome").value.trim(),
+    cargo: document.getElementById("fCargo").value.trim(),
     whatsapp: document.getElementById("fWhats").value.trim(),
-    perfil: document.getElementById("fPerfil").value,
-    icp: document.getElementById("fIcp").value.trim(),
-    origem: "demo_lp_v2_github"
+    email: document.getElementById("fEmail").value.trim(),
+    assentos: document.getElementById("fAssentos").value,
+    janela_demo: chosenSlot ? (chosenSlot.label || chosenSlot.start) : "Combinar no WhatsApp",
+    slot_iso_start: chosenSlot ? (chosenSlot.start || "") : "",
+    slot_iso_end: chosenSlot ? (chosenSlot.end || "") : "",
+    aceite_lgpd: document.getElementById("fLgpd").checked,
+    addons_desejados: addons
   };
 
   try {
-    await fetch(API_URL, {
+    const res = await fetch(API_URL, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify(payload)
     });
+    const data = await res.json();
+    if (!data || data.ok === false) {
+      throw new Error(data?.error || "A planilha não confirmou o salvamento.");
+    }
     msg.style.display = "block";
     msg.style.background = "rgba(16,185,129,.15)";
     msg.style.border = "1px solid #10b981";
     msg.style.color = "#6ee7b7";
-    msg.innerHTML = "✅ Solicitação recebida! Clique abaixo se quiser acelerar agora pelo WhatsApp:<br><a href='https://wa.me/5511911595028?text=" +
-      encodeURIComponent(`Olá Alex! Acabei de solicitar a Demo do Radar B2B pela LP (${payload.empresa} - ${payload.perfil}).`) +
-      "' target='_blank' style='color:#38bdf8;font-weight:700;'>💬 Falar agora no WhatsApp</a>";
+    msg.innerHTML = `✅ Lead gravado em <strong>Leads_Demo</strong>${data.calendar_booked ? " + agendado no Google Calendar" : ""}! Clique abaixo para confirmar agora no WhatsApp:<br><a href="https://wa.me/5511911595028?text=${encodeURIComponent(`Olá Alex! Acabei de agendar minha Demo do Radar B2B (${payload.empresa} • ${payload.janela_demo}).`)}" target="_blank" style="color:#38bdf8;font-weight:700;">💬 Confirmar agora no WhatsApp</a>`;
     document.getElementById("demoLeadForm").reset();
+    carregarSlotsDemo();
   } catch (err) {
     msg.style.display = "block";
     msg.style.background = "rgba(239,68,68,.15)";
     msg.style.border = "1px solid #ef4444";
     msg.style.color = "#fca5a5";
-    msg.textContent = "Não foi possível enviar agora. Tente novamente ou chame direto no WhatsApp.";
+    msg.textContent = "Erro ao registrar: " + err.message;
   } finally {
     btn.disabled = false;
-    btn.textContent = "🚀 Agendar Demo Ao Vivo Agora";
+    btn.textContent = "🚀 Confirmar & Agendar Demo Ao Vivo";
   }
 }
+
+window.addEventListener("DOMContentLoaded", carregarSlotsDemo);
 </script>
 <script src="fnw_theme_kit.js"></script>
 <script>if (window.FNWThemeKit) window.FNWThemeKit.mount("#fnwThemeMount", { showIa: false });</script>
