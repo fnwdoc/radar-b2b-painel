@@ -296,6 +296,9 @@
         if (!data.ok) {
           box.className = "status err";
           box.textContent = "Bloqueado: " + (data.error || "Erro ao criar licença.");
+          if (data.upgrade_required && window.FNWUpgradeModal) {
+            window.FNWUpgradeModal.show({ ...data, recurso: `LicGen (${payload.tipo.toUpperCase()})` });
+          }
         } else {
           ultimaLicencaCriada = data;
           box.className = "status ok";

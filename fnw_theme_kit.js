@@ -432,4 +432,58 @@
 
   window.FNWThemeKit = { mount, apply: () => applyTheme(loadState()) };
   window.FNWIAKit = { getKeys: getIaKeys, saveKeys: saveIaKeys, call: callIa };
+
+  // ===== MODAL DE UPGRADE DE NÍVEL FNW (PLG: Cliente Final -> Licenciado -> Comercial -> Franqueado White Label) =====
+  const API_UPGRADE_URL = "https://script.google.com/macros/s/AKfycby2_Ac3uSksuJCybRcX1djvKyD2c86oX44hwrG2kNYdYNcP5giT-grBu5u8tvpz6_nU/exec";
+  window.FNWUpgradeModal = {
+    show(info = {}) {
+      let el = document.getElementById("fnwUpgradeModalOverlay");
+      if (!el) {
+        el = document.createElement("div");
+        el.id = "fnwUpgradeModalOverlay";
+        el.style.cssText = "position:fixed;inset:0;background:rgba(2,6,23,.82);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(4px);";
+        document.body.appendChild(el);
+      }
+      const nextLabel = info.next_tier_label || "Próximo Nível FNW";
+      const cta = info.upgrade_cta || "Desbloqueie recursos avançados, distribuição regional ou operação White Label fazendo upgrade da sua licença.";
+      const recurso = info.recurso || "Recurso Pro";
+      const curTier = info.current_tier || "licenciado";
+      const nextTier = info.next_tier || "comercial";
+      el.innerHTML = `
+        <div style="width:100%;max-width:440px;background:var(--fnw-card,#111827);color:var(--fnw-text,#f8fafc);border:1px solid var(--fnw-accent,#0ea5e9);border-radius:16px;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.6);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <span style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#fbbf24;">🚀 Upgrade de Nível FNW</span>
+            <button type="button" onclick="document.getElementById('fnwUpgradeModalOverlay').style.display='none'" style="background:transparent;border:none;color:var(--fnw-muted,#94a3b8);font-size:18px;cursor:pointer;width:auto;margin:0;padding:0 6px;">×</button>
+          </div>
+          <h3 style="margin:0 0 8px;font-size:17px;color:var(--fnw-text,#f8fafc);">${nextLabel}</h3>
+          <p style="margin:0 0 12px;font-size:13px;line-height:1.5;color:var(--fnw-muted,#94a3b8);">${cta}</p>
+          <div style="background:var(--fnw-card2,#0f172a);border:1px solid var(--fnw-border,#263449);border-radius:10px;padding:10px 12px;font-size:11.5px;color:var(--fnw-text,#f8fafc);margin-bottom:14px;">
+            <strong>Escada FNW:</strong> Cliente Final → Licenciado → Comercial → <strong>Franqueado White Label</strong>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" id="fnwBtnConfirmUpgrade" style="flex:1;padding:10px 14px;border:none;border-radius:9px;background:linear-gradient(135deg,#059669,#10b981);color:#fff;font-weight:700;font-size:13px;cursor:pointer;margin:0;">💬 Quero fazer Upgrade agora</button>
+            <button type="button" onclick="document.getElementById('fnwUpgradeModalOverlay').style.display='none'" style="padding:10px 12px;border:1px solid var(--fnw-border,#334155);border-radius:9px;background:transparent;color:var(--fnw-muted,#94a3b8);font-weight:600;font-size:12px;cursor:pointer;width:auto;margin:0;">Depois</button>
+          </div>
+        </div>`;
+      el.style.display = "flex";
+      el.querySelector("#fnwBtnConfirmUpgrade").onclick = () => {
+        let cred = {};
+        try { cred = JSON.parse(localStorage.getItem("fnw_radar_b2b_license_cred_v1") || "{}"); } catch {}
+        fetch(API_UPGRADE_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "registrar_upgrade",
+            nome: cred.key || "Operador",
+            email: cred.email || "",
+            current_tier: curTier,
+            next_tier: nextTier,
+            recurso
+          })
+        }).catch(() => {});
+        const msg = `Olá Alex! Estava usando o Radar B2B (${recurso}) e quero conhecer o upgrade para ${nextLabel}.`;
+        window.open(`https://wa.me/5511911595028?text=${encodeURIComponent(msg)}`, "_blank");
+        el.style.display = "none";
+      };
+    }
+  };
 })();

@@ -1880,7 +1880,15 @@ function applyDeckOfferPreset() {
 
 function openDeckModal() {
   if (!hasAddon("smartcloser-deck")) {
-    showToast("🔒 O módulo Pro SmartCloser Deck não está ativo no seu plano. Fale com o suporte FNW para liberar ou trocar um slot.");
+    if (window.FNWUpgradeModal) {
+      window.FNWUpgradeModal.show({
+        current_tier: "cliente_final",
+        next_tier: "licenciado",
+        next_tier_label: "Módulo Pro — SmartCloser Deck & Studio",
+        upgrade_cta: "Gere apresentações comerciais de 5 slides personalizadas por lead + SmartCloser Studio. Faça upgrade ou troque um slot do seu plano!",
+        recurso: "SmartCloser Deck"
+      });
+    } else showToast("🔒 O módulo Pro SmartCloser Deck não está ativo no seu plano.");
     return;
   }
   const sel = document.getElementById("deckLeadSelect");
@@ -2051,7 +2059,15 @@ let lastGeneratedVideo = null;
 function openVideoModal() {
   const ok = hasAddon("video-studio") || hasAddon("video-pitch") || hasAddon("gerar-video");
   if (!ok) {
-    showToast("🔒 O módulo Pro Video Pitch Studio não está ativo no seu plano. Fale com o suporte FNW para liberar ou trocar um slot.");
+    if (window.FNWUpgradeModal) {
+      window.FNWUpgradeModal.show({
+        current_tier: "cliente_final",
+        next_tier: "licenciado",
+        next_tier_label: "Módulo Pro — Video Pitch Studio",
+        upgrade_cta: "Crie vídeos comerciais personalizados em HD com voz neural e teleprompter para cada lead. Faça upgrade ou ative este módulo!",
+        recurso: "Video Pitch Studio"
+      });
+    } else showToast("🔒 O módulo Pro Video Pitch Studio não está ativo no seu plano.");
     return;
   }
   const sel = document.getElementById("videoLeadSelect");
@@ -2182,7 +2198,15 @@ async function runGerarVideoPitch() {
 function openAssistenteExecutivo() {
   const ok = hasAddon("assistente-executivo") || hasAddon("executivo") || hasAddon("chief-of-staff");
   if (!ok) {
-    showToast("🔒 O módulo Pro Assistente Executivo não está ativo no seu plano. Fale com o suporte FNW para liberar ou trocar um slot.");
+    if (window.FNWUpgradeModal) {
+      window.FNWUpgradeModal.show({
+        current_tier: "licenciado",
+        next_tier: "comercial",
+        next_tier_label: "Módulo Pro — Assistente Executivo & Dashboard",
+        upgrade_cta: "Tenha Dashboard de métricas CAC/LTV, Briefing Matinal IA, Atas Executivas e Chief of Staff integrados ao seu pipeline!",
+        recurso: "Assistente Executivo"
+      });
+    } else showToast("🔒 O módulo Pro Assistente Executivo não está ativo no seu plano.");
     return;
   }
   if (window.self !== window.top) {
