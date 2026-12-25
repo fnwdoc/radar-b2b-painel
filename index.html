@@ -2012,12 +2012,16 @@ async function runWebBatchGeneration() {
           lastErr = `${mdl} (Google Search): ${j.error.message || lastErr}`;
         }
       }
-      if (!rawText) throw new Error(lastErr);
-    } else if (openRouterKey) {
+      if (!rawText && !openRouterKey) throw new Error(lastErr);
+      if (!rawText && openRouterKey) {
+        statusEl.textContent = "2/2 — Gemini sem cota agora; pesquisando empresas reais via OpenRouter Online...";
+      }
+    }
+    if (!rawText && openRouterKey) {
       const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
         method: "POST",
         headers: { "Content-Type": "application/json", "Authorization": `Bearer ${openRouterKey}`, "HTTP-Referer": location.href, "X-Title": "FNW Radar B2B Web" },
-        body: JSON.stringify({ model: "openai/gpt-4o-mini", messages: [{ role: "user", content: prompt }] })
+        body: JSON.stringify({ model: "openai/gpt-4o-mini:online", messages: [{ role: "user", content: prompt }] })
       });
       const j = await res.json();
       if (j.error) throw new Error(j.error.message || "Erro na API OpenRouter.");
@@ -2753,7 +2757,7 @@ function openAssistenteExecutivo() {
   } catch (e) {}
 })();
 </script>
-<script src="fnw_theme_kit.js?v=20261225e"></script>
+<script src="fnw_theme_kit.js?v=20261225f"></script>
 <script>if (window.FNWThemeKit) window.FNWThemeKit.mount("#fnwThemeMount");</script>
 </body>
 </html>

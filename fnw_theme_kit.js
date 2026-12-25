@@ -175,6 +175,7 @@
       }
       body.fnw-themed header.topbar,
       body.fnw-themed .topbar,
+      body.fnw-themed nav.nav,
       body.fnw-themed .panel,
       body.fnw-themed .card,
       body.fnw-themed .gate-card,
@@ -192,6 +193,12 @@
         border-color: var(--fnw-border) !important;
         color: var(--fnw-text) !important;
       }
+      body.fnw-themed nav.nav {
+        background: var(--fnw-card2) !important;
+        border-bottom-color: var(--fnw-border) !important;
+        color: var(--fnw-text) !important;
+      }
+      body.fnw-themed nav.nav .brand { color: var(--fnw-text) !important; }
       body.fnw-themed .gate-overlay {
         background: var(--fnw-bg) !important;
         color: var(--fnw-text) !important;
