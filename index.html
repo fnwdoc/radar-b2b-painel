@@ -1271,6 +1271,7 @@ function buildLeadChannels(l) {
     { key: "instagram", icon: "📸", label: "Instagram", url: instaUrl, direct: !!instaDirect },
     { key: "linkedin_empresa", icon: "💼", label: "LinkedIn Empresa", url: liEmpUrl, direct: !!liDirect },
     { key: "linkedin_decisor", icon: "👤", label: isGenericDec ? "Buscar Decisores (LinkedIn)" : `LinkedIn (${dec.split(" ")[0]})`, url: liDecUrl, direct: false },
+    ...(!isGenericDec ? [{ key: "google_decisor", icon: "🔎", label: `Google (${dec.split(" ")[0]} + ${empCore || "Empresa"})`, url: `https://www.google.com/search?q=${encodeURIComponent(`${decClean} ${empCore || empCleanFull} ${cidOnly}`.trim())}`, direct: false }] : []),
     { key: "maps", icon: "📍", label: "Google Maps / Avaliações", url: mapsUrl, direct: true },
     { key: "cnpj", icon: "🏢", label: "Consultar CNPJ", url: cnpjUrl, direct: cnpjDigits.length === 14 }
   ];
