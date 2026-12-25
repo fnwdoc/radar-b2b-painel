@@ -481,7 +481,23 @@ function waDirectUrl(l, customMsg = "") {
   const digits = String(l.whatsapp_num || l.whatsapp_display || "").replace(/\D/g, "");
   if (!digits) return "#";
   const full = digits.startsWith("55") ? digits : "55" + digits;
-  const msg = customMsg || `Oi ${String(l.decisor_nome || "").split(" ")[0] || "tudo bem"}! Passando rapidinho para retomarmos sobre a ${l.nome_fantasia || "empresa"}. Como ficou a agenda esta semana?`;
+  let msg = customMsg;
+  if (!msg) {
+    const activeMode = (localStorage.getItem("fnw_active_approach_mode_v1") || "").trim();
+    const h = new Date().getHours();
+    const saud = h < 12 ? "bom dia" : (h < 18 ? "boa tarde" : "boa noite");
+    const nome = String(l.decisor_nome || "").trim().split(/\s+/)[0] || "";
+    const emp = String(l.nome_fantasia || l.razao_social || "sua empresa").split(/\s+[—–-]\s+/)[0].trim();
+    if (activeMode.startsWith("custom::")) {
+      const found = loadCustomApproaches().find(x => x.id === activeMode.slice(8));
+      if (found && found.body) {
+        msg = found.body.replace(/\[Nome\]/gi, nome).replace(/\[Empresa\]/gi, emp).replace(/\[saudacao\]/gi, saud).replace(/\s+,/g, ",");
+      }
+    }
+    if (!msg) {
+      msg = `Oi${nome ? " " + nome : ""}, ${saud}! Passando rapidinho para retomarmos sobre a ${emp}. Como ficou a agenda esta semana?`;
+    }
+  }
   return `https://wa.me/${full}?text=${encodeURIComponent(msg)}`;
 }
 
@@ -884,6 +900,7 @@ function renderCustomApproaches() {
       </div>
       <div style="font-size:12px;white-space:pre-wrap;line-height:1.45;color:var(--text);">${escHtml(a.body)}</div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-primary" style="padding:4px 9px;font-size:11px;" onclick="activateApproachFromExec('${a.id}')">⚡ Ativar no Painel &amp; Cockpit</button>
         <button type="button" class="btn" style="padding:4px 9px;font-size:11px;" onclick="copyRawText(${JSON.stringify(a.body)})">📋 Copiar</button>
         <button type="button" class="btn" style="padding:4px 9px;font-size:11px;" onclick="editCustomApproach('${a.id}')">✏️ Editar</button>
         <button type="button" class="btn" style="padding:4px 9px;font-size:11px;color:#f87171;" onclick="deleteCustomApproach('${a.id}')">🗑️ Excluir</button>
@@ -894,6 +911,14 @@ function renderCustomApproaches() {
 
 function copyRawText(txt) {
   navigator.clipboard.writeText(txt).then(() => showToast("📋 Mensagem copiada!"));
+}
+
+function activateApproachFromExec(id) {
+  const modeVal = "custom::" + id;
+  try { localStorage.setItem("fnw_active_approach_mode_v1", modeVal); } catch {}
+  try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: "fnw_approach_changed", mode: modeVal }, "*"); } catch {}
+  renderDashboard();
+  showToast("⚡ Abordagem ativada ao vivo no Painel Web, Cockpit e Assistente Executivo!");
 }
 
 function clearCustomApproachForm() {
