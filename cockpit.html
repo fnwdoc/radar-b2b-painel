@@ -499,6 +499,7 @@
         <button class="pill primary" onclick="abrirWormhole('demo')">LicGen</button>
         <button class="pill" onclick="abrirAppHtml()">Commander AG</button>
         <button class="pill" id="btnToggleDrawer" onclick="toggleDrawer()">Ocultar Drawer</button>
+        <button class="pill" id="cockpitPerfilBadge" onclick="abrirCopilotAuto()" title="Perfil ativo no Cockpit — clique para alternar no Copilot IA">👤 Admin</button>
         <div class="appear-wrap" id="dadosWrap">
           <button type="button" class="pill" onclick="toggleDadosMenu(event)">Dados ▾</button>
           <div class="appear-menu" id="dadosMenu" style="width:205px; padding:8px;">
@@ -1162,7 +1163,13 @@
 
     function abrirLpDemo() {
       const c = getCtx();
-      abrirNoDrawer(c.lpUrl, "Landing Page Demo (Systeme.io)");
+      const url = (c.lpUrl || "").trim();
+      if (!url || /systeme\.io/i.test(url)) {
+        // Systeme.io bloqueia iframe; abre no Drawer o espelho atualizado demo_lp_v2.html (mesmo dominio) mantendo a URL da Systeme.io no campo de envio
+        abrirNoDrawer("demo_lp_v2.html", "Demo LP v2 (Espelho GitHub • compatível Systeme.io)");
+      } else {
+        abrirNoDrawer(url, "Landing Page Demo");
+      }
     }
 
     function enviarQualificacaoWhats() {
@@ -1997,6 +2004,9 @@
       const isAdmin = p === "admin";
       const row = document.getElementById("adminLeadsSearchRow");
       const title = document.getElementById("ctxBarTitle");
+      const badge = document.getElementById("cockpitPerfilBadge");
+      const labels = { admin: "👤 Admin", expansao: "👤 Expansão", distribuidor: "👤 Licenciado", cliente_final: "👤 Cliente Final" };
+      if (badge) badge.textContent = labels[p] || "👤 Admin";
       if (row) row.style.display = isAdmin ? "flex" : "none";
       if (title) {
         title.textContent = isAdmin
@@ -2312,6 +2322,9 @@
       initCopilotFabDrag();
       fnwIaKit.carregar();
       aplicarVisibilidadePorPerfil(fnwIaChat.perfil);
+      if ((document.getElementById("pEmail")?.value || "").includes("@")) {
+        verificarLicencaProspectoAtivo(false);
+      }
       try {
         const savedCopColor = localStorage.getItem(COPILOT_COLOR_KEY);
         if (savedCopColor) aplicarCorCopilot(savedCopColor);
