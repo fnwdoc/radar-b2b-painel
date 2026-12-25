@@ -553,6 +553,26 @@
           <span id="prospectLicTxt" style="color:var(--muted);">Selecione ou preencha um prospecto para verificar a licença e sincronizar com o Painel Web.</span>
           <div id="prospectLicBtns" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;"></div>
         </div>
+        <div id="adminAddonsPanel" style="display:none;margin-top:8px;padding:10px 12px;border-radius:9px;border:1px solid var(--accent-border);background:var(--card2);font-size:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+            <strong style="color:var(--accent);">🧩 Controle Admin de Addons — <span id="admAddonsTarget"></span></strong>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="pill" style="padding:3px 8px;font-size:11px;" onclick="marcarTodosAddonsAdmin(true)">⭐ Liberar Todos (*)</button>
+              <button type="button" class="pill" style="padding:3px 8px;font-size:11px;" onclick="document.getElementById('adminAddonsPanel').style.display='none'">Fechar</button>
+            </div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:8px;">
+            <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" class="adm-addon-free" value="refinar-texto" /> ✨ Refinar Texto (Free)</label>
+            <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" class="adm-addon-free" value="termos-contrato" /> 📄 Termos &amp; Contrato (Free)</label>
+            <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" class="adm-addon-paid" value="smartcloser-deck" /> 🎯 SmartCloser Deck (Pro)</label>
+            <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" class="adm-addon-paid" value="video-pitch" /> 🎬 Video Pitch Studio (Pro)</label>
+            <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" class="adm-addon-paid" value="assistente-executivo" /> 🧠 Assistente Executivo (Pro)</label>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="pill primary" id="btnSaveAdminAddons" style="padding:5px 12px;font-size:11.5px;" onclick="salvarAddonsAdminNuvem()">💾 Salvar Addons na Nuvem</button>
+            <span id="admAddonsStatus" style="font-size:11.5px;color:var(--muted);"></span>
+          </div>
+        </div>
       </div>
 
       <!-- ETAPA 1 -->
@@ -1086,6 +1106,69 @@
       window.open(`https://wa.me/5511911595028?text=${encodeURIComponent(msg)}`, "_blank");
     }
 
+    let admAddonsCtx = { email: "", key: "" };
+    function toggleAdminAddonsBar(email, key, curFree, curPaid) {
+      admAddonsCtx = { email, key };
+      const box = document.getElementById("adminAddonsPanel");
+      const tgt = document.getElementById("admAddonsTarget");
+      const st = document.getElementById("admAddonsStatus");
+      if (!box) return;
+      if (tgt) tgt.textContent = `${key} (${email})`;
+      if (st) st.textContent = "";
+      const freeStr = String(curFree || "").toLowerCase();
+      const paidStr = String(curPaid || "").toLowerCase();
+      const allFree = freeStr.includes("*") || freeStr.includes("todos");
+      const allPaid = paidStr.includes("*") || paidStr.includes("todos");
+      document.querySelectorAll(".adm-addon-free").forEach(cb => {
+        cb.checked = allFree || freeStr.includes(cb.value);
+      });
+      document.querySelectorAll(".adm-addon-paid").forEach(cb => {
+        cb.checked = allPaid || paidStr.includes(cb.value);
+      });
+      box.style.display = box.style.display === "block" ? "none" : "block";
+    }
+    function marcarTodosAddonsAdmin(val) {
+      document.querySelectorAll(".adm-addon-free, .adm-addon-paid").forEach(cb => cb.checked = !!val);
+    }
+    async function salvarAddonsAdminNuvem() {
+      const token = (localStorage.getItem(TOKEN_KEY) || "").trim();
+      const st = document.getElementById("admAddonsStatus");
+      const btn = document.getElementById("btnSaveAdminAddons");
+      if (!token) { st.textContent = "Informe seu Token Admin primeiro."; return; }
+      const freeList = Array.from(document.querySelectorAll(".adm-addon-free:checked")).map(cb => cb.value);
+      const paidList = Array.from(document.querySelectorAll(".adm-addon-paid:checked")).map(cb => cb.value);
+      const addons_free = freeList.length === 2 ? "*" : freeList.join(",");
+      const addons_paid = paidList.length === 3 ? "*" : paidList.join(",");
+      btn.disabled = true;
+      st.style.color = "var(--muted)";
+      st.textContent = "Salvando na planilha Licencas...";
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "atualizar_addons_licenca",
+            token,
+            email: admAddonsCtx.email,
+            key: admAddonsCtx.key,
+            addons_free,
+            addons_paid
+          })
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || "Erro ao salvar addons.");
+        st.style.color = "#34d399";
+        st.textContent = `✅ Addons atualizados (${addons_free || "nenhum"} | Pro: ${addons_paid || "nenhum"})! Recarregando Painel Web...`;
+        const painelUrl = `https://fnwdoc.github.io/radar-b2b-painel/?email=${encodeURIComponent(admAddonsCtx.email)}&key=${encodeURIComponent(admAddonsCtx.key)}`;
+        abrirNoDrawer(painelUrl, `Painel Web • ${data.cliente || admAddonsCtx.email}`);
+      } catch (err) {
+        st.style.color = "#f87171";
+        st.textContent = "⚠️ " + (err.message || "Falha ao atualizar addons.");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
     async function verificarLicencaProspectoAtivo(autoSyncDrawer = false) {
       const bar = document.getElementById("prospectLicenseBar");
       const txt = document.getElementById("prospectLicTxt");
@@ -1152,6 +1235,7 @@
             : `⚠️ <strong>Licença ${statusLic.toUpperCase()}:</strong> ${chave} (${match.cliente || empresa})`;
           btns.innerHTML = `
             <button type="button" class="pill primary" style="padding:4px 10px;font-size:11px;" onclick="abrirNoDrawer('${painelUrl}', 'Painel Web • ${empresa.replace(/'/g, "")}')">⚡ Abrir Painel deste Cliente</button>
+            <button type="button" class="pill" style="padding:4px 9px;font-size:11px;" onclick="toggleAdminAddonsBar('${email.replace(/'/g, "")}', '${chave.replace(/'/g, "")}', '${String(match.addons_free || "").replace(/'/g, "")}', '${String(match.addons_paid || "").replace(/'/g, "")}')">🧩 Liberar Addons</button>
             <button type="button" class="pill" style="padding:4px 8px;font-size:11px;" onclick="abrirWormhole('producao')">LicGen</button>`;
           if (autoSyncDrawer && statusLic === "ativo") {
             abrirNoDrawer(painelUrl, `Painel Web • ${match.cliente || empresa}`);

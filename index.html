@@ -1093,6 +1093,16 @@ async function validateLicense(email, key, saveOnSuccess = true) {
         addons_paid: Array.isArray(data.addons_paid) ? data.addons_paid : []
       };
       if (typeof updateAddonButtons === "function") updateAddonButtons();
+      if (data.scripts_json) {
+        try {
+          const parsed = typeof data.scripts_json === "string" ? JSON.parse(data.scripts_json) : data.scripts_json;
+          const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.approaches) ? parsed.approaches : null);
+          if (arr && arr.length) {
+            localStorage.setItem(CUSTOM_AB_KEY, JSON.stringify(arr));
+            if (typeof syncCustomApproachesDropdown === "function") syncCustomApproachesDropdown();
+          }
+        } catch {}
+      }
       if (saveOnSuccess) {
         localStorage.setItem(CRED_STORAGE_KEY, JSON.stringify({ email: activeLicense.email, key: activeLicense.key }));
       }
@@ -1186,13 +1196,26 @@ function promptSaveCustomApproach() {
   if (!body) return;
   const list = loadCustomApproachesPanel();
   const id = "custom_" + Date.now();
-  list.unshift({ id, title, note: "Salva pelo Painel Web", body });
+  list.unshift({ id, title, note: "Salva pelo Painel Web", body, updated_at: new Date().toISOString(), history: [] });
   try { localStorage.setItem(CUSTOM_AB_KEY, JSON.stringify(list)); } catch {}
+  if (activeLicense && activeLicense.email && activeLicense.key) {
+    fetch(LICENSE_API, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        action: "atualizar_scripts_licenca",
+        email: activeLicense.email,
+        key: activeLicense.key,
+        scripts_json: JSON.stringify({ approaches: list })
+      })
+    }).catch(() => {});
+  }
   syncCustomApproachesDropdown();
   const sel = document.getElementById("abordagemSelect");
   if (sel) sel.value = "custom::" + id;
+  broadcastActiveApproach();
   render();
-  showToast(`⭐ Abordagem "${title}" salva e sincronizada com o Assistente Executivo e Cockpit!`);
+  showToast(`⭐ Abordagem "${title}" salva na nuvem e sincronizada em todos os módulos!`);
 }
 
 window.addEventListener("storage", (ev) => {

@@ -862,16 +862,35 @@ function copyEl(id, btn) {
   });
 }
 
+const EXEC_API_URL = "https://script.google.com/macros/s/AKfycby2_Ac3uSksuJCybRcX1djvKyD2c86oX44hwrG2kNYdYNcP5giT-grBu5u8tvpz6_nU/exec";
 const CUSTOM_AB_KEY = "fnw_custom_approaches_v1";
 const DEFAULT_CUSTOM_APPROACHES = [
   {
     id: "sel_parceiros_motor",
     title: "Seleção de Parceiros — Motor B2B",
     note: "Curiosidade + Seleção de Parceiros",
-    body: "Olá [Nome], [saudacao]! Talvez você possa me ajudar — estou pesquisando o que mais consome tempo aí na [Empresa]: garimpar empresas que realmente combinem orçamento, momento e decisor, ou facilitar a cadência pra fechamento?\n\nEstamos selecionando parceiros para disponibilizar nosso motor de geração de oportunidades B2B."
+    body: "Olá [Nome], [saudacao]! Talvez você possa me ajudar — estou pesquisando o que mais consome tempo aí na [Empresa]: garimpar empresas que realmente combinem orçamento, momento e decisor, ou facilitar a cadência pra fechamento?\n\nEstamos selecionando parceiros para disponibilizar nosso motor de geração de oportunidades B2B.",
+    updated_at: new Date().toISOString(),
+    history: []
   }
 ];
 let editingAbId = null;
+
+function getExecLicenseCred() {
+  try {
+    const p = new URLSearchParams(location.search);
+    if (p.get("email") && p.get("key")) return { email: p.get("email"), key: p.get("key") };
+  } catch {}
+  try {
+    const s = JSON.parse(sessionStorage.getItem("fnw_radar_b2b_active_leads_session") || "null");
+    if (s && s.email && s.key) return { email: s.email, key: s.key };
+  } catch {}
+  try {
+    const c = JSON.parse(localStorage.getItem("fnw_radar_b2b_license_cred_v1") || "null");
+    if (c && c.email && c.key) return { email: c.email, key: c.key };
+  } catch {}
+  return { email: "", key: "" };
+}
 
 function loadCustomApproaches() {
   try {
@@ -882,8 +901,49 @@ function loadCustomApproaches() {
   return DEFAULT_CUSTOM_APPROACHES.slice();
 }
 
-function saveCustomApproachesList(arr) {
+function saveCustomApproachesList(arr, syncCloud = true) {
   try { localStorage.setItem(CUSTOM_AB_KEY, JSON.stringify(arr)); } catch {}
+  try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: "fnw_custom_ab_updated" }, "*"); } catch {}
+  if (syncCloud) {
+    const cred = getExecLicenseCred();
+    if (cred.email && cred.key) {
+      fetch(EXEC_API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "atualizar_scripts_licenca",
+          email: cred.email,
+          key: cred.key,
+          scripts_json: JSON.stringify({ approaches: arr })
+        })
+      }).catch(() => {});
+    }
+  }
+}
+
+async function syncCustomApproachesFromCloud() {
+  const cred = getExecLicenseCred();
+  if (!cred.email || !cred.key) return;
+  try {
+    const r = await fetch(`${EXEC_API_URL}?email=${encodeURIComponent(cred.email)}&key=${encodeURIComponent(cred.key)}`);
+    const d = await r.json();
+    if (d && d.valid && d.scripts_json) {
+      const parsed = typeof d.scripts_json === "string" ? JSON.parse(d.scripts_json) : d.scripts_json;
+      const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.approaches) ? parsed.approaches : null);
+      if (arr && arr.length) {
+        saveCustomApproachesList(arr, false);
+        renderCustomApproaches();
+      }
+    }
+  } catch {}
+}
+
+function fmtShortDate(iso) {
+  if (!iso) return "";
+  try {
+    const d = new Date(iso);
+    return d.toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+  } catch { return ""; }
 }
 
 function renderCustomApproaches() {
@@ -891,8 +951,27 @@ function renderCustomApproaches() {
   const cnt = document.getElementById("customAbCount");
   if (!box) return;
   const list = loadCustomApproaches();
-  if (cnt) cnt.textContent = `${list.length} salva(s)`;
-  box.innerHTML = list.map(a => `
+  if (cnt) cnt.textContent = `${list.length} salva(s) • Nuvem`;
+  box.innerHTML = list.map(a => {
+    const hist = Array.isArray(a.history) ? a.history : [];
+    const histHtml = hist.length ? `
+      <details style="margin-top:4px;font-size:11.5px;color:var(--muted);">
+        <summary style="cursor:pointer;font-weight:700;">📜 Histórico de versões (${hist.length})</summary>
+        <div style="margin-top:6px;display:flex;flex-direction:column;gap:6px;">
+          ${hist.map((h, hi) => `
+            <div style="padding:7px;border:1px solid var(--border);border-radius:7px;background:var(--bg);">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:3px;">
+                <strong>${escHtml(h.title || a.title)}</strong>
+                <span>${escHtml(fmtShortDate(h.at))}</span>
+              </div>
+              <div style="white-space:pre-wrap;color:var(--text);font-size:11.5px;margin-bottom:5px;">${escHtml(h.body)}</div>
+              <button type="button" class="btn" style="padding:3px 8px;font-size:10.5px;" onclick="restoreApproachVersion('${a.id}', ${hi})">↩️ Carregar esta versão para editar</button>
+            </div>
+          `).join("")}
+        </div>
+      </details>
+    ` : "";
+    return `
     <div class="queue-item fresh" style="flex-direction:column;align-items:stretch;gap:6px;">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
         <div class="q-title">⭐ ${escHtml(a.title)}</div>
@@ -905,8 +984,20 @@ function renderCustomApproaches() {
         <button type="button" class="btn" style="padding:4px 9px;font-size:11px;" onclick="editCustomApproach('${a.id}')">✏️ Editar</button>
         <button type="button" class="btn" style="padding:4px 9px;font-size:11px;color:#f87171;" onclick="deleteCustomApproach('${a.id}')">🗑️ Excluir</button>
       </div>
-    </div>
-  `).join("");
+      ${histHtml}
+    </div>`;
+  }).join("");
+}
+
+function restoreApproachVersion(id, histIdx) {
+  const item = loadCustomApproaches().find(x => x.id === id);
+  if (!item || !Array.isArray(item.history) || !item.history[histIdx]) return;
+  const ver = item.history[histIdx];
+  editingAbId = id;
+  document.getElementById("inpCustomAbTitle").value = ver.title || item.title || "";
+  document.getElementById("inpCustomAbNote").value = ver.note || item.note || "";
+  document.getElementById("inpCustomAbBody").value = ver.body || "";
+  showToast("↩️ Versão anterior carregada no editor — ajuste e clique em Salvar.");
 }
 
 function copyRawText(txt) {
@@ -935,15 +1026,15 @@ function editCustomApproach(id) {
   document.getElementById("inpCustomAbTitle").value = item.title || "";
   document.getElementById("inpCustomAbNote").value = item.note || "";
   document.getElementById("inpCustomAbBody").value = item.body || "";
-  showToast("✏️ Editando abordagem — clique em Salvar quando terminar.");
+  showToast("✏️ Editando abordagem — a versão anterior será guardada no Histórico.");
 }
 
 function deleteCustomApproach(id) {
   if (!confirm("Excluir esta abordagem salva?")) return;
   const list = loadCustomApproaches().filter(x => x.id !== id);
-  saveCustomApproachesList(list);
+  saveCustomApproachesList(list, true);
   renderCustomApproaches();
-  showToast("🗑️ Abordagem removida.");
+  showToast("🗑️ Abordagem removida e sincronizada na nuvem.");
 }
 
 function saveCustomApproachExec() {
@@ -952,17 +1043,26 @@ function saveCustomApproachExec() {
   const body = (document.getElementById("inpCustomAbBody")?.value || "").trim();
   if (!title || !body) { showToast("Preencha Título e Texto da mensagem."); return; }
   const list = loadCustomApproaches();
+  const nowIso = new Date().toISOString();
   if (editingAbId) {
     const idx = list.findIndex(x => x.id === editingAbId);
-    if (idx >= 0) list[idx] = { id: editingAbId, title, note, body };
+    if (idx >= 0) {
+      const prev = list[idx];
+      const hist = Array.isArray(prev.history) ? prev.history.slice(0, 9) : [];
+      if (prev.body !== body || prev.title !== title) {
+        hist.unshift({ at: prev.updated_at || nowIso, title: prev.title, note: prev.note || "", body: prev.body });
+      }
+      list[idx] = { id: editingAbId, title, note, body, updated_at: nowIso, history: hist };
+    }
   } else {
-    list.unshift({ id: "custom_" + Date.now(), title, note, body });
+    list.unshift({ id: "custom_" + Date.now(), title, note, body, updated_at: nowIso, history: [] });
   }
-  saveCustomApproachesList(list);
+  saveCustomApproachesList(list, true);
   clearCustomApproachForm();
   renderCustomApproaches();
-  showToast("✅ Abordagem campeã salva! Já disponível no Painel Web e Cockpit.");
+  showToast("✅ Abordagem salva na nuvem + histórico registrado! Já sincronizada no Painel Web e Cockpit.");
 }
+setTimeout(syncCustomApproachesFromCloud, 300);
 
 window.addEventListener("DOMContentLoaded", () => {
   loadFinCfg();
