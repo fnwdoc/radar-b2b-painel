@@ -585,14 +585,16 @@
       <input type="text" id="operatorNameInput" class="inp-operator" placeholder="Seu nome (ex: Alex)" title="Opcional: seu nome na saudação do WhatsApp" />
       <select id="abordagemSelect" class="select-abordagem" title="Escolher abordagem da mensagem no WhatsApp">
         <option value="curiosidade_motor" selected>1. Curiosidade — Orçamento, Momento &amp; Decisor (Campeã)</option>
+        <option value="selecao_parceiros_motor">2. Seleção de Parceiros — Motor de Oportunidades B2B</option>
         <option value="fu1_motor">↳ FU 1 (48h) — Retomada Curta da Pergunta</option>
         <option value="fu2_motor">↳ FU 2 (4 dias) — Bastidor do "Motor" (7 oportunidades)</option>
         <option value="fu3_motor">↳ FU 3 (7 dias) — Fechamento do Grupo de Parceiros</option>
-        <option value="parceiro_fnw">5. Parceiro FNW (Clássica — Não somos agência)</option>
-        <option value="compra_parceria">6. Compra / Contratação Recorrente</option>
-        <option value="solucao_b2b">7. Comercial B2B / Novos Clientes</option>
-        <option value="produtos_b2b">8. Produtos B2B / Fornecimento</option>
+        <option value="parceiro_fnw">6. Parceiro FNW (Clássica — Não somos agência)</option>
+        <option value="compra_parceria">7. Compra / Contratação Recorrente</option>
+        <option value="solucao_b2b">8. Comercial B2B / Novos Clientes</option>
+        <option value="produtos_b2b">9. Produtos B2B / Fornecimento</option>
       </select>
+      <button type="button" class="btn" id="btnSaveCustomAb" onclick="promptSaveCustomApproach()" title="Salvar sua própria mensagem campeã no seletor (sincroniza com Assistente Executivo e Cockpit)">⭐ + Msg</button>
       <button class="btn" id="btnToggleMode">Modo: Resumido</button>
       <span id="fnwThemeMount"></span>
       <button class="btn btn-primary" id="btnOpenGenModal" style="background:linear-gradient(135deg,#0284c7,#6366f1);border:none;">⚡ Gerar Lote (7)</button>
@@ -1144,6 +1146,60 @@ function getOperatorIntro() {
   return op ? ` Aqui é ${op}.` : "";
 }
 
+const CUSTOM_AB_KEY = "fnw_custom_approaches_v1";
+
+function loadCustomApproachesPanel() {
+  try {
+    const arr = JSON.parse(localStorage.getItem(CUSTOM_AB_KEY) || "[]");
+    if (Array.isArray(arr)) return arr;
+  } catch {}
+  return [];
+}
+
+function syncCustomApproachesDropdown() {
+  const sel = document.getElementById("abordagemSelect");
+  if (!sel) return;
+  const prev = sel.value;
+  const oldGrp = sel.querySelector('optgroup[data-custom-ab="1"]');
+  if (oldGrp) oldGrp.remove();
+  const list = loadCustomApproachesPanel();
+  if (list.length) {
+    const grp = document.createElement("optgroup");
+    grp.label = "⭐ Minhas Abordagens Salvas";
+    grp.setAttribute("data-custom-ab", "1");
+    list.forEach(a => {
+      const opt = document.createElement("option");
+      opt.value = "custom::" + a.id;
+      opt.textContent = "⭐ " + a.title;
+      grp.appendChild(opt);
+    });
+    sel.appendChild(grp);
+  }
+  if (prev && Array.from(sel.options).some(o => o.value === prev)) sel.value = prev;
+}
+
+function promptSaveCustomApproach() {
+  const title = (prompt("Título da sua abordagem campeã (ex: Seleção Parceiros Manaus):") || "").trim();
+  if (!title) return;
+  const sample = `Olá [Nome], [saudacao]! Estamos selecionando parceiros para disponibilizar nosso motor de geração de oportunidades B2B na [Empresa].`;
+  const body = (prompt("Texto da mensagem (pode usar [Nome], [Empresa] e [saudacao]):", sample) || "").trim();
+  if (!body) return;
+  const list = loadCustomApproachesPanel();
+  const id = "custom_" + Date.now();
+  list.unshift({ id, title, note: "Salva pelo Painel Web", body });
+  try { localStorage.setItem(CUSTOM_AB_KEY, JSON.stringify(list)); } catch {}
+  syncCustomApproachesDropdown();
+  const sel = document.getElementById("abordagemSelect");
+  if (sel) sel.value = "custom::" + id;
+  render();
+  showToast(`⭐ Abordagem "${title}" salva e sincronizada com o Assistente Executivo e Cockpit!`);
+}
+
+window.addEventListener("storage", (ev) => {
+  if (ev.key === CUSTOM_AB_KEY) { syncCustomApproachesDropdown(); render(); }
+});
+setTimeout(syncCustomApproachesDropdown, 80);
+
 function buildMessage(lead, mode) {
   const saudacao = getGreetingByHour();
   const intro = getOperatorIntro();
@@ -1152,6 +1208,20 @@ function buildMessage(lead, mode) {
   const nomeSaud = isGenericName ? "" : ` ${firstName}`;
   const emp = shortCompanyName(lead.nome_fantasia || lead.razao_social);
 
+  if (String(mode || "").startsWith("custom::")) {
+    const id = mode.slice(8);
+    const found = loadCustomApproachesPanel().find(x => x.id === id);
+    if (found && found.body) {
+      return found.body
+        .replace(/\[Nome\]/gi, isGenericName ? "" : firstName)
+        .replace(/\[Empresa\]/gi, emp)
+        .replace(/\[saudacao\]/gi, saudacao)
+        .replace(/\s+,/g, ",");
+    }
+  }
+  if (mode === "selecao_parceiros_motor") {
+    return `Olá${nomeSaud}, ${saudacao}! Talvez você possa me ajudar — estou pesquisando o que mais consome tempo aí na ${emp}: garimpar empresas que realmente combinem orçamento, momento e decisor, ou facilitar a cadência pra fechamento?\n\nEstamos selecionando parceiros para disponibilizar nosso motor de geração de oportunidades B2B.`;
+  }
   if (mode === "curiosidade_motor") {
     return `Olá${nomeSaud}, ${saudacao}! Talvez você possa me ajudar — estou pesquisando o que mais consome tempo aí na ${emp}: garimpar empresas que realmente combinem orçamento, momento e decisor, ou facilitar a cadência pra fechamento?\n\nEstamos buscando parceiros para experimentar nosso "motor" e definir nosso posicionamento.`;
   }

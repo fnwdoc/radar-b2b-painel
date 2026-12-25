@@ -566,7 +566,15 @@
         </div>
         <div class="grid2">
           <div class="box">
-            <h3>1. Abertura — Pesquisa &amp; Curiosidade (1º Toque)</h3>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+              <h3 style="margin:0;">1. Abertura — Pesquisa &amp; Curiosidade (1º Toque)</h3>
+              <div style="display:flex;gap:5px;align-items:center;">
+                <select id="cockpitCustomAbSel" onchange="aplicarAbordagemSalvaCockpit(this.value)" style="padding:3px 7px;border-radius:6px;border:1px solid var(--input-border);background:var(--input-bg);color:var(--text);font-size:11px;max-width:190px;">
+                  <option value="">⭐ Minhas Salvas...</option>
+                </select>
+                <button type="button" class="pill" style="padding:3px 8px;font-size:11px;" onclick="salvarAbordagemCockpit()" title="Salvar nova abordagem campeã (sincroniza com Painel Web e Assistente Executivo)">⭐ + Salvar</button>
+              </div>
+            </div>
             <pre id="msgMdv"></pre>
             <div class="btn-row">
               <button class="pill green" onclick="enviarWhats('msgMdv', 'e1')">Enviar no WhatsApp (Popup)</button>
@@ -1223,6 +1231,7 @@
         f3.textContent =
           `Oi, ${s}! Pra não ocupar sua caixa: vamos fechar esta semana o grupo de parceiros que estão experimentando o "motor" para definirmos o posicionamento. Se fizer sentido testar na ${emp} antes de fecharmos, me avisa por aqui. Abraço!`;
       }
+      if (typeof syncCockpitCustomAbSelect === "function") syncCockpitCustomAbSelect();
 
       try {
         localStorage.setItem(CTX_KEY, JSON.stringify({
@@ -1257,6 +1266,54 @@
 
     function enviarWhats(preId, checkKey) {
       abrirWhatsComTexto(document.getElementById(preId).textContent, checkKey);
+    }
+
+    const COCKPIT_CUSTOM_AB_KEY = "fnw_custom_approaches_v1";
+    function loadCockpitCustomAbs() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(COCKPIT_CUSTOM_AB_KEY) || "null");
+        if (Array.isArray(arr) && arr.length) return arr;
+      } catch {}
+      const def = [{
+        id: "sel_parceiros_motor",
+        title: "Seleção de Parceiros — Motor B2B",
+        note: "Curiosidade + Seleção",
+        body: "Olá [Nome], [saudacao]! Talvez você possa me ajudar — estou pesquisando o que mais consome tempo aí na [Empresa]: garimpar empresas que realmente combinem orçamento, momento e decisor, ou facilitar a cadência pra fechamento?\n\nEstamos selecionando parceiros para disponibilizar nosso motor de geração de oportunidades B2B."
+      }];
+      try { localStorage.setItem(COCKPIT_CUSTOM_AB_KEY, JSON.stringify(def)); } catch {}
+      return def;
+    }
+    function syncCockpitCustomAbSelect() {
+      const sel = document.getElementById("cockpitCustomAbSel");
+      if (!sel) return;
+      const list = loadCockpitCustomAbs();
+      sel.innerHTML = '<option value="">⭐ Minhas Salvas (' + list.length + ')...</option>' +
+        list.map(a => `<option value="${a.id}">⭐ ${a.title}</option>`).join("");
+    }
+    function aplicarAbordagemSalvaCockpit(id) {
+      if (!id) return;
+      const found = loadCockpitCustomAbs().find(x => x.id === id);
+      if (!found) return;
+      const c = getCtx();
+      const s = saudacaoAgora();
+      const emp = c.empresa || "sua empresa";
+      document.getElementById("msgMdv").textContent = found.body
+        .replace(/\[Nome\]/gi, "")
+        .replace(/\[Empresa\]/gi, emp)
+        .replace(/\[saudacao\]/gi, s)
+        .replace(/\s+,/g, ",");
+    }
+    function salvarAbordagemCockpit() {
+      const title = (prompt("Título da abordagem campeã:") || "").trim();
+      if (!title) return;
+      const atual = document.getElementById("msgMdv")?.textContent || "";
+      const body = (prompt("Texto da mensagem (pode usar [Nome], [Empresa] e [saudacao]):", atual) || "").trim();
+      if (!body) return;
+      const list = loadCockpitCustomAbs();
+      list.unshift({ id: "custom_" + Date.now(), title, note: "Salva pelo Cockpit", body });
+      try { localStorage.setItem(COCKPIT_CUSTOM_AB_KEY, JSON.stringify(list)); } catch {}
+      syncCockpitCustomAbSelect();
+      alert(`✅ Abordagem "${title}" salva! Já disponível no Cockpit, Painel Web e Assistente Executivo.`);
     }
 
     function enviarLinkLpWhats() {
