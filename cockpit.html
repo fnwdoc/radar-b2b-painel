@@ -924,12 +924,14 @@
               assentos: (matchLead && matchLead.assentos) || "",
               chave: lic.chave || "",
               status: lic.status || "ativo",
-              validade: lic.validade || ""
+              validade: lic.validade || "",
+              icp: lic.icp || ""
             });
             const opt = document.createElement("option");
             opt.value = String(idx);
             const icon = String(lic.status || "").toLowerCase() === "ativo" ? "🟢" : "⚪";
-            opt.textContent = `${icon} ${lic.cliente || lic.email} (${lic.chave})${lic.validade ? " • até " + lic.validade : ""}`;
+            const icpPreview = resumirIcpCurto(lic.icp);
+            opt.textContent = `${icon} ${lic.cliente || lic.email} (${lic.chave})${icpPreview ? " • ICP: " + icpPreview : ""}${lic.validade ? " • até " + lic.validade : ""}`;
             grpLic.appendChild(opt);
           });
           sel.appendChild(grpLic);
@@ -965,6 +967,46 @@
       }
     }
 
+    function resumirIcpCurto(rawIcp) {
+      const s = String(rawIcp || "").trim();
+      if (!s) return "";
+      try {
+        const obj = JSON.parse(s);
+        if (obj && typeof obj === "object") {
+          const bits = [];
+          if (Array.isArray(obj.incluir) && obj.incluir.length) bits.push(obj.incluir.slice(0, 2).join(", "));
+          else if (obj.segmento || obj.nicho) bits.push(obj.segmento || obj.nicho);
+          else if (obj.observacao) bits.push(obj.observacao);
+          if (obj.regiao) bits.push(obj.regiao);
+          if (obj.faturamento_minimo_mensal) bits.push("Fat>=R$" + Number(obj.faturamento_minimo_mensal).toLocaleString("pt-BR"));
+          const res = bits.filter(Boolean).join(" | ");
+          if (res) return res.slice(0, 80);
+        }
+      } catch {}
+      return s.replace(/\s+/g, " ").slice(0, 80);
+    }
+
+    async function carregarIcpDaLicencaAoVivo(email, chave) {
+      if (!email || !chave) return;
+      try {
+        const r = await fetch(`${API_URL}?email=${encodeURIComponent(email)}&key=${encodeURIComponent(chave)}`);
+        const d = await r.json();
+        if (d && d.valid && d.icp) {
+          const icpTxt = typeof d.icp === "string" ? d.icp : JSON.stringify(d.icp);
+          const resumo = resumirIcpCurto(icpTxt);
+          const inp = document.getElementById("pIcp");
+          if (inp) {
+            inp.value = icpTxt;
+            atualizarContexto();
+          }
+          const txt = document.getElementById("prospectLicTxt");
+          if (txt && resumo && !txt.innerHTML.includes("ICP:")) {
+            txt.innerHTML += ` <span style="color:var(--muted);margin-left:6px;">• 🎯 ICP: ${resumo}</span>`;
+          }
+        }
+      } catch {}
+    }
+
     function selecionarLeadCockpit(idxStr) {
       if (idxStr === "") return;
       const l = cockpitLeadsCache[Number(idxStr)];
@@ -973,16 +1015,21 @@
       if (l.whatsapp) document.getElementById("pWhats").value = (l.whatsapp || "").replace(/\D/g, "");
       else if (l._source === "lead_demo") document.getElementById("pWhats").value = "";
       document.getElementById("pEmail").value = l.email || "";
-      const partes = [];
-      if (l.chave) partes.push("Licença: " + l.chave + (l.validade ? " (até " + l.validade + ")" : ""));
-      if (l.nome) partes.push("Decisor: " + l.nome + (l.cargo ? " (" + l.cargo + ")" : ""));
-      if (l.cnpj) partes.push("CNPJ: " + l.cnpj);
-      if (l.assentos) partes.push("Assentos: " + l.assentos);
-      if (partes.length) document.getElementById("pIcp").value = partes.join(" | ");
+      if (l.icp) {
+        document.getElementById("pIcp").value = l.icp;
+      } else {
+        const partes = [];
+        if (l.chave) partes.push("Licença: " + l.chave + (l.validade ? " (até " + l.validade + ")" : ""));
+        if (l.nome) partes.push("Decisor: " + l.nome + (l.cargo ? " (" + l.cargo + ")" : ""));
+        if (l.cnpj) partes.push("CNPJ: " + l.cnpj);
+        if (l.assentos) partes.push("Assentos: " + l.assentos);
+        if (partes.length) document.getElementById("pIcp").value = partes.join(" | ");
+      }
       atualizarContexto();
       if (l._source === "licenca" && l.chave && l.email && String(l.status || "").toLowerCase() === "ativo") {
         const painelUrl = `https://fnwdoc.github.io/radar-b2b-painel/?email=${encodeURIComponent(l.email)}&key=${encodeURIComponent(l.chave)}`;
         abrirNoDrawer(painelUrl, `Painel Web • ${l.empresa || l.email}`);
+        if (!l.icp) carregarIcpDaLicencaAoVivo(l.email, l.chave);
       }
       verificarLicencaProspectoAtivo(l._source !== "licenca");
     }
@@ -1070,8 +1117,9 @@
           const statusLic = String(match.status || "ativo").toLowerCase();
           const painelUrl = `https://fnwdoc.github.io/radar-b2b-painel/?email=${encodeURIComponent(email)}&key=${encodeURIComponent(chave)}`;
           txt.style.color = statusLic === "ativo" ? "#34d399" : "#f87171";
+          const icpResumoBar = resumirIcpCurto(match.icp || document.getElementById("pIcp")?.value || "");
           txt.innerHTML = statusLic === "ativo"
-            ? `✅ <strong>Licença ativa:</strong> ${chave} (${match.cliente || empresa})`
+            ? `✅ <strong>Licença ativa:</strong> ${chave} (${match.cliente || empresa})${icpResumoBar ? ` <span style="color:var(--muted);">• 🎯 ICP: ${icpResumoBar}</span>` : ""}`
             : `⚠️ <strong>Licença ${statusLic.toUpperCase()}:</strong> ${chave} (${match.cliente || empresa})`;
           btns.innerHTML = `
             <button type="button" class="pill primary" style="padding:4px 10px;font-size:11px;" onclick="abrirNoDrawer('${painelUrl}', 'Painel Web • ${empresa.replace(/'/g, "")}')">⚡ Abrir Painel deste Cliente</button>
