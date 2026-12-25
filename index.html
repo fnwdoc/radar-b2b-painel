@@ -1234,17 +1234,34 @@ function buildLeadChannels(l) {
     return `https://www.instagram.com/${s.replace(/^@/, "")}/`;
   };
 
-  const siteUrl = normUrl(l.site) || `https://www.google.com/search?q=${encodeURIComponent(`"${emp}" ${cid}`)}`;
+  const cleanCompanyCore = (raw) => {
+    let s = String(raw || "")
+      .replace(/\([^)]*\)/g, " ")        // remove tudo entre parenteses ex: (Grupo Tape / V4 Tape & Co.)
+      .replace(/[\/|•–—&]+/g, " ")        // remove barras e simbolos
+      .replace(/\b(ltda|s\.?a\.?|eireli|epp|me|cia|com[eé]rcio|servi[cç]os|solu[cç][oõ]es|assessoria|consultoria|ag[eê]ncia|grupo|instituto|ind[uú]stria|distribuidora)\b/gi, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (!s) {
+      s = String(raw || "").replace(/\([^)]*\)/g, " ").replace(/[\/|•–—&]+/g, " ").replace(/\s+/g, " ").trim();
+    }
+    return s.split(" ").slice(0, 2).join(" ");
+  };
+  const empCleanFull = String(emp || "").replace(/\([^)]*\)/g, " ").replace(/[\/|]+/g, " ").replace(/\s+/g, " ").trim();
+  const empCore = cleanCompanyCore(emp);
+  const cidOnly = String(cid || "").split(/[\/\-–]/)[0].trim();
+
+  const siteUrl = normUrl(l.site) || `https://www.google.com/search?q=${encodeURIComponent(`"${empCleanFull || emp}" ${cidOnly}`.trim())}`;
   const instaDirect = normInsta(l.instagram);
-  const instaUrl = instaDirect || `https://www.google.com/search?q=${encodeURIComponent(`site:instagram.com "${emp}" ${cid}`)}`;
+  const instaUrl = instaDirect || `https://www.google.com/search?q=${encodeURIComponent(`site:instagram.com "${empCleanFull || emp}" ${cidOnly}`.trim())}`;
   const liDirect = normUrl(l.linkedin);
-  const liEmpUrl = liDirect || `https://www.linkedin.com/search/results/companies/?keywords=${encodeURIComponent(`${emp} ${cid}`.trim())}`;
+  const liEmpUrl = liDirect || `https://www.linkedin.com/search/results/companies/?keywords=${encodeURIComponent(empCleanFull || empCore)}`;
   const isGenericDec = !dec || /^(s[oó]cio|diretor|gestor|gerente|comercial|decisor|propriet[aá]rio|respons[aá]vel|a confirmar|n[aã]o informado)/i.test(dec);
+  const decClean = String(dec || "").replace(/\([^)]*\)/g, "").trim().split(/\s+/).slice(0, 2).join(" ");
   const liDecQuery = isGenericDec
-    ? `${emp} ${cid} diretor OR socio`
-    : `${dec} ${emp} ${cid}`;
-  const liDecUrl = `https://www.linkedin.com/search/results/people/?keywords=${encodeURIComponent(liDecQuery.trim())}`;
-  const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${emp} ${cid}`)}`;
+    ? `${empCore || empCleanFull} ${cidOnly}`.trim()
+    : `${decClean} ${empCore || empCleanFull}`.trim();
+  const liDecUrl = `https://www.linkedin.com/search/results/people/?keywords=${encodeURIComponent(liDecQuery)}`;
+  const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${empCleanFull || emp} ${cidOnly}`.trim())}`;
   const cnpjUrl = cnpjDigits.length === 14
     ? `https://cnpj.biz/${cnpjDigits}`
     : `https://www.google.com/search?q=${encodeURIComponent(`CNPJ "${emp}" ${cid}`)}`;
