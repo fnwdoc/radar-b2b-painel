@@ -84,13 +84,16 @@
           const valid = lmData.models
             .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
             .map(m => m.name.replace(/^models\//, ""))
-            .filter(n => n.includes("gemini") && n.includes("flash") && !n.includes("omni") && !n.includes("image") && !n.includes("tts") && !n.includes("audio"));
-          valid.filter(n => n.includes("lite")).sort().reverse().forEach(n => candidates.push(n));
-          valid.sort().reverse().forEach(n => { if (!candidates.includes(n)) candidates.push(n); });
-          candidates = candidates.slice(0, 4);
+            .filter(n => n.includes("gemini") && n.includes("flash") && !/gemini-(1\.|2\.0)/i.test(n) && !/(omni|image|tts|audio)/i.test(n));
+          const verScore = (name) => {
+            const m = name.match(/gemini-(\d+(?:\.\d+)?)/i);
+            return (m ? parseFloat(m[1]) : 0) + (name.includes("lite") ? 0.04 : 0.06) + (/(exp|preview)/i.test(name) ? 0 : 0.02);
+          };
+          valid.sort((a, b) => verScore(b) - verScore(a));
+          candidates = valid.slice(0, 4);
         }
       } catch {}
-      if (!candidates.length) candidates = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite"];
+      if (!candidates.length) candidates = ["gemini-2.5-flash", "gemini-2.5-flash-lite"];
       let lastErr = "Erro na API Gemini.";
       for (const mdl of candidates) {
         const bodyObj = { contents: [{ parts: [{ text: prompt }] }] };

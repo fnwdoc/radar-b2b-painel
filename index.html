@@ -615,9 +615,9 @@
       </div>
       <input type="password" id="webGeminiKey" placeholder="Chave Gemini (AIza...) — recomendada (com Google Search)" style="width:100%;padding:7px 9px;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#f8fafc;font-size:12px;margin-bottom:6px;" oninput="saveWebIaKeys()" />
       <select id="webGeminiModel" style="width:100%;padding:6px 8px;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#f8fafc;font-size:11.5px;margin-bottom:6px;" onchange="saveWebIaKeys()">
-        <option value="gemini-3.5-flash-lite" selected>Gemini 3.5 Flash-Lite (Recomendado + Search)</option>
-        <option value="gemini-3.5-flash">Gemini 3.5 Flash</option>
-        <option value="gemini-3-flash">Gemini 3 Flash</option>
+        <option value="auto" selected>Auto — Mais recente disponível na chave (Gemini 3.x + Search)</option>
+        <option value="gemini-2.5-flash">Gemini 2.5 Flash (+ Search)</option>
+        <option value="gemini-2.5-flash-lite">Gemini 2.5 Flash-Lite</option>
         <option value="gemini-2.5-pro">Gemini 2.5 Pro</option>
       </select>
       <input type="password" id="webOpenRouterKey" placeholder="Opcional: Chave OpenRouter (sk-or-...)" style="width:100%;padding:7px 9px;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#f8fafc;font-size:12px;" oninput="saveWebIaKeys()" />
@@ -1754,7 +1754,7 @@ async function runWebBatchGeneration() {
     let rawText = "";
 
     if (geminiKey) {
-      // Descobre automaticamente os modelos reais disponiveis para a chave do usuario via ListModels
+      // Descobre automaticamente os modelos reais mais recentes (3.x / 2.5) disponiveis para a chave do usuario via ListModels (exclui legados 2.0/1.5)
       let candidates = [];
       try {
         const lmRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(geminiKey)}`);
@@ -1763,18 +1763,24 @@ async function runWebBatchGeneration() {
           const validModels = lmData.models
             .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
             .map(m => m.name.replace(/^models\//, ""))
-            .filter(n => n.includes("gemini") && !n.includes("embedding") && !n.includes("vision") && !n.includes("image") && !n.includes("tts"));
-          // Prioriza flash-lite / flash mais recentes
-          const selModel = document.getElementById("webGeminiModel")?.value || "";
+            .filter(n => n.includes("gemini") && !/gemini-(1\.|2\.0)/i.test(n) && !/(embedding|vision|image|tts|audio|omni|robotics|computer-use)/i.test(n));
+          const verScore = (name) => {
+            const m = name.match(/gemini-(\d+(?:\.\d+)?)/i);
+            const v = m ? parseFloat(m[1]) : 0;
+            const bonus = name.includes("flash-lite") ? 0.04 : (name.includes("flash") ? 0.06 : 0.01);
+            const stableBonus = /(exp|preview)/i.test(name) ? 0 : 0.02;
+            return v + bonus + stableBonus;
+          };
+          validModels.sort((a, b) => verScore(b) - verScore(a));
+          const selModel = document.getElementById("webGeminiModel")?.value || "auto";
           const ordered = [];
-          if (selModel && validModels.includes(selModel)) ordered.push(selModel);
-          validModels.filter(n => n.includes("flash")).sort().reverse().forEach(n => { if (!ordered.includes(n)) ordered.push(n); });
+          if (selModel && selModel !== "auto" && validModels.includes(selModel)) ordered.push(selModel);
           validModels.forEach(n => { if (!ordered.includes(n)) ordered.push(n); });
           candidates = ordered.slice(0, 4);
         }
       } catch {}
       if (!candidates.length) {
-        candidates = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-2.0-flash"];
+        candidates = ["gemini-2.5-flash", "gemini-2.5-flash-lite"];
       }
 
       let lastErr = "Erro na API Gemini.";
@@ -1935,15 +1941,19 @@ async function callSharedWebIa(prompt, expectJson = false) {
         const allValid = lmData.models
           .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
           .map(m => m.name.replace(/^models\//, ""))
-          .filter(n => n.includes("gemini") && n.includes("flash") && !n.includes("omni") && !n.includes("image") && !n.includes("tts") && !n.includes("audio"));
-        const sel = document.getElementById("webGeminiModel")?.value || "gemini-3.5-flash-lite";
-        if (allValid.includes(sel)) candidates.push(sel);
-        allValid.filter(n => n.includes("lite")).sort().reverse().forEach(n => { if (!candidates.includes(n)) candidates.push(n); });
-        allValid.sort().reverse().forEach(n => { if (!candidates.includes(n)) candidates.push(n); });
+          .filter(n => n.includes("gemini") && n.includes("flash") && !/gemini-(1\.|2\.0)/i.test(n) && !/(omni|image|tts|audio)/i.test(n));
+        const verScore = (name) => {
+          const m = name.match(/gemini-(\d+(?:\.\d+)?)/i);
+          return (m ? parseFloat(m[1]) : 0) + (name.includes("lite") ? 0.04 : 0.06) + (/(exp|preview)/i.test(name) ? 0 : 0.02);
+        };
+        allValid.sort((a, b) => verScore(b) - verScore(a));
+        const sel = document.getElementById("webGeminiModel")?.value || "auto";
+        if (sel && sel !== "auto" && allValid.includes(sel)) candidates.push(sel);
+        allValid.forEach(n => { if (!candidates.includes(n)) candidates.push(n); });
         candidates = candidates.slice(0, 4);
       }
     } catch {}
-    if (!candidates.length) candidates = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite"];
+    if (!candidates.length) candidates = ["gemini-2.5-flash", "gemini-2.5-flash-lite"];
     let lastErr = "Erro na API Gemini.";
     for (const mdl of candidates) {
       const bodyObj = { contents: [{ parts: [{ text: prompt }] }] };
