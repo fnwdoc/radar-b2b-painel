@@ -101,7 +101,8 @@
             <option value="Quinta 15h30">Quinta-feira • 15h30</option>
             <option value="A combinar na Demo">A combinar após Rodada 3</option>
           </select>
-          <button type="button" class="copy" style="margin:0;padding:10px 11px;white-space:nowrap;background:#0284c7;" onclick="agendarImplementacaoGoogleCal()" title="Abrir Google Calendar com cliente convidado e horário preenchido">📅 Agenda</button>
+          <button type="button" class="copy" style="margin:0;padding:10px 11px;white-space:nowrap;background:#0284c7;" onclick="agendarImplementacaoGoogleCal()" title="Abrir Google Calendar no popup lateral com cliente convidado e horário preenchido">📅 Agendar</button>
+          <button type="button" class="copy" style="margin:0;padding:10px 11px;white-space:nowrap;background:#334155;" onclick="abrirAgendaGooglePopup()" title="Ver sua agenda completa do Google no popup lateral">🗓️ Ver Agenda</button>
         </div>
         <div id="slotsCalStatus" class="hint" style="margin-top:4px;">Sincronizando horários livres do Google Calendar...</div>
       </div>
@@ -271,7 +272,21 @@
       ].filter(Boolean).join("\n");
 
       const url = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${encodeURIComponent(datesParam)}&details=${encodeURIComponent(details)}${email ? "&add=" + encodeURIComponent(email) : ""}`;
-      window.open(url, "_blank", "noopener,noreferrer");
+      abrirPopupLateralGCal(url);
+    }
+
+    function abrirPopupLateralGCal(url) {
+      const availW = window.screen.availWidth || 1366;
+      const availH = window.screen.availHeight || 800;
+      const w = Math.min(540, Math.max(420, Math.floor(availW * 0.36)));
+      const h = Math.min(760, Math.max(560, Math.floor(availH * 0.86)));
+      const left = Math.max(0, availW - w - 16);
+      const top = Math.max(24, Math.floor((availH - h) / 2));
+      window.open(url, "fnw_gcal_popup", `popup=yes,width=${w},height=${h},left=${left},top=${top},resizable=yes,scrollbars=yes`);
+    }
+
+    function abrirAgendaGooglePopup() {
+      abrirPopupLateralGCal("https://calendar.google.com/calendar/u/0/r/week");
     }
 
     async function buscarLeadsDemo() {

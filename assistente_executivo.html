@@ -475,6 +475,16 @@ function leadGoogleCalUrl(l) {
   return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${ymd}T100000/${ymd}T103000&details=${encodeURIComponent(details)}`;
 }
 
+function openCalPopup(url) {
+  const availW = window.screen.availWidth || 1366;
+  const availH = window.screen.availHeight || 800;
+  const w = Math.min(540, Math.max(420, Math.floor(availW * 0.36)));
+  const h = Math.min(760, Math.max(560, Math.floor(availH * 0.86)));
+  const left = Math.max(0, availW - w - 16);
+  const top = Math.max(24, Math.floor((availH - h) / 2));
+  window.open(url || "https://calendar.google.com/calendar/u/0/r/week", "fnw_gcal_popup", `popup=yes,width=${w},height=${h},left=${left},top=${top},resizable=yes,scrollbars=yes`);
+}
+
 function renderDashboard() {
   const total = leads.length;
   const novos = leads.filter(l => (l.crm_status || "Novo") === "Novo");
@@ -541,7 +551,7 @@ function renderDashboard() {
           ${l.crm_notes ? `<div class="q-note">${escHtml(l.crm_notes.slice(0, 140))}</div>` : ""}
         </div>
         <div class="q-actions">
-          <a class="btn" href="${leadGoogleCalUrl(l)}" target="_blank" rel="noopener">📅 Agenda</a>
+          <button type="button" class="btn" onclick="openCalPopup('${leadGoogleCalUrl(l)}')">📅 Agenda</button>
           <a class="btn btn-success" href="${waDirectUrl(l)}" target="_blank">💬 WhatsApp</a>
         </div>
       </div>`).join("");
