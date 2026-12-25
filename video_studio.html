@@ -153,16 +153,17 @@
         </div>
         <div>
           <label class="lbl">Áudio na Gravação</label>
-          <select id="selAudioMode">
-            <option value="edge_tts">🎙️ Voz Neural Edge-TTS (Remy / Thalita — Mixado no Vídeo)</option>
+          <select id="selAudioMode" onchange="onAudioModeChange()">
+            <option value="gemini_tts">✨ Voz Neural Google Gemini (Nuvem • Chave 🔑 IA)</option>
             <option value="mic">🎤 Gravar Minha Voz (Microfone + Teleprompter)</option>
+            <option value="edge_tts">🖥️ Servidor Local / Clone XTTS-v2 (127.0.0.1)</option>
             <option value="silent">🔇 Silencioso (Apenas Legendas Dinâmicas)</option>
           </select>
         </div>
       </div>
       <div class="grid3" style="margin-bottom:8px;">
         <div style="grid-column:span 2;">
-          <label class="lbl">Voz Neural (Edge-TTS — Remy PT-BR + 8 Vozes)</label>
+          <label class="lbl" id="lblVoiceSelect">Voz Neural Google Gemini (PT-BR Nativo — Sem GPU)</label>
           <div style="display:flex;gap:6px;">
             <select id="selVoice" style="flex:1;"></select>
             <button type="button" class="btn" style="padding:6px 10px;white-space:nowrap;" onclick="testSelectedVoice()">🔊 Testar</button>
@@ -183,14 +184,19 @@
           <label class="lbl">Assinatura / Licenciado</label>
           <input id="inpBrand" value="FNW Radar B2B" oninput="syncMetaAndDraw()" />
         </div>
-        <div>
-          <label class="lbl">Servidor Edge-TTS / Clone (Local ou Nuvem)</label>
+        <div id="geminiCloudBadgeBox" style="display:flex;align-items:flex-end;">
+          <div style="width:100%;background:rgba(16,185,129,.10);border:1px solid rgba(16,185,129,.35);border-radius:8px;padding:7px 10px;font-size:11.5px;color:#6ee7b7;line-height:1.35;">
+            ✨ <strong>100% Google na Nuvem:</strong> usa sua chave do botão <strong>🔑 IA</strong> (funciona em qualquer PC, sem GPU).
+          </div>
+        </div>
+        <div id="localTtsUrlBox" style="display:none;">
+          <label class="lbl">Servidor Local Edge-TTS / Clone XTTS-v2</label>
           <input id="inpTtsUrl" value="http://127.0.0.1:8765/api/tts" onchange="localStorage.setItem('fnw_video_tts_url', this.value.trim())" />
         </div>
       </div>
-      <div style="background:#070e1d;border:1px solid #24344f;border-radius:10px;padding:9px 11px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+      <div id="localCloneBox" style="display:none;background:#070e1d;border:1px solid #24344f;border-radius:10px;padding:9px 11px;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
         <div style="font-size:11.5px;color:#cbd5e1;">
-          <strong style="color:#f97316;">🎙️ Clonagem de Voz (XTTS-v2):</strong>
+          <strong style="color:#f97316;">🎙️ Clonagem da Própria Voz (XTTS-v2 Local — requer GPU NVIDIA):</strong>
           <span id="voiceSampleStatus" style="color:#94a3b8;">Aguardando amostra limpa (15–20s)...</span>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
@@ -276,6 +282,17 @@ function setStatus(text, rec = false) {
   el.className = "status-pill" + (rec ? " rec" : "");
 }
 
+const GEMINI_VOICES = [
+  { id: "Orus",    label: "⭐ Orus — Masculina Executiva (Firme & Segura · PT-BR)" },
+  { id: "Kore",    label: "⭐ Kore — Feminina Executiva (Clara & Firme · PT-BR)" },
+  { id: "Charon",  label: "Charon — Masculina Grave (Consultiva & Calma · PT-BR)" },
+  { id: "Fenrir",  label: "Fenrir — Masculina Dinâmica (Energia Comercial · PT-BR)" },
+  { id: "Aoede",   label: "Aoede — Feminina Natural (Leve & Amigável · PT-BR)" },
+  { id: "Puck",    label: "Puck — Masculina Ágil (Tom Startup / Moderno · PT-BR)" },
+  { id: "Zephyr",  label: "Zephyr — Feminina Brilhante (Alta Clareza · PT-BR)" },
+  { id: "Alnilam", label: "Alnilam — Masculina Sólida (Autoridade B2B · PT-BR)" }
+];
+
 const EDGE_VOICES = [
   { id: "minha_voz_clonada|+0Hz", label: "🎙️ Minha Voz Clonada (Local GPU — XTTS-v2 PT-BR)" },
   { id: "pt-BR-ThalitaMultilingualNeural|+0Hz", label: "⭐ Thalita Multilingual HD (PT-BR Nativa — Feminina Executiva)" },
@@ -288,6 +305,53 @@ const EDGE_VOICES = [
   { id: "en-US-AvaMultilingualNeural|+0Hz", label: "Ava Multilingual HD (Feminina Fluida)" },
   { id: "pt-PT-RaquelNeural|+0Hz", label: "Raquel Neural (PT-PT — Portuguesa)" }
 ];
+
+const ttsRawCache = new Map();
+let cachedGeminiTtsModels = null;
+
+function getGeminiApiKey() {
+  try {
+    if (window.FNWIAKit && typeof window.FNWIAKit.getKeys === "function") {
+      return (window.FNWIAKit.getKeys().gemini || "").trim();
+    }
+  } catch {}
+  try {
+    const k = JSON.parse(localStorage.getItem("fnw_radar_web_ia_keys_v1") || "{}");
+    return String(k.gemini || "").trim();
+  } catch { return ""; }
+}
+
+function onAudioModeChange() {
+  const mode = document.getElementById("selAudioMode")?.value || "gemini_tts";
+  const sel = document.getElementById("selVoice");
+  const lbl = document.getElementById("lblVoiceSelect");
+  const cloudBox = document.getElementById("geminiCloudBadgeBox");
+  const localUrlBox = document.getElementById("localTtsUrlBox");
+  const localCloneBox = document.getElementById("localCloneBox");
+
+  if (mode === "edge_tts") {
+    if (lbl) lbl.textContent = "Voz Local (Edge-TTS / Clone XTTS-v2)";
+    if (sel) {
+      sel.innerHTML = EDGE_VOICES.map(v => `<option value="${v.id}">${v.label}</option>`).join("");
+      sel.value = "pt-BR-ThalitaMultilingualNeural|+0Hz";
+    }
+    if (cloudBox) cloudBox.style.display = "none";
+    if (localUrlBox) localUrlBox.style.display = "block";
+    if (localCloneBox) localCloneBox.style.display = "flex";
+    checkVoiceSampleStatus();
+  } else {
+    if (lbl) lbl.textContent = mode === "mic"
+      ? "Voz (Microfone selecionado — clique em Gravar e leia o Teleprompter)"
+      : "Voz Neural Google Gemini (PT-BR Nativo — Sem GPU)";
+    if (sel) {
+      sel.innerHTML = GEMINI_VOICES.map(v => `<option value="${v.id}">${v.label}</option>`).join("");
+      sel.value = localStorage.getItem("fnw_gemini_tts_voice") || "Orus";
+    }
+    if (cloudBox) cloudBox.style.display = "flex";
+    if (localUrlBox) localUrlBox.style.display = "none";
+    if (localCloneBox) localCloneBox.style.display = "none";
+  }
+}
 
 function getVoiceSampleEndpoint() {
   const ttsUrl = (document.getElementById("inpTtsUrl")?.value || "http://127.0.0.1:8765/api/tts").trim();
@@ -383,16 +447,122 @@ async function sendVoiceSampleBlob(blob) {
 }
 
 function loadVoices() {
-  const sel = document.getElementById("selVoice");
-  if (!sel) return;
-  sel.innerHTML = EDGE_VOICES.map(v => `<option value="${v.id}">${v.label}</option>`).join("");
-  // Default inicial para Thalita HD (ou Minha Voz Clonada assim que gravar)
-  sel.value = "pt-BR-ThalitaMultilingualNeural|+0Hz";
   const savedUrl = localStorage.getItem("fnw_video_tts_url");
   if (savedUrl && document.getElementById("inpTtsUrl")) {
     document.getElementById("inpTtsUrl").value = savedUrl;
   }
-  checkVoiceSampleStatus();
+  const selVoice = document.getElementById("selVoice");
+  if (selVoice) {
+    selVoice.addEventListener("change", () => {
+      if ((document.getElementById("selAudioMode")?.value || "gemini_tts") === "gemini_tts") {
+        localStorage.setItem("fnw_gemini_tts_voice", selVoice.value);
+      }
+    });
+  }
+  onAudioModeChange();
+}
+
+function base64ToUint8Array(b64) {
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes;
+}
+
+async function decodeGeminiInlineAudio(inlineData, audioCtx) {
+  const mime = String(inlineData.mimeType || "audio/L16;codec=pcm;rate=24000");
+  const bytes = base64ToUint8Array(inlineData.data);
+  if (/pcm|l16/i.test(mime)) {
+    const rateMatch = mime.match(/rate=(\d+)/i);
+    const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+    const numSamples = Math.floor(bytes.byteLength / 2);
+    const audioBuf = audioCtx.createBuffer(1, numSamples, sampleRate);
+    const ch = audioBuf.getChannelData(0);
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    for (let i = 0; i < numSamples; i++) {
+      ch[i] = view.getInt16(i * 2, true) / 32768;
+    }
+    return audioBuf;
+  }
+  return await audioCtx.decodeAudioData(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
+}
+
+async function resolveGeminiTtsModels(apiKey) {
+  if (Array.isArray(cachedGeminiTtsModels) && cachedGeminiTtsModels.length) return cachedGeminiTtsModels;
+  const found = [];
+  try {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+    const data = await res.json();
+    if (Array.isArray(data.models)) {
+      data.models
+        .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
+        .map(m => m.name.replace(/^models\//, ""))
+        .filter(n => /tts/i.test(n) && /gemini/i.test(n))
+        .sort()
+        .reverse()
+        .forEach(n => {
+          if (n.includes("flash")) found.unshift(n);
+          else found.push(n);
+        });
+    }
+  } catch {}
+  ["gemini-2.5-flash-preview-tts", "gemini-2.5-pro-preview-tts"].forEach(m => {
+    if (!found.includes(m)) found.push(m);
+  });
+  cachedGeminiTtsModels = found;
+  return found;
+}
+
+async function fetchGeminiTtsBuffer(text, audioCtx) {
+  const apiKey = getGeminiApiKey();
+  if (!apiKey) {
+    throw new Error("Configure sua chave Gemini no botão '🔑 IA' no topo para usar a Voz Neural Google.");
+  }
+  const voiceName = document.getElementById("selVoice")?.value || "Orus";
+  const rate = document.getElementById("selRate")?.value || "+5%";
+  const cacheKey = `gemini|${voiceName}|${rate}|${text}`;
+  if (ttsRawCache.has(cacheKey)) {
+    return await decodeGeminiInlineAudio(ttsRawCache.get(cacheKey), audioCtx);
+  }
+
+  const paceNote = rate === "+10%" ? "ritmo ágil e objetivo"
+    : rate === "+5%" ? "ritmo dinâmico e confiante"
+    : rate === "-5%" ? "ritmo calmo, pausado e consultivo"
+    : "ritmo natural e executivo";
+  const prompt = `Fale em português do Brasil natural, com tom comercial executivo e ${paceNote}, lendo exatamente o texto abaixo sem comentar nem adicionar palavras:\n\n${text}`;
+
+  const models = await resolveGeminiTtsModels(apiKey);
+  let lastErr = "Erro na Voz Neural Gemini.";
+  for (const mdl of models.slice(0, 3)) {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${mdl}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{ role: "user", parts: [{ text: prompt }] }],
+        generationConfig: {
+          responseModalities: ["AUDIO"],
+          speechConfig: {
+            voiceConfig: {
+              prebuiltVoiceConfig: { voiceName }
+            }
+          }
+        }
+      })
+    });
+    const j = await res.json();
+    if (j.error) {
+      lastErr = `${mdl}: ${j.error.message || "HTTP " + res.status}`;
+      continue;
+    }
+    const parts = j?.candidates?.[0]?.content?.parts || [];
+    const audioPart = parts.find(p => p.inlineData && p.inlineData.data);
+    if (audioPart && audioPart.inlineData) {
+      ttsRawCache.set(cacheKey, audioPart.inlineData);
+      return await decodeGeminiInlineAudio(audioPart.inlineData, audioCtx);
+    }
+    lastErr = `${mdl}: resposta sem áudio`;
+  }
+  throw new Error(lastErr);
 }
 
 async function fetchEdgeTtsBuffer(text, audioCtx) {
@@ -411,21 +581,25 @@ async function fetchEdgeTtsBuffer(text, audioCtx) {
 }
 
 async function testSelectedVoice() {
+  const mode = document.getElementById("selAudioMode")?.value || "gemini_tts";
   const voiceLabel = document.getElementById("selVoice")?.selectedOptions?.[0]?.text || "Voz Neural";
-  setStatus("🔊 Testando " + voiceLabel.split("(")[0].trim() + "...");
+  setStatus("🔊 Testando " + voiceLabel.split("—")[0].split("(")[0].trim() + "...");
+  const sampleText = "Olá! Tudo bem? Dei uma olhada na operação comercial da sua empresa e preparei uma oportunidade sob medida para acelerar suas vendas.";
   try {
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    const buf = await fetchEdgeTtsBuffer("Olá! Tudo bem? Dei uma olhada na operação comercial da sua empresa e preparei uma oportunidade sob medida para acelerar suas vendas.", ctx);
+    const buf = mode === "edge_tts"
+      ? await fetchEdgeTtsBuffer(sampleText, ctx)
+      : await fetchGeminiTtsBuffer(sampleText, ctx);
     const src = ctx.createBufferSource();
     src.buffer = buf;
     src.connect(ctx.destination);
     src.onended = () => setStatus("Pronto");
     src.start(0);
-    showToast("🔊 Reproduzindo voz neural Edge-TTS!");
+    showToast(mode === "edge_tts" ? "🔊 Reproduzindo voz local Edge-TTS!" : "✨ Reproduzindo Voz Neural Google Gemini!");
   } catch (err) {
-    setStatus("Servidor Edge-TTS offline");
-    showToast("⚠️ Edge-TTS não respondeu em " + (document.getElementById("inpTtsUrl")?.value || "") + " — usando voz do navegador.");
-    speakText("Olá! Tudo bem? Preparei uma oportunidade sob medida para acelerar suas vendas.");
+    setStatus("Erro no teste de voz");
+    showToast("⚠️ " + (err.message || "Falha ao sintetizar voz") + " — usando voz do navegador.");
+    speakText(sampleText);
   }
 }
 
@@ -660,15 +834,24 @@ function drawFrame(sceneIdx, progress = 1, globalProgress = 0) {
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, W, H);
 
-  // Imagem de fundo do slide (se veio de SmartCloser Deck) com overlay escuro elegante
+  // Imagem de fundo do slide (se veio de SmartCloser Deck) com overlay escuro elegante para alto contraste
   const bgImg = s.image ? loadedSceneImages[s.image] : null;
   if (bgImg && bgImg.complete && bgImg.naturalWidth > 0) {
     ctx.save();
     const scale = Math.max(W / bgImg.naturalWidth, H / bgImg.naturalHeight) * (1 + progress * 0.04);
     const dw = bgImg.naturalWidth * scale;
     const dh = bgImg.naturalHeight * scale;
-    ctx.globalAlpha = th === THEMES.light ? 0.14 : 0.22;
+    ctx.globalAlpha = th === THEMES.light ? 0.14 : 0.24;
     ctx.drawImage(bgImg, (W - dw) / 2, (H - dh) / 2, dw, dh);
+    ctx.globalAlpha = 1;
+    if (th !== THEMES.light) {
+      const scrim = ctx.createLinearGradient(0, 0, 0, H);
+      scrim.addColorStop(0, "rgba(4, 10, 24, 0.52)");
+      scrim.addColorStop(0.5, "rgba(4, 10, 24, 0.64)");
+      scrim.addColorStop(1, "rgba(4, 10, 24, 0.78)");
+      ctx.fillStyle = scrim;
+      ctx.fillRect(0, 0, W, H);
+    }
     ctx.restore();
   }
 
@@ -682,8 +865,8 @@ function drawFrame(sceneIdx, progress = 1, globalProgress = 0) {
 
   const pad = isVert ? 54 : 74;
   const contentW = W - pad * 2;
-  const ease = Math.min(1, progress * 3.2);
-  const slideOffset = (1 - ease) * 26;
+  const ease = Math.min(1, 0.55 + progress * 8);
+  const slideOffset = (1 - Math.min(1, progress * 7)) * 20;
 
   // Barra de progresso global no topo
   ctx.fillStyle = "rgba(148,163,184,0.2)";
@@ -849,12 +1032,15 @@ function runTimeline(withBrowserTts, onFinish, customDurationsMs = null) {
   animFrameId = requestAnimationFrame(tick);
 }
 
-async function synthesizeAllScenes(audioCtx) {
+async function synthesizeAllScenes(audioCtx, mode = "gemini_tts") {
   const buffers = [];
+  const label = mode === "edge_tts" ? "Voz Local" : "Google Gemini";
   for (let i = 0; i < project.scenes.length; i++) {
-    setStatus(`🎙️ Sintetizando Remy (Cena ${i + 1}/${project.scenes.length})...`);
+    setStatus(`✨ Sintetizando ${label} (Cena ${i + 1}/${project.scenes.length})...`);
     const txt = (project.scenes[i].script || project.scenes[i].headline || " ").trim();
-    const buf = await fetchEdgeTtsBuffer(txt, audioCtx);
+    const buf = mode === "edge_tts"
+      ? await fetchEdgeTtsBuffer(txt, audioCtx)
+      : await fetchGeminiTtsBuffer(txt, audioCtx);
     buffers.push(buf);
   }
   return buffers;
@@ -880,16 +1066,17 @@ function scheduleSceneBuffers(audioCtx, buffers, destNode) {
 async function togglePreview() {
   if (isPlaying) { stopPlayback(); return; }
   const mode = document.getElementById("selAudioMode").value;
-  if (mode === "edge_tts") {
+  if (mode === "gemini_tts" || mode === "edge_tts") {
     try {
       activeAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      const buffers = await synthesizeAllScenes(activeAudioCtx);
+      if (activeAudioCtx.state === "suspended") await activeAudioCtx.resume();
+      const buffers = await synthesizeAllScenes(activeAudioCtx, mode);
       const durationsMs = scheduleSceneBuffers(activeAudioCtx, buffers, null);
-      setStatus("▶️ Reproduzindo com Voz Neural Edge-TTS...");
+      setStatus(mode === "gemini_tts" ? "▶️ Reproduzindo com Voz Neural Google Gemini..." : "▶️ Reproduzindo com Voz Local...");
       runTimeline(false, () => showToast("Prévia concluída!"), durationsMs);
       return;
     } catch (err) {
-      showToast("⚠️ Edge-TTS offline — reproduzindo com voz do navegador.");
+      showToast("⚠️ " + (err.message || "Falha na voz neural") + " — usando voz do navegador.");
       if (activeAudioCtx) { try { activeAudioCtx.close(); } catch {} activeAudioCtx = null; }
     }
   }
@@ -908,15 +1095,16 @@ async function startRecording() {
 
   document.getElementById("btnRecord").disabled = true;
 
-  if (audioMode === "edge_tts") {
+  if (audioMode === "gemini_tts" || audioMode === "edge_tts") {
     try {
       activeAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      const buffers = await synthesizeAllScenes(activeAudioCtx);
+      if (activeAudioCtx.state === "suspended") await activeAudioCtx.resume();
+      const buffers = await synthesizeAllScenes(activeAudioCtx, audioMode);
       const dest = activeAudioCtx.createMediaStreamDestination();
       customDurationsMs = scheduleSceneBuffers(activeAudioCtx, buffers, dest);
       stream = new MediaStream([...stream.getVideoTracks(), ...dest.stream.getAudioTracks()]);
     } catch (err) {
-      showToast("⚠️ Edge-TTS não respondeu — gravando vídeo sem áudio neural.");
+      showToast("⚠️ " + (err.message || "Falha ao gerar voz neural") + " — gravando vídeo sem áudio neural.");
       if (activeAudioCtx) { try { activeAudioCtx.close(); } catch {} activeAudioCtx = null; }
     }
   } else if (audioMode === "mic") {
@@ -960,7 +1148,13 @@ async function startRecording() {
 
   isRecording = true;
   document.getElementById("btnRecord").textContent = "⏺️ Gravando...";
-  setStatus(audioMode === "edge_tts" ? "🔴 Gravando HD com Voz Neural Remy..." : (audioMode === "mic" ? "🔴 Gravando com Microfone — leia o teleprompter!" : "🔴 Gravando vídeo HD..."), true);
+  setStatus(
+    audioMode === "gemini_tts" ? "🔴 Gravando HD com Voz Neural Google Gemini..."
+    : audioMode === "edge_tts" ? "🔴 Gravando HD com Voz Local..."
+    : audioMode === "mic" ? "🔴 Gravando com Microfone — leia o teleprompter!"
+    : "🔴 Gravando vídeo HD...",
+    true
+  );
   mediaRecorder.start(250);
 
   runTimeline(false, () => {
