@@ -496,6 +496,41 @@
   </div>
 </div>
 
+<!-- MODAL VER / EDITAR ICP DA LICENÇA -->
+<div class="modal-overlay hidden" id="icpModalBackdrop" onclick="if(event.target===this) closeIcpModal()">
+  <div class="modal-card" style="max-width:560px;">
+    <h2 style="margin:0 0 6px;font-size:17px;">🎯 ICP Ativo da Licença (Nuvem)</h2>
+    <p style="margin:0 0 12px;font-size:12px;color:var(--muted);">Ajuste o Perfil de Cliente Ideal desta licença. Ao salvar, atualiza direto no Google Sheets e já vale para o próximo <strong>⚡ Gerar Lote (7)</strong> e para o <strong>Assistente Executivo</strong>.</p>
+    <div class="field">
+      <label for="icpEditIncluir">Segmentos / Nichos Alvo (separados por vírgula)</label>
+      <input type="text" id="icpEditIncluir" placeholder="Ex: Locadoras de áudio, Produtoras de eventos, Indústrias de alimentos" />
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+      <div class="field">
+        <label for="icpEditRegiao">Região / Cidades</label>
+        <input type="text" id="icpEditRegiao" placeholder="Ex: São Paulo / SP, Sul e Sudeste, Brasil" />
+      </div>
+      <div class="field">
+        <label for="icpEditFat">Faturamento Mínimo Mensal (R$)</label>
+        <input type="number" id="icpEditFat" min="0" step="5000" placeholder="Ex: 50000" />
+      </div>
+    </div>
+    <div class="field">
+      <label for="icpEditExcluir">Exclusões (separadas por vírgula)</label>
+      <input type="text" id="icpEditExcluir" placeholder="Ex: MEI, varejo pequeno, porta de rua" />
+    </div>
+    <div class="field">
+      <label for="icpEditObs">Observações / Clientes de Referência (usado no Cruzamento BI)</label>
+      <textarea id="icpEditObs" rows="3" placeholder="Ex: Atendemos a GSB que fornece mesas digitais para locadoras de áudio..."></textarea>
+    </div>
+    <div id="icpEditStatus" style="font-size:12px;color:var(--muted);min-height:18px;margin-bottom:8px;"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn" onclick="closeIcpModal()">Cancelar</button>
+      <button type="button" class="btn btn-primary" id="btnSaveIcpModal" onclick="saveIcpToCloud()">💾 Salvar ICP na Nuvem</button>
+    </div>
+  </div>
+</div>
+
 <!-- Painel Principal -->
 <div id="appShell" style="display:none;">
   <header class="topbar">
@@ -541,8 +576,11 @@
 
   <main id="dropZone">
     <div class="icp-bar">
-      <div id="icpSummary"><strong>ICP Ativo:</strong> Carregando...</div>
-      <div id="countBadge"><strong>0</strong> oportunidades</div>
+      <div id="icpSummary" style="flex:1;min-width:220px;"><strong>ICP Ativo:</strong> Carregando...</div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <button type="button" class="btn" id="btnEditIcp" style="padding:5px 10px;font-size:11.5px;" onclick="openIcpModal()">🎯 Ver / Editar ICP</button>
+        <div id="countBadge"><strong>0</strong> oportunidades</div>
+      </div>
     </div>
 
     <div class="crm-filters" id="crmFilters"></div>
@@ -845,13 +883,93 @@ function summarizeIcp(rawIcp, clienteFallback) {
     const obj = typeof rawIcp === "string" ? JSON.parse(rawIcp) : rawIcp;
     const parts = [];
     if (obj.cliente) parts.push(escHtml(obj.cliente));
-    if (obj.regiao) parts.push("Região: " + escHtml(String(obj.regiao).slice(0, 48)));
+    if (Array.isArray(obj.incluir) && obj.incluir.length) parts.push("Alvo: " + escHtml(obj.incluir.slice(0, 3).join(", ").slice(0, 64)));
+    else if (obj.segmento || obj.nicho) parts.push("Alvo: " + escHtml(String(obj.segmento || obj.nicho).slice(0, 56)));
+    if (obj.regiao) parts.push("Região: " + escHtml(String(obj.regiao).slice(0, 40)));
     if (obj.faturamento_minimo_mensal) {
       parts.push("Fat. mín.: R$ " + Number(obj.faturamento_minimo_mensal).toLocaleString("pt-BR") + "/mês");
     }
-    return `<strong>ICP Ativo:</strong> ${parts.join(" | ") || escHtml(clienteFallback)}`;
+    return `<strong>ICP Ativo:</strong> ${parts.join(" • ") || escHtml(clienteFallback)}`;
   } catch (e) {
-    return `<strong>ICP Ativo:</strong> ${escHtml(clienteFallback || "Configurado na licença")}`;
+    const clean = String(rawIcp).replace(/\s+/g, " ").trim();
+    return `<strong>ICP Ativo:</strong> ${escHtml(clean.slice(0, 110) || clienteFallback || "Configurado na licença")}`;
+  }
+}
+
+function openIcpModal() {
+  if (!activeLicense) { showToast("Valide uma licença primeiro."); return; }
+  const st = document.getElementById("icpEditStatus");
+  if (st) { st.textContent = ""; st.style.color = "var(--muted)"; }
+  let obj = {};
+  const raw = String(activeLicense.icp || "").trim();
+  if (raw) {
+    try {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === "object") obj = parsed;
+      else obj = { observacao: raw };
+    } catch {
+      obj = { observacao: raw };
+    }
+  }
+  const incArr = Array.isArray(obj.incluir) ? obj.incluir : (obj.segmento || obj.nicho ? [obj.segmento || obj.nicho] : []);
+  const excArr = Array.isArray(obj.excluir) ? obj.excluir : [];
+  document.getElementById("icpEditIncluir").value = incArr.join(", ");
+  document.getElementById("icpEditRegiao").value = obj.regiao || "";
+  document.getElementById("icpEditFat").value = obj.faturamento_minimo_mensal || "";
+  document.getElementById("icpEditExcluir").value = excArr.join(", ");
+  document.getElementById("icpEditObs").value = obj.observacao || "";
+  document.getElementById("icpModalBackdrop").classList.remove("hidden");
+}
+
+function closeIcpModal() {
+  document.getElementById("icpModalBackdrop").classList.add("hidden");
+}
+
+async function saveIcpToCloud() {
+  if (!activeLicense || !activeLicense.email || !activeLicense.key) return;
+  const btn = document.getElementById("btnSaveIcpModal");
+  const st = document.getElementById("icpEditStatus");
+  const splitList = (v) => String(v || "").split(",").map(x => x.trim()).filter(Boolean);
+  const icpObj = {
+    cliente: activeLicense.cliente || "",
+    incluir: splitList(document.getElementById("icpEditIncluir").value),
+    regiao: document.getElementById("icpEditRegiao").value.trim(),
+    faturamento_minimo_mensal: Number(document.getElementById("icpEditFat").value) || 0,
+    excluir: splitList(document.getElementById("icpEditExcluir").value),
+    observacao: document.getElementById("icpEditObs").value.trim()
+  };
+  const icpJson = JSON.stringify(icpObj);
+
+  btn.disabled = true;
+  btn.textContent = "Salvando na nuvem...";
+  st.style.color = "var(--muted)";
+  st.textContent = "Sincronizando ICP na planilha Licencas...";
+  try {
+    const res = await fetch(LICENSE_API, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        action: "atualizar_icp_licenca",
+        email: activeLicense.email,
+        key: activeLicense.key,
+        icp: icpJson
+      })
+    });
+    const data = await res.json();
+    if (!data || !data.ok) {
+      throw new Error((data && data.error) || "Atualize o Code.gs para habilitar o salvamento na nuvem.");
+    }
+    activeLicense.icp = icpJson;
+    document.getElementById("icpSummary").innerHTML = summarizeIcp(activeLicense.icp, activeLicense.cliente);
+    saveLeads();
+    closeIcpModal();
+    showToast("✅ ICP atualizado na nuvem! Próximo lote já usará este perfil.");
+  } catch (err) {
+    st.style.color = "#f87171";
+    st.textContent = "⚠️ " + (err.message || "Erro ao salvar ICP.");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "💾 Salvar ICP na Nuvem";
   }
 }
 
