@@ -1230,8 +1230,12 @@ function buildLeadChannels(l) {
   const instaDirect = normInsta(l.instagram);
   const instaUrl = instaDirect || `https://www.google.com/search?q=${encodeURIComponent(`site:instagram.com "${emp}" ${cid}`)}`;
   const liDirect = normUrl(l.linkedin);
-  const liEmpUrl = liDirect || `https://www.google.com/search?q=${encodeURIComponent(`site:linkedin.com/company "${emp}"`)}`;
-  const liDecUrl = `https://www.google.com/search?q=${encodeURIComponent(`site:linkedin.com/in "${dec || emp}" "${emp}"`)}`;
+  const liEmpUrl = liDirect || `https://www.linkedin.com/search/results/companies/?keywords=${encodeURIComponent(`${emp} ${cid}`.trim())}`;
+  const isGenericDec = !dec || /^(s[oó]cio|diretor|gestor|gerente|comercial|decisor|propriet[aá]rio|respons[aá]vel|a confirmar|n[aã]o informado)/i.test(dec);
+  const liDecQuery = isGenericDec
+    ? `${emp} ${cid} diretor OR socio`
+    : `${dec} ${emp} ${cid}`;
+  const liDecUrl = `https://www.linkedin.com/search/results/people/?keywords=${encodeURIComponent(liDecQuery.trim())}`;
   const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${emp} ${cid}`)}`;
   const cnpjUrl = cnpjDigits.length === 14
     ? `https://cnpj.biz/${cnpjDigits}`
@@ -1241,7 +1245,7 @@ function buildLeadChannels(l) {
     { key: "site", icon: "🌐", label: "Site Oficial", url: siteUrl, direct: !!normUrl(l.site) },
     { key: "instagram", icon: "📸", label: "Instagram", url: instaUrl, direct: !!instaDirect },
     { key: "linkedin_empresa", icon: "💼", label: "LinkedIn Empresa", url: liEmpUrl, direct: !!liDirect },
-    { key: "linkedin_decisor", icon: "👤", label: dec ? `LinkedIn (${dec.split(" ")[0]})` : "LinkedIn Decisor", url: liDecUrl, direct: false },
+    { key: "linkedin_decisor", icon: "👤", label: isGenericDec ? "Buscar Decisores (LinkedIn)" : `LinkedIn (${dec.split(" ")[0]})`, url: liDecUrl, direct: false },
     { key: "maps", icon: "📍", label: "Google Maps / Avaliações", url: mapsUrl, direct: true },
     { key: "cnpj", icon: "🏢", label: "Consultar CNPJ", url: cnpjUrl, direct: cnpjDigits.length === 14 }
   ];
@@ -1886,7 +1890,7 @@ async function runWebBatchGeneration() {
       `\nEIXO: ${eixo}`,
       extra ? `\nFILTRO/REGIAO EXTRA: ${extra}` : "",
       existingCnpjs ? `\nNAO REPETIR ESTES CNPJS JA EXISTENTES: ${existingCnpjs}` : "",
-      "\nTAREFA: Pesquise e retorne EXATAMENTE 7 empresas B2B reais e ativas que respeitem o ICP (com CNPJ ativo, site real, nome real do socio/decisor, WhatsApp comercial movel ativo e 1 sinal real de momento).",
+      "\nTAREFA: Pesquise e retorne EXATAMENTE 7 empresas B2B reais e ativas que respeitem o ICP (com CNPJ ativo, site real, WhatsApp comercial movel ativo e 1 sinal real de momento). IMPORTANTE: para decisor_nome, use APENAS nome real confirmado em QSA/CNPJ, site oficial ou LinkedIn — NUNCA invente nomes (se nao confirmar, use 'Socio / Diretoria'). Preencha instagram e linkedin apenas com URLs reais confirmadas (senao deixe vazio '').",
       'FORMATO DE SAIDA OBRIGATORIO: Retorne APENAS um array JSON valido (sem texto fora do JSON) com objetos contendo exatamente estas chaves: [{"nome_fantasia":"","razao_social":"","cnpj":"","cidade_uf":"","cnae_principal":"","faturamento_estimado":"","funcionarios_estimado":"","principais_produtos":"","decisor_nome":"","decisor_cargo":"","whatsapp_display":"(XX) 9XXXX-XXXX","whatsapp_num":"55XX9XXXXXXXX","site":"https://...","instagram":"https://instagram.com/...","linkedin":"https://linkedin.com/company/...","fato_verificavel":"","dor_operacional":"","argumento_roi":""}]'
     ].join("\n");
 
