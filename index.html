@@ -606,7 +606,15 @@
         </div>
       </div>
       <button class="btn btn-success" id="btnAddCsv">+ Somar Lote</button>
-      <button class="btn" id="btnReplaceCsv">Substituir Lote</button>
+      <div style="position:relative;display:inline-block;" id="replaceMenuWrap">
+        <button class="btn" id="btnReplaceMenu" onclick="toggleReplaceMenu(event)">Substituir / Limpar ▾</button>
+        <div id="replaceDropdown" style="display:none;position:absolute;top:calc(100% + 6px);right:0;min-width:240px;background:#1e293b;border:1px solid #334155;border-radius:10px;padding:7px;box-shadow:0 12px 30px rgba(0,0,0,.45);z-index:200;">
+          <button type="button" class="btn" style="width:100%;text-align:left;margin-bottom:5px;justify-content:flex-start;" onclick="closeReplaceMenu();substituirGerandoNovoLote()">⚡ Substituir gerando novo lote (7)</button>
+          <button type="button" class="btn" id="btnReplaceCsv" style="width:100%;text-align:left;margin-bottom:5px;justify-content:flex-start;" onclick="closeReplaceMenu()">📂 Substituir importando CSV</button>
+          <div style="border-top:1px solid #334155;margin:5px 0;"></div>
+          <button type="button" class="btn" style="width:100%;text-align:left;justify-content:flex-start;color:#f87171;border-color:rgba(248,113,113,.45);" onclick="closeReplaceMenu();limparTodosLeadsComConfirmacao()">🗑️ Limpar todos os leads</button>
+        </div>
+      </div>
       <button class="btn btn-primary" id="btnExportCsv">Exportar CSV (c/ CRM)</button>
       <button class="btn btn-ghost" id="btnLogout" title="Trocar licença">Sair</button>
       <input type="file" id="fileAdd" accept=".csv,text/csv" />
@@ -1254,7 +1262,45 @@ function buildLeadChannels(l) {
 
 document.addEventListener("click", () => {
   document.querySelectorAll(".channels-menu.open").forEach(m => m.classList.remove("open"));
+  closeReplaceMenu();
 });
+
+function toggleReplaceMenu(e) {
+  if (e) e.stopPropagation();
+  const dd = document.getElementById("replaceDropdown");
+  if (!dd) return;
+  const open = dd.style.display === "block";
+  closeAddonsMenu();
+  dd.style.display = open ? "none" : "block";
+}
+function closeReplaceMenu() {
+  const dd = document.getElementById("replaceDropdown");
+  if (dd) dd.style.display = "none";
+}
+function limparTodosLeadsComConfirmacao() {
+  if (!leads.length) {
+    showToast("Não há leads na tela para limpar.");
+    return;
+  }
+  const ok = confirm(`Tem certeza que deseja limpar todas as ${leads.length} oportunidades desta licença?\n\n(Dica: se quiser guardar antes, cancele e clique em 'Exportar CSV'.)`);
+  if (!ok) return;
+  leads = [];
+  activeFilter = "Todos";
+  saveLeads();
+  render();
+  showToast("🗑️ Lote limpo com sucesso!");
+}
+function substituirGerandoNovoLote() {
+  if (leads.length > 0) {
+    const ok = confirm(`Substituir as ${leads.length} oportunidades atuais por um novo lote gerado online (7 empresas reais)?`);
+    if (!ok) return;
+    leads = [];
+    activeFilter = "Todos";
+    saveLeads();
+    render();
+  }
+  openGenModal();
+}
 
 function handleExternalClick(url, e, leadIdx, isWa) {
   e.stopPropagation();
@@ -2707,7 +2753,7 @@ function openAssistenteExecutivo() {
   } catch (e) {}
 })();
 </script>
-<script src="fnw_theme_kit.js?v=20261225d"></script>
+<script src="fnw_theme_kit.js?v=20261225e"></script>
 <script>if (window.FNWThemeKit) window.FNWThemeKit.mount("#fnwThemeMount");</script>
 </body>
 </html>

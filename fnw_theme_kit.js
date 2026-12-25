@@ -286,7 +286,8 @@
         color: #0f172a !important;
         border-color: #cbd5e1 !important;
       }
-      body.fnw-themed[data-fnw-light="1"] #addonsDropdown {
+      body.fnw-themed[data-fnw-light="1"] #addonsDropdown,
+      body.fnw-themed[data-fnw-light="1"] #replaceDropdown {
         background: #ffffff !important;
         border-color: #cbd5e1 !important;
         color: #0f172a !important;
