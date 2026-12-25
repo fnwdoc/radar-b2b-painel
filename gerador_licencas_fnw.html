@@ -92,14 +92,18 @@
 
     <div class="grid2">
       <div>
-        <label>Janela de Implementação (Ter / Qui)</label>
-        <select id="horario">
-          <option value="Terça 11h30">Terça-feira • 11h30</option>
-          <option value="Terça 15h30">Terça-feira • 15h30</option>
-          <option value="Quinta 11h30">Quinta-feira • 11h30</option>
-          <option value="Quinta 15h30">Quinta-feira • 15h30</option>
-          <option value="A combinar na Demo">A combinar após Rodada 3</option>
-        </select>
+        <label>Janela de Implementação (Google Calendar • Ter / Qui)</label>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <select id="horario" style="flex:1;">
+            <option value="Terça 11h30">Terça-feira • 11h30</option>
+            <option value="Terça 15h30">Terça-feira • 15h30</option>
+            <option value="Quinta 11h30">Quinta-feira • 11h30</option>
+            <option value="Quinta 15h30">Quinta-feira • 15h30</option>
+            <option value="A combinar na Demo">A combinar após Rodada 3</option>
+          </select>
+          <button type="button" class="copy" style="margin:0;padding:10px 11px;white-space:nowrap;background:#0284c7;" onclick="agendarImplementacaoGoogleCal()" title="Abrir Google Calendar com cliente convidado e horário preenchido">📅 Agenda</button>
+        </div>
+        <div id="slotsCalStatus" class="hint" style="margin-top:4px;">Sincronizando horários livres do Google Calendar...</div>
       </div>
       <div id="prodFields" style="display:none;">
         <label>Nichos Ativos / Validade (dias)</label>
@@ -121,10 +125,11 @@
     <h1 style="margin-bottom:8px;">Licença Criada com Sucesso</h1>
 
     <div class="out-block">
-      <label>1. Colar direto no app.html (3 células: Cliente [TAB] Email [TAB] Chave)</label>
+      <label>1. Colar direto no Painel Web / Commander AG (3 células: Cliente [TAB] Email [TAB] Chave)</label>
       <pre id="outLinha"></pre>
-      <button class="copy" onclick="copiar('outLinha', this)">Copiar 3 Células para o app.html</button>
-      <button class="copy" style="background:#0284c7;" onclick="abrirNoAppHtml()">Abrir direto no app.html (já validado)</button>
+      <button class="copy" onclick="copiar('outLinha', this)">Copiar 3 Células</button>
+      <button class="copy" style="background:#0284c7;" onclick="abrirNoAppHtml()">Abrir direto no Painel Web (já validado)</button>
+      <button class="copy" style="background:#059669;" onclick="agendarImplementacaoGoogleCal()">📅 Agendar Implementação no Google Calendar</button>
     </div>
 
     <div class="out-block">
@@ -169,6 +174,105 @@
     }
 
     let leadsCache = [];
+    let liveCalSlotsMap = {};
+
+    async function carregarSlotsGoogleCalendar() {
+      const sel = document.getElementById("horario");
+      const st = document.getElementById("slotsCalStatus");
+      if (!sel) return;
+      try {
+        const res = await fetch(`${API_URL}?action=listar_slots`);
+        const data = await res.json();
+        if (data && data.ok && Array.isArray(data.slots) && data.slots.length) {
+          const prevVal = sel.value;
+          liveCalSlotsMap = {};
+          sel.innerHTML = "";
+          data.slots.forEach(s => {
+            const label = s.label || s.texto || "";
+            if (!label) return;
+            liveCalSlotsMap[label] = { iso_start: s.iso_start || "", iso_end: s.iso_end || "" };
+            const opt = document.createElement("option");
+            opt.value = label;
+            opt.textContent = "📅 " + label + " (Livre)";
+            sel.appendChild(opt);
+          });
+          const optComb = document.createElement("option");
+          optComb.value = "A combinar na Demo";
+          optComb.textContent = "A combinar após Rodada 3";
+          sel.appendChild(optComb);
+          if (prevVal && liveCalSlotsMap[prevVal]) sel.value = prevVal;
+          if (st) {
+            st.style.color = "#34d399";
+            st.textContent = `✅ ${data.slots.length} horários livres carregados do Google Calendar.`;
+          }
+          return;
+        }
+      } catch {}
+      if (st) {
+        st.style.color = "#94a3b8";
+        st.textContent = "Usando janelas padrão (Ter/Qui 11h30 e 15h30).";
+      }
+    }
+    carregarSlotsGoogleCalendar();
+
+    function formatIsoToGCalUtc(iso) {
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return "";
+      const pad = n => String(n).padStart(2, "0");
+      return `${d.getUTCFullYear()}${pad(d.getUTCMonth()+1)}${pad(d.getUTCDate())}T${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}00Z`;
+    }
+
+    function nextWeekdayDates(dayOfWeek, hh, mm) {
+      const now = new Date();
+      const d = new Date(now);
+      let diff = (dayOfWeek - d.getDay() + 7) % 7;
+      if (diff === 0 && (d.getHours() > hh || (d.getHours() === hh && d.getMinutes() >= mm))) diff = 7;
+      d.setDate(d.getDate() + diff);
+      const pad = n => String(n).padStart(2, "0");
+      const ymd = `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}`;
+      const startStr = `${ymd}T${pad(hh)}${pad(mm)}00`;
+      const endMin = mm + 45;
+      const endH = hh + Math.floor(endMin / 60);
+      const endM = endMin % 60;
+      const endStr = `${ymd}T${pad(endH)}${pad(endM)}00`;
+      return `${startStr}/${endStr}`;
+    }
+
+    function agendarImplementacaoGoogleCal() {
+      const cliente = (document.getElementById("cliente")?.value || "").trim() || "Cliente FNW";
+      const email = (document.getElementById("email")?.value || "").trim();
+      const tipo = (document.getElementById("tipo")?.value || "demo").toUpperCase();
+      const resp = document.getElementById("responsavel")?.value || "Implementação";
+      const horario = document.getElementById("horario")?.value || "Terça 11h30";
+      const icp = (document.getElementById("icp")?.value || "").trim();
+
+      let datesParam = "";
+      const liveSlot = liveCalSlotsMap[horario];
+      if (liveSlot && liveSlot.iso_start && liveSlot.iso_end) {
+        const sUtc = formatIsoToGCalUtc(liveSlot.iso_start);
+        const eUtc = formatIsoToGCalUtc(liveSlot.iso_end);
+        if (sUtc && eUtc) datesParam = `${sUtc}/${eUtc}`;
+      }
+      if (!datesParam) {
+        const isQui = /qui/i.test(horario);
+        const is1530 = /15h?30/i.test(horario);
+        datesParam = nextWeekdayDates(isQui ? 4 : 2, is1530 ? 15 : 11, 30);
+      }
+
+      const title = `Implementação Radar B2B (${tipo}) • ${cliente}`;
+      const details = [
+        `Cliente / Agência: ${cliente}`,
+        email ? `E-mail: ${email}` : "",
+        `Responsável: ${resp}`,
+        `Janela selecionada: ${horario}`,
+        ultimaLicencaCriada && ultimaLicencaCriada.chave ? `Chave da Licença: ${ultimaLicencaCriada.chave} (válida até ${ultimaLicencaCriada.validade || ""})` : "",
+        ultimaLicencaCriada && ultimaLicencaCriada.chave ? `Painel Web: https://fnwdoc.github.io/radar-b2b-painel/?email=${encodeURIComponent(email)}&key=${encodeURIComponent(ultimaLicencaCriada.chave)}` : "",
+        icp ? `Briefing / ICP: ${icp}` : ""
+      ].filter(Boolean).join("\n");
+
+      const url = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${encodeURIComponent(datesParam)}&details=${encodeURIComponent(details)}${email ? "&add=" + encodeURIComponent(email) : ""}`;
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
 
     async function buscarLeadsDemo() {
       const token = document.getElementById("token").value.trim();

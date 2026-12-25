@@ -489,6 +489,7 @@
       <textarea id="chatSummaryNote" rows="3" placeholder="Resumo automático ou anotação manual..."></textarea>
     </div>
     <div class="modal-actions">
+      <button type="button" class="btn" id="btnChatModalCalendar" onclick="openEditingLeadCalendar()">📅 Google Agenda</button>
       <button type="button" class="btn" id="btnCloseChatModal">Cancelar</button>
       <button type="button" class="btn btn-primary" id="btnSaveChatModal">Salvar no CRM</button>
     </div>
@@ -1180,6 +1181,7 @@ function render() {
       <div class="crm-strip">
         <select class="crm-select ${statusClass(l.crm_status)}" title="Status CRM">${stOpts}</select>
         <input type="date" class="crm-date" value="${escHtml(l.crm_followup || "")}" title="Data do próximo follow-up" />
+        <button type="button" class="btn-paste-chat btn-cal-lead" title="Agendar follow-up no Google Calendar">📅 Agenda</button>
         <button type="button" class="btn-paste-chat">📋 Colar Conversa</button>
       </div>
 
@@ -1255,13 +1257,56 @@ function render() {
       showToast(`Follow-up salvo: ${formatDateBr(e.target.value)}`);
     });
 
-    card.querySelector(".btn-paste-chat").addEventListener("click", (e) => openChatModal(idx, e));
+    card.querySelector(".btn-cal-lead").addEventListener("click", (e) => {
+      e.stopPropagation();
+      openLeadGoogleCalendar(leads[idx]);
+    });
+    card.querySelector(".btn-paste-chat:not(.btn-cal-lead)").addEventListener("click", (e) => openChatModal(idx, e));
     card.querySelector(".cnpj-copy").addEventListener("click", (e) => copyText(l.cnpj, e));
     card.querySelector(".btn-wa").addEventListener("click", (e) => handleExternalClick(getWaUrl(l), e, idx, true));
     card.querySelector(".btn-site").addEventListener("click", (e) => handleExternalClick(siteHref, e, idx, false));
 
     grid.appendChild(card);
   });
+}
+
+function buildGoogleCalUrlForLead(l, overrideIsoDate = "") {
+  const emp = l.nome_fantasia || l.razao_social || "Lead B2B";
+  const dec = l.decisor_nome || "Decisor";
+  let iso = String(overrideIsoDate || l.crm_followup || "").trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) {
+    const tmr = new Date();
+    tmr.setDate(tmr.getDate() + 1);
+    iso = tmr.toISOString().slice(0, 10);
+  }
+  const ymd = iso.replace(/-/g, "");
+  const dates = `${ymd}T100000/${ymd}T103000`;
+  const waDigits = String(l.whatsapp_num || l.whatsapp_display || "").replace(/\D/g, "");
+  const waLink = waDigits ? `https://wa.me/${waDigits.startsWith("55") ? waDigits : "55" + waDigits}` : "";
+  const title = `Follow-up Radar B2B • ${emp} (${dec})`;
+  const details = [
+    `Empresa: ${emp} (${l.cidade_uf || ""})`,
+    `Decisor: ${dec}${l.decisor_cargo ? " — " + l.decisor_cargo : ""}`,
+    `Status CRM: ${l.crm_status || "Novo"}`,
+    waLink ? `WhatsApp: ${waLink}` : "",
+    l.fato_verificavel ? `Sinal / Gatilho: ${l.fato_verificavel}` : "",
+    l.dor_operacional ? `Dor: ${l.dor_operacional}` : "",
+    l.crm_notes ? `Notas: ${l.crm_notes}` : ""
+  ].filter(Boolean).join("\n");
+  return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${dates}&details=${encodeURIComponent(details)}`;
+}
+
+function openLeadGoogleCalendar(l, overrideIsoDate = "") {
+  if (!l) return;
+  const url = buildGoogleCalUrlForLead(l, overrideIsoDate);
+  window.open(url, "_blank", "noopener,noreferrer");
+  showToast(`📅 Abrindo Google Calendar para ${l.nome_fantasia || "lead"}...`);
+}
+
+function openEditingLeadCalendar() {
+  if (editingLeadIdx === null || !leads[editingLeadIdx]) return;
+  const dt = document.getElementById("chatFollowupDate")?.value || "";
+  openLeadGoogleCalendar(leads[editingLeadIdx], dt);
 }
 
 function parseCsv(text) {

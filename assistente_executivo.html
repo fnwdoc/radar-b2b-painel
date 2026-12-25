@@ -452,6 +452,29 @@ function waDirectUrl(l, customMsg = "") {
   return `https://wa.me/${full}?text=${encodeURIComponent(msg)}`;
 }
 
+function leadGoogleCalUrl(l) {
+  const emp = l.nome_fantasia || l.razao_social || "Lead B2B";
+  const dec = l.decisor_nome || "Decisor";
+  let iso = String(l.crm_followup || "").trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) {
+    const tmr = new Date();
+    tmr.setDate(tmr.getDate() + 1);
+    iso = tmr.toISOString().slice(0, 10);
+  }
+  const ymd = iso.replace(/-/g, "");
+  const title = `Follow-up Radar B2B • ${emp} (${dec})`;
+  const wa = waDirectUrl(l);
+  const details = [
+    `Empresa: ${emp} (${l.cidade_uf || ""})`,
+    `Decisor: ${dec}`,
+    `Status CRM: ${l.crm_status || "Novo"}`,
+    wa !== "#" ? `WhatsApp: ${wa}` : "",
+    l.fato_verificavel ? `Sinal: ${l.fato_verificavel}` : "",
+    l.crm_notes ? `Notas: ${l.crm_notes}` : ""
+  ].filter(Boolean).join("\n");
+  return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${ymd}T100000/${ymd}T103000&details=${encodeURIComponent(details)}`;
+}
+
 function renderDashboard() {
   const total = leads.length;
   const novos = leads.filter(l => (l.crm_status || "Novo") === "Novo");
@@ -518,6 +541,7 @@ function renderDashboard() {
           ${l.crm_notes ? `<div class="q-note">${escHtml(l.crm_notes.slice(0, 140))}</div>` : ""}
         </div>
         <div class="q-actions">
+          <a class="btn" href="${leadGoogleCalUrl(l)}" target="_blank" rel="noopener">📅 Agenda</a>
           <a class="btn btn-success" href="${waDirectUrl(l)}" target="_blank">💬 WhatsApp</a>
         </div>
       </div>`).join("");
