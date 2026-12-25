@@ -1440,6 +1440,10 @@ function render() {
 
     const waHref = getWaUrl(l);
     const channels = buildLeadChannels(l);
+    const hasDirectFatoSrc = !!(l.fonte_fato && /^https?:\/\//i.test(String(l.fonte_fato).trim()));
+    const fatoSrcUrl = hasDirectFatoSrc
+      ? String(l.fonte_fato).trim()
+      : `https://www.google.com/search?q=${encodeURIComponent(`"${l.nome_fantasia || l.razao_social || ""}" ${l.cidade_uf || ""} ${String(l.fato_verificavel || "").slice(0, 60)}`.trim())}`;
     const visitedList = Array.isArray(l.opened_channels) ? l.opened_channels : [];
     const chanItemsHtml = channels.map(ch => {
       const isVis = visitedList.includes(ch.key);
@@ -1494,7 +1498,10 @@ function render() {
         </div>
         <div class="detail-row">
           <strong>Fato Verificável (Gatilho)</strong>
-          ${escHtml(l.fato_verificavel)}
+          <div>${escHtml(l.fato_verificavel)}</div>
+          <div style="margin-top:5px;">
+            <button type="button" class="cnpj-copy btn-fato-source" data-src-url="${escHtml(fatoSrcUrl)}">${hasDirectFatoSrc ? "🔗 Ver Fonte Verificada (Popup)" : "🔍 Auditar Fato no Google"}</button>
+          </div>
         </div>
         <div class="detail-row">
           <strong>Argumento de ROI</strong>
@@ -1544,7 +1551,14 @@ function render() {
       openLeadGoogleCalendar(leads[idx]);
     });
     card.querySelector(".btn-paste-chat:not(.btn-cal-lead)").addEventListener("click", (e) => openChatModal(idx, e));
-    card.querySelector(".cnpj-copy").addEventListener("click", (e) => copyText(l.cnpj, e));
+    card.querySelector(".cnpj-copy:not(.btn-fato-source)").addEventListener("click", (e) => copyText(l.cnpj, e));
+    const fatoBtn = card.querySelector(".btn-fato-source");
+    if (fatoBtn) {
+      fatoBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openChannelPopup(idx, "fonte_fato", fatoBtn.dataset.srcUrl, hasDirectFatoSrc ? "Fonte do Fato" : "Auditoria do Fato");
+      });
+    }
     card.querySelector(".btn-wa").addEventListener("click", (e) => handleExternalClick(getWaUrl(l), e, idx, true));
     const chanBtn = card.querySelector(".btn-channels-toggle");
     const chanMenu = card.querySelector(".channels-menu");
@@ -1662,6 +1676,7 @@ function parseCsv(text) {
       linkedin: get(["linkedin"]) || "",
       opened_channels: get(["canais visitados", "canais"]) ? get(["canais visitados", "canais"]).split(",").map(s => s.trim()).filter(Boolean) : [],
       fato_verificavel: get(["fato", "gatilho"]),
+      fonte_fato: get(["fonte do fato", "fonte_fato", "fonte"]) || "",
       dor_operacional: get(["dor"]),
       argumento_roi: get(["roi"]),
       crm_status: get(["status crm", "status"]) || "Novo",
@@ -1715,7 +1730,7 @@ function exportCsv() {
     "Nome Fantasia","Razão Social","CNPJ","Cidade/UF","CNAE Principal",
     "Faturamento Estimado","Funcionários Estimado","Principais Produtos",
     "Decisor","Cargo","WhatsApp","Link WhatsApp","Site","Instagram","LinkedIn",
-    "Fato Verificável","Dor Operacional","Argumento de ROI",
+    "Fato Verificável","Fonte do Fato","Dor Operacional","Argumento de ROI",
     "Status CRM","Follow-up","Notas CRM","Canais Visitados"
   ];
   const rows = [headers.join(";")];
@@ -1725,7 +1740,7 @@ function exportCsv() {
       l.faturamento_estimado, l.funcionarios_estimado, l.principais_produtos,
       l.decisor_nome, l.decisor_cargo, l.whatsapp_display, getWaUrl(l), l.site,
       l.instagram || "", l.linkedin || "",
-      l.fato_verificavel, l.dor_operacional, l.argumento_roi,
+      l.fato_verificavel, l.fonte_fato || "", l.dor_operacional, l.argumento_roi,
       l.crm_status || "Novo", l.crm_followup || "", l.crm_notes || "",
       Array.isArray(l.opened_channels) ? l.opened_channels.join(", ") : ""
     ].map(esc).join(";"));
@@ -1890,12 +1905,13 @@ async function runWebBatchGeneration() {
       `\nEIXO: ${eixo}`,
       extra ? `\nFILTRO/REGIAO EXTRA: ${extra}` : "",
       existingCnpjs ? `\nNAO REPETIR ESTES CNPJS JA EXISTENTES: ${existingCnpjs}` : "",
-      "\nTAREFA: Pesquise e retorne EXATAMENTE 7 empresas B2B reais e ativas que respeitem o ICP (com CNPJ ativo, site real, WhatsApp comercial movel ativo e 1 sinal real de momento). IMPORTANTE: para decisor_nome, use APENAS nome real confirmado em QSA/CNPJ, site oficial ou LinkedIn — NUNCA invente nomes (se nao confirmar, use 'Socio / Diretoria'). Preencha instagram e linkedin apenas com URLs reais confirmadas (senao deixe vazio '').",
-      'FORMATO DE SAIDA OBRIGATORIO: Retorne APENAS um array JSON valido (sem texto fora do JSON) com objetos contendo exatamente estas chaves: [{"nome_fantasia":"","razao_social":"","cnpj":"","cidade_uf":"","cnae_principal":"","faturamento_estimado":"","funcionarios_estimado":"","principais_produtos":"","decisor_nome":"","decisor_cargo":"","whatsapp_display":"(XX) 9XXXX-XXXX","whatsapp_num":"55XX9XXXXXXXX","site":"https://...","instagram":"https://instagram.com/...","linkedin":"https://linkedin.com/company/...","fato_verificavel":"","dor_operacional":"","argumento_roi":""}]'
+      "\nTAREFA: Use OBRIGATORIAMENTE o Google Search para pesquisar e retornar EXATAMENTE 7 empresas B2B REAIS e ATIVAS (PROIBIDO inventar empresas, CNPJs, telefones como 98123-4567 ou nomes de pessoas). Para cada empresa, informe a URL real em fonte_fato de onde veio o fato verificavel (noticia, vaga, Instagram, site ou Google Maps). Para decisor_nome, use APENAS nome real confirmado em QSA/CNPJ, site oficial ou LinkedIn — senao use 'Socio / Diretoria'. Preencha instagram e linkedin apenas com URLs reais confirmadas (senao deixe '').",
+      'FORMATO DE SAIDA OBRIGATORIO: Retorne APENAS um array JSON valido (sem texto fora do JSON) com objetos contendo exatamente estas chaves: [{"nome_fantasia":"","razao_social":"","cnpj":"","cidade_uf":"","cnae_principal":"","faturamento_estimado":"","funcionarios_estimado":"","principais_produtos":"","decisor_nome":"","decisor_cargo":"","whatsapp_display":"(XX) 9XXXX-XXXX","whatsapp_num":"55XX9XXXXXXXX","site":"https://...","instagram":"https://instagram.com/...","linkedin":"https://linkedin.com/company/...","fato_verificavel":"","fonte_fato":"https://...","dor_operacional":"","argumento_roi":""}]'
     ].join("\n");
 
-    statusEl.textContent = "2/2 — Buscando e auditando 7 empresas reais (aguarde ~20-40s)...";
+    statusEl.textContent = "2/2 — Buscando e auditando 7 empresas reais no Google Search (aguarde ~20-45s)...";
     let rawText = "";
+    let groundingUrls = [];
 
     if (geminiKey) {
       // Descobre automaticamente os modelos reais mais recentes (3.x / 2.5) disponiveis para a chave do usuario via ListModels (exclui legados 2.0/1.5)
@@ -1927,27 +1943,28 @@ async function runWebBatchGeneration() {
         candidates = ["gemini-2.5-flash", "gemini-2.5-flash-lite"];
       }
 
-      let lastErr = "Erro na API Gemini.";
+      let lastErr = "Nenhum modelo Gemini conseguiu executar pesquisa real no Google Search.";
       for (const mdl of candidates) {
-        statusEl.textContent = `2/2 — Buscando e auditando 7 empresas reais (${mdl})...`;
-        for (const useSearch of [true, false]) {
-          const payload = { contents: [{ parts: [{ text: prompt }] }] };
-          if (useSearch) payload.tools = [{ google_search: {} }];
-          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${mdl}:generateContent?key=${encodeURIComponent(geminiKey)}`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload)
-          });
-          const j = await res.json();
-          if (!j.error) {
-            rawText = j?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("\n") || "";
-            if (rawText) break;
-          } else {
-            lastErr = `${mdl}: ${j.error.message || lastErr}`;
-            if (j.error.code === 404 || (j.error.message || "").includes("no longer available")) break;
-          }
+        statusEl.textContent = `2/2 — Pesquisando empresas reais no Google Search (${mdl})...`;
+        const payload = {
+          contents: [{ parts: [{ text: prompt }] }],
+          tools: [{ google_search: {} }],
+          generationConfig: { temperature: 0.2 }
+        };
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${mdl}:generateContent?key=${encodeURIComponent(geminiKey)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const j = await res.json();
+        if (!j.error) {
+          rawText = j?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("\n") || "";
+          const chunks = j?.candidates?.[0]?.groundingMetadata?.groundingChunks || [];
+          groundingUrls = chunks.map(c => c?.web?.uri).filter(Boolean);
+          if (rawText) break;
+        } else {
+          lastErr = `${mdl} (Google Search): ${j.error.message || lastErr}`;
         }
-        if (rawText) break;
       }
       if (!rawText) throw new Error(lastErr);
     } else if (openRouterKey) {
@@ -1970,7 +1987,9 @@ async function runWebBatchGeneration() {
       const cleanCnpj = String(item.cnpj || "").replace(/\D/g, "");
       if (cleanCnpj && existingSet.has(cleanCnpj)) return;
       if (cleanCnpj) existingSet.add(cleanCnpj);
-      const waDigits = String(item.whatsapp_num || item.whatsapp_display || "").replace(/\D/g, "");
+      const rawWaDigits = String(item.whatsapp_num || item.whatsapp_display || "").replace(/\D/g, "");
+      const isFakePhone = /(1234567|2345678|9876543|0000000|1111111|9999999|12345678)/.test(rawWaDigits);
+      const waDigits = isFakePhone ? "" : rawWaDigits;
       leads.push({
         nome_fantasia: item.nome_fantasia || "",
         razao_social: item.razao_social || "",
@@ -1982,13 +2001,14 @@ async function runWebBatchGeneration() {
         principais_produtos: item.principais_produtos || "",
         decisor_nome: item.decisor_nome || "",
         decisor_cargo: item.decisor_cargo || "",
-        whatsapp_display: item.whatsapp_display || "",
+        whatsapp_display: isFakePhone ? "Verificar no Site/Maps" : (item.whatsapp_display || ""),
         whatsapp_num: waDigits.startsWith("55") ? waDigits : (waDigits ? "55" + waDigits : ""),
         site: item.site || "",
         instagram: item.instagram || "",
         linkedin: item.linkedin || "",
         opened_channels: [],
         fato_verificavel: item.fato_verificavel || "",
+        fonte_fato: item.fonte_fato || (groundingUrls[added] || ""),
         dor_operacional: item.dor_operacional || "",
         argumento_roi: item.argumento_roi || "",
         crm_status: "Novo",
