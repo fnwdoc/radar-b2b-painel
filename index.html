@@ -584,10 +584,14 @@
     <div class="controls">
       <input type="text" id="operatorNameInput" class="inp-operator" placeholder="Seu nome (ex: Alex)" title="Opcional: seu nome na saudação do WhatsApp" />
       <select id="abordagemSelect" class="select-abordagem" title="Escolher abordagem da mensagem no WhatsApp">
-        <option value="parceiro_fnw" selected>4. Parceiro FNW (Campeã — Não somos agência)</option>
-        <option value="compra_parceria">1. Compra / Contratação Recorrente</option>
-        <option value="solucao_b2b">2. Comercial B2B / Novos Clientes</option>
-        <option value="produtos_b2b">3. Produtos B2B / Fornecimento</option>
+        <option value="curiosidade_motor" selected>1. Curiosidade — Orçamento, Momento &amp; Decisor (Campeã)</option>
+        <option value="fu1_motor">↳ FU 1 (48h) — Retomada Curta da Pergunta</option>
+        <option value="fu2_motor">↳ FU 2 (4 dias) — Bastidor do "Motor" (7 oportunidades)</option>
+        <option value="fu3_motor">↳ FU 3 (7 dias) — Fechamento do Grupo de Parceiros</option>
+        <option value="parceiro_fnw">5. Parceiro FNW (Clássica — Não somos agência)</option>
+        <option value="compra_parceria">6. Compra / Contratação Recorrente</option>
+        <option value="solucao_b2b">7. Comercial B2B / Novos Clientes</option>
+        <option value="produtos_b2b">8. Produtos B2B / Fornecimento</option>
       </select>
       <button class="btn" id="btnToggleMode">Modo: Resumido</button>
       <span id="fnwThemeMount"></span>
@@ -1143,20 +1147,34 @@ function getOperatorIntro() {
 function buildMessage(lead, mode) {
   const saudacao = getGreetingByHour();
   const intro = getOperatorIntro();
-  const firstName = (lead.decisor_nome || "o responsável").trim().split(/\s+/)[0];
+  const firstName = (lead.decisor_nome || "").trim().split(/\s+/)[0];
+  const isGenericName = !firstName || /^(s[oó]cio|diretor|gestor|gerente|comercial|decisor|respons[aá]vel|o)$/i.test(firstName);
+  const nomeSaud = isGenericName ? "" : ` ${firstName}`;
   const emp = shortCompanyName(lead.nome_fantasia || lead.razao_social);
 
+  if (mode === "curiosidade_motor") {
+    return `Olá${nomeSaud}, ${saudacao}! Talvez você possa me ajudar — estou pesquisando o que mais consome tempo aí na ${emp}: garimpar empresas que realmente combinem orçamento, momento e decisor, ou facilitar a cadência pra fechamento?\n\nEstamos buscando parceiros para experimentar nosso "motor" e definir nosso posicionamento.`;
+  }
+  if (mode === "fu1_motor") {
+    return `Oi${nomeSaud}, ${saudacao}! Passando rapidinho — conseguiu ver minha pergunta? Na prática, qual dos dois hoje pesa mais aí na ${emp}: achar quem combina orçamento + momento + decisor ou manter a cadência até o fechamento?`;
+  }
+  if (mode === "fu2_motor") {
+    return `Oi${nomeSaud}, ${saudacao}! Rodamos o "motor" hoje pra um mercado parecido com o da ${emp} e em minutos ele cruzou 7 oportunidades reais já combinando orçamento, momento e decisor. Se quiser dar uma espiada de 2 minutos pra opinar, me dá um "oi" aqui.`;
+  }
+  if (mode === "fu3_motor") {
+    return `Oi${nomeSaud}, ${saudacao}! Pra não ocupar sua caixa: vamos fechar esta semana o grupo de parceiros que estão experimentando o "motor" para definirmos o posicionamento. Se fizer sentido testar na ${emp} antes de fecharmos, me avisa por aqui. Abraço!`;
+  }
   if (mode === "compra_parceria") {
-    return `Oi, ${saudacao}! Com quem eu falo aí na ${emp}?${intro}\n\nQueria falar com ${firstName} (ou quem toca o comercial) sobre frentes de compra e contratação recorrente que estamos abrindo — o perfil de vocês parece ter sinergia.\n\nConsegue me direcionar?`;
+    return `Oi, ${saudacao}! Com quem eu falo aí na ${emp}?${intro}\n\nQueria falar com ${firstName || "o responsável"} (ou quem toca o comercial) sobre frentes de compra e contratação recorrente que estamos abrindo — o perfil de vocês parece ter sinergia.\n\nConsegue me direcionar?`;
   }
   if (mode === "solucao_b2b") {
-    return `Oi, ${saudacao}! Com quem eu falo aí na ${emp}?${intro}\n\nQueria falar com ${firstName} (ou quem cuida do comercial) sobre uma frente comercial de novos clientes recorrentes que parece ter sinergia com vocês.\n\nConsegue me direcionar?`;
+    return `Oi, ${saudacao}! Com quem eu falo aí na ${emp}?${intro}\n\nQueria falar com ${firstName || "o responsável"} (ou quem cuida do comercial) sobre uma frente comercial de novos clientes recorrentes que parece ter sinergia com vocês.\n\nConsegue me direcionar?`;
   }
   if (mode === "produtos_b2b") {
-    return `Oi, ${saudacao}! Com quem eu falo aí na ${emp}?${intro}\n\nQueria validar com ${firstName} (ou quem cuida de compras) uma frente de fornecimento recorrente de produtos para vocês.\n\nConsegue me direcionar?`;
+    return `Oi, ${saudacao}! Com quem eu falo aí na ${emp}?${intro}\n\nQueria validar com ${firstName || "o responsável"} (ou quem cuida de compras) uma frente de fornecimento recorrente de produtos para vocês.\n\nConsegue me direcionar?`;
   }
-  // Abordagem 4 (parceiro_fnw — Campeã comprovada)
-  return `Oi, ${saudacao}! Com quem eu falo aí na ${emp}?${intro}\n\nQueria falar com ${firstName} (ou com quem cuida do comercial) sobre uma oportunidade para trazer novos clientes recorrentes para vocês. Já adiantando: não somos agência.\n\nConsegue me direcionar?`;
+  // Abordagem Parceiro FNW Clássica
+  return `Oi, ${saudacao}! Com quem eu falo aí na ${emp}?${intro}\n\nQueria falar com ${firstName || "o responsável"} (ou com quem cuida do comercial) sobre uma oportunidade para trazer novos clientes recorrentes para vocês. Já adiantando: não somos agência.\n\nConsegue me direcionar?`;
 }
 
 function getWaUrl(lead) {
@@ -1519,7 +1537,7 @@ function render() {
     card.innerHTML = `
       <div class="card-header">
         <div>
-          <h2 class="card-title">${escHtml(l.nome_fantasia)}</h2>
+          <h2 class="card-title">${escHtml(l.nome_fantasia)}${l.fit_status === "stack_proprio" ? ` <span title="Possível sobreposição / já usa IA ou ferramenta própria — abordar como complemento" style="font-size:10.5px;padding:2px 7px;border-radius:99px;background:rgba(245,158,11,.18);border:1px solid rgba(245,158,11,.5);color:#fbbf24;font-weight:700;vertical-align:middle;">🟡 Stack Próprio</span>` : (l.fit_status === "fit_limpo" ? ` <span title="Sem sobreposição de ferramenta concorrente" style="font-size:10.5px;padding:2px 7px;border-radius:99px;background:rgba(16,185,129,.15);border:1px solid rgba(16,185,129,.45);color:#34d399;font-weight:700;vertical-align:middle;">🟢 Fit Limpo</span>` : "")}</h2>
           <div class="card-sub">${escHtml(l.razao_social)}</div>
         </div>
         <span class="city-pill">${escHtml(l.cidade_uf)}</span>
@@ -1969,8 +1987,8 @@ async function runWebBatchGeneration() {
       `\nEIXO: ${eixo}`,
       extra ? `\nFILTRO/REGIAO EXTRA: ${extra}` : "",
       existingCnpjs ? `\nNAO REPETIR ESTES CNPJS JA EXISTENTES: ${existingCnpjs}` : "",
-      "\nTAREFA: Use OBRIGATORIAMENTE o Google Search para pesquisar e retornar EXATAMENTE 7 empresas B2B REAIS e ATIVAS (PROIBIDO inventar empresas, CNPJs, telefones como 98123-4567 ou nomes de pessoas). Para cada empresa, informe a URL real em fonte_fato de onde veio o fato verificavel (noticia, vaga, Instagram, site ou Google Maps). Para decisor_nome, use APENAS nome real confirmado em QSA/CNPJ, site oficial ou LinkedIn — senao use 'Socio / Diretoria'. Preencha instagram e linkedin apenas com URLs reais confirmadas (senao deixe '').",
-      'FORMATO DE SAIDA OBRIGATORIO: Retorne APENAS um array JSON valido (sem texto fora do JSON) com objetos contendo exatamente estas chaves: [{"nome_fantasia":"","razao_social":"","cnpj":"","cidade_uf":"","cnae_principal":"","faturamento_estimado":"","funcionarios_estimado":"","principais_produtos":"","decisor_nome":"","decisor_cargo":"","whatsapp_display":"(XX) 9XXXX-XXXX","whatsapp_num":"55XX9XXXXXXXX","site":"https://...","instagram":"https://instagram.com/...","linkedin":"https://linkedin.com/company/...","fato_verificavel":"","fonte_fato":"https://...","dor_operacional":"","argumento_roi":""}]'
+      "\nTAREFA: Use OBRIGATORIAMENTE o Google Search para pesquisar e retornar EXATAMENTE 7 empresas B2B REAIS e ATIVAS (PROIBIDO inventar empresas, CNPJs, telefones como 98123-4567 ou nomes de pessoas). FILTRO ANTI-CONCORRENCIA: DESCARTE plataformas SaaS de listas de leads/CNPJ ou concorrentes diretos que vendam software proprio de prospeccao B2B. Classifique fit_status como 'fit_limpo' (sem sobreposicao) ou 'stack_proprio' (se a empresa ja anunciar ferramentas proprias de IA/ICP, para alertar o operador). Para cada empresa, informe a URL real em fonte_fato de onde veio o fato verificavel (noticia, vaga, Instagram, site ou Google Maps). Para decisor_nome, use APENAS nome real confirmado em QSA/CNPJ, site oficial ou LinkedIn — senao use 'Socio / Diretoria'. Preencha instagram e linkedin apenas com URLs reais confirmadas (senao deixe '').",
+      'FORMATO DE SAIDA OBRIGATORIO: Retorne APENAS um array JSON valido (sem texto fora do JSON) com objetos contendo exatamente estas chaves: [{"nome_fantasia":"","razao_social":"","cnpj":"","cidade_uf":"","cnae_principal":"","faturamento_estimado":"","funcionarios_estimado":"","principais_produtos":"","decisor_nome":"","decisor_cargo":"","whatsapp_display":"(XX) 9XXXX-XXXX","whatsapp_num":"55XX9XXXXXXXX","site":"https://...","instagram":"https://instagram.com/...","linkedin":"https://linkedin.com/company/...","fit_status":"fit_limpo","fato_verificavel":"","fonte_fato":"https://...","dor_operacional":"","argumento_roi":""}]'
     ].join("\n");
 
     statusEl.textContent = "2/2 — Buscando e auditando 7 empresas reais no Google Search (aguarde ~20-45s)...";
@@ -2075,6 +2093,7 @@ async function runWebBatchGeneration() {
         instagram: item.instagram || "",
         linkedin: item.linkedin || "",
         opened_channels: [],
+        fit_status: (item.fit_status === "stack_proprio" ? "stack_proprio" : "fit_limpo"),
         fato_verificavel: item.fato_verificavel || "",
         fonte_fato: item.fonte_fato || (groundingUrls[added] || ""),
         dor_operacional: item.dor_operacional || "",
