@@ -1290,19 +1290,63 @@
       sel.innerHTML = '<option value="">⭐ Minhas Salvas (' + list.length + ')...</option>' +
         list.map(a => `<option value="${a.id}">⭐ ${a.title}</option>`).join("");
     }
-    function aplicarAbordagemSalvaCockpit(id) {
+    function aplicarAbordagemSalvaCockpit(id, fromSync = false) {
       if (!id) return;
-      const found = loadCockpitCustomAbs().find(x => x.id === id);
-      if (!found) return;
       const c = getCtx();
       const s = saudacaoAgora();
       const emp = c.empresa || "sua empresa";
-      document.getElementById("msgMdv").textContent = found.body
-        .replace(/\[Nome\]/gi, "")
-        .replace(/\[Empresa\]/gi, emp)
-        .replace(/\[saudacao\]/gi, s)
-        .replace(/\s+,/g, ",");
+      const customId = String(id).startsWith("custom::") ? id.slice(8) : id;
+      const found = loadCockpitCustomAbs().find(x => x.id === customId);
+      if (found) {
+        document.getElementById("msgMdv").textContent = found.body
+          .replace(/\[Nome\]/gi, "")
+          .replace(/\[Empresa\]/gi, emp)
+          .replace(/\[saudacao\]/gi, s)
+          .replace(/\s+,/g, ",");
+        const sel = document.getElementById("cockpitCustomAbSel");
+        if (sel) sel.value = customId;
+        if (!fromSync) {
+          const modeVal = "custom::" + customId;
+          try { localStorage.setItem("fnw_active_approach_mode_v1", modeVal); } catch {}
+          try { document.getElementById("drawerFrame")?.contentWindow?.postMessage({ type: "fnw_approach_changed", mode: modeVal }, "*"); } catch {}
+        }
+        return;
+      }
+      // Sincroniza também abordagens padrão vindas do Painel Web
+      const mapPreset = {
+        curiosidade_motor: `Olá, ${s}! Talvez você possa me ajudar — estou pesquisando o que mais consome tempo aí na ${emp}: garimpar empresas que realmente combinem orçamento, momento e decisor, ou facilitar a cadência pra fechamento?\n\nEstamos buscando parceiros para experimentar nosso "motor" e definir nosso posicionamento.`,
+        selecao_parceiros_motor: `Olá, ${s}! Talvez você possa me ajudar — estou pesquisando o que mais consome tempo aí na ${emp}: garimpar empresas que realmente combinem orçamento, momento e decisor, ou facilitar a cadência pra fechamento?\n\nEstamos selecionando parceiros para disponibilizar nosso motor de geração de oportunidades B2B.`,
+        parceiro_fnw: `Oi, ${s}! Com quem eu falo aí na ${emp}? Aqui é ${c.remetente}.\n\nQueria falar com quem cuida do comercial sobre uma oportunidade para trazer novos clientes recorrentes para vocês. Já adiantando: não somos agência.\n\nConsegue me direcionar?`,
+        compra_parceria: `Oi, ${s}! Com quem eu falo aí na ${emp}? Aqui é ${c.remetente}.\n\nQueria falar com quem toca o comercial sobre frentes de compra e contratação recorrente que estamos abrindo — o perfil de vocês parece ter sinergia.\n\nConsegue me direcionar?`,
+        solucao_b2b: `Oi, ${s}! Com quem eu falo aí na ${emp}? Aqui é ${c.remetente}.\n\nQueria falar com quem cuida do comercial sobre uma frente comercial de novos clientes recorrentes que parece ter sinergia com vocês.\n\nConsegue me direcionar?`,
+        produtos_b2b: `Oi, ${s}! Com quem eu falo aí na ${emp}? Aqui é ${c.remetente}.\n\nQueria validar com quem cuida de compras uma frente de fornecimento recorrente de produtos para vocês.\n\nConsegue me direcionar?`
+      };
+      if (mapPreset[id]) {
+        document.getElementById("msgMdv").textContent = mapPreset[id];
+      }
+      // Destaca visualmente qual card de FU está ativo quando o usuário seleciona FU1/FU2/FU3 no Painel Web
+      const fuHighlightMap = { fu1_motor: "msgFollow", fu2_motor: "msgFollow2", fu3_motor: "msgFollow3" };
+      ["msgMdv", "msgFollow", "msgFollow2", "msgFollow3"].forEach(pid => {
+        const box = document.getElementById(pid)?.closest(".box");
+        if (box) box.style.outline = "";
+      });
+      const targetPre = fuHighlightMap[id] || "msgMdv";
+      const targetBox = document.getElementById(targetPre)?.closest(".box");
+      if (targetBox) targetBox.style.outline = "2px solid var(--accent)";
     }
+    window.addEventListener("message", (ev) => {
+      if (ev.data && ev.data.type === "fnw_approach_changed" && ev.data.mode) {
+        syncCockpitCustomAbSelect();
+        aplicarAbordagemSalvaCockpit(ev.data.mode, true);
+      }
+    });
+    window.addEventListener("storage", (ev) => {
+      if (ev.key === COCKPIT_CUSTOM_AB_KEY) syncCockpitCustomAbSelect();
+      if (ev.key === "fnw_active_approach_mode_v1" && ev.newValue) {
+        syncCockpitCustomAbSelect();
+        aplicarAbordagemSalvaCockpit(ev.newValue, true);
+      }
+    });
     function salvarAbordagemCockpit() {
       const title = (prompt("Título da abordagem campeã:") || "").trim();
       if (!title) return;

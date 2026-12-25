@@ -1197,8 +1197,39 @@ function promptSaveCustomApproach() {
 
 window.addEventListener("storage", (ev) => {
   if (ev.key === CUSTOM_AB_KEY) { syncCustomApproachesDropdown(); render(); }
+  if (ev.key === "fnw_active_approach_mode_v1" && ev.newValue) {
+    const sel = document.getElementById("abordagemSelect");
+    if (sel && Array.from(sel.options).some(o => o.value === ev.newValue)) {
+      sel.value = ev.newValue;
+      render();
+    }
+  }
 });
-setTimeout(syncCustomApproachesDropdown, 80);
+window.addEventListener("message", (ev) => {
+  if (ev.data && ev.data.type === "fnw_approach_changed" && ev.data.mode) {
+    syncCustomApproachesDropdown();
+    const sel = document.getElementById("abordagemSelect");
+    if (sel && Array.from(sel.options).some(o => o.value === ev.data.mode)) {
+      sel.value = ev.data.mode;
+      render();
+    }
+  }
+});
+function broadcastActiveApproach() {
+  const val = document.getElementById("abordagemSelect")?.value || "";
+  if (!val) return;
+  try { localStorage.setItem("fnw_active_approach_mode_v1", val); } catch {}
+  try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: "fnw_approach_changed", mode: val }, "*"); } catch {}
+}
+setTimeout(() => {
+  syncCustomApproachesDropdown();
+  const sel = document.getElementById("abordagemSelect");
+  if (sel) {
+    sel.addEventListener("change", broadcastActiveApproach);
+    const saved = localStorage.getItem("fnw_active_approach_mode_v1");
+    if (saved && Array.from(sel.options).some(o => o.value === saved)) sel.value = saved;
+  }
+}, 80);
 
 function buildMessage(lead, mode) {
   const saudacao = getGreetingByHour();
