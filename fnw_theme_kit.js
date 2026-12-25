@@ -291,6 +291,51 @@
         border-color: #cbd5e1 !important;
         color: #0f172a !important;
       }
+      body.fnw-themed[data-fnw-light="1"] .license-badge {
+        background: #d1fae5 !important;
+        border-color: #10b981 !important;
+        color: #065f46 !important;
+      }
+      body.fnw-themed[data-fnw-light="1"] .btn-success {
+        background: #059669 !important;
+        border-color: #047857 !important;
+        color: #ffffff !important;
+      }
+      body.fnw-themed[data-fnw-light="1"] .city-pill {
+        background: #e0f2fe !important;
+        border-color: #38bdf8 !important;
+        color: #0369a1 !important;
+      }
+      body.fnw-themed[data-fnw-light="1"] .decisor-box strong,
+      body.fnw-themed[data-fnw-light="1"] .detail-row strong {
+        color: #0f172a !important;
+      }
+      body.fnw-themed[data-fnw-light="1"] .decisor-box span,
+      body.fnw-themed[data-fnw-light="1"] .dor-box .lbl {
+        color: #475569 !important;
+      }
+      body.fnw-themed[data-fnw-light="1"] .crm-strip {
+        background: var(--fnw-card2) !important;
+        border: 1px solid var(--fnw-border) !important;
+      }
+      body.fnw-themed[data-fnw-light="1"] .btn-paste-chat {
+        background: #e2e8f0 !important;
+        border-color: #94a3b8 !important;
+        color: #0f172a !important;
+      }
+      body.fnw-themed[data-fnw-light="1"] .btn-paste-chat:hover {
+        background: #cbd5e1 !important;
+      }
+      body.fnw-themed[data-fnw-light="1"] .crm-note-preview {
+        background: #fef3c7 !important;
+        border-color: #f59e0b !important;
+        color: #78350f !important;
+      }
+      body.fnw-themed[data-fnw-light="1"] .cnpj-copy {
+        background: #e2e8f0 !important;
+        border-color: #94a3b8 !important;
+        color: #0f172a !important;
+      }
       body.fnw-themed .btn-primary,
       body.fnw-themed .btn-big-import,
       body.fnw-themed .tab-btn.active,
