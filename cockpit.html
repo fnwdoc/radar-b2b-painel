@@ -516,11 +516,11 @@
     <!-- ABA 1: COCKPIT INTERATIVO -->
     <div id="tab-fluxo" class="tab-panel active">
       <div class="ctx-bar">
-        <h2 id="ctxBarTitle">Prospecto Ativo (puxe direto de Leads_Demo ou preencha abaixo)</h2>
+        <h2 id="ctxBarTitle">Prospecto / Licença Ativa (puxe de Leads_Demo ou Licenças abaixo)</h2>
         <div id="adminLeadsSearchRow" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; align-items:center;">
-          <input id="buscaLeadCockpit" class="search-inp" type="text" placeholder="Buscar em Leads_Demo por nome/empresa (Admin)..." style="flex:1; min-width:210px;" onkeydown="if(event.key==='Enter'){event.preventDefault();buscarLeadsCockpit();}" />
-          <button class="pill primary" onclick="buscarLeadsCockpit()">Puxar de Leads_Demo (Admin)</button>
-          <select id="listaLeadsCockpit" class="search-inp" style="display:none; flex:1; min-width:220px; border-color:var(--accent);" onchange="selecionarLeadCockpit(this.value)"></select>
+          <input id="buscaLeadCockpit" class="search-inp" type="text" placeholder="Buscar em Leads_Demo ou Licenças (nome, empresa, e-mail ou chave)..." style="flex:1; min-width:210px;" onkeydown="if(event.key==='Enter'){event.preventDefault();buscarLeadsCockpit();}" />
+          <button class="pill primary" onclick="buscarLeadsCockpit()">🔍 Puxar Leads &amp; Licenças (Admin)</button>
+          <select id="listaLeadsCockpit" class="search-inp" style="display:none; flex:1; min-width:240px; border-color:var(--accent);" onchange="selecionarLeadCockpit(this.value)"></select>
           <span id="buscaCockpitStatus" class="small"></span>
         </div>
         <div class="ctx-grid">
@@ -869,16 +869,23 @@
         try { localStorage.setItem(TOKEN_KEY, token); } catch {}
       }
       const query = document.getElementById("buscaLeadCockpit").value.trim();
-      st.textContent = "Buscando...";
+      st.textContent = "Buscando em Licenças e Leads_Demo...";
       try {
-        const resp = await fetch(API_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "listar_leads_demo", token, query, limit: 30 })
-        });
-        const data = await resp.json();
-        if (!data.ok) {
-          const errMsg = data.error || "Acesso negado.";
+        const [respLic, respLeads] = await Promise.all([
+          fetch(API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "listar_licencas", token, query, limit: 30 })
+          }).then(r => r.json()).catch(() => ({ ok: false, licencas: [] })),
+          fetch(API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "listar_leads_demo", token, query, limit: 30 })
+          }).then(r => r.json()).catch(() => ({ ok: false, leads: [] }))
+        ]);
+
+        if (!respLic.ok && !respLeads.ok) {
+          const errMsg = respLeads.error || respLic.error || "Acesso negado.";
           st.textContent = errMsg;
           sel.style.display = "none";
           if (errMsg.toLowerCase().includes("token")) {
@@ -887,21 +894,68 @@
           }
           return;
         }
-        cockpitLeadsCache = data.leads || [];
+
+        const lics = Array.isArray(respLic.licencas) ? respLic.licencas : [];
+        const leads = Array.isArray(respLeads.leads) ? respLeads.leads : [];
+        const leadByEmail = {};
+        leads.forEach(l => {
+          const em = String(l.email || "").trim().toLowerCase();
+          if (em) leadByEmail[em] = l;
+        });
+
+        cockpitLeadsCache = [];
+        sel.innerHTML = '<option value="">-- Selecione uma Licença ou Lead Demo --</option>';
+
+        if (lics.length) {
+          const grpLic = document.createElement("optgroup");
+          grpLic.label = `🔑 Licenças (${lics.length})`;
+          lics.forEach(lic => {
+            const em = String(lic.email || "").trim().toLowerCase();
+            const matchLead = em ? leadByEmail[em] : null;
+            const idx = cockpitLeadsCache.length;
+            cockpitLeadsCache.push({
+              _source: "licenca",
+              empresa: lic.cliente || (matchLead && matchLead.empresa) || "",
+              nome: (matchLead && matchLead.nome) || "",
+              cargo: (matchLead && matchLead.cargo) || "",
+              cnpj: (matchLead && matchLead.cnpj) || "",
+              whatsapp: (matchLead && matchLead.whatsapp) || "",
+              email: lic.email || "",
+              assentos: (matchLead && matchLead.assentos) || "",
+              chave: lic.chave || "",
+              status: lic.status || "ativo",
+              validade: lic.validade || ""
+            });
+            const opt = document.createElement("option");
+            opt.value = String(idx);
+            const icon = String(lic.status || "").toLowerCase() === "ativo" ? "🟢" : "⚪";
+            opt.textContent = `${icon} ${lic.cliente || lic.email} (${lic.chave})${lic.validade ? " • até " + lic.validade : ""}`;
+            grpLic.appendChild(opt);
+          });
+          sel.appendChild(grpLic);
+        }
+
+        if (leads.length) {
+          const grpLeads = document.createElement("optgroup");
+          grpLeads.label = `📋 Leads_Demo (${leads.length})`;
+          leads.forEach(l => {
+            const idx = cockpitLeadsCache.length;
+            cockpitLeadsCache.push(Object.assign({ _source: "lead_demo" }, l));
+            const opt = document.createElement("option");
+            opt.value = String(idx);
+            opt.textContent = `📋 ${l.empresa || l.nome} (${l.nome || l.email})${l.data ? " • " + l.data : ""}`;
+            grpLeads.appendChild(opt);
+          });
+          sel.appendChild(grpLeads);
+        }
+
         if (!cockpitLeadsCache.length) {
-          st.textContent = "Nenhum lead encontrado.";
+          st.textContent = "Nenhuma licença ou lead encontrado.";
           sel.style.display = "none";
           return;
         }
-        sel.innerHTML = '<option value="">-- Selecione o lead para preencher tudo --</option>';
-        cockpitLeadsCache.forEach((l, idx) => {
-          const opt = document.createElement("option");
-          opt.value = String(idx);
-          opt.textContent = `${l.empresa || l.nome} (${l.nome || l.email})${l.data ? " • " + l.data : ""}`;
-          sel.appendChild(opt);
-        });
         sel.style.display = "block";
-        st.textContent = `${cockpitLeadsCache.length} encontrado(s)`;
+        st.textContent = `${lics.length} licença(s) + ${leads.length} lead(s)`;
         if (cockpitLeadsCache.length === 1) {
           sel.value = "0";
           selecionarLeadCockpit("0");
@@ -916,15 +970,21 @@
       const l = cockpitLeadsCache[Number(idxStr)];
       if (!l) return;
       document.getElementById("pEmpresa").value = l.empresa || l.nome || "";
-      document.getElementById("pWhats").value = (l.whatsapp || "").replace(/\D/g, "");
+      if (l.whatsapp) document.getElementById("pWhats").value = (l.whatsapp || "").replace(/\D/g, "");
+      else if (l._source === "lead_demo") document.getElementById("pWhats").value = "";
       document.getElementById("pEmail").value = l.email || "";
       const partes = [];
+      if (l.chave) partes.push("Licença: " + l.chave + (l.validade ? " (até " + l.validade + ")" : ""));
       if (l.nome) partes.push("Decisor: " + l.nome + (l.cargo ? " (" + l.cargo + ")" : ""));
       if (l.cnpj) partes.push("CNPJ: " + l.cnpj);
       if (l.assentos) partes.push("Assentos: " + l.assentos);
-      document.getElementById("pIcp").value = partes.join(" | ");
+      if (partes.length) document.getElementById("pIcp").value = partes.join(" | ");
       atualizarContexto();
-      verificarLicencaProspectoAtivo(true);
+      if (l._source === "licenca" && l.chave && l.email && String(l.status || "").toLowerCase() === "ativo") {
+        const painelUrl = `https://fnwdoc.github.io/radar-b2b-painel/?email=${encodeURIComponent(l.email)}&key=${encodeURIComponent(l.chave)}`;
+        abrirNoDrawer(painelUrl, `Painel Web • ${l.empresa || l.email}`);
+      }
+      verificarLicencaProspectoAtivo(l._source !== "licenca");
     }
 
     let licCheckTimer = null;
