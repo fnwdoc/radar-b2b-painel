@@ -175,6 +175,7 @@
       body.fnw-themed .panel,
       body.fnw-themed .card,
       body.fnw-themed .gate-card,
+      body.fnw-themed .modal-card,
       body.fnw-themed .kpi-card,
       body.fnw-themed .stage-wrap,
       body.fnw-themed .icp-bar,
@@ -189,8 +190,19 @@
       }
       body.fnw-themed .gate-card h1,
       body.fnw-themed .gate-card h2,
-      body.fnw-themed .gate-card p {
+      body.fnw-themed .gate-card p,
+      body.fnw-themed .modal-card h1,
+      body.fnw-themed .modal-card h2,
+      body.fnw-themed .modal-card h3,
+      body.fnw-themed .modal-card p {
         color: var(--fnw-text) !important;
+      }
+      body.fnw-themed .modal-card * { box-sizing: border-box; }
+      body.fnw-themed .modal-card input,
+      body.fnw-themed .modal-card select,
+      body.fnw-themed .modal-card textarea {
+        width: 100% !important;
+        max-width: 100% !important;
       }
       body.fnw-themed .scene-card,
       body.fnw-themed .queue-item,

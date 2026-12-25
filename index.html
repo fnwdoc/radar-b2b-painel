@@ -877,46 +877,84 @@ function escHtml(s) {
     .replace(/"/g, "&quot;");
 }
 
+function parseIcpSmart(rawIcp) {
+  const out = { cliente: "", incluir: [], regiao: "", faturamento_minimo_mensal: 0, excluir: [], observacao: "" };
+  if (!rawIcp) return out;
+  let obj = null;
+  let extraText = "";
+  if (typeof rawIcp === "object") {
+    obj = rawIcp;
+  } else {
+    const raw = String(rawIcp).trim();
+    try {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === "object") obj = parsed;
+    } catch {
+      // Extrai JSON embutido dentro de texto colado (ex: resposta do Copiloto IA)
+      const m = raw.match(/\{[\s\S]*\}/);
+      if (m) {
+        try {
+          const parsed = JSON.parse(m[0]);
+          if (parsed && typeof parsed === "object") {
+            obj = parsed;
+            extraText = raw.replace(m[0], " ");
+          }
+        } catch {}
+      }
+      if (!obj) extraText = raw;
+    }
+  }
+
+  if (obj) {
+    out.cliente = String(obj.cliente || "").trim();
+    const inc = Array.isArray(obj.incluir) ? obj.incluir
+      : (typeof obj.incluir === "string" ? obj.incluir.split(",")
+      : (obj.segmento || obj.nicho ? String(obj.segmento || obj.nicho).split(",") : []));
+    out.incluir = inc.map(x => String(x || "").trim()).filter(Boolean);
+    out.regiao = String(obj.regiao || obj.cidade || "").trim();
+    const fatNum = Number(String(obj.faturamento_minimo_mensal || obj.faturamento || "0").replace(/[^\d]/g, ""));
+    out.faturamento_minimo_mensal = isFinite(fatNum) ? fatNum : 0;
+    const exc = Array.isArray(obj.excluir) ? obj.excluir
+      : (typeof obj.excluir === "string" ? obj.excluir.split(",") : []);
+    out.excluir = exc.map(x => String(x || "").trim()).filter(Boolean);
+    out.observacao = String(obj.observacao || obj.notas || "").trim();
+  }
+
+  if (extraText && !out.observacao) {
+    const cleaned = extraText
+      .split(/\r?\n/)
+      .map(l => l.trim())
+      .filter(l => l && !/^ICP\b.*configurado com sucesso/i.test(l) && !/Prefer[eê]ncia 'auto_ia'/i.test(l) && !/ICP pronto no painel/i.test(l) && !/^[✅ℹ️⚠️]/u.test(l))
+      .join(" ")
+      .trim();
+    if (cleaned) out.observacao = cleaned;
+  }
+  return out;
+}
+
 function summarizeIcp(rawIcp, clienteFallback) {
   if (!rawIcp) return `<strong>ICP Ativo:</strong> ${escHtml(clienteFallback || "Licença Ativa")}`;
-  try {
-    const obj = typeof rawIcp === "string" ? JSON.parse(rawIcp) : rawIcp;
-    const parts = [];
-    if (obj.cliente) parts.push(escHtml(obj.cliente));
-    if (Array.isArray(obj.incluir) && obj.incluir.length) parts.push("Alvo: " + escHtml(obj.incluir.slice(0, 3).join(", ").slice(0, 64)));
-    else if (obj.segmento || obj.nicho) parts.push("Alvo: " + escHtml(String(obj.segmento || obj.nicho).slice(0, 56)));
-    if (obj.regiao) parts.push("Região: " + escHtml(String(obj.regiao).slice(0, 40)));
-    if (obj.faturamento_minimo_mensal) {
-      parts.push("Fat. mín.: R$ " + Number(obj.faturamento_minimo_mensal).toLocaleString("pt-BR") + "/mês");
-    }
-    return `<strong>ICP Ativo:</strong> ${parts.join(" • ") || escHtml(clienteFallback)}`;
-  } catch (e) {
-    const clean = String(rawIcp).replace(/\s+/g, " ").trim();
-    return `<strong>ICP Ativo:</strong> ${escHtml(clean.slice(0, 110) || clienteFallback || "Configurado na licença")}`;
+  const obj = parseIcpSmart(rawIcp);
+  const parts = [];
+  if (obj.cliente) parts.push(escHtml(obj.cliente));
+  if (obj.incluir.length) parts.push("Alvo: " + escHtml(obj.incluir.slice(0, 3).join(", ").slice(0, 64)));
+  if (obj.regiao) parts.push("Região: " + escHtml(obj.regiao.slice(0, 40)));
+  if (obj.faturamento_minimo_mensal > 0) {
+    parts.push("Fat. mín.: R$ " + obj.faturamento_minimo_mensal.toLocaleString("pt-BR") + "/mês");
   }
+  if (!parts.length && obj.observacao) parts.push(escHtml(obj.observacao.slice(0, 90)));
+  return `<strong>ICP Ativo:</strong> ${parts.join(" • ") || escHtml(clienteFallback || "Configurado na licença")}`;
 }
 
 function openIcpModal() {
   if (!activeLicense) { showToast("Valide uma licença primeiro."); return; }
   const st = document.getElementById("icpEditStatus");
   if (st) { st.textContent = ""; st.style.color = "var(--muted)"; }
-  let obj = {};
-  const raw = String(activeLicense.icp || "").trim();
-  if (raw) {
-    try {
-      const parsed = JSON.parse(raw);
-      if (parsed && typeof parsed === "object") obj = parsed;
-      else obj = { observacao: raw };
-    } catch {
-      obj = { observacao: raw };
-    }
-  }
-  const incArr = Array.isArray(obj.incluir) ? obj.incluir : (obj.segmento || obj.nicho ? [obj.segmento || obj.nicho] : []);
-  const excArr = Array.isArray(obj.excluir) ? obj.excluir : [];
-  document.getElementById("icpEditIncluir").value = incArr.join(", ");
+  const obj = parseIcpSmart(activeLicense.icp);
+  document.getElementById("icpEditIncluir").value = obj.incluir.join(", ");
   document.getElementById("icpEditRegiao").value = obj.regiao || "";
   document.getElementById("icpEditFat").value = obj.faturamento_minimo_mensal || "";
-  document.getElementById("icpEditExcluir").value = excArr.join(", ");
+  document.getElementById("icpEditExcluir").value = obj.excluir.join(", ");
   document.getElementById("icpEditObs").value = obj.observacao || "";
   document.getElementById("icpModalBackdrop").classList.remove("hidden");
 }
@@ -2492,7 +2530,7 @@ function openAssistenteExecutivo() {
   } catch (e) {}
 })();
 </script>
-<script src="fnw_theme_kit.js?v=20261224"></script>
+<script src="fnw_theme_kit.js?v=20261225"></script>
 <script>if (window.FNWThemeKit) window.FNWThemeKit.mount("#fnwThemeMount");</script>
 </body>
 </html>
