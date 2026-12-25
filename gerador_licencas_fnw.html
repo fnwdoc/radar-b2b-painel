@@ -100,11 +100,10 @@
           <option value="Quinta 15h30">Quinta-feira • 15h30</option>
           <option value="A combinar na Demo">A combinar após Rodada 3</option>
         </select>
-        <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;">
-          <button type="button" class="copy" style="width:auto;margin:0;padding:6px 11px;font-size:11.5px;background:#0284c7;" onclick="agendarImplementacaoGoogleCal()" title="Abrir Google Calendar no popup lateral com cliente convidado e horário preenchido">📅 Agendar no Popup</button>
-          <button type="button" class="copy" style="width:auto;margin:0;padding:6px 11px;font-size:11.5px;background:#334155;" onclick="abrirAgendaGooglePopup()" title="Ver sua agenda completa do Google no popup lateral">🗓️ Ver Agenda</button>
+        <div style="display:flex;gap:6px;margin-top:6px;align-items:center;">
+          <button type="button" class="copy" style="width:auto;margin:0;padding:6px 12px;font-size:11.5px;background:#0284c7;" onclick="agendarImplementacaoGoogleCal()" title="Abrir Google Calendar no popup lateral com cliente convidado e horário preenchido">📅 Agendar</button>
+          <span id="slotsCalStatus" class="hint" style="margin:0;">Sincronizando horários livres...</span>
         </div>
-        <div id="slotsCalStatus" class="hint" style="margin-top:4px;">Sincronizando horários livres do Google Calendar...</div>
       </div>
       <div id="prodFields" style="display:none;">
         <label>Nichos Ativos / Validade (dias)</label>
