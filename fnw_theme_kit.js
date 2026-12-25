@@ -176,6 +176,11 @@
       body.fnw-themed .card,
       body.fnw-themed .gate-card,
       body.fnw-themed .modal-card,
+      body.fnw-themed #genModal > div,
+      body.fnw-themed #refinarModal > div,
+      body.fnw-themed #contratoModal > div,
+      body.fnw-themed #deckModal > div,
+      body.fnw-themed #videoModal > div,
       body.fnw-themed .kpi-card,
       body.fnw-themed .stage-wrap,
       body.fnw-themed .icp-bar,
@@ -203,6 +208,28 @@
       body.fnw-themed .modal-card textarea {
         width: 100% !important;
         max-width: 100% !important;
+      }
+      body.fnw-themed #genModal > div > div[style*="background:#0f172a"],
+      body.fnw-themed #webGenStatus,
+      body.fnw-themed #contratoPane1,
+      body.fnw-themed #deckStatus,
+      body.fnw-themed #videoStatus {
+        background: var(--fnw-card2) !important;
+        border-color: var(--fnw-border) !important;
+        color: var(--fnw-text) !important;
+      }
+      body.fnw-themed #genModal > div strong,
+      body.fnw-themed #refinarModal > div strong,
+      body.fnw-themed #contratoModal > div strong,
+      body.fnw-themed #deckModal > div strong,
+      body.fnw-themed #videoModal > div h3 {
+        color: var(--fnw-text) !important;
+      }
+      body.fnw-themed #genModal > div > div:first-child,
+      body.fnw-themed #refinarModal > div > div:first-child,
+      body.fnw-themed #contratoModal > div > div:first-child,
+      body.fnw-themed #deckModal > div > div:first-child {
+        border-bottom-color: var(--fnw-border) !important;
       }
       body.fnw-themed .scene-card,
       body.fnw-themed .queue-item,
