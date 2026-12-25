@@ -336,6 +336,21 @@
         border-color: #94a3b8 !important;
         color: #0f172a !important;
       }
+      body.fnw-themed[data-fnw-light="1"] .btn-site {
+        background: #e0f2fe !important;
+        border-color: #38bdf8 !important;
+        color: #0369a1 !important;
+      }
+      body.fnw-themed[data-fnw-light="1"] .channels-menu {
+        background: #ffffff !important;
+        border-color: #cbd5e1 !important;
+      }
+      body.fnw-themed[data-fnw-light="1"] .chan-item {
+        color: #0f172a !important;
+      }
+      body.fnw-themed[data-fnw-light="1"] .chan-item:hover {
+        background: #f1f5f9 !important;
+      }
       body.fnw-themed .btn-primary,
       body.fnw-themed .btn-big-import,
       body.fnw-themed .tab-btn.active,

@@ -390,6 +390,46 @@
     font-weight: 600;
     cursor: pointer;
     text-decoration: none;
+    white-space: nowrap;
+  }
+  .channels-wrap { position: relative; display: inline-flex; }
+  .channels-menu {
+    display: none;
+    position: absolute;
+    bottom: calc(100% + 6px);
+    right: 0;
+    min-width: 235px;
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    padding: 6px;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55);
+    z-index: 60;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .channels-menu.open { display: flex; }
+  .chan-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 9px;
+    border-radius: 7px;
+    border: none;
+    background: transparent;
+    color: #e2e8f0;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    width: 100%;
+  }
+  .chan-item:hover { background: rgba(56, 189, 248, 0.14); }
+  .chan-item .chan-tag { font-size: 10.5px; color: #94a3b8; font-weight: 500; }
+  .chan-item.visited .chan-tag { color: #10b981; font-weight: 700; }
+    cursor: pointer;
+    text-decoration: none;
     display: inline-block;
   }
   .btn-site:hover { background: rgba(59, 130, 246, 0.28); }
@@ -1139,6 +1179,79 @@ function trackUsageEvent(acao, empresaAlvo = "", cnpj = "", detalhes = "") {
   } catch {}
 }
 
+function openChannelPopup(leadIdx, chanKey, url, label) {
+  const lead = (leadIdx >= 0 && leads[leadIdx]) ? leads[leadIdx] : null;
+  if (lead) {
+    if (!Array.isArray(lead.opened_channels)) lead.opened_channels = [];
+    if (!lead.opened_channels.includes(chanKey)) {
+      lead.opened_channels.push(chanKey);
+      saveLeads();
+    }
+    trackUsageEvent(
+      "click_" + chanKey,
+      lead.nome_fantasia || lead.razao_social || "",
+      lead.cnpj || "",
+      url || ""
+    );
+  }
+  document.querySelectorAll(".channels-menu.open").forEach(m => m.classList.remove("open"));
+  if (window.innerWidth > 820) {
+    const w = Math.max(420, Math.round(window.screen.availWidth * 0.34));
+    const h = window.screen.availHeight;
+    const left = Math.max(0, window.screen.availWidth - w);
+    window.open(url, "radarB2BSidePopup", `width=${w},height=${h},left=${left},top=0,resizable=yes,scrollbars=yes`);
+  } else {
+    window.open(url, "_blank", "noopener,noreferrer");
+  }
+  showToast(`🔎 ${label} aberto no popup lateral e registrado no CRM!`);
+  setTimeout(render, 120);
+}
+
+function buildLeadChannels(l) {
+  const emp = (l.nome_fantasia || l.razao_social || "").trim();
+  const cid = (l.cidade_uf || "").trim();
+  const dec = (l.decisor_nome || "").trim();
+  const cnpjDigits = String(l.cnpj || "").replace(/\D/g, "");
+  const normUrl = (u) => {
+    const s = String(u || "").trim();
+    if (!s) return "";
+    return /^https?:\/\//i.test(s) ? s : "https://" + s;
+  };
+  const normInsta = (u) => {
+    const s = String(u || "").trim();
+    if (!s) return "";
+    if (/^https?:\/\//i.test(s)) return s;
+    if (s.startsWith("@")) return `https://www.instagram.com/${s.slice(1)}/`;
+    if (s.includes("instagram.com")) return "https://" + s.replace(/^\/+/, "");
+    return `https://www.instagram.com/${s.replace(/^@/, "")}/`;
+  };
+
+  const siteUrl = normUrl(l.site) || `https://www.google.com/search?q=${encodeURIComponent(`"${emp}" ${cid}`)}`;
+  const instaDirect = normInsta(l.instagram);
+  const instaUrl = instaDirect || `https://www.google.com/search?q=${encodeURIComponent(`site:instagram.com "${emp}" ${cid}`)}`;
+  const liDirect = normUrl(l.linkedin);
+  const liEmpUrl = liDirect || `https://www.google.com/search?q=${encodeURIComponent(`site:linkedin.com/company "${emp}"`)}`;
+  const liDecUrl = `https://www.google.com/search?q=${encodeURIComponent(`site:linkedin.com/in "${dec || emp}" "${emp}"`)}`;
+  const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${emp} ${cid}`)}`;
+  const cnpjUrl = cnpjDigits.length === 14
+    ? `https://cnpj.biz/${cnpjDigits}`
+    : `https://www.google.com/search?q=${encodeURIComponent(`CNPJ "${emp}" ${cid}`)}`;
+
+  const list = [
+    { key: "site", icon: "🌐", label: "Site Oficial", url: siteUrl, direct: !!normUrl(l.site) },
+    { key: "instagram", icon: "📸", label: "Instagram", url: instaUrl, direct: !!instaDirect },
+    { key: "linkedin_empresa", icon: "💼", label: "LinkedIn Empresa", url: liEmpUrl, direct: !!liDirect },
+    { key: "linkedin_decisor", icon: "👤", label: dec ? `LinkedIn (${dec.split(" ")[0]})` : "LinkedIn Decisor", url: liDecUrl, direct: false },
+    { key: "maps", icon: "📍", label: "Google Maps / Avaliações", url: mapsUrl, direct: true },
+    { key: "cnpj", icon: "🏢", label: "Consultar CNPJ", url: cnpjUrl, direct: cnpjDigits.length === 14 }
+  ];
+  return list;
+}
+
+document.addEventListener("click", () => {
+  document.querySelectorAll(".channels-menu.open").forEach(m => m.classList.remove("open"));
+});
+
 function handleExternalClick(url, e, leadIdx, isWa) {
   e.stopPropagation();
   const lead = (leadIdx >= 0 && leads[leadIdx]) ? leads[leadIdx] : null;
@@ -1322,7 +1435,13 @@ function render() {
     card.className = "card" + (fullMode ? " expanded" : "");
 
     const waHref = getWaUrl(l);
-    const siteHref = l.site && /^https?:\/\//i.test(l.site) ? l.site : (l.site ? "https://" + l.site : "#");
+    const channels = buildLeadChannels(l);
+    const visitedList = Array.isArray(l.opened_channels) ? l.opened_channels : [];
+    const chanItemsHtml = channels.map(ch => {
+      const isVis = visitedList.includes(ch.key);
+      const tagTxt = isVis ? "✅ aberto" : (ch.direct ? "direto" : "buscar");
+      return `<button type="button" class="chan-item ${isVis ? "visited" : ""}" data-chan-key="${ch.key}" data-chan-url="${escHtml(ch.url)}" data-chan-label="${escHtml(ch.label)}"><span>${ch.icon} ${escHtml(ch.label)}</span><span class="chan-tag">${tagTxt}</span></button>`;
+    }).join("");
     const stOpts = CRM_STATUSES.map(s => `<option value="${s}" ${l.crm_status === s ? "selected" : ""}>${s}</option>`).join("");
 
     card.innerHTML = `
@@ -1381,7 +1500,10 @@ function render() {
 
       <div class="actions">
         <a class="btn-wa" href="${waHref}" target="_blank" rel="noopener noreferrer">💬 WhatsApp (${escHtml(l.whatsapp_display)})</a>
-        <a class="btn-site" href="${siteHref}" target="_blank" rel="noopener noreferrer">🌐 Site</a>
+        <div class="channels-wrap">
+          <button type="button" class="btn-site btn-channels-toggle">🌐 Canais${visitedList.length ? ` (${visitedList.length})` : ""} ▾</button>
+          <div class="channels-menu">${chanItemsHtml}</div>
+        </div>
       </div>
       <div class="expand-hint">${fullMode ? "Clique no card para recolher" : "Clique no card para ver CNPJ, CNAE, Gatilho e ROI"}</div>
     `;
@@ -1420,7 +1542,20 @@ function render() {
     card.querySelector(".btn-paste-chat:not(.btn-cal-lead)").addEventListener("click", (e) => openChatModal(idx, e));
     card.querySelector(".cnpj-copy").addEventListener("click", (e) => copyText(l.cnpj, e));
     card.querySelector(".btn-wa").addEventListener("click", (e) => handleExternalClick(getWaUrl(l), e, idx, true));
-    card.querySelector(".btn-site").addEventListener("click", (e) => handleExternalClick(siteHref, e, idx, false));
+    const chanBtn = card.querySelector(".btn-channels-toggle");
+    const chanMenu = card.querySelector(".channels-menu");
+    chanBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const wasOpen = chanMenu.classList.contains("open");
+      document.querySelectorAll(".channels-menu.open").forEach(m => m.classList.remove("open"));
+      if (!wasOpen) chanMenu.classList.add("open");
+    });
+    chanMenu.querySelectorAll(".chan-item").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openChannelPopup(idx, btn.dataset.chanKey, btn.dataset.chanUrl, btn.dataset.chanLabel);
+      });
+    });
 
     grid.appendChild(card);
   });
@@ -1519,6 +1654,9 @@ function parseCsv(text) {
       whatsapp_display: waDisp,
       whatsapp_num: waDigits,
       site: get(["site"]),
+      instagram: get(["instagram", "insta"]) || "",
+      linkedin: get(["linkedin"]) || "",
+      opened_channels: get(["canais visitados", "canais"]) ? get(["canais visitados", "canais"]).split(",").map(s => s.trim()).filter(Boolean) : [],
       fato_verificavel: get(["fato", "gatilho"]),
       dor_operacional: get(["dor"]),
       argumento_roi: get(["roi"]),
@@ -1572,9 +1710,9 @@ function exportCsv() {
   const headers = [
     "Nome Fantasia","Razão Social","CNPJ","Cidade/UF","CNAE Principal",
     "Faturamento Estimado","Funcionários Estimado","Principais Produtos",
-    "Decisor","Cargo","WhatsApp","Link WhatsApp","Site",
+    "Decisor","Cargo","WhatsApp","Link WhatsApp","Site","Instagram","LinkedIn",
     "Fato Verificável","Dor Operacional","Argumento de ROI",
-    "Status CRM","Follow-up","Notas CRM"
+    "Status CRM","Follow-up","Notas CRM","Canais Visitados"
   ];
   const rows = [headers.join(";")];
   leads.forEach(l => {
@@ -1582,8 +1720,10 @@ function exportCsv() {
       l.nome_fantasia, l.razao_social, l.cnpj, l.cidade_uf, l.cnae_principal,
       l.faturamento_estimado, l.funcionarios_estimado, l.principais_produtos,
       l.decisor_nome, l.decisor_cargo, l.whatsapp_display, getWaUrl(l), l.site,
+      l.instagram || "", l.linkedin || "",
       l.fato_verificavel, l.dor_operacional, l.argumento_roi,
-      l.crm_status || "Novo", l.crm_followup || "", l.crm_notes || ""
+      l.crm_status || "Novo", l.crm_followup || "", l.crm_notes || "",
+      Array.isArray(l.opened_channels) ? l.opened_channels.join(", ") : ""
     ].map(esc).join(";"));
   });
   const blob = new Blob(["\uFEFF" + rows.join("\r\n")], { type: "text/csv;charset=utf-8;" });
@@ -1747,7 +1887,7 @@ async function runWebBatchGeneration() {
       extra ? `\nFILTRO/REGIAO EXTRA: ${extra}` : "",
       existingCnpjs ? `\nNAO REPETIR ESTES CNPJS JA EXISTENTES: ${existingCnpjs}` : "",
       "\nTAREFA: Pesquise e retorne EXATAMENTE 7 empresas B2B reais e ativas que respeitem o ICP (com CNPJ ativo, site real, nome real do socio/decisor, WhatsApp comercial movel ativo e 1 sinal real de momento).",
-      'FORMATO DE SAIDA OBRIGATORIO: Retorne APENAS um array JSON valido (sem texto fora do JSON) com objetos contendo exatamente estas chaves: [{"nome_fantasia":"","razao_social":"","cnpj":"","cidade_uf":"","cnae_principal":"","faturamento_estimado":"","funcionarios_estimado":"","principais_produtos":"","decisor_nome":"","decisor_cargo":"","whatsapp_display":"(XX) 9XXXX-XXXX","whatsapp_num":"55XX9XXXXXXXX","site":"https://...","fato_verificavel":"","dor_operacional":"","argumento_roi":""}]'
+      'FORMATO DE SAIDA OBRIGATORIO: Retorne APENAS um array JSON valido (sem texto fora do JSON) com objetos contendo exatamente estas chaves: [{"nome_fantasia":"","razao_social":"","cnpj":"","cidade_uf":"","cnae_principal":"","faturamento_estimado":"","funcionarios_estimado":"","principais_produtos":"","decisor_nome":"","decisor_cargo":"","whatsapp_display":"(XX) 9XXXX-XXXX","whatsapp_num":"55XX9XXXXXXXX","site":"https://...","instagram":"https://instagram.com/...","linkedin":"https://linkedin.com/company/...","fato_verificavel":"","dor_operacional":"","argumento_roi":""}]'
     ].join("\n");
 
     statusEl.textContent = "2/2 — Buscando e auditando 7 empresas reais (aguarde ~20-40s)...";
@@ -1841,6 +1981,9 @@ async function runWebBatchGeneration() {
         whatsapp_display: item.whatsapp_display || "",
         whatsapp_num: waDigits.startsWith("55") ? waDigits : (waDigits ? "55" + waDigits : ""),
         site: item.site || "",
+        instagram: item.instagram || "",
+        linkedin: item.linkedin || "",
+        opened_channels: [],
         fato_verificavel: item.fato_verificavel || "",
         dor_operacional: item.dor_operacional || "",
         argumento_roi: item.argumento_roi || "",
@@ -2540,7 +2683,7 @@ function openAssistenteExecutivo() {
   } catch (e) {}
 })();
 </script>
-<script src="fnw_theme_kit.js?v=20261225c"></script>
+<script src="fnw_theme_kit.js?v=20261225d"></script>
 <script>if (window.FNWThemeKit) window.FNWThemeKit.mount("#fnwThemeMount");</script>
 </body>
 </html>
