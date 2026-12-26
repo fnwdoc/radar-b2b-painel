@@ -375,6 +375,90 @@ function validateRow_(email, key) {
   return { valid: false, error: "Licenca ou email nao encontrado" };
 }
 
+// =========================================================================
+// CONTROLE GLOBAL DE ADDONS (Global \ Licenca \ Excecoes + Lista de Espera)
+// =========================================================================
+function garantirAbaAddonsGlobal_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = ss.getSheetByName("Addons_Global");
+  if (!sheet) {
+    sheet = ss.insertSheet("Addons_Global");
+    sheet.appendRow(["addon_id", "status_global", "excecoes_chaves", "nota"]);
+  }
+  return sheet;
+}
+
+function lerAddonsGlobalParaChave_(chave) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sheet = ss.getSheetByName("Addons_Global");
+  const out = {};
+  if (!sheet) return out;
+  const rows = sheet.getDataRange().getValues();
+  const cleanKey = String(chave || "").trim().toUpperCase();
+  for (let i = 1; i < rows.length; i++) {
+    const id = String(rows[i][0] || "").trim().toLowerCase();
+    const st = String(rows[i][1] || "ativo").trim().toLowerCase();
+    const excRaw = String(rows[i][2] || "").trim();
+    if (!id) continue;
+    const excs = excRaw.split(/[,;\s\n]+/).map(s => s.trim().toUpperCase()).filter(Boolean);
+    if (cleanKey && excs.includes(cleanKey)) {
+      out[id] = "ativo";
+    } else if (st === "lista_espera" || st === "oculto") {
+      out[id] = st;
+    } else {
+      out[id] = "ativo";
+    }
+  }
+  return out;
+}
+
+function listarAddonsGlobalAdmin_(body) {
+  const op = validateOperator_(body.token);
+  if (!op.ok) return { ok: false, error: op.error };
+  if (op.perfil !== "admin" && op.perfil !== "franqueado") {
+    return getUpgradeInfo_(op.perfil, "admin");
+  }
+  const sheet = garantirAbaAddonsGlobal_();
+  const rows = sheet.getDataRange().getValues();
+  const items = {};
+  for (let i = 1; i < rows.length; i++) {
+    const id = String(rows[i][0] || "").trim().toLowerCase();
+    if (!id) continue;
+    items[id] = {
+      addon_id: id,
+      status_global: String(rows[i][1] || "ativo").trim().toLowerCase(),
+      excecoes_chaves: String(rows[i][2] || "").trim(),
+      nota: String(rows[i][3] || "").trim()
+    };
+  }
+  return { ok: true, items };
+}
+
+function salvarAddonGlobalAdmin_(body) {
+  const op = validateOperator_(body.token);
+  if (!op.ok) return { ok: false, error: op.error };
+  if (op.perfil !== "admin" && op.perfil !== "franqueado") {
+    return getUpgradeInfo_(op.perfil, "admin");
+  }
+  const id = String(body.addon_id || "").trim().toLowerCase();
+  if (!id) return { ok: false, error: "Informe addon_id." };
+  const stRaw = String(body.status_global || "ativo").trim().toLowerCase();
+  const statusGlobal = ["ativo", "lista_espera", "oculto"].includes(stRaw) ? stRaw : "ativo";
+  const excecoes = String(body.excecoes_chaves || "").trim().toUpperCase();
+  const nota = String(body.nota || "").trim();
+
+  const sheet = garantirAbaAddonsGlobal_();
+  const rows = sheet.getDataRange().getValues();
+  for (let i = 1; i < rows.length; i++) {
+    if (String(rows[i][0] || "").trim().toLowerCase() === id) {
+      sheet.getRange(i + 1, 2, 1, 3).setValues([[statusGlobal, excecoes, nota]]);
+      return { ok: true, addon_id: id, status_global: statusGlobal, excecoes_chaves: excecoes };
+    }
+  }
+  sheet.appendRow([id, statusGlobal, excecoes, nota]);
+  return { ok: true, addon_id: id, status_global: statusGlobal, excecoes_chaves: excecoes };
+}
+
 function doGet(e) {
   const action = String((e.parameter && e.parameter.action) || "").trim().toLowerCase();
   if (action === "listar_slots") {
@@ -405,6 +489,7 @@ function doGet(e) {
     addons: res.valid ? (res.addons || []) : [],
     tokens_usados_mes: res.valid ? (res.tokens_usados_mes || 0) : 0,
     tokens_limite_mes: res.valid ? (res.tokens_limite_mes || 0) : 0,
+    addons_global_map: res.valid ? lerAddonsGlobalParaChave_(key) : {},
     error: res.error || ""
   })).setMimeType(ContentService.MimeType.JSON);
 }
@@ -1295,6 +1380,14 @@ function doPost(e) {
     }
     if (action === "salvar_perfil_monitoramento") {
       return ContentService.createTextOutput(JSON.stringify(salvarPerfilMonitoramento_(body)))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+    if (action === "listar_addons_global") {
+      return ContentService.createTextOutput(JSON.stringify(listarAddonsGlobalAdmin_(body)))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+    if (action === "salvar_addon_global") {
+      return ContentService.createTextOutput(JSON.stringify(salvarAddonGlobalAdmin_(body)))
         .setMimeType(ContentService.MimeType.JSON);
     }
     if (action === "atualizar_icp_licenca") {
