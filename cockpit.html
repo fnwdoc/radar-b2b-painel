@@ -1327,10 +1327,11 @@
           txt.innerHTML = statusLic === "ativo"
             ? `✅ <strong>Licença ativa:</strong> ${chave} (${match.cliente || empresa})${icpResumoBar ? ` <span style="color:var(--muted);">• 🎯 ICP: ${icpResumoBar}</span>` : ""}`
             : `⚠️ <strong>Licença ${statusLic.toUpperCase()}:</strong> ${chave} (${match.cliente || empresa})`;
+          const isAdminPerfil = String((typeof fnwIaChat !== "undefined" && fnwIaChat.perfil) || "admin").toLowerCase() === "admin";
           btns.innerHTML = `
             <button type="button" class="pill primary" style="padding:4px 10px;font-size:11px;" onclick="abrirNoDrawer('${painelUrl}', 'Painel Web • ${empresa.replace(/'/g, "")}')">⚡ Abrir Painel deste Cliente</button>
-            <button type="button" class="pill" style="padding:4px 9px;font-size:11px;" onclick="toggleAdminAddonsBar('${email.replace(/'/g, "")}', '${chave.replace(/'/g, "")}', '${String(match.addons_free || "").replace(/'/g, "")}', '${String(match.addons_paid || "").replace(/'/g, "")}')">🧩 Liberar Addons</button>
-            <button type="button" class="pill" style="padding:4px 8px;font-size:11px;" onclick="abrirWormhole('producao')">LicGen</button>`;
+            ${isAdminPerfil ? `<button type="button" class="pill" style="padding:4px 9px;font-size:11px;" onclick="toggleAdminAddonsBar('${email.replace(/'/g, "")}', '${chave.replace(/'/g, "")}', '${String(match.addons_free || "").replace(/'/g, "")}', '${String(match.addons_paid || "").replace(/'/g, "")}')">🧩 Liberar Addons</button>` : ""}
+            ${isAdminPerfil ? `<button type="button" class="pill" style="padding:4px 8px;font-size:11px;" onclick="abrirWormhole('producao')">LicGen</button>` : ""}`;
           if (autoSyncDrawer && statusLic === "ativo") {
             abrirNoDrawer(painelUrl, `Painel Web • ${match.cliente || empresa}`);
           }
