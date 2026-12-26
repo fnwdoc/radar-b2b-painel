@@ -25,6 +25,17 @@
       "desc": "Dashboard CAC/LTV, Briefing Matinal IA, Atas Executivas e Chief of Staff."
     },
     {
+      "slug": "geriah-fractal",
+      "name": "GERIAH Fractal (Estratégia & BMC)",
+      "icon": "🧬",
+      "mode": "both",
+      "status": "active",
+      "vertical": "Estratégia & Consultoria",
+      "addon": "dim:geriah-fractal",
+      "url": "dimensions/geriah-fractal.html",
+      "desc": "Diagnóstico, Canvas BMC e Módulos Estratégicos sincronizados direto com o ICP do Radar B2B."
+    },
+    {
       "slug": "mms-integra",
       "name": "Painel Integra (MMS)",
       "icon": "🩺",

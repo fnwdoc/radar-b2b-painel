@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GERIAH Fractal — FNW Dimensions OS</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; height: 100%; overflow: hidden;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--fnw-bg, #0b1120); color: var(--fnw-text, #f8fafc);
+    }
+    header.dim-bar {
+      height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 0 14px; background: var(--fnw-card, #111827);
+      border-bottom: 1px solid var(--fnw-border, #263449);
+    }
+    .dim-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .dim-left img { height: 28px; object-fit: contain; }
+    .dim-title { font-size: 13.5px; font-weight: 800; white-space: nowrap; }
+    .dim-lic { font-size: 11px; color: var(--fnw-muted, #94a3b8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 240px; }
+    .dim-right { display: flex; align-items: center; gap: 7px; flex-wrap: nowrap; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px; border-radius: 8px;
+      border: 1px solid transparent; background: var(--fnw-accent, #0ea5e9); color: #fff;
+      font-weight: 700; font-size: 12px; cursor: pointer; font-family: inherit; white-space: nowrap;
+    }
+    .btn:hover { filter: brightness(1.1); }
+    .btn.sec {
+      background: var(--fnw-card2, #0f172a); color: var(--fnw-text, #f8fafc);
+      border-color: var(--fnw-border, #334155);
+    }
+    .btn.sync {
+      background: linear-gradient(135deg, #0ea5e9, #10b981); border: none; color: #fff;
+    }
+    iframe#geriahFrame {
+      width: 100%; height: calc(100vh - 52px); border: none; display: block; background: #0b1120;
+    }
+    /* Modal Ponte GERIAH -> ICP Radar */
+    .modal-bg {
+      display: none; position: fixed; inset: 0; z-index: 9999; align-items: center; justify-content: center;
+      background: rgba(5, 7, 13, .78); backdrop-filter: blur(5px); padding: 16px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-card {
+      width: 100%; max-width: 680px; max-height: 90vh; overflow-y: auto; border-radius: 14px; padding: 20px;
+      background: var(--fnw-card, #111827); border: 1px solid var(--fnw-border, #334155);
+      color: var(--fnw-text, #f8fafc); box-shadow: 0 24px 60px rgba(0,0,0,.55);
+    }
+    .modal-hdr { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .modal-hdr h2 { margin: 0; font-size: 16px; }
+    label { display: block; font-size: 11.5px; font-weight: 700; margin: 10px 0 4px; color: var(--fnw-text, #f8fafc); }
+    input, select, textarea {
+      width: 100%; padding: 9px 11px; border-radius: 8px; font-family: inherit; font-size: 13px;
+      background: var(--fnw-input-bg, #070e1d); color: var(--fnw-input-text, #f8fafc);
+      border: 1px solid var(--fnw-input-border, #3b4f6e);
+    }
+    input::placeholder, textarea::placeholder { color: var(--fnw-placeholder, #64748b); }
+    option { background: var(--fnw-input-bg, #070e1d); color: var(--fnw-input-text, #f8fafc); }
+    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .status-line { font-size: 12px; margin-top: 8px; min-height: 18px; color: var(--fnw-muted, #94a3b8); }
+  </style>
+</head>
+<body>
+  <header class="dim-bar">
+    <div class="dim-left">
+      <img src="https://d1yei2z3i6k35z.cloudfront.net/3119789/69971d1031628_FNWNEWLogo_26.png" alt="FNW" />
+      <div>
+        <div class="dim-title">🧬 GERIAH Fractal</div>
+        <div class="dim-lic" id="dimLicBadge">FNW Dimensions OS • Validando...</div>
+      </div>
+    </div>
+    <div class="dim-right">
+      <button class="btn sync" type="button" onclick="abrirSyncModal()">⚡ Sincronizar GERIAH → ICP do Radar</button>
+      <a class="btn sec" href="https://fnwdoc.github.io/geriah_fractal_SNPQVE/" target="_blank" rel="noopener" style="text-decoration:none;">↗ Nova Aba</a>
+      <span id="fnwDimensionMount"></span>
+      <span id="fnwThemeMount"></span>
+    </div>
+  </header>
+
+  <iframe id="geriahFrame" src="https://fnwdoc.github.io/geriah_fractal_SNPQVE/" title="GERIAH Fractal"></iframe>
+
+  <!-- MODAL PONTE GERIAH -> ICP DO RADAR B2B -->
+  <div class="modal-bg" id="syncModal" onclick="if(event.target===this) fecharSyncModal()">
+    <div class="modal-card">
+      <div class="modal-hdr">
+        <h2>⚡ Ponte GERIAH Fractal → ICP do Radar B2B</h2>
+        <button class="btn sec" type="button" onclick="fecharSyncModal()">✕</button>
+      </div>
+      <p style="margin:0 0 10px;font-size:12.5px;color:var(--fnw-muted,#94a3b8);line-height:1.45;">
+        Lê automaticamente os diagnósticos e o <strong>Canvas BMC</strong> salvos no GERIAH (<code>consultoria_regs_v3</code>) ou de um <strong>JSON exportado</strong> de outro computador, e grava direto no <strong>ICP na Nuvem</strong> do Radar B2B.
+      </p>
+
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+        <select id="geriahRegSelect" onchange="carregarProjetoSelecionado()" style="flex:1;min-width:240px;">
+          <option value="">Selecione um projeto da memória do GERIAH...</option>
+        </select>
+        <button class="btn sec" type="button" onclick="carregarMemoriaGeriah()">🔄 Atualizar</button>
+        <label class="btn sec" style="margin:0;cursor:pointer;">
+          📂 Importar JSON
+          <input type="file" id="geriahJsonInput" accept=".json,application/json" style="display:none;" onchange="importarJsonGeriah(event)" />
+        </label>
+      </div>
+
+      <div class="grid2">
+        <div>
+          <label>Empresa / Projeto (Origem GERIAH)</label>
+          <input id="icpProjeto" type="text" placeholder="Ex.: Clínica MMS / Projeto X" />
+        </div>
+        <div>
+          <label>Região / Praça Alvo</label>
+          <input id="icpRegiao" type="text" placeholder="Ex.: São Paulo / Brasil / Remoto" />
+        </div>
+      </div>
+
+      <label>Segmento / Nicho &amp; Público-Alvo (extraído do BMC / Mercado)</label>
+      <textarea id="icpNicho" rows="2" placeholder="Quem o Radar B2B deve prospectar..."></textarea>
+
+      <label>Proposta de Valor / Oferta &amp; Canais (extraído do BMC / Diagnóstico)</label>
+      <textarea id="icpOferta" rows="3" placeholder="Qual a promessa, diferencial e dor que a oferta resolve..."></textarea>
+
+      <label>Contexto Estratégico Completo (para calibrar a IA do Radar B2B)</label>
+      <textarea id="icpNotas" rows="3" placeholder="Resumo estratégico dos blocos do GERIAH..."></textarea>
+
+      <div class="status-line" id="syncStatus"></div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:12px;">
+        <button class="btn sec" type="button" onclick="refinarIcpComIA()">✨ Refinar ICP com IA</button>
+        <button class="btn sync" id="btnSalvarIcpNuvem" type="button" onclick="salvarIcpNoRadar(false)">💾 Salvar ICP na Nuvem</button>
+        <button class="btn" id="btnSalvarEIr" type="button" onclick="salvarIcpNoRadar(true)">🎯 Salvar e Abrir Dimensão Vendas</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../fnw_theme_kit.js?v=20261226a"></script>
+  <script src="../fnw_dimensions_core.js?v=20261226a"></script>
+  <script>
+    const DIM_SLUG = "geriah-fractal";
+    let dimSession = null;
+    let geriahRegistros = [];
+
+    (async function initGeriahDimension() {
+      dimSession = await window.FNWDimensions.boot({
+        slug: DIM_SLUG,
+        requiredAddon: "dim:geriah-fractal",
+        requireLicense: true,
+        brand: { name: "GERIAH Fractal" }
+      });
+      const lic = dimSession.license;
+      const badge = document.getElementById("dimLicBadge");
+      if (badge && lic) {
+        badge.textContent = `Licença: ${lic.cliente || lic.email} (${lic.key})`;
+      }
+    })();
+
+    function abrirSyncModal() {
+      carregarMemoriaGeriah();
+      document.getElementById("syncModal").classList.add("open");
+    }
+    function fecharSyncModal() {
+      document.getElementById("syncModal").classList.remove("open");
+    }
+
+    function extrairTexto(v) {
+      if (!v) return "";
+      if (typeof v === "string") return v.trim();
+      if (Array.isArray(v)) return v.map(extrairTexto).filter(Boolean).join("; ");
+      if (typeof v === "object") {
+        return Object.entries(v).map(([k, val]) => {
+          const t = extrairTexto(val);
+          return t ? `${k}: ${t}` : "";
+        }).filter(Boolean).join(" | ");
+      }
+      return String(v).trim();
+    }
+
+    function carregarMemoriaGeriah() {
+      const sel = document.getElementById("geriahRegSelect");
+      const st = document.getElementById("syncStatus");
+      try {
+        const raw = localStorage.getItem("consultoria_regs_v3");
+        const arr = raw ? JSON.parse(raw) : [];
+        geriahRegistros = Array.isArray(arr) ? arr : [];
+      } catch {
+        geriahRegistros = [];
+      }
+      popularSelectGeriah();
+      if (geriahRegistros.length) {
+        st.textContent = `✅ ${geriahRegistros.length} projeto(s) encontrado(s) na memória do GERIAH.`;
+        sel.value = "0";
+        carregarProjetoSelecionado();
+      } else {
+        st.textContent = "ℹ️ Nenhum projeto salvo ainda neste navegador. Crie um no GERIAH abaixo ou clique em 📂 Importar JSON.";
+      }
+    }
+
+    function popularSelectGeriah() {
+      const sel = document.getElementById("geriahRegSelect");
+      sel.innerHTML = '<option value="">Selecione um projeto da memória do GERIAH...</option>';
+      geriahRegistros.forEach((r, idx) => {
+        const nome = r.nome || r.empresa || r.cliente || r.titulo || `Projeto #${idx + 1}`;
+        const hasBmc = !!(r.bmc || (r.modulos && r.modulos.bmc) || (r.expansoes && r.expansoes.bmc));
+        const opt = document.createElement("option");
+        opt.value = String(idx);
+        opt.textContent = `${hasBmc ? "🏗️ [BMC] " : "🧬 "}${nome}${r.data ? " (" + r.data + ")" : ""}`;
+        sel.appendChild(opt);
+      });
+    }
+
+    function importarJsonGeriah(ev) {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      const st = document.getElementById("syncStatus");
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || "{}"));
+          let arr = [];
+          if (Array.isArray(parsed)) arr = parsed;
+          else if (Array.isArray(parsed.registros)) arr = parsed.registros;
+          else if (Array.isArray(parsed.consultoria_regs_v3)) arr = parsed.consultoria_regs_v3;
+          else if (parsed && typeof parsed === "object") arr = [parsed];
+          if (!arr.length) throw new Error("JSON sem registros reconhecíveis do GERIAH.");
+          geriahRegistros = arr;
+          popularSelectGeriah();
+          document.getElementById("geriahRegSelect").value = "0";
+          carregarProjetoSelecionado();
+          st.textContent = `✅ JSON importado (${arr.length} projeto(s)). Pronto para enviar ao ICP do Radar!`;
+        } catch (e) {
+          st.textContent = "⚠️ Erro ao ler JSON: " + (e.message || e);
+        }
+      };
+      reader.readAsText(file, "utf-8");
+    }
+
+    function carregarProjetoSelecionado() {
+      const idx = document.getElementById("geriahRegSelect").value;
+      if (idx === "") return;
+      const r = geriahRegistros[Number(idx)];
+      if (!r) return;
+
+      const bmcRaw = r.bmc || (r.modulos && r.modulos.bmc) || (r.expansoes && r.expansoes.bmc) || null;
+      let bmc = bmcRaw;
+      if (typeof bmcRaw === "string") {
+        try { bmc = JSON.parse(bmcRaw); } catch { bmc = { resumo: bmcRaw }; }
+      }
+      bmc = bmc || {};
+
+      const nome = r.nome || r.empresa || r.cliente || r.titulo || "";
+      const nicho = [
+        extrairTexto(bmc.segmentos),
+        extrairTexto(r.mercado),
+        extrairTexto(r.publico),
+        extrairTexto(r.nicho)
+      ].filter(Boolean).join(" | ");
+
+      const oferta = [
+        extrairTexto(bmc.proposta),
+        extrairTexto(bmc.canais) ? "Canais: " + extrairTexto(bmc.canais) : "",
+        extrairTexto(bmc.relacionamento) ? "Relacionamento: " + extrairTexto(bmc.relacionamento) : "",
+        extrairTexto(r.proposta || r.oferta || r.solucao)
+      ].filter(Boolean).join(" | ");
+
+      const notas = [
+        extrairTexto(r.diagnostico || r.resumo),
+        extrairTexto(bmc.receitas) ? "Receitas: " + extrairTexto(bmc.receitas) : "",
+        extrairTexto(bmc.atividades) ? "Atividades: " + extrairTexto(bmc.atividades) : "",
+        extrairTexto(bmc.parcerias) ? "Parcerias: " + extrairTexto(bmc.parcerias) : ""
+      ].filter(Boolean).join("\n");
+
+      document.getElementById("icpProjeto").value = nome;
+      document.getElementById("icpRegiao").value = r.regiao || r.cidade || "Brasil";
+      document.getElementById("icpNicho").value = nicho;
+      document.getElementById("icpOferta").value = oferta;
+      document.getElementById("icpNotas").value = notas;
+    }
+
+    async function refinarIcpComIA() {
+      const st = document.getElementById("syncStatus");
+      const projeto = document.getElementById("icpProjeto").value.trim();
+      const nicho = document.getElementById("icpNicho").value.trim();
+      const oferta = document.getElementById("icpOferta").value.trim();
+      const notas = document.getElementById("icpNotas").value.trim();
+      if (!nicho && !oferta && !notas) {
+        st.textContent = "⚠️ Preencha ou selecione um projeto do GERIAH antes de refinar com IA.";
+        return;
+      }
+      st.textContent = "✨ Refinando ICP B2B com FNW IA Kit...";
+      try {
+        const prompt = `Transforme este diagnóstico/BMC do GERIAH Fractal em um ICP B2B cirúrgico para busca de empresas no Radar B2B.\n` +
+          `Projeto: ${projeto}\nSegmentos/Mercado: ${nicho}\nProposta/Canais: ${oferta}\nNotas: ${notas}\n\n` +
+          `Responda EXCLUSIVAMENTE em JSON válido com as chaves: {"nicho":"...","oferta":"...","regiao":"...","notas":"..."}`;
+        const resp = await window.FNWDimensions.callIA(prompt, { expectJson: true });
+        const clean = String(resp || "").replace(/```json|```/gi, "").trim();
+        const obj = JSON.parse(clean);
+        if (obj.nicho) document.getElementById("icpNicho").value = obj.nicho;
+        if (obj.oferta) document.getElementById("icpOferta").value = obj.oferta;
+        if (obj.regiao) document.getElementById("icpRegiao").value = obj.regiao;
+        if (obj.notas) document.getElementById("icpNotas").value = obj.notas;
+        st.textContent = "✅ ICP refinado com sucesso! Clique em Salvar ICP na Nuvem.";
+      } catch (e) {
+        st.textContent = "⚠️ Falha ao refinar com IA: " + (e.message || e);
+      }
+    }
+
+    async function salvarIcpNoRadar(irParaVendas) {
+      const st = document.getElementById("syncStatus");
+      const lic = window.FNWDimensions.getActiveLicense();
+      if (!lic || !lic.key || !lic.email) {
+        st.textContent = "⚠️ Licença ativa não encontrada.";
+        return;
+      }
+      const icpObj = {
+        origem: "GERIAH Fractal (Dimensions OS)",
+        projeto: document.getElementById("icpProjeto").value.trim(),
+        nicho: document.getElementById("icpNicho").value.trim(),
+        regiao: document.getElementById("icpRegiao").value.trim() || "Brasil",
+        oferta: document.getElementById("icpOferta").value.trim(),
+        notas: document.getElementById("icpNotas").value.trim(),
+        updated_at: new Date().toISOString()
+      };
+      const icpJson = JSON.stringify(icpObj);
+      st.textContent = "☁️ Gravando ICP na nuvem da licença...";
+      try {
+        const res = await fetch(window.FNWDimensions.LICENSE_API, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "atualizar_icp_licenca",
+            email: lic.email,
+            key: lic.key,
+            icp: icpJson
+          })
+        });
+        const data = await res.json();
+        if (!data || !data.ok) throw new Error((data && data.error) || "Erro ao gravar na nuvem.");
+        try {
+          localStorage.setItem("fnw_radar_b2b_active_icp_" + String(lic.key).toUpperCase(), JSON.stringify({
+            cliente: lic.cliente || icpObj.projeto,
+            icp: icpJson
+          }));
+        } catch {}
+        st.textContent = "✅ ICP sincronizado na nuvem com sucesso! O Radar B2B já usará este perfil.";
+        if (irParaVendas) {
+          setTimeout(() => { window.location.href = "../index.html?v=" + Date.now(); }, 650);
+        }
+      } catch (e) {
+        st.textContent = "⚠️ " + (e.message || "Falha ao salvar ICP na nuvem.");
+      }
+    }
+  </script>
+</body>
+</html>
