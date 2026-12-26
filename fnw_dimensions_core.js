@@ -53,9 +53,11 @@
 
   function extractAddonList(lic) {
     if (!lic) return [];
+    const toArr = (v) => Array.isArray(v) ? v : String(v || "").split(",");
     const raw = []
-      .concat(Array.isArray(lic.addons_free) ? lic.addons_free : String(lic.addons_free || "").split(","))
-      .concat(Array.isArray(lic.addons_paid) ? lic.addons_paid : String(lic.addons_paid || "").split(","));
+      .concat(toArr(lic.addons))
+      .concat(toArr(lic.addons_free))
+      .concat(toArr(lic.addons_paid));
     return raw.map(s => String(s || "").trim().toLowerCase()).filter(Boolean);
   }
 
@@ -63,7 +65,7 @@
     const list = extractAddonList(lic);
     const s = String(slug || "").trim().toLowerCase();
     if (!s) return true;
-    if (list.includes("whitelabel") || list.includes("all") || list.includes("*")) return true;
+    if (list.includes("whitelabel") || list.includes("whitelabel-enterprise") || list.includes("all") || list.includes("*")) return true;
     return list.includes(s);
   }
 
@@ -72,23 +74,28 @@
     if (!s || s === "vendas") return true;
     if (!lic) return false;
     const list = extractAddonList(lic);
-    if (list.includes("whitelabel") || list.includes("all") || list.includes("*")) return true;
+    if (list.includes("whitelabel") || list.includes("whitelabel-enterprise") || list.includes("all") || list.includes("*")) return true;
     if (requiredAddon && list.includes(String(requiredAddon).toLowerCase())) return true;
-    if (list.includes("dim:" + s) || list.includes(s)) return true;
+    if (list.includes("dim:" + s) || list.includes(s) || list.includes("dimensions")) return true;
     return false;
   }
 
   async function validateLicense(key, email, customApiUrl) {
     const api = customApiUrl || LICENSE_API;
     const url = `${api}?key=${encodeURIComponent(key)}&email=${encodeURIComponent(email)}`;
-    const res = await fetch(url);
+    const res = await fetch(url, { method: "GET" });
     const data = await res.json();
-    if (!data || !data.ok) {
+    const isOk = Boolean(data && (data.valid === true || data.ok === true));
+    if (!isOk) {
       throw new Error((data && (data.error || data.message)) || "Licença inválida ou inativa.");
     }
-    const lic = data.licenca || data.license || data;
+    const lic = Object.assign({}, data.licenca || data.license || data);
     lic.key = lic.key || lic.chave || key;
     lic.email = lic.email || email;
+    lic.cliente = lic.cliente || data.cliente || "Licenciado";
+    lic.addons = Array.isArray(lic.addons) ? lic.addons : (Array.isArray(data.addons) ? data.addons : []);
+    lic.addons_free = Array.isArray(lic.addons_free) ? lic.addons_free : (Array.isArray(data.addons_free) ? data.addons_free : []);
+    lic.addons_paid = Array.isArray(lic.addons_paid) ? lic.addons_paid : (Array.isArray(data.addons_paid) ? data.addons_paid : []);
     _activeLicense = lic;
     return lic;
   }
