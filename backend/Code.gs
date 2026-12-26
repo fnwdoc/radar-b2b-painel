@@ -224,38 +224,86 @@ function debitarTokens_(ctx, totalTokens) {
   };
 }
 
+function resolverModelosFlashTexto_(apiKey) {
+  const cache = CacheService.getScriptCache();
+  try {
+    const cached = cache.get("fnw_flash_text_models_v1");
+    if (cached) {
+      const arr = JSON.parse(cached);
+      if (Array.isArray(arr) && arr.length) return arr;
+    }
+  } catch (e) {}
+
+  let candidates = [];
+  try {
+    const res = UrlFetchApp.fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${apiKey}`, {
+      method: "get",
+      muteHttpExceptions: true
+    });
+    const data = safeParseJson_(res.getContentText(), {});
+    if (Array.isArray(data.models)) {
+      const valid = data.models
+        .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
+        .map(m => String(m.name || "").replace(/^models\//, ""))
+        .filter(n => /gemini/i.test(n) && /flash/i.test(n) && !/gemini-(1\.|2\.0)/i.test(n) && !/(tts|audio|image|omni|video|carbon|pro)/i.test(n));
+
+      const score = (name) => {
+        const m = name.match(/gemini-(\d+(?:\.\d+)?)/i);
+        return (m ? parseFloat(m[1]) : 0) + (/lite/i.test(name) ? 0.04 : 0.06) + (/(exp|preview)/i.test(name) ? 0 : 0.02);
+      };
+      valid.sort((a, b) => score(b) - score(a));
+      candidates = valid.slice(0, 4);
+    }
+  } catch (e) {}
+
+  if (!candidates.length) {
+    candidates = ["gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-2.5-flash"];
+  }
+  try { cache.put("fnw_flash_text_models_v1", JSON.stringify(candidates), 21600); } catch (e) {}
+  return candidates;
+}
+
 function chamarGeminiComMedidor_(promptText, expectJson, ctx) {
   const apiKey = PropertiesService.getScriptProperties().getProperty("GEMINI_API_KEY");
   if (!apiKey) {
     return { ok: false, error: "GEMINI_API_KEY nao configurada nas Propriedades do Script do servidor." };
   }
 
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
-  const payload = {
-    contents: [{ parts: [{ text: promptText }] }]
-  };
-  if (expectJson) {
-    payload.generationConfig = { responseMimeType: "application/json", temperature: 0.35, maxOutputTokens: 4096 };
+  const modelos = resolverModelosFlashTexto_(apiKey);
+  let lastErr = "Erro na API Gemini do servidor.";
+
+  for (let i = 0; i < modelos.length; i++) {
+    const mdl = modelos[i];
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${mdl}:generateContent?key=${apiKey}`;
+    const payload = {
+      contents: [{ parts: [{ text: promptText }] }]
+    };
+    if (expectJson) {
+      payload.generationConfig = { responseMimeType: "application/json", temperature: 0.35, maxOutputTokens: 4096 };
+    }
+
+    const resp = UrlFetchApp.fetch(url, {
+      method: "post",
+      contentType: "application/json",
+      payload: JSON.stringify(payload),
+      muteHttpExceptions: true
+    });
+
+    const json = safeParseJson_(resp.getContentText(), {});
+    if (json.error) {
+      lastErr = `${mdl}: ${json.error.message || lastErr}`;
+      continue;
+    }
+
+    const parts = json?.candidates?.[0]?.content?.parts || [];
+    const texto = parts.map(p => p.text || "").join("\n").trim() || "Sem resposta da IA.";
+    const metaTokens = Number(json?.usageMetadata?.totalTokenCount) || Math.ceil((promptText.length + texto.length) / 4);
+    const saldo = debitarTokens_(ctx, metaTokens);
+
+    return Object.assign({ ok: true, modelo: mdl, cliente: ctx.lic.cliente, resultado: texto }, saldo);
   }
 
-  const resp = UrlFetchApp.fetch(url, {
-    method: "post",
-    contentType: "application/json",
-    payload: JSON.stringify(payload),
-    muteHttpExceptions: true
-  });
-
-  const json = safeParseJson_(resp.getContentText(), {});
-  if (json.error) {
-    return { ok: false, error: json.error.message || "Erro na API Gemini do servidor." };
-  }
-
-  const parts = json?.candidates?.[0]?.content?.parts || [];
-  const texto = parts.map(p => p.text || "").join("\n").trim() || "Sem resposta da IA.";
-  const metaTokens = Number(json?.usageMetadata?.totalTokenCount) || Math.ceil((promptText.length + texto.length) / 4);
-  const saldo = debitarTokens_(ctx, metaTokens);
-
-  return Object.assign({ ok: true, cliente: ctx.lic.cliente, resultado: texto }, saldo);
+  return { ok: false, error: lastErr };
 }
 
 function proxyIaLicenciado_(body) {
