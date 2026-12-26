@@ -93,9 +93,11 @@
   }
   label.lbl { display: block; font-size: 11.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; margin: 10px 0 4px; }
   input, select, textarea {
-    width: 100%; padding: 10px 12px; border-radius: 9px; border: 1px solid #334155;
-    background: #070e1d; color: #f8fafc; font-size: 13.5px; font-family: inherit;
+    width: 100%; padding: 10px 12px; border-radius: 9px; border: 1px solid var(--fnw-input-border, #334155);
+    background: var(--fnw-input-bg, #070e1d); color: var(--fnw-input-text, #f8fafc); font-size: 13.5px; font-family: inherit;
   }
+  input::placeholder, textarea::placeholder { color: var(--fnw-placeholder, #64748b); }
+  option { background: var(--fnw-input-bg, #070e1d); color: var(--fnw-input-text, #f8fafc); }
   .faq-item { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 15px 18px; margin-bottom: 10px; }
   .faq-item strong { display: block; font-size: 14.5px; margin-bottom: 5px; }
   .faq-item p { font-size: 13px; color: var(--muted); }
@@ -109,7 +111,7 @@
   <div class="nav-inner">
     <div class="brand">
       <img src="https://d1yei2z3i6k35z.cloudfront.net/3119789/69971d1031628_FNWNEWLogo_26.png" alt="FNW" />
-      <span>FNW Radar B2B <span style="color:#38bdf8;font-weight:600;">• Intent Engine</span></span>
+      <span>FNW Dimensions OS <span style="color:#38bdf8;font-weight:600;">• Radar B2B</span></span>
     </div>
     <div class="nav-actions">
       <span id="fnwThemeMount"></span>
@@ -121,16 +123,16 @@
 
 <!-- 1. O QUE FAZ + PARA QUEM (HERO DIRETO E CLARO) -->
 <section class="sec hero">
-  <span class="eyebrow">Para Agências B2B, Assessorias de Marketing e Times Comerciais</span>
-  <h1>Encontre decisores B2B no momento certo — e conduza <span>da primeira mensagem ao contrato</span> no mesmo painel.</h1>
+  <span class="eyebrow">FNW Dimensions OS • Para Agências B2B, Assessorias e Times Comerciais</span>
+  <h1>Não é lista de leads. É um <span>Sistema Operacional Comercial</span> — da inteligência ao contrato pago.</h1>
   <p class="lead">
-    O <strong>FNW Radar B2B</strong> é uma plataforma <strong>100% web de prospecção ativa e conversão comercial</strong> que identifica empresas reais prontas para ouvir sua oferta, organiza o atendimento da sua equipe e gera materiais prontos para fechar mais rápido — sem instalar nada no computador.
+    O <strong>FNW Dimensions OS (Radar B2B)</strong> é uma plataforma <strong>100% web com IA "Chave na Mão"</strong> que identifica decisores reais por perfil e região, personaliza o monitoramento da sua equipe e conduz <strong>da estratégia ao recebimento via Pix/Contrato</strong> no mesmo ecossistema — sem instalar nada.
   </p>
   <div class="hero-pills">
-    <span class="hero-pill">🛡️ 100% Web (zero arquivo no PC)</span>
-    <span class="hero-pill">📊 CAC &amp; LTV controlados na tela</span>
-    <span class="hero-pill">⚡ Escale no seu ritmo, sem teto artificial</span>
-    <span class="hero-pill">👑 Parceria p/ Agências (custo zero de licença)</span>
+    <span class="hero-pill">🌀 Multi-Dimensões (Vendas • BI • Estratégia)</span>
+    <span class="hero-pill">🤖 IA Híbrida Inclusa (ou Chave Própria / Antigravity)</span>
+    <span class="hero-pill">📡 Auditoria de Equipe &amp; ROI na Tela</span>
+    <span class="hero-pill">🗺️ Visão Territorial no Mapa</span>
   </div>
   <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">
     <a href="#demo" class="btn btn-cta">🚀 Quero ver rodando no meu nicho (15 min)</a>
@@ -192,8 +194,20 @@
       <p>Crie vídeos curtos personalizados para WhatsApp (9:16 ou 16:9) com legendas dinâmicas, teleprompter e narração profissional direto no navegador.</p>
     </div>
     <div class="card">
-      <h3>🧠 Assistente Executivo &amp; KPIs <span class="tag-pro">Pro</span></h3>
-      <p>Dashboard vivo de conversão, alertas de follow-ups vencidos do dia, atas pós-reunião automáticas e simulador de metas, CAC e LTV.</p>
+      <h3>🧠 Assistente Executivo, Auditoria &amp; BI <span class="tag-pro">Pro</span></h3>
+      <p>Dashboard vivo de conversão, <strong>Perfil de Monitoramento personalizável</strong> (Prospecção, Fechamento ou Gestão), auditoria de horas economizadas da equipe, atas e simulador CAC/LTV.</p>
+    </div>
+    <div class="card">
+      <h3>🗺️ Mapa Territorial &amp; Estratégia IA <span class="tag-pro">Pro</span></h3>
+      <p>Enxergue geograficamente onde estão seus prospects qualificados por praça/UF, com análise regional por IA e botões de execução imediata por polo.</p>
+    </div>
+    <div class="card">
+      <h3>💳 Cobrança &amp; Pix Express <span class="tag-pro">Pro</span></h3>
+      <p>Gere QR Code Pix oficial (padrão Banco Central), Pix Copia e Cola e link de pagamento integrados ao Compositor de Oferta e Contrato.</p>
+    </div>
+    <div class="card">
+      <h3>🌀 Portal Dimensions OS &amp; IA Híbrida <span class="tag-pro">Pro</span></h3>
+      <p>Alterne entre Dimensões (Vendas, Gestão &amp; BI, Estratégia GERIAH/BMC) em 1 clique. Comece com franquia de IA inclusa na nuvem ou plugue sua chave própria / Google Antigravity.</p>
     </div>
   </div>
 </section>
@@ -202,37 +216,37 @@
 <section class="sec-sm" id="planos">
   <div class="sec-title">
     <h2>Escolha o nível certo para o seu momento</h2>
-    <p>Sem letras miúdas: comece operando para sua empresa, escale sua agência sem custo fixo de licença ou construa sua própria operação regional.</p>
+    <p>Condição Especial GTM por tempo limitado — revelamos a composição ideal para a sua operação na demonstração ao vivo de 15 minutos.</p>
   </div>
   <div class="grid4">
     <div class="tier-card">
       <div>
         <div class="tier-step">Nível 1 • Empresa</div>
-        <h3>Cliente Final</h3>
-        <div class="tier-price">R$ 2.400<span style="font-size:13px;font-weight:500;color:var(--muted);">/mês por nicho</span></div>
+        <h3>Operação Direta (Start / Growth)</h3>
+        <div class="tier-price">Oferta GTM<span style="font-size:12px;display:block;font-weight:500;color:var(--muted);">1 a 3 nichos/ICPs • Valores na Demo</span></div>
         <ul class="tier-list">
-          <li>Acesso 100% Web para seu comercial</li>
-          <li>Prospecção contínua no seu nicho</li>
-          <li>CRM de acompanhamento + Contrato pronto</li>
-          <li>Calibragem inicial + Onboarding assistido</li>
+          <li>Acesso 100% Web com IA Nuvem FNW inclusa</li>
+          <li>Prospecção contínua + CRM + Contrato pronto</li>
+          <li>Perfil de Monitoramento &amp; Calibragem ICP</li>
+          <li>Onboarding assistido + opção Chave Própria (BYOK)</li>
         </ul>
       </div>
-      <a href="#demo" class="btn">Ver Demo Ao Vivo</a>
+      <a href="#demo" class="btn">Ver Demo &amp; Condição GTM</a>
     </div>
 
     <div class="tier-card featured">
       <div>
         <div class="tier-step">Nível 2 • Mais Escolhido (Agências)</div>
-        <h3>Licenciado (Parceiro)</h3>
-        <div class="tier-price">Custo Zero<span style="font-size:12px;display:block;font-weight:500;color:#34d399;">Licença repassada ao cliente final</span></div>
+        <h3>Pack 5 Nichos / Licenciado</h3>
+        <div class="tier-price">Setup Isento<span style="font-size:12px;display:block;font-weight:500;color:#34d399;">No plano 5 nichos (6m+) • Repassável ao cliente</span></div>
         <ul class="tier-list">
-          <li>Zero arquivo p/ baixar — proteja sua credibilidade</li>
-          <li>Transparência total de valores antes de ofertar ao cliente</li>
-          <li>Escale no seu ritmo sem teto artificial de volume</li>
-          <li>Entregue CAC controlado + apresentações e vídeos prontos</li>
+          <li>5 nichos/ICPs ativos para atender sua carteira</li>
+          <li>Isenção total de Setup a partir de 6 meses</li>
+          <li>Ative Addons Pro sob demanda (Deck, Vídeo, BI, Mapa, Pix)</li>
+          <li>Transparência total para lucrar na distribuição regional</li>
         </ul>
       </div>
-      <a href="#demo" class="btn btn-primary">Quero ser Parceiro</a>
+      <a href="#demo" class="btn btn-primary">Ver Pack 5 Nichos na Demo</a>
     </div>
 
     <div class="tier-card">
@@ -313,8 +327,8 @@
           <input id="fEmpresa" required placeholder="Ex: Rocha Assessoria B2B" />
         </div>
         <div>
-          <label class="lbl">CNPJ</label>
-          <input id="fCnpj" placeholder="00.000.000/0001-00" />
+          <label class="lbl">CNPJ (opcional)</label>
+          <input id="fCnpj" placeholder="Opcional — 00.000.000/0001-00" />
         </div>
       </div>
       <div class="grid2">
@@ -344,12 +358,14 @@
           </select>
         </div>
       </div>
-      <label class="lbl">Addons que deseja ver na Demo</label>
+      <label class="lbl">Addons / Dimensões que deseja ver na Demo</label>
       <div style="display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;margin:4px 0 8px;">
+        <label style="display:flex;align-items:center;gap:5px;cursor:pointer;text-transform:none;font-weight:500;"><input type="checkbox" class="fAddonChk" value="assistente-executivo" checked style="width:auto;" /> 🧠 Assistente Executivo &amp; Auditoria</label>
         <label style="display:flex;align-items:center;gap:5px;cursor:pointer;text-transform:none;font-weight:500;"><input type="checkbox" class="fAddonChk" value="smartcloser-deck" checked style="width:auto;" /> 🎯 SmartCloser Deck</label>
-        <label style="display:flex;align-items:center;gap:5px;cursor:pointer;text-transform:none;font-weight:500;"><input type="checkbox" class="fAddonChk" value="video-studio" checked style="width:auto;" /> 🎬 Video Pitch Studio</label>
-        <label style="display:flex;align-items:center;gap:5px;cursor:pointer;text-transform:none;font-weight:500;"><input type="checkbox" class="fAddonChk" value="assistente-executivo" checked style="width:auto;" /> 🧠 Assistente Executivo</label>
-        <label style="display:flex;align-items:center;gap:5px;cursor:pointer;text-transform:none;font-weight:500;"><input type="checkbox" class="fAddonChk" value="termos-contrato" style="width:auto;" /> 📄 Termos &amp; Contrato</label>
+        <label style="display:flex;align-items:center;gap:5px;cursor:pointer;text-transform:none;font-weight:500;"><input type="checkbox" class="fAddonChk" value="mapa-territorial" checked style="width:auto;" /> 🗺️ Mapa Territorial</label>
+        <label style="display:flex;align-items:center;gap:5px;cursor:pointer;text-transform:none;font-weight:500;"><input type="checkbox" class="fAddonChk" value="video-studio" style="width:auto;" /> 🎬 Video Pitch Studio</label>
+        <label style="display:flex;align-items:center;gap:5px;cursor:pointer;text-transform:none;font-weight:500;"><input type="checkbox" class="fAddonChk" value="cobranca-pix" style="width:auto;" /> 💳 Cobrança &amp; Pix</label>
+        <label style="display:flex;align-items:center;gap:5px;cursor:pointer;text-transform:none;font-weight:500;"><input type="checkbox" class="fAddonChk" value="dim:geriah-fractal" style="width:auto;" /> 🧬 GERIAH Fractal (BMC)</label>
       </div>
       <label style="display:flex;align-items:flex-start;gap:8px;font-size:12px;margin-top:10px;cursor:pointer;text-transform:none;font-weight:500;">
         <input type="checkbox" id="fLgpd" required checked style="width:auto;margin-top:3px;" />
@@ -392,7 +408,7 @@ async function enviarLeadDemo(e) {
   const btn = document.getElementById("btnEnviarDemo");
   const msg = document.getElementById("demoFormMsg");
   btn.disabled = true;
-  btn.textContent = "Registrando em Leads_Demo...";
+  btn.textContent = "Confirmando seu agendamento...";
   msg.style.display = "none";
 
   const slotVal = document.getElementById("fJanela").value;
@@ -429,7 +445,8 @@ async function enviarLeadDemo(e) {
     msg.style.background = "rgba(16,185,129,.15)";
     msg.style.border = "1px solid #10b981";
     msg.style.color = "#6ee7b7";
-    msg.innerHTML = `✅ Lead gravado em <strong>Leads_Demo</strong>${data.calendar_booked ? " + agendado no Google Calendar" : ""}! Clique abaixo para confirmar agora no WhatsApp:<br><a href="https://wa.me/5511911595028?text=${encodeURIComponent(`Olá Alex! Acabei de agendar minha Demo do Radar B2B (${payload.empresa} • ${payload.janela_demo}).`)}" target="_blank" style="color:#38bdf8;font-weight:700;">💬 Confirmar agora no WhatsApp</a>`;
+    const calOk = Boolean(data.calendar_booked || data.calendar_event_id);
+    msg.innerHTML = `✅ Demo pré-agendada com sucesso${calOk ? " e reservada no Google Calendar" : ""}! Clique abaixo para confirmar agora no WhatsApp:<br><a href="https://wa.me/5511911595028?text=${encodeURIComponent(`Olá Alex! Acabei de agendar minha Demo do FNW Dimensions OS / Radar B2B (${payload.empresa} • ${payload.janela_demo}).`)}" target="_blank" style="color:#38bdf8;font-weight:700;">💬 Confirmar agora no WhatsApp</a>`;
     document.getElementById("demoLeadForm").reset();
     carregarSlotsDemo();
   } catch (err) {
