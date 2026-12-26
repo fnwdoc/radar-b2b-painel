@@ -111,11 +111,13 @@
     <span class="status-pill" id="statusPill">Pronto</span>
     <span id="fnwThemeMount"></span>
     <input type="file" id="inpImportDeckJson" accept=".json,application/json" style="display:none" onchange="handleImportDeckJson(event)" />
-    <button class="btn btn-green" onclick="document.getElementById('inpImportDeckJson').click()">📂 Importar JSON (Deck / Vídeo)</button>
-    <button class="btn" onclick="copyFullScript()">📋 Copiar Roteiro</button>
+    <button class="btn" onclick="pullLatestSmartCloserDeck()" title="Puxa automaticamente o último Deck aberto no SmartCloser Studio">⚡ Puxar Último Deck</button>
+    <button class="btn btn-green" onclick="document.getElementById('inpImportDeckJson').click()">📂 Importar JSON (Deck)</button>
+    <button class="btn" onclick="openFreeScriptModal()">📝 Roteiro Livre (IA)</button>
+    <button class="btn" onclick="copyFullScript()">📋 Copiar</button>
     <button class="btn" onclick="exportProjectJson()">⬇️ JSON</button>
-    <button class="btn btn-primary" id="btnPlay" onclick="togglePreview()">▶️ Pré-visualizar</button>
-    <button class="btn btn-rec" id="btnRecord" onclick="startRecording()">🔴 Gravar &amp; Baixar Vídeo</button>
+    <button class="btn btn-primary" id="btnPlay" onclick="togglePreview()">▶️ Prévia</button>
+    <button class="btn btn-rec" id="btnRecord" onclick="startRecording()">🔴 Gravar &amp; Baixar</button>
   </div>
 </div>
 
@@ -195,14 +197,15 @@
         </div>
       </div>
       <div id="localCloneBox" style="display:none;background:#070e1d;border:1px solid #24344f;border-radius:10px;padding:9px 11px;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-        <div style="font-size:11.5px;color:#cbd5e1;">
-          <strong style="color:#f97316;">🎙️ Clonagem da Própria Voz (XTTS-v2 Local — requer GPU NVIDIA):</strong>
-          <span id="voiceSampleStatus" style="color:#94a3b8;">Aguardando amostra limpa (15–20s)...</span>
+        <div style="font-size:11.5px;color:#cbd5e1;flex:1;min-width:220px;">
+          <strong style="color:#f97316;">🎙️ Clonagem de Voz (Áudio WhatsApp .ogg/.opus ou Microfone — XTTS-v2 Local):</strong>
+          <span id="voiceSampleStatus" style="color:#94a3b8;display:block;margin-top:2px;">Envie um áudio gravado no WhatsApp (15–30s) ou grave no microfone. Convertemos automaticamente para WAV limpo.</span>
+          <audio id="voiceSamplePreview" controls style="display:none;height:28px;margin-top:6px;width:100%;max-width:340px;"></audio>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button type="button" class="btn btn-rec" id="btnRecSample" style="padding:5px 10px;font-size:11.5px;" onclick="toggleRecordVoiceSample()">🎤 Gravar Amostra (20s)</button>
-          <input type="file" id="inpUploadSample" accept="audio/*,video/*" style="display:none" onchange="uploadVoiceSampleFile(event)" />
-          <button type="button" class="btn" style="padding:5px 10px;font-size:11.5px;" onclick="document.getElementById('inpUploadSample').click()">📂 Enviar Áudio</button>
+          <button type="button" class="btn btn-rec" id="btnRecSample" style="padding:5px 10px;font-size:11.5px;" onclick="toggleRecordVoiceSample()">🎤 Gravar (20s)</button>
+          <input type="file" id="inpUploadSample" accept=".ogg,.opus,.mp3,.m4a,.wav,.webm,audio/*" style="display:none" onchange="uploadVoiceSampleFile(event)" />
+          <button type="button" class="btn" style="padding:5px 10px;font-size:11.5px;" onclick="document.getElementById('inpUploadSample').click()">📂 Subir Áudio WhatsApp</button>
         </div>
       </div>
     </div>
@@ -210,9 +213,31 @@
     <div class="panel">
       <h2>
         <span id="scenesHeaderTitle">🎞️ Roteiro &amp; Cenas</span>
-        <span style="font-size:11.5px;color:#94a3b8;font-weight:500;" id="totalDurLabel">Total: 28s</span>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn" id="btnPolishScenesIa" style="padding:4px 10px;font-size:11.5px;" onclick="reorganizeCurrentScenesWithIa()">✨ Reorganizar p/ Vídeo (IA)</button>
+          <span style="font-size:11.5px;color:#94a3b8;font-weight:500;" id="totalDurLabel">Total: 28s</span>
+        </div>
       </h2>
       <div id="scenesContainer"></div>
+    </div>
+
+    <!-- MODAL ROTEIRO LIVRE -> IA DISTRIBUI EM CENAS -->
+    <div id="freeScriptModal" style="display:none;position:fixed;inset:0;z-index:9998;background:rgba(2,6,23,.76);backdrop-filter:blur(5px);align-items:center;justify-content:center;padding:16px;">
+      <div class="panel" style="width:100%;max-width:620px;max-height:90vh;overflow-y:auto;margin:0;box-shadow:0 24px 60px rgba(0,0,0,.6);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <strong style="font-size:15px;">📝 Colar Roteiro Livre → IA Organiza em Cenas</strong>
+          <button type="button" class="btn" style="padding:4px 10px;" onclick="closeFreeScriptModal()">×</button>
+        </div>
+        <p style="font-size:12px;color:#94a3b8;margin-bottom:10px;line-height:1.45;">
+          Cole abaixo qualquer texto, transcrição de áudio ou ideia de pitch. A IA divide automaticamente em 4 a 5 cenas prontas — com <strong>títulos curtos</strong>, <strong>rodapés curtos sem corte de palavras</strong> e <strong>narração fluida</strong>.
+        </p>
+        <textarea id="inpFreeScriptText" rows="8" placeholder="Ex: Fala Roberto! Vi que a Rocha Auto Peças abriu uma nova unidade... Quero te mostrar em 1 minuto como o nosso motor encontra 7 empresas reais por rodada..." style="margin-bottom:10px;"></textarea>
+        <div id="freeScriptStatus" style="display:none;font-size:12px;padding:8px 10px;border-radius:8px;margin-bottom:10px;background:#070e1d;border:1px solid #24344f;"></div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button type="button" class="btn" onclick="closeFreeScriptModal()">Cancelar</button>
+          <button type="button" class="btn btn-primary" id="btnRunFreeScriptIa" onclick="runFreeScriptToScenesIa()">✨ Distribuir em Cenas com IA</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -419,14 +444,65 @@ async function toggleRecordVoiceSample() {
   }
 }
 
+function audioBufferToWavBlob(audioBuffer) {
+  const numCh = 1;
+  const sr = audioBuffer.sampleRate;
+  const ch0 = audioBuffer.getChannelData(0);
+  const len = ch0.length;
+  const buf = new ArrayBuffer(44 + len * 2);
+  const view = new DataView(buf);
+  const writeStr = (o, s) => { for (let i = 0; i < s.length; i++) view.setUint8(o + i, s.charCodeAt(i)); };
+  writeStr(0, "RIFF");
+  view.setUint32(4, 36 + len * 2, true);
+  writeStr(8, "WAVE");
+  writeStr(12, "fmt ");
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, numCh, true);
+  view.setUint32(24, sr, true);
+  view.setUint32(28, sr * numCh * 2, true);
+  view.setUint16(32, numCh * 2, true);
+  view.setUint16(34, 16, true);
+  writeStr(36, "data");
+  view.setUint32(40, len * 2, true);
+  let off = 44;
+  for (let i = 0; i < len; i++) {
+    const s = Math.max(-1, Math.min(1, ch0[i]));
+    view.setInt16(off, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+    off += 2;
+  }
+  return new Blob([buf], { type: "audio/wav" });
+}
+
+async function convertAudioBlobToCleanWav(blob) {
+  try {
+    const arr = await blob.arrayBuffer();
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const decoded = await ctx.decodeAudioData(arr.slice(0));
+    const wav = audioBufferToWavBlob(decoded);
+    try { ctx.close(); } catch {}
+    return wav;
+  } catch {
+    return blob;
+  }
+}
+
 async function uploadVoiceSampleFile(ev) {
   const f = ev.target.files && ev.target.files[0];
   if (!f) return;
-  await sendVoiceSampleBlob(f);
+  const prev = document.getElementById("voiceSamplePreview");
+  if (prev) {
+    prev.src = URL.createObjectURL(f);
+    prev.style.display = "block";
+  }
+  const st = document.getElementById("voiceSampleStatus");
+  if (st) { st.style.color = "#93c5fd"; st.textContent = `Convertendo "${f.name}" para WAV limpo...`; }
+  const wavBlob = await convertAudioBlobToCleanWav(f);
+  await sendVoiceSampleBlob(wavBlob, f.name);
   ev.target.value = "";
 }
 
-async function sendVoiceSampleBlob(blob) {
+async function sendVoiceSampleBlob(blob, fileName = "amostra.wav") {
   const st = document.getElementById("voiceSampleStatus");
   try {
     const res = await fetch(getVoiceSampleEndpoint(), {
@@ -437,12 +513,12 @@ async function sendVoiceSampleBlob(blob) {
     const j = await res.json();
     if (!res.ok || j.error) throw new Error(j.error || "Falha ao salvar amostra");
     st.style.color = "#6ee7b7";
-    st.textContent = `✅ Amostra salva (${Math.round((j.size_bytes || 0) / 1024)} KB) — clique em 🔊 Testar!`;
+    st.textContent = `✅ "${fileName}" salvo p/ clonagem (${Math.round((j.size_bytes || blob.size || 0) / 1024)} KB) — clique em 🔊 Testar!`;
     document.getElementById("selVoice").value = "minha_voz_clonada|+0Hz";
-    showToast("✅ Amostra limpa da sua voz salva! Clique em 🔊 Testar para ouvir seu clone.");
+    showToast("✅ Áudio carregado e salvo para clonagem! Clique em 🔊 Testar.");
   } catch (err) {
-    st.style.color = "#fca5a5";
-    st.textContent = "Erro: " + err.message;
+    st.style.color = "#fbbf24";
+    st.textContent = `Áudio "${fileName}" carregado no preview! Para clonar a voz literalmente, inicie o servidor local XTTS-v2 (127.0.0.1:8765) ou use as vozes Google Gemini na nuvem.`;
   }
 }
 
@@ -738,6 +814,14 @@ function preloadSceneImages() {
   });
 }
 
+function smartShortCaption(text, maxChars = 46) {
+  const clean = String(text || "").replace(/\s+/g, " ").trim();
+  if (!clean || clean.length <= maxChars) return clean;
+  const cut = clean.slice(0, maxChars);
+  const lastSpace = cut.lastIndexOf(" ");
+  return (lastSpace > 18 ? cut.slice(0, lastSpace) : cut).replace(/[.,;:•\-]+$/, "").trim();
+}
+
 function convertSmartCloserDeckToProject(deck) {
   const ds = deck.deckSettings || {};
   const titleStr = String(ds.deckTitle || ds.footerEvent || "Apresentação Comercial");
@@ -754,9 +838,9 @@ function convertSmartCloserDeckToProject(deck) {
     const estDur = Math.max(5, Math.min(18, Math.ceil(words / 2.4)));
     return {
       tag: `${sl.num || (i + 1)}. ${(sl.topic || ("SLIDE " + (i + 1))).toUpperCase()}`,
-      headline: sl.title || `Slide ${i + 1}`,
-      highlight: sl.subtitle || bullets[0] || sl.leadText || "",
-      caption: bullets.slice(0, 2).join(" • ") || ds.footerEvent || "",
+      headline: smartShortCaption(sl.title || `Slide ${i + 1}`, 42),
+      highlight: smartShortCaption(sl.subtitle || bullets[0] || sl.leadText || "", 88),
+      caption: smartShortCaption(bullets[0] || ds.footerEvent || brand, 46),
       script: scriptText,
       image: (sl.media && sl.media.url) || sl.image || "",
       duration: estDur
@@ -770,6 +854,177 @@ function convertSmartCloserDeckToProject(deck) {
     theme: ds.mode === "light" ? "light" : (project.theme || "navy"),
     scenes
   };
+}
+
+function pullLatestSmartCloserDeck() {
+  try {
+    const rawSlides = localStorage.getItem("whitelabel_studio_v3_slides");
+    const rawSettings = localStorage.getItem("whitelabel_studio_v3_deck_settings");
+    if (!rawSlides) {
+      showToast("⚠️ Nenhum Deck encontrado no SmartCloser Studio ainda. Gere um Deck ou importe um JSON.");
+      return;
+    }
+    const slides = JSON.parse(rawSlides);
+    const deckSettings = rawSettings ? JSON.parse(rawSettings) : {};
+    if (!Array.isArray(slides) || !slides.length) throw new Error("Deck vazio");
+    applyLoadedProject({ slides, deckSettings }, `✅ Último Deck do SmartCloser carregado (${slides.length} cenas)!`);
+  } catch (err) {
+    showToast("⚠️ Erro ao puxar Deck: " + err.message);
+  }
+}
+
+function openFreeScriptModal() {
+  const m = document.getElementById("freeScriptModal");
+  const st = document.getElementById("freeScriptStatus");
+  if (st) st.style.display = "none";
+  if (m) m.style.display = "flex";
+  setTimeout(() => document.getElementById("inpFreeScriptText")?.focus(), 60);
+}
+function closeFreeScriptModal() {
+  const m = document.getElementById("freeScriptModal");
+  if (m) m.style.display = "none";
+}
+
+async function callVideoStudioGeminiJson(promptText) {
+  const apiKey = getGeminiApiKey();
+  if (!apiKey) {
+    throw new Error("Configure sua chave Gemini no botão 🔑 IA no topo antes de usar a IA.");
+  }
+  let models = ["gemini-2.5-flash"];
+  try {
+    const lm = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+    const data = await lm.json();
+    if (Array.isArray(data.models)) {
+      const valid = data.models
+        .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
+        .map(m => m.name.replace(/^models\//, ""))
+        .filter(n => n.includes("gemini") && n.includes("flash") && !/gemini-(1\.|2\.0)/i.test(n) && !/(tts|image|audio|omni)/i.test(n));
+      if (valid.length) models = valid.reverse().slice(0, 3);
+    }
+  } catch {}
+
+  let lastErr = null;
+  for (const model of models) {
+    try {
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: promptText }] }],
+          generationConfig: { temperature: 0.4, responseMimeType: "application/json" }
+        })
+      });
+      const j = await r.json();
+      if (!r.ok || j.error) throw new Error(j.error?.message || ("HTTP " + r.status));
+      const txt = (j.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("\n").trim();
+      const cleaned = txt.replace(/```json|```/gi, "").trim();
+      return JSON.parse(cleaned);
+    } catch (e) { lastErr = e; }
+  }
+  throw lastErr || new Error("Falha ao chamar Gemini.");
+}
+
+async function runFreeScriptToScenesIa() {
+  const rawTxt = (document.getElementById("inpFreeScriptText")?.value || "").trim();
+  const st = document.getElementById("freeScriptStatus");
+  const btn = document.getElementById("btnRunFreeScriptIa");
+  if (!rawTxt || rawTxt.length < 15) {
+    showToast("Cole um roteiro ou texto com pelo menos 1 frase.");
+    return;
+  }
+  btn.disabled = true; btn.textContent = "Organizando cenas com IA...";
+  if (st) { st.style.display = "block"; st.style.color = "#93c5fd"; st.textContent = "Distribuindo seu roteiro em 4 a 5 cenas com rodapés curtos sem corte..."; }
+  try {
+    const emp = document.getElementById("inpEmpresa").value.trim() || "Cliente";
+    const dec = document.getElementById("inpDecisor").value.trim() || "";
+    const prompt = [
+      `Você é um diretor de vídeo comercial B2B. Transforme o roteiro livre abaixo em 4 ou 5 cenas curtas e envolventes para Video Pitch.`,
+      `Prospecto: ${emp} | Decisor: ${dec || "Responsável"}.`,
+      `REGRAS RÍGIDAS DE LAYOUT (para nunca cortar palavras na tela):`,
+      `- tag: até 18 caracteres (ex: "1. GANCHO", "2. DOR", "3. SOLUÇÃO", "4. PRÓXIMO PASSO")`,
+      `- headline: título forte de no máximo 38 caracteres`,
+      `- highlight: frase de impacto de no máximo 80 caracteres`,
+      `- caption: rodapé MUITO CURTO de no máximo 42 caracteres (ex: "Agende sua demo de 15 min", "7 oportunidades reais em minutos")`,
+      `- script: narração natural falada em português (15 a 35 palavras por cena)`,
+      `Retorne APENAS JSON válido no formato: {"empresa":"...","decisor":"...","scenes":[{"tag":"","headline":"","highlight":"","caption":"","script":""}]}`,
+      `ROTEIRO ORIGINAL:\n${rawTxt}`
+    ].join("\n");
+
+    const parsed = await callVideoStudioGeminiJson(prompt);
+    const rawScenes = Array.isArray(parsed.scenes) ? parsed.scenes : [];
+    if (!rawScenes.length) throw new Error("A IA não retornou cenas válidas.");
+
+    const existingImgs = (project.scenes || []).map(s => s.image || "").filter(Boolean);
+    const mapped = rawScenes.map((sc, i) => {
+      const words = String(sc.script || "").split(/\s+/).filter(Boolean).length;
+      return {
+        tag: smartShortCaption(sc.tag || `${i + 1}. CENA ${i + 1}`, 22),
+        headline: smartShortCaption(sc.headline || `Cena ${i + 1}`, 42),
+        highlight: smartShortCaption(sc.highlight || "", 88),
+        caption: smartShortCaption(sc.caption || project.brand || "FNW Radar B2B", 46),
+        script: String(sc.script || "").trim(),
+        image: existingImgs[i] || "",
+        duration: Math.max(5, Math.min(18, Math.ceil(words / 2.4)))
+      };
+    });
+    applyLoadedProject({
+      empresa: parsed.empresa || project.empresa,
+      decisor: parsed.decisor || project.decisor,
+      brand: project.brand,
+      format: project.format,
+      theme: project.theme,
+      scenes: mapped
+    }, `✨ Roteiro distribuído em ${mapped.length} cenas prontas (rodapés curtos garantidos)!`);
+    closeFreeScriptModal();
+  } catch (err) {
+    if (st) { st.style.display = "block"; st.style.color = "#fca5a5"; st.textContent = "Erro: " + err.message; }
+  } finally {
+    btn.disabled = false; btn.textContent = "✨ Distribuir em Cenas com IA";
+  }
+}
+
+async function reorganizeCurrentScenesWithIa() {
+  const btn = document.getElementById("btnPolishScenesIa");
+  if (!project.scenes || !project.scenes.length) return;
+  btn.disabled = true; btn.textContent = "⏳ Polindo c/ IA...";
+  try {
+    const summary = project.scenes.map((s, i) => `Cena ${i+1}: Titulo="${s.headline}" | Destaque="${s.highlight}" | Fala="${s.script}"`).join("\n");
+    const prompt = [
+      `Reorganize e lapide estas cenas para um Video Pitch B2B dinâmico e sem revisão manual.`,
+      `REGRAS RÍGIDAS:`,
+      `- Preserve exatamente ${project.scenes.length} cenas (mesma ordem).`,
+      `- headline: máximo 38 caracteres.`,
+      `- highlight: máximo 80 caracteres.`,
+      `- caption (rodapé): MÁXIMO 42 caracteres (curto e completo, sem cortar palavras).`,
+      `- script: fala natural e direta para narração em voz alta (15 a 32 palavras por cena).`,
+      `Retorne APENAS JSON: {"scenes":[{"tag":"","headline":"","highlight":"","caption":"","script":""}]}`,
+      `CENAS ATUAIS:\n${summary}`
+    ].join("\n");
+    const parsed = await callVideoStudioGeminiJson(prompt);
+    const arr = Array.isArray(parsed.scenes) ? parsed.scenes : [];
+    if (!arr.length) throw new Error("IA não retornou cenas.");
+    project.scenes = project.scenes.map((old, i) => {
+      const n = arr[i] || {};
+      const script = String(n.script || old.script || "").trim();
+      const words = script.split(/\s+/).filter(Boolean).length;
+      return {
+        ...old,
+        tag: smartShortCaption(n.tag || old.tag, 22),
+        headline: smartShortCaption(n.headline || old.headline, 42),
+        highlight: smartShortCaption(n.highlight || old.highlight, 88),
+        caption: smartShortCaption(n.caption || old.caption, 46),
+        script,
+        duration: Math.max(5, Math.min(18, Math.ceil(words / 2.4)))
+      };
+    });
+    renderScenesEditor();
+    drawCurrentFrame();
+    showToast("✨ Cenas lapidadas com IA — rodapés curtos e ritmo pronto!");
+  } catch (err) {
+    showToast("⚠️ " + err.message);
+  } finally {
+    btn.disabled = false; btn.textContent = "✨ Reorganizar p/ Vídeo (IA)";
+  }
 }
 
 function applyLoadedProject(data, toastMsg) {
@@ -946,15 +1201,25 @@ function drawFrame(sceneIdx, progress = 1, globalProgress = 0) {
     sy += isVert ? 38 : 30;
   });
 
-  // Rodapé CTA / sub-legenda
+  // Rodapé CTA / sub-legenda (auto-ajuste para NUNCA cortar palavras nem colidir com o contador)
+  const counter = `${sceneIdx + 1} / ${project.scenes.length}`;
   ctx.fillStyle = th.muted;
   ctx.font = `600 ${isVert ? 20 : 18}px "Segoe UI", sans-serif`;
-  ctx.fillText(s.caption || "", pad, H - 46);
-
-  // Indicador de cena 1/4
-  const counter = `${sceneIdx + 1} / ${project.scenes.length}`;
   const cw = ctx.measureText(counter).width;
   ctx.fillText(counter, W - pad - cw, H - 46);
+
+  const maxFooterW = Math.max(180, W - pad * 2 - cw - 24);
+  let footerTxt = smartShortCaption(s.caption || "", 54);
+  let footerFontSize = isVert ? 20 : 18;
+  ctx.font = `600 ${footerFontSize}px "Segoe UI", sans-serif`;
+  while (footerFontSize > 13 && ctx.measureText(footerTxt).width > maxFooterW) {
+    footerFontSize -= 1;
+    ctx.font = `600 ${footerFontSize}px "Segoe UI", sans-serif`;
+  }
+  while (footerTxt.includes(" ") && ctx.measureText(footerTxt).width > maxFooterW) {
+    footerTxt = footerTxt.slice(0, footerTxt.lastIndexOf(" ")).trim();
+  }
+  ctx.fillText(footerTxt, pad, H - 46, maxFooterW);
   ctx.restore();
 }
 
