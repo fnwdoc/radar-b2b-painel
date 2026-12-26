@@ -1050,6 +1050,39 @@ function registrarInteresseUpgrade_(body) {
   return { ok: true, registrado_em: nowStr };
 }
 
+function salvarPerfilMonitoramento_(body) {
+  const email = String(body.email || "").trim().toLowerCase();
+  const key = String(body.key || "").trim().toUpperCase();
+  const perfilRaw = String(body.perfil_monitoramento || "gestao").trim().toLowerCase();
+  const perfil = ["prospeccao", "fechamento", "gestao"].includes(perfilRaw) ? perfilRaw : "gestao";
+  if (!email || !key) return { ok: false, error: "Informe email e key da licenca." };
+
+  const lic = validateRow_(email, key);
+  if (!lic.valid) return { ok: false, error: lic.error || "Licenca invalida ou expirada." };
+
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sheet = ss.getSheetByName("Licencas");
+  if (!sheet) return { ok: false, error: "Aba Licencas nao encontrada." };
+
+  const rows = sheet.getDataRange().getValues();
+  const headers = (rows[0] || []).map(h => String(h || "").trim().toLowerCase());
+  let colIdx = headers.indexOf("perfil_monitoramento");
+  if (colIdx < 0) {
+    colIdx = headers.length;
+    sheet.getRange(1, colIdx + 1).setValue("perfil_monitoramento");
+  }
+
+  for (let i = 1; i < rows.length; i++) {
+    const rEmail = String(rows[i][1] || "").trim().toLowerCase();
+    const rKey = String(rows[i][2] || "").trim().toUpperCase();
+    if (rEmail === email && rKey === key) {
+      sheet.getRange(i + 1, colIdx + 1).setValue(perfil);
+      return { ok: true, cliente: lic.cliente, perfil_monitoramento: perfil };
+    }
+  }
+  return { ok: false, error: "Linha da licenca nao encontrada." };
+}
+
 function registrarEventoUso_(body) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let sheet = ss.getSheetByName("Eventos_Uso");
@@ -1119,6 +1152,20 @@ function listarEventosUso_(body) {
       }
     }
 
+    const licSheet = ss.getSheetByName("Licencas");
+    const perfilByKey = {};
+    if (licSheet) {
+      const lRows = licSheet.getDataRange().getValues();
+      const lHdrs = (lRows[0] || []).map(h => String(h || "").trim().toLowerCase());
+      const pIdx = lHdrs.indexOf("perfil_monitoramento");
+      if (pIdx >= 0) {
+        for (let i = 1; i < lRows.length; i++) {
+          const lk = String(lRows[i][2] || "").trim().toUpperCase();
+          if (lk) perfilByKey[lk] = String(lRows[i][pIdx] || "gestao").trim().toLowerCase() || "gestao";
+        }
+      }
+    }
+
     const licResp = listarLicencasAdmin_({ token: body.token, limit: 50 });
     const licencas = (licResp.ok && Array.isArray(licResp.licencas)) ? licResp.licencas : [];
     const saude = licencas.map(l => {
@@ -1135,6 +1182,7 @@ function listarEventosUso_(body) {
         status: l.status,
         validade: l.validade,
         semaforo,
+        perfil_monitoramento: perfilByKey[k] || "gestao",
         dias_sem_uso: diasSemUso,
         total_acoes: st.total_acoes,
         acoes_7d: st.acoes_7d,
@@ -1176,11 +1224,28 @@ function listarEventosUso_(body) {
     }
   }
 
+  let perfilCli = "gestao";
+  const licSheetCli = ss.getSheetByName("Licencas");
+  if (licSheetCli) {
+    const lr = licSheetCli.getDataRange().getValues();
+    const lh = (lr[0] || []).map(h => String(h || "").trim().toLowerCase());
+    const pi = lh.indexOf("perfil_monitoramento");
+    if (pi >= 0) {
+      for (let i = 1; i < lr.length; i++) {
+        if (String(lr[i][2] || "").trim().toUpperCase() === key) {
+          perfilCli = String(lr[i][pi] || "gestao").trim().toLowerCase() || "gestao";
+          break;
+        }
+      }
+    }
+  }
+
   return {
     ok: true,
     modo: "cliente",
     cliente: lic.cliente,
     chave: key,
+    perfil_monitoramento: perfilCli,
     total_acoes: totalAcoes,
     acoes_7d: acoes7d,
     horas_economizadas_est: Math.round((totalAcoes * 18 / 60) * 10) / 10,
@@ -1226,6 +1291,10 @@ function doPost(e) {
     }
     if (action === "listar_eventos_uso") {
       return ContentService.createTextOutput(JSON.stringify(listarEventosUso_(body)))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+    if (action === "salvar_perfil_monitoramento") {
+      return ContentService.createTextOutput(JSON.stringify(salvarPerfilMonitoramento_(body)))
         .setMimeType(ContentService.MimeType.JSON);
     }
     if (action === "atualizar_icp_licenca") {

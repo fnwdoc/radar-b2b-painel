@@ -234,9 +234,16 @@
         <h2>📡 Auditoria de Produtividade, ROI &amp; Franquia IA</h2>
         <button class="btn btn-primary" type="button" onclick="carregarAuditoriaRoi()">🔄 Atualizar da Nuvem</button>
       </div>
-      <p style="font-size:12.5px;color:var(--muted);margin-bottom:12px;">
-        Prova viva da operação comercial em andamento: acompanha cada ação executada na licença, estima horas economizadas pela equipe e monitora o consumo da franquia mensal de IA Nuvem FNW.
+      <p style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">
+        Escolha o <strong>Perfil de Monitoramento</strong> ideal para o momento da sua operação — o painel personaliza os indicadores em tempo real e sincroniza sua preferência na nuvem.
       </p>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px;padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--card2,rgba(15,23,42,.25));">
+        <span style="font-size:11.5px;font-weight:800;text-transform:uppercase;color:var(--muted);">Meu Perfil de Monitoramento:</span>
+        <button class="btn" id="btnPerfilProsp" type="button" onclick="selecionarPerfilMonitoramento('prospeccao')">🎯 Foco Prospecção (LDR/SDR)</button>
+        <button class="btn" id="btnPerfilFech" type="button" onclick="selecionarPerfilMonitoramento('fechamento')">🤝 Foco Fechamento (Closer)</button>
+        <button class="btn" id="btnPerfilGest" type="button" onclick="selecionarPerfilMonitoramento('gestao')">🧠 Foco Gestão &amp; Equipe (Completo)</button>
+        <span id="perfilMonitStatus" style="font-size:11.5px;color:var(--muted);margin-left:auto;"></span>
+      </div>
       <div id="auditKpiGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px;"></div>
       <div id="auditTiposRow" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;"></div>
       <div id="auditTimeline" style="font-size:12.5px;color:var(--muted);">Clique em "Atualizar da Nuvem" para carregar a auditoria da sua licença.</div>
@@ -1081,9 +1088,91 @@ function saveCustomApproachExec() {
 }
 setTimeout(syncCustomApproachesFromCloud, 300);
 
-async function carregarAuditoriaRoi() {
+let _auditLastData = null;
+let _auditPerfilAtual = localStorage.getItem("fnw_perfil_monitoramento_v1") || "gestao";
+
+function atualizarBotoesPerfilMonit() {
+  const map = { prospeccao: "btnPerfilProsp", fechamento: "btnPerfilFech", gestao: "btnPerfilGest" };
+  Object.entries(map).forEach(([k, id]) => {
+    const b = document.getElementById(id);
+    if (!b) return;
+    if (k === _auditPerfilAtual) b.classList.add("btn-primary");
+    else b.classList.remove("btn-primary");
+  });
+}
+
+async function selecionarPerfilMonitoramento(perfil) {
+  _auditPerfilAtual = perfil;
+  try { localStorage.setItem("fnw_perfil_monitoramento_v1", perfil); } catch {}
+  atualizarBotoesPerfilMonit();
+  if (_auditLastData) renderAuditoriaComPerfil(_auditLastData);
+  const st = document.getElementById("perfilMonitStatus");
+  let cred = null;
+  try { cred = JSON.parse(localStorage.getItem(CRED_STORAGE_KEY) || "null"); } catch {}
+  if (!cred || !cred.email || !cred.key) {
+    if (st) st.textContent = "Perfil aplicado localmente.";
+    return;
+  }
+  if (st) st.textContent = "Salvando perfil na nuvem...";
+  try {
+    const api = "https://script.google.com/macros/s/AKfycby2_Ac3uSksuJCybRcX1djvKyD2c86oX44hwrG2kNYdYNcP5giT-grBu5u8tvpz6_nU/exec";
+    const r = await fetch(api, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "salvar_perfil_monitoramento", email: cred.email, key: cred.key, perfil_monitoramento: perfil })
+    }).then(x => x.json());
+    if (st) st.textContent = (r && r.ok) ? "✅ Perfil sincronizado na nuvem!" : "Perfil aplicado localmente.";
+  } catch {
+    if (st) st.textContent = "Perfil aplicado localmente.";
+  }
+}
+
+function renderAuditoriaComPerfil(resp) {
   const kpiEl = document.getElementById("auditKpiGrid");
   const tiposEl = document.getElementById("auditTiposRow");
+  const tlEl = document.getElementById("auditTimeline");
+  const usd = Number(resp.tokens_usados_mes) || 0;
+  const lim = Number(resp.tokens_limite_mes) || 1500000;
+  const pct = Math.min(100, Math.round((usd / lim) * 100));
+  const barCol = pct >= 85 ? "#ef4444" : (pct >= 55 ? "#f59e0b" : "#10b981");
+
+  const evsAll = Array.isArray(resp.ultimos_eventos) ? resp.ultimos_eventos : [];
+  const isProsp = (a) => /lote|csv|whats|busca|icp|abord|lead/i.test(a);
+  const isFech = (a) => /deck|video|oferta|proposta|pix|cobran|contrat|fech/i.test(a);
+  const evs = _auditPerfilAtual === "prospeccao"
+    ? evsAll.filter(e => isProsp(e.acao || ""))
+    : (_auditPerfilAtual === "fechamento" ? evsAll.filter(e => isFech(e.acao || "")) : evsAll);
+
+  const perfilLbl = _auditPerfilAtual === "prospeccao"
+    ? "Foco Prospecção (LDR/SDR)"
+    : (_auditPerfilAtual === "fechamento" ? "Foco Fechamento (Closer)" : "Foco Gestão & Equipe");
+
+  if (kpiEl) {
+    kpiEl.innerHTML = `
+      <div class="kpi-card"><span class="kpi-lbl">Ações (Últimos 7 dias)</span><span class="kpi-val">${resp.acoes_7d || 0}</span><span class="kpi-sub">${perfilLbl}</span></div>
+      <div class="kpi-card"><span class="kpi-lbl">Eventos no Perfil</span><span class="kpi-val">${evs.length}</span><span class="kpi-sub">de ${resp.total_acoes || 0} totais</span></div>
+      <div class="kpi-card good"><span class="kpi-lbl">Tempo Economizado</span><span class="kpi-val">~${resp.horas_economizadas_est || 0}h</span><span class="kpi-sub">Est. 18 min/ação manual</span></div>
+      <div class="kpi-card"><span class="kpi-lbl">Franquia IA Nuvem FNW</span><span class="kpi-val" style="font-size:17px;">${pct}%</span><span class="kpi-sub">${usd.toLocaleString("pt-BR")} / ${lim.toLocaleString("pt-BR")} tok.</span><div style="height:5px;border-radius:999px;background:rgba(148,163,184,.2);overflow:hidden;margin-top:4px;"><div style="width:${pct}%;height:100%;background:${barCol};"></div></div></div>
+    `;
+  }
+  if (tiposEl) {
+    const entries = Object.entries(resp.por_tipo || {}).sort((a, b) => b[1] - a[1]);
+    tiposEl.innerHTML = entries.map(([k, v]) => `<span style="padding:4px 9px;border-radius:999px;border:1px solid var(--border);font-size:11.5px;font-weight:700;">${k}: ${v}</span>`).join("");
+  }
+  if (!evs.length) {
+    tlEl.textContent = `Nenhuma ação registrada ainda no filtro "${perfilLbl}". Troque o perfil acima ou execute ações no Painel Web.`;
+    return;
+  }
+  tlEl.innerHTML = evs.map(e => `
+    <div style="display:flex;justify-content:space-between;gap:10px;padding:7px 4px;border-bottom:1px solid var(--border);flex-wrap:wrap;">
+      <div><strong>${e.acao}</strong>${e.empresa_alvo ? " — " + e.empresa_alvo : ""}${e.detalhes ? ` <span style="opacity:.75;">(${e.detalhes})</span>` : ""}</div>
+      <span style="font-size:11px;opacity:.75;white-space:nowrap;">${e.data_hora}</span>
+    </div>
+  `).join("");
+}
+
+async function carregarAuditoriaRoi() {
+  atualizarBotoesPerfilMonit();
   const tlEl = document.getElementById("auditTimeline");
   if (!tlEl) return;
   let cred = null;
@@ -1104,33 +1193,13 @@ async function carregarAuditoriaRoi() {
       tlEl.innerHTML = `<span style="color:#f87171;">⚠️ ${(resp && resp.error) || "Implante o novo Code.gs no Apps Script para ativar a leitura da auditoria."}</span>`;
       return;
     }
-    const usd = Number(resp.tokens_usados_mes) || 0;
-    const lim = Number(resp.tokens_limite_mes) || 1500000;
-    const pct = Math.min(100, Math.round((usd / lim) * 100));
-    const barCol = pct >= 85 ? "#ef4444" : (pct >= 55 ? "#f59e0b" : "#10b981");
-    if (kpiEl) {
-      kpiEl.innerHTML = `
-        <div class="kpi-card"><span class="kpi-lbl">Ações (Últimos 7 dias)</span><span class="kpi-val">${resp.acoes_7d || 0}</span><span class="kpi-sub">Ritmo comercial ativo</span></div>
-        <div class="kpi-card"><span class="kpi-lbl">Total Auditado</span><span class="kpi-val">${resp.total_acoes || 0}</span><span class="kpi-sub">Eventos registrados</span></div>
-        <div class="kpi-card good"><span class="kpi-lbl">Tempo Economizado</span><span class="kpi-val">~${resp.horas_economizadas_est || 0}h</span><span class="kpi-sub">Est. 18 min/ação manual</span></div>
-        <div class="kpi-card"><span class="kpi-lbl">Franquia IA Nuvem FNW</span><span class="kpi-val" style="font-size:17px;">${pct}%</span><span class="kpi-sub">${usd.toLocaleString("pt-BR")} / ${lim.toLocaleString("pt-BR")} tok.</span><div style="height:5px;border-radius:999px;background:rgba(148,163,184,.2);overflow:hidden;margin-top:4px;"><div style="width:${pct}%;height:100%;background:${barCol};"></div></div></div>
-      `;
+    _auditLastData = resp;
+    if (resp.perfil_monitoramento) {
+      _auditPerfilAtual = resp.perfil_monitoramento;
+      try { localStorage.setItem("fnw_perfil_monitoramento_v1", _auditPerfilAtual); } catch {}
+      atualizarBotoesPerfilMonit();
     }
-    if (tiposEl) {
-      const entries = Object.entries(resp.por_tipo || {}).sort((a, b) => b[1] - a[1]);
-      tiposEl.innerHTML = entries.map(([k, v]) => `<span style="padding:4px 9px;border-radius:999px;border:1px solid var(--border);font-size:11.5px;font-weight:700;">${k}: ${v}</span>`).join("");
-    }
-    const evs = Array.isArray(resp.ultimos_eventos) ? resp.ultimos_eventos : [];
-    if (!evs.length) {
-      tlEl.textContent = "Nenhuma ação registrada ainda para esta licença — assim que sua equipe disparar lotes, WhatsApps ou Decks, tudo aparece aqui.";
-      return;
-    }
-    tlEl.innerHTML = evs.map(e => `
-      <div style="display:flex;justify-content:space-between;gap:10px;padding:7px 4px;border-bottom:1px solid var(--border);flex-wrap:wrap;">
-        <div><strong>${e.acao}</strong>${e.empresa_alvo ? " — " + e.empresa_alvo : ""}${e.detalhes ? ` <span style="opacity:.75;">(${e.detalhes})</span>` : ""}</div>
-        <span style="font-size:11px;opacity:.75;white-space:nowrap;">${e.data_hora}</span>
-      </div>
-    `).join("");
+    renderAuditoriaComPerfil(resp);
   } catch (e) {
     tlEl.innerHTML = `<span style="color:#f87171;">Erro de conexão: ${e.message || e}</span>`;
   }
