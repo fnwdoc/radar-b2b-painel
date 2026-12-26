@@ -99,21 +99,40 @@
 
     <div class="grid2">
       <div>
-        <label>Plano / Nichos Ativos</label>
-        <select id="plano" onchange="aplicarPlano()">
-          <option value="0">Apenas Addons / Upgrade na Licença Atual (R$ 0 base)</option>
-          <option value="1">Entrada — 1 nicho (R$ 2.400/mês)</option>
-          <option value="2">Expansão — 2 nichos (R$ 3.900/mês)</option>
-          <option value="3">Expansão — 3 nichos (R$ 5.400/mês)</option>
-          <option value="4">Expansão — 4 nichos (R$ 6.900/mês)</option>
-          <option value="5" selected>Pack Distribuidor — 5 nichos (R$ 8.000/mês)</option>
-          <option value="custom">Personalizado (editar valores)</option>
+        <label>Condição Comercial</label>
+        <select id="condicaoComercial" onchange="aplicarPlano()">
+          <option value="gtm" selected>🔥 Oferta Especial GTM (Tempo Limitado)</option>
+          <option value="tabela">📋 Tabela Padrão (Valores Cheios)</option>
         </select>
       </div>
       <div>
-        <label>Volume após Implementação</label>
+        <label>Prazo / Permanência do Contrato</label>
+        <select id="prazoContrato" onchange="aplicarPlano()">
+          <option value="1">Mensal (Sem fidelidade — Setup integral)</option>
+          <option value="3">Trimestral (3 meses — Desconto no Setup)</option>
+          <option value="6" selected>Semestral (6 meses — Setup ISENTO no 5 Nichos ⭐)</option>
+          <option value="12">Anual (12 meses — Setup ISENTO + 10% OFF à vista no WhiteLabel)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div>
+        <label>Plano / Nichos Ativos (ICPs)</label>
+        <select id="plano" onchange="aplicarPlano()">
+          <option value="0">Apenas Addons / Upgrade na Licença Atual (R$ 0 base)</option>
+          <option value="1">1. Start — 1 Nicho / 1 ICP (GTM R$ 1.990/mês)</option>
+          <option value="3">2. Growth — 3 Nichos / 3 ICPs (GTM R$ 2.400/mês)</option>
+          <option value="5" selected>3. Pack Distribuidor — 5 Nichos / 5 ICPs ⭐ (GTM R$ 2.990/mês)</option>
+          <option value="wl">4. 👑 WhiteLabel Enterprise Anual (12x R$ 6.600 ou -10% à vista)</option>
+          <option value="custom">Personalizado (editar valores manualmente)</option>
+        </select>
+      </div>
+      <div>
+        <label>Cadência / Volume de Lotes</label>
         <select id="lotes" onchange="recalcular()">
-          <option value="ilimitado (conforme conta Google)" selected>Ilimitado (conforme conta Google)</option>
+          <option value="Mês 1: até 21 oportunidades/nicho (3x7) → Mês 2+: Ilimitado" selected>Anti-Churn: Mês 1 até 21/nicho → Mês 2+ Ilimitado</option>
+          <option value="ilimitado (conforme conta Google)">Ilimitado imediato (Trimestral/Semestral/Anual)</option>
           <option value="7 por rodada (até 21 na validação)">Validação assistida (3x7 na implementação)</option>
         </select>
       </div>
@@ -122,11 +141,11 @@
     <div class="grid2">
       <div>
         <label>Mensalidade Base do Plano (R$)</label>
-        <input id="mensalidade" type="number" value="8000" step="100" oninput="recalcular()" />
+        <input id="mensalidade" type="number" value="2990" step="10" oninput="recalcular()" />
       </div>
       <div>
-        <label>Setup Único / Reativação (R$)</label>
-        <input id="setup" type="number" value="6000" step="500" oninput="recalcular()" />
+        <label>Setup Único (Taxa 1x na Entrada — R$)</label>
+        <input id="setup" type="number" value="0" step="100" oninput="recalcular()" />
       </div>
     </div>
 
@@ -150,8 +169,12 @@
           <option value="1170" data-label="Mensal">Mensal (1 encontro / 30 dias) — R$ 1.170</option>
         </select>
       </div>
-      <div style="padding:6px 8px;border:1px solid var(--fnw-border,#334155);border-radius:8px;">
-        <label style="justify-content:space-between;margin:0;"><span><input type="checkbox" id="addWhiteLabel" onchange="recalcular()" /> 👑 WhiteLabel FNW Enterprise <span style="font-size:11px;opacity:.75;">(Todos os recursos e addons atuais e futuros + Cockpit ADMIN + Branding)</span></span><strong>+ R$ 6.600/mês</strong></label>
+      <div style="display:flex;flex-direction:column;gap:5px;padding:6px 8px;border:1px solid var(--fnw-border,#334155);border-radius:8px;">
+        <label style="justify-content:space-between;margin:0;"><span><input type="checkbox" id="addWhiteLabel" onchange="onToggleWhiteLabel()" /> 👑 WhiteLabel FNW Enterprise (Anual) <span style="font-size:11px;opacity:.75;">(Todos os recursos e addons atuais e futuros no 1º ano + Cockpit ADMIN + Branding)</span></span><strong id="lblWLPrice">12x R$ 6.600/mês</strong></label>
+        <select id="wlFormaPagto" onchange="document.getElementById('addWhiteLabel').checked=true;onToggleWhiteLabel()" style="font-size:12px;padding:6px 8px;">
+          <option value="12x" selected>Parcelado Anual: 12x de R$ 6.600/mês (Total: R$ 79.200/ano • Setup ISENTO)</option>
+          <option value="avista">À Vista com 10% OFF: R$ 71.280 (Economia de R$ 7.920 • Setup ISENTO)</option>
+        </select>
       </div>
     </div>
 
@@ -196,17 +219,61 @@
   </div>
 
   <script>
-    const TABELA = { "0": 0, "1": 2400, "2": 3900, "3": 5400, "4": 6900, "5": 8000 };
+    const TABELA_GTM   = { "0": 0, "1": 1990, "3": 2400, "5": 2990, "wl": 6600 };
+    const TABELA_CHEIA = { "0": 0, "1": 2400, "3": 5400, "5": 8000, "wl": 6600 };
     const PAGTO_KEY = "fnw_compositor_link_pagto";
     let contaAtualCache = { empresa: "", whats: "", email: "", doc: "" };
 
     function brl(v) { return "R$ " + Math.round(Number(v) || 0).toLocaleString("pt-BR"); }
 
+    function calcularSetupSugerido(plano, prazo, condicao) {
+      if (plano === "0" || plano === "wl") return 0;
+      if (prazo >= 12) return 0;
+      if (prazo >= 6 && plano === "5") return 0; // Fundamento FNW: Agência 5 Nichos/ICPs >= 6 meses = ISENTO DE SETUP
+      if (condicao === "gtm") {
+        if (prazo >= 6) return 750;
+        if (prazo >= 3) return 1500;
+        return 2400;
+      } else {
+        if (prazo >= 6) return 1500;
+        if (prazo >= 3) return 3000;
+        return 6000;
+      }
+    }
+
+    function onToggleWhiteLabel() {
+      const wlChk = document.getElementById("addWhiteLabel");
+      if (wlChk && wlChk.checked) {
+        document.getElementById("plano").value = "wl";
+        document.getElementById("prazoContrato").value = "12";
+        document.getElementById("mensalidade").value = 6600;
+        document.getElementById("setup").value = 0;
+      } else if (document.getElementById("plano").value === "wl") {
+        document.getElementById("plano").value = "5";
+        aplicarPlano();
+        return;
+      }
+      recalcular();
+    }
+
     function aplicarPlano() {
       const p = document.getElementById("plano").value;
-      if (TABELA[p] !== undefined) {
-        document.getElementById("mensalidade").value = TABELA[p];
-        if (p === "0") document.getElementById("setup").value = 0;
+      const cond = document.getElementById("condicaoComercial")?.value || "gtm";
+      let prazo = Number(document.getElementById("prazoContrato")?.value || 6);
+      const wlChk = document.getElementById("addWhiteLabel");
+
+      if (p === "wl") {
+        if (wlChk) wlChk.checked = true;
+        document.getElementById("prazoContrato").value = "12";
+        prazo = 12;
+      } else {
+        if (wlChk) wlChk.checked = false;
+      }
+
+      const tab = cond === "gtm" ? TABELA_GTM : TABELA_CHEIA;
+      if (tab[p] !== undefined) {
+        document.getElementById("mensalidade").value = tab[p];
+        document.getElementById("setup").value = calcularSetupSugerido(p, prazo, cond);
       }
       recalcular();
     }
@@ -230,12 +297,20 @@
       const empresa = document.getElementById("empresa").value.trim() || "[Agência / Empresa]";
       const email = document.getElementById("email").value.trim() || "[e-mail]";
       const doc = document.getElementById("docDecisor").value.trim() || "[CNPJ / Responsável]";
+      const cond = document.getElementById("condicaoComercial")?.value || "gtm";
+      const condLabel = cond === "gtm" ? "Oferta Especial GTM (Tempo Limitado)" : "Tabela Padrão";
+      const prazo = Number(document.getElementById("prazoContrato")?.value || 6);
+      const prazoLabel = prazo === 1 ? "Mensal (sem fidelidade)" : prazo === 3 ? "Trimestral (3 meses)" : prazo === 6 ? "Semestral (6 meses)" : "Anual (12 meses)";
       const planoSel = document.getElementById("plano").value;
       const isApenasAddons = planoSel === "0";
-      const nichos = planoSel === "custom" ? "Personalizado" : (isApenasAddons ? "Licença Atual" : planoSel);
+      const isWLPlan = planoSel === "wl" || document.getElementById("addWhiteLabel")?.checked;
+      const wlForma = document.getElementById("wlFormaPagto")?.value || "12x";
+      const wlAVista = isWLPlan && wlForma === "avista";
+
+      const nichos = isWLPlan ? "Ilimitados (WhiteLabel)" : (planoSel === "custom" ? "Personalizado" : (isApenasAddons ? "Licença Atual" : planoSel));
       const nichosNum = Number(planoSel) || 1;
       const lotes = document.getElementById("lotes").value;
-      const mensalBase = Number(document.getElementById("mensalidade").value) || 0;
+      let mensalBase = Number(document.getElementById("mensalidade").value) || 0;
       const setup = Number(document.getElementById("setup").value) || 0;
       const linkPagto = document.getElementById("linkPagto").value.trim();
 
@@ -245,7 +320,6 @@
       if (document.getElementById("addRefinar").checked) addonsFree.push("Refinar Texto");
       if (document.getElementById("addContrato").checked) addonsFree.push("Termos & Contrato FNW");
 
-      const hasWL = document.getElementById("addWhiteLabel")?.checked;
       let addonsMensalTotal = 0;
       let assessoriaValor = 0;
       let assessoriaLabel = "";
@@ -261,7 +335,7 @@
 
       proItems.forEach(it => {
         if (document.getElementById(it.id)?.checked) {
-          if (hasWL) {
+          if (isWLPlan) {
             addonsPaid.push(`${it.label} (Incluso no WhiteLabel)`);
           } else {
             addonsMensalTotal += it.price;
@@ -270,9 +344,14 @@
         }
       });
 
-      if (hasWL) {
-        addonsMensalTotal += 6600;
-        addonsPaid.push(`WhiteLabel FNW Enterprise — Todos os recursos e addons atuais e futuros + Cockpit ADMIN + Branding (${brl(6600)}/mês)`);
+      const lblWL = document.getElementById("lblWLPrice");
+      if (lblWL) lblWL.textContent = wlAVista ? "R$ 71.280 à vista (-10%)" : "12x R$ 6.600/mês";
+
+      if (isWLPlan) {
+        if (planoSel !== "wl") mensalBase = 6600;
+        addonsPaid.push(wlAVista
+          ? `WhiteLabel FNW Enterprise Anual — À vista com 10% OFF (${brl(71280)} • Todos os recursos e addons atuais e futuros no 1º ano + Cockpit ADMIN + Branding)`
+          : `WhiteLabel FNW Enterprise Anual — 12x de ${brl(6600)}/mês (${brl(79200)}/ano • Todos os recursos e addons atuais e futuros no 1º ano + Cockpit ADMIN + Branding)`);
       }
 
       const tierSel = document.getElementById("assessoriaTier");
@@ -287,81 +366,108 @@
         addonsPaid.push(assessoriaLabel);
       }
 
-      const mensalTotal = mensalBase + addonsMensalTotal;
-      const avulsoTotal = setup + assessoriaValor;
+      const mensalTotal = isWLPlan ? (wlAVista ? 0 : 6600) : (mensalBase + addonsMensalTotal);
+      const avulsoTotal = setup + assessoriaValor + (wlAVista ? 71280 : 0);
       const primeiroPagtoTotal = avulsoTotal + mensalTotal;
-      window._fnwLastOfertaTotais = { mensalBase, addonsMensalTotal, mensalTotal, setup, assessoriaValor, avulsoTotal, primeiroPagtoTotal };
-      const porNicho = (planoSel === "custom" || isApenasAddons || mensalBase <= 0) ? "" : ` (${brl(mensalBase / nichosNum)}/nicho)`;
+      const totalContrato = wlAVista
+        ? (71280 + setup + assessoriaValor)
+        : (mensalTotal * (isWLPlan ? 12 : prazo) + setup + assessoriaValor);
+
+      window._fnwLastOfertaTotais = { mensalBase, addonsMensalTotal, mensalTotal, setup, assessoriaValor, avulsoTotal, primeiroPagtoTotal, totalContrato, prazo };
+      const porNicho = (planoSel === "custom" || isApenasAddons || isWLPlan || mensalBase <= 0) ? "" : ` (${brl(mensalBase / nichosNum)}/nicho)`;
       const hoje = new Date().toLocaleDateString("pt-BR");
 
+      // Dica inteligente de comparação (Escada GTM)
+      let compDica = "";
+      if (!isWLPlan) {
+        if (planoSel !== "5" && cond === "gtm") {
+          const diffPack = 2990 - mensalBase;
+          compDica = `💡 Comparativo Escada GTM: No <strong>Pack 5 Nichos Semestral (R$ 2.990/mês)</strong> o Setup é <strong>ISENTO (R$ 0)</strong> — 1º pagamento de apenas R$ 2.990 (diferença de ${diffPack >= 0 ? "+" + brl(diffPack) : brl(diffPack)}/mês p/ até 5 ICPs).`;
+        } else if (mensalTotal >= 2990) {
+          const diffWL = Math.max(0, 6600 - mensalTotal);
+          compDica = `💡 Comparativo Enterprise: Sua composição (${brl(mensalTotal)}/mês) está a <strong>${brl(diffWL)}/mês</strong> do <strong>WhiteLabel Anual (12x R$ 6.600 ou R$ 71.280 à vista -10%)</strong> com nichos ilimitados, marca própria, Cockpit ADMIN e todos os addons atuais e futuros no 1º ano.`;
+        }
+      } else {
+        compDica = wlAVista
+          ? `👑 WhiteLabel Anual à Vista selecionado: economia imediata de <strong>R$ 7.920 (10% OFF)</strong> + Setup ISENTO + todos os addons atuais e futuros no 1º ano.`
+          : `👑 WhiteLabel Anual (12x R$ 6.600) selecionado: Setup ISENTO + todos os addons atuais e futuros no 1º ano. À vista sai <strong>R$ 71.280 (-10%)</strong>.`;
+      }
+
       document.getElementById("resumoBox").innerHTML = `
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-bottom:8px;">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:8px;">
           <div style="padding:8px 10px;border-radius:8px;border:1px solid var(--fnw-border,#334155);background:var(--fnw-card2,rgba(15,23,42,.3));">
-            <div style="font-size:10.5px;color:var(--fnw-muted,#94a3b8);text-transform:uppercase;font-weight:700;">Plano Base</div>
-            <div style="font-size:15px;font-weight:800;margin-top:2px;">${brl(mensalBase)}/mês</div>
-            ${porNicho ? `<div style="font-size:10.5px;color:var(--fnw-muted,#94a3b8);">${porNicho}</div>` : ""}
+            <div style="font-size:10.5px;color:var(--fnw-muted,#94a3b8);text-transform:uppercase;font-weight:700;">Mensalidade Total</div>
+            <div style="font-size:16px;font-weight:900;margin-top:2px;">${wlAVista ? "À vista (Anual)" : brl(mensalTotal) + "/mês"}</div>
+            <div style="font-size:10.5px;color:var(--fnw-muted,#94a3b8);">${isWLPlan ? "Todos addons inclusos" : "Base " + brl(mensalBase) + (addonsMensalTotal > 0 ? " + Addons " + brl(addonsMensalTotal) : "")}</div>
           </div>
           <div style="padding:8px 10px;border-radius:8px;border:1px solid var(--fnw-border,#334155);background:var(--fnw-card2,rgba(15,23,42,.3));">
-            <div style="font-size:10.5px;color:var(--fnw-muted,#94a3b8);text-transform:uppercase;font-weight:700;">Addons Mensais</div>
-            <div style="font-size:15px;font-weight:800;margin-top:2px;">+ ${brl(addonsMensalTotal)}/mês</div>
-            <div style="font-size:10.5px;color:var(--fnw-muted,#94a3b8);">${addonsPaid.length} addon(s) pro</div>
+            <div style="font-size:10.5px;color:var(--fnw-muted,#94a3b8);text-transform:uppercase;font-weight:700;">Setup (1x) + Assess.</div>
+            <div style="font-size:15px;font-weight:800;margin-top:2px;">${setup === 0 && assessoriaValor === 0 ? "ISENTO (R$ 0)" : brl(setup + assessoriaValor)}</div>
+            <div style="font-size:10.5px;color:var(--fnw-muted,#94a3b8);">${setup === 0 ? "Setup ISENTO" : "Setup 1x: " + brl(setup)}${assessoriaValor > 0 ? " • Assess. 30d: " + brl(assessoriaValor) : ""}</div>
           </div>
           <div style="padding:8px 10px;border-radius:8px;border:1px solid var(--fnw-accent,#0284c7);background:var(--fnw-card2,rgba(2,132,199,.1));">
-            <div style="font-size:10.5px;color:var(--fnw-muted,#94a3b8);text-transform:uppercase;font-weight:700;">Total Mensal</div>
-            <div style="font-size:16px;font-weight:900;margin-top:2px;">${brl(mensalTotal)}/mês</div>
-            <div style="font-size:10.5px;color:var(--fnw-muted,#94a3b8);">Recorrência total</div>
-          </div>
-          <div style="padding:8px 10px;border-radius:8px;border:1px solid var(--fnw-border,#334155);background:var(--fnw-card2,rgba(15,23,42,.3));">
             <div style="font-size:10.5px;color:var(--fnw-muted,#94a3b8);text-transform:uppercase;font-weight:700;">1º Pagamento (Hoje)</div>
             <div style="font-size:16px;font-weight:900;margin-top:2px;">${brl(primeiroPagtoTotal)}</div>
-            <div style="font-size:10.5px;color:var(--fnw-muted,#94a3b8);">${setup > 0 ? "Setup " + brl(setup) : "Sem setup"}${assessoriaValor > 0 ? " + Assess. " + brl(assessoriaValor) : ""} + 1º mês</div>
+            <div style="font-size:10.5px;color:var(--fnw-muted,#94a3b8);">${wlAVista ? "Anual à vista (-10%)" : "Entrada + 1ª mensalidade"}</div>
+          </div>
+          <div style="padding:8px 10px;border-radius:8px;border:1px solid var(--fnw-border,#334155);background:var(--fnw-card2,rgba(15,23,42,.3));">
+            <div style="font-size:10.5px;color:var(--fnw-muted,#94a3b8);text-transform:uppercase;font-weight:700;">Total do Contrato (${isWLPlan ? "12m" : prazo + "m"})</div>
+            <div style="font-size:16px;font-weight:900;margin-top:2px;">${brl(totalContrato)}</div>
+            <div style="font-size:10.5px;color:var(--fnw-muted,#94a3b8);">${prazoLabel}</div>
           </div>
         </div>
-        <div style="font-size:11.5px;color:var(--fnw-muted,#94a3b8);">
-          ${isApenasAddons ? "Composição de Addons / Upgrade na Licença Atual" : nichos + " nicho(s) • " + lotes + " oportunidades/mês"} • ${addonsFree.length} addon(s) free${addonsPaid.length ? " + " + addonsPaid.length + " pago(s)" : ""}
+        ${compDica ? `<div style="font-size:11.5px;padding:7px 10px;border-radius:8px;border:1px solid var(--fnw-border,#334155);margin-bottom:6px;line-height:1.4;">${compDica}</div>` : ""}
+        <div style="font-size:11px;color:var(--fnw-muted,#94a3b8);">
+          ${condLabel} • ${isApenasAddons ? "Composição de Addons / Upgrade" : nichos + " nicho(s)"} • ${addonsFree.length} addon(s) free${addonsPaid.length ? " + " + addonsPaid.length + " pago(s)" : ""}
         </div>`;
 
       document.getElementById("outOferta").textContent =
-        `Proposta Oficial — Motor de Inteligência FNW (${empresa})\n\n` +
-        (isApenasAddons
-          ? `• Escopo: Upgrade / Ativação de Addons na Licença Atual\n`
-          : `• Plano Base: ${nichos} nicho(s) ativo(s) — ${lotes} oportunidades/mês por nicho (${brl(mensalBase)}/mês${porNicho})\n`) +
-        `• Mensalidade Total (Plano + Addons Mensais): ${brl(mensalTotal)}/mês\n` +
-        (setup > 0 ? `• Setup único de implementação assistida: ${brl(setup)}\n` : "") +
+        `Proposta Oficial — Motor de Inteligência FNW (${empresa})\n` +
+        `Condição: ${condLabel} | Prazo: ${prazoLabel}\n\n` +
+        (isWLPlan
+          ? `• Plano: 👑 WhiteLabel FNW Enterprise (Contrato Anual — Nichos Ilimitados + Cockpit ADMIN + Branding próprio)\n` +
+            `• Investimento: ${wlAVista ? `${brl(71280)} à vista (10% OFF — economia de R$ 7.920)` : `12x de ${brl(6600)}/mês (Total anual: ${brl(79200)})`}\n` +
+            `• Setup: ISENTO (R$ 0)\n` +
+            `• Garantia 1º Ano: Todos os recursos e addons atuais e futuros inclusos no primeiro ano.\n`
+          : (isApenasAddons
+              ? `• Escopo: Upgrade / Ativação de Addons na Licença Atual\n`
+              : `• Plano Base: ${nichos} nicho(s)/ICP(s) — ${lotes} (${brl(mensalBase)}/mês${porNicho})\n`) +
+            `• Mensalidade Total (Plano + Addons): ${brl(mensalTotal)}/mês\n` +
+            `• Setup Único (1x na entrada): ${setup === 0 ? "ISENTO (R$ 0 — benefício de permanência)" : brl(setup)}\n`) +
         (assessoriaValor > 0 ? `• ${assessoriaLabel}\n` : "") +
+        `• 1º Pagamento (Hoje): ${brl(primeiroPagtoTotal)} | Total do Contrato (${isWLPlan ? "12 meses" : prazo + " meses"}): ${brl(totalContrato)}\n` +
         `• Addons inclusos (Free): ${addonsFree.join(", ")}\n` +
         (addonsPaid.length ? `• Addons Pro selecionados:\n  - ${addonsPaid.join("\n  - ")}\n` : "") +
-        `\nNo modelo de Distribuição Regional (MDV), vocês repassam o valor ao cliente final e lucram na distribuição.\n` +
-        `Estando de acordo, já sigo com o Termo de Licença & Contrato e o link de ativação!`;
+        `\nEstando de acordo, já sigo com o Termo de Licença & Contrato e o link de ativação!`;
 
       document.getElementById("outContrato").textContent =
         `TERMO DE LICENCIAMENTO, ADDONS E DISTRIBUIÇÃO REGIONAL — FNW MOTOR DE INTELIGÊNCIA\n` +
-        `Data: ${hoje}\n\n` +
+        `Data: ${hoje} | Condição: ${condLabel} | Prazo: ${prazoLabel}\n\n` +
         `1. PARTES\n` +
         `LICENCIANTE: FNW — Motor de Inteligência Licenciado.\n` +
         `LICENCIADA / DISTRIBUIDORA: ${empresa} (${doc}) | E-mail: ${email}.\n\n` +
         `2. OBJETO E ESCOPO DO PLANO\n` +
-        `- Licença de uso do Motor de Inteligência FNW (${isApenasAddons ? "Upgrade de Addons em licença ativa" : nichos + " nicho(s) ativo(s), volume " + lotes}).\n` +
+        `- Licença de uso do Motor de Inteligência FNW (${isWLPlan ? "WhiteLabel Enterprise Anual — Nichos Ilimitados + Cockpit ADMIN + Branding próprio" : (isApenasAddons ? "Upgrade de Addons em licença ativa" : nichos + " nicho(s)/ICP(s) ativo(s), cadência: " + lotes)}).\n` +
         `- Addons Free liberados: ${addonsFree.join(", ")}.\n` +
         (addonsPaid.length ? `- Addons Pro contratados:\n  • ${addonsPaid.join("\n  • ")}\n` : "") +
         (assessoriaValor > 0 ? `- Regra da Assessoria FNW - Equipe: aquisição válida por 30 (trinta) dias corridos a partir da ativação, contemplando acompanhamento e orientações personalizadas na cadência ${tierOptLabel}.\n` : "") +
-        (hasWL ? `- Regra WhiteLabel FNW Enterprise: inclui todos os recursos e addons atuais e futuros, Cockpit ADMIN completo e personalização de branding próprio.\n` : "") +
+        (isWLPlan ? `- Regra WhiteLabel FNW Enterprise (Anual): contrato anual (12 meses) com todos os recursos e addons atuais e futuros inclusos durante o primeiro ano, além de Cockpit ADMIN e personalização de branding próprio.\n` : "") +
         `- Distribuição Regional (MDV): a LICENCIADA está autorizada a operar o motor para sua carteira de clientes finais, definindo livremente sua margem comercial.\n\n` +
-        `3. INVESTIMENTO, INFRAESTRUTURA E REATIVAÇÃO\n` +
-        (setup > 0 ? `- Setup único de implementação assistida: ${brl(setup)}.\n` : "") +
+        `3. INVESTIMENTO, PRAZO, ISENÇÃO DE SETUP E CONTINUIDADE (ANTI-CHURN)\n` +
+        `- Prazo contratado: ${isWLPlan ? "Anual (12 meses)" : prazoLabel}.\n` +
+        `- Setup único de implementação: ${setup === 0 ? "ISENTO (R$ 0 — condicionado ao cumprimento do prazo contratado)" : brl(setup)}.\n` +
         (assessoriaValor > 0 ? `- Assessoria FNW - Equipe (${tierOptLabel}, válida por 30 dias): ${brl(assessoriaValor)}.\n` : "") +
-        `- Recorrência mensal total (Plano + Addons Mensais): ${brl(mensalTotal)}/mês.\n` +
-        `- Regra de Continuidade (LTV): em caso de pausa ou cancelamento voluntário, a reserva de nicho/região é encerrada; eventual retorno posterior está sujeito a nova taxa de Setup/Reativação.\n\n` +
+        `- Investimento da Licença: ${wlAVista ? brl(71280) + " à vista (10% OFF sobre R$ 79.200)" : brl(mensalTotal) + "/mês"} | 1º Pagamento: ${brl(primeiroPagtoTotal)} | Total do Contrato: ${brl(totalContrato)}.\n` +
+        `- Regra de Continuidade e Cadência: no plano mensal (sem fidelidade), o Mês 1 opera em cadência de validação assistida (até 21 oportunidades/nicho), liberando volume ilimitado a partir do Mês 2. Em caso de cancelamento antecipado antes do prazo contratado que concedeu isenção/desconto de Setup, perde-se a reserva de nicho/região e eventual retorno sujeita-se à taxa de Setup/Reativação vigente.\n\n` +
         `4. PROPRIEDADE INTELECTUAL E LGPD\n` +
         `- O código-fonte, prompts de servidor e arquitetura em nuvem permanecem de propriedade exclusiva da FNW.\n` +
         `- A LICENCIADA compromete-se a utilizar os dados estritamente para prospecção B2B legítima em conformidade com a LGPD, sendo vedado spam ou disparos automatizados em massa.\n\n` +
         `5. ACEITE ELETRÔNICO\n` +
         `Responda "DE ACORDO — ${empresa}" neste canal para validar o aceite e liberar o link de pagamento e a janela de implementação (Terça ou Quinta, 11h30 ou 15h30).`;
 
-      const pagtoResumo = [
-        avulsoTotal > 0 ? `${brl(avulsoTotal)} entrada (Setup/Assessoria)` : "",
-        mensalTotal > 0 ? `${brl(mensalTotal)}/mês` : ""
-      ].filter(Boolean).join(" + ") || brl(0);
+      const pagtoResumo = wlAVista
+        ? `${brl(primeiroPagtoTotal)} à vista (WhiteLabel Anual com 10% OFF)`
+        : `${brl(primeiroPagtoTotal)} no 1º pagamento (${setup === 0 ? "Setup ISENTO" : "Setup " + brl(setup)}${assessoriaValor > 0 ? " + Assessoria " + brl(assessoriaValor) : ""} + 1ª mensalidade de ${brl(mensalTotal)})`;
 
       document.getElementById("outPagto").textContent =
         `Termo confirmado para a ${empresa}! Segue o link para ativação (${pagtoResumo}):\n\n` +
