@@ -548,10 +548,27 @@
 
           <div id="abaGlobalRegras">
             <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--card);margin-bottom:10px;">
-              <span style="font-size:11.5px;font-weight:700;color:var(--text-strong);">🧪 Chaves Beta (você/testes):</span>
-              <input id="globalBetaPadrao" type="text" placeholder="Ex.: FNW-CRM-013, FNW-TESTE-002" style="flex:1;min-width:200px;padding:5px 8px;font-size:12px;background:var(--input-bg);color:var(--text-strong);border:1px solid var(--input-border);border-radius:6px;" />
-              <button type="button" class="pill" style="padding:5px 10px;font-size:11.5px;" onclick="aplicarBetaEmListaEspera()" title="Preenche automaticamente suas chaves Beta em todos os módulos marcados como Lista de Espera">⚡ Aplicar nos em Espera</button>
-              <button type="button" class="pill primary" id="btnSalvarTodosGlobal" style="padding:5px 12px;font-size:11.5px;" onclick="salvarTodosAddonsGlobal()">💾 Salvar Tudo (1 clique)</button>
+              <div style="position:relative;display:inline-block;" id="betaKeysDropWrap">
+                <button type="button" class="pill" id="btnBetaKeysDrop" style="padding:5px 10px;font-size:11.5px;" onclick="toggleBetaKeysDropdown(event)">🧪 Selecionar Chaves Beta (0) ▾</button>
+                <div id="betaKeysDropMenu" style="display:none;position:absolute;top:calc(100% + 5px);left:0;min-width:290px;max-width:340px;z-index:999;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px;box-shadow:0 16px 36px rgba(0,0,0,.35);color:var(--text);" onclick="event.stopPropagation()">
+                  <div style="display:flex;gap:4px;margin-bottom:8px;flex-wrap:wrap;">
+                    <button type="button" class="pill" style="padding:3px 7px;font-size:10.5px;" onclick="marcarBetaKeys('all')">✅ Todos</button>
+                    <button type="button" class="pill" style="padding:3px 7px;font-size:10.5px;" onclick="marcarBetaKeys('none')">❌ Nenhum</button>
+                    <button type="button" class="pill" style="padding:3px 7px;font-size:10.5px;" onclick="marcarBetaKeys('invert')">⇄ Inverter</button>
+                    <button type="button" class="pill" style="padding:3px 7px;font-size:10.5px;margin-left:auto;" onclick="document.getElementById('betaKeysDropMenu').style.display='none'">OK</button>
+                  </div>
+                  <div id="betaKeysCheckList" style="max-height:190px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;font-size:11.5px;">Carregando licenças...</div>
+                </div>
+              </div>
+              <input id="globalBetaPadrao" type="text" placeholder="Chaves selecionadas (ou digite)..." style="flex:1;min-width:170px;padding:5px 8px;font-size:11.5px;background:var(--input-bg);color:var(--text-strong);border:1px solid var(--input-border);border-radius:6px;" oninput="sincronizarCheckboxesBetaDoInput()" />
+              <select id="globalVetorAlvo" style="padding:5px 7px;font-size:11.5px;background:var(--input-bg);color:var(--text-strong);border:1px solid var(--input-border);border-radius:6px;" title="Escolha em qual grupo de módulos aplicar as chaves Beta">
+                <option value="lista_espera" selected>Vetor: ⏳ Lista de Espera</option>
+                <option value="ativo">Vetor: ✅ Ativos</option>
+                <option value="oculto">Vetor: 🙈 Ocultos</option>
+                <option value="todos">Vetor: 🌐 Todos os Módulos</option>
+              </select>
+              <button type="button" class="pill" style="padding:5px 10px;font-size:11.5px;" onclick="aplicarBetaNoVetor()" title="Aplica as chaves selecionadas em todos os módulos do vetor escolhido">⚡ Aplicar</button>
+              <button type="button" class="pill primary" id="btnSalvarTodosGlobal" style="padding:5px 12px;font-size:11.5px;" onclick="salvarTodosAddonsGlobal()">💾 Salvar Tudo</button>
               <span id="addonsGlobalStatus" class="small"></span>
             </div>
             <div id="addonsGlobalList" style="max-height:280px;overflow-y:auto;font-size:12px;color:var(--text);">Carregando...</div>
@@ -1011,22 +1028,93 @@
       }
     }
 
-    function aplicarBetaEmListaEspera() {
+    let _betaLicencasDisponiveis = [];
+
+    function toggleBetaKeysDropdown(ev) {
+      if (ev) ev.stopPropagation();
+      const menu = document.getElementById("betaKeysDropMenu");
+      if (!menu) return;
+      const open = menu.style.display === "none";
+      menu.style.display = open ? "block" : "none";
+      if (open) renderBetaKeysCheckList();
+    }
+    document.addEventListener("click", () => {
+      const m = document.getElementById("betaKeysDropMenu");
+      if (m) m.style.display = "none";
+    });
+
+    function getSelectedBetaKeysSet() {
+      const raw = (document.getElementById("globalBetaPadrao")?.value || "");
+      return new Set(raw.split(/[,;\s\n]+/).map(s => s.trim().toUpperCase()).filter(Boolean));
+    }
+
+    function atualizarBotaoBetaCount() {
+      const btn = document.getElementById("btnBetaKeysDrop");
+      const n = getSelectedBetaKeysSet().size;
+      if (btn) btn.textContent = `🧪 Chaves Beta (${n}) ▾`;
+    }
+
+    function sincronizarCheckboxesBetaDoInput() {
+      atualizarBotaoBetaCount();
+      const set = getSelectedBetaKeysSet();
+      document.querySelectorAll(".chk-beta-key").forEach(chk => {
+        chk.checked = set.has(String(chk.value || "").toUpperCase());
+      });
+    }
+
+    function renderBetaKeysCheckList() {
+      const box = document.getElementById("betaKeysCheckList");
+      if (!box) return;
+      const selSet = getSelectedBetaKeysSet();
+      if (!_betaLicencasDisponiveis.length) {
+        box.innerHTML = '<div style="opacity:.75;">Nenhuma licença carregada da planilha.</div>';
+        return;
+      }
+      box.innerHTML = _betaLicencasDisponiveis.map(l => {
+        const k = String(l.chave || "").trim().toUpperCase();
+        const checked = selSet.has(k) ? "checked" : "";
+        return `
+          <label style="display:flex;align-items:center;gap:7px;cursor:pointer;padding:3px 4px;border-radius:6px;margin:0;font-weight:500;">
+            <input type="checkbox" class="chk-beta-key" value="${k}" ${checked} onchange="atualizarInputBetaDosCheckboxes()" style="width:auto;margin:0;" />
+            <span><strong>${k}</strong> <span style="opacity:.75;">— ${l.cliente || l.email}</span></span>
+          </label>`;
+      }).join("");
+      atualizarBotaoBetaCount();
+    }
+
+    function atualizarInputBetaDosCheckboxes() {
+      const vals = Array.from(document.querySelectorAll(".chk-beta-key:checked")).map(c => c.value);
+      const inp = document.getElementById("globalBetaPadrao");
+      if (inp) inp.value = vals.join(", ");
+      try { localStorage.setItem("fnw_global_beta_padrao", vals.join(", ")); } catch {}
+      atualizarBotaoBetaCount();
+    }
+
+    function marcarBetaKeys(modo) {
+      document.querySelectorAll(".chk-beta-key").forEach(chk => {
+        if (modo === "all") chk.checked = true;
+        else if (modo === "none") chk.checked = false;
+        else if (modo === "invert") chk.checked = !chk.checked;
+      });
+      atualizarInputBetaDosCheckboxes();
+    }
+
+    function aplicarBetaNoVetor() {
       const beta = (document.getElementById("globalBetaPadrao")?.value || "").trim().toUpperCase();
-      if (!beta) { alert("Digite suas chaves Beta no campo ao lado primeiro (ex.: FNW-CRM-013)."); return; }
+      const vetor = document.getElementById("globalVetorAlvo")?.value || "lista_espera";
       try { localStorage.setItem("fnw_global_beta_padrao", beta); } catch {}
       let count = 0;
       GLOBAL_ADDONS_CATALOG.forEach(it => {
         const safeId = it.id.replace(/[^a-z0-9]/gi, "_");
         const st = document.getElementById("ag_st_" + safeId)?.value;
         const ex = document.getElementById("ag_ex_" + safeId);
-        if (st === "lista_espera" && ex) {
+        if (ex && (vetor === "todos" || st === vetor)) {
           ex.value = beta;
           count++;
         }
       });
       const stEl = document.getElementById("addonsGlobalStatus");
-      if (stEl) stEl.textContent = `⚡ Preenchido em ${count} módulo(s). Clique em Salvar Tudo!`;
+      if (stEl) stEl.textContent = `⚡ Aplicado em ${count} módulo(s) (${vetor}). Clique em Salvar Tudo!`;
     }
 
     async function salvarTodosAddonsGlobal() {
@@ -1129,11 +1217,21 @@
       }
       listEl.textContent = "Carregando tabela Addons_Global da nuvem...";
       try {
-        const resp = await fetch(API_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "listar_addons_global", token })
-        }).then(r => r.json());
+        const [resp, respLic] = await Promise.all([
+          fetch(API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "listar_addons_global", token })
+          }).then(r => r.json()),
+          fetch(API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "listar_licencas", token, limit: 50 })
+          }).then(r => r.json()).catch(() => ({ ok: false, licencas: [] }))
+        ]);
+        if (respLic && respLic.ok && Array.isArray(respLic.licencas)) {
+          _betaLicencasDisponiveis = respLic.licencas;
+        }
         if (!resp || !resp.ok) {
           listEl.innerHTML = `<span style="color:#f87171;">⚠️ ${(resp && resp.error) || "Implante o novo Code.gs com listar_addons_global."}</span>`;
           return;
@@ -1146,6 +1244,7 @@
           const firstExc = Object.values(saved).map(x => x.excecoes_chaves).find(Boolean);
           if (firstExc) bp.value = firstExc;
         }
+        renderBetaKeysCheckList();
         listEl.innerHTML = catalog.map(it => {
           const row = saved[it.id] || { status_global: "ativo", excecoes_chaves: "" };
           const safeId = it.id.replace(/[^a-z0-9]/gi, "_");
