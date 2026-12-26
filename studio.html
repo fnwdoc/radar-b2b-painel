@@ -10271,7 +10271,6 @@
       if (data.type === 'SYNC_FULL_STATE') {
         if (data.slides) {
           slidesData = data.slides;
-          saveSlidesToStorage();
         }
         if (data.slideIdx !== undefined) {
           currentSlideIdx = data.slideIdx;
@@ -10535,19 +10534,16 @@
 
     window.addEventListener('storage', (e) => {
       if (e.key === 'studio_v3_dual_sync' && e.newValue) {
+        if (!isProjectorMode) return;
         try {
           const parsed = JSON.parse(e.newValue);
           handleIncomingSync(parsed);
         } catch(err) {}
       } else if (e.key === STORAGE_KEY && e.newValue) {
+        if (!isProjectorMode) return;
         try {
           slidesData = JSON.parse(e.newValue);
-          if (isProjectorMode) updateProjectorCleanView();
-          else {
-            renderSidebarList();
-            if (currentView === 'gallery') renderDeckGrid();
-            loadSlideByIndex(currentSlideIdx, false);
-          }
+          updateProjectorCleanView();
         } catch(err) {}
       }
     });
