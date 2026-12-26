@@ -1240,7 +1240,8 @@ async function validateLicense(email, key, saveOnSuccess = true) {
         addons_config: data.addons_config || "",
         addons: Array.isArray(data.addons) ? data.addons : [],
         addons_free: Array.isArray(data.addons_free) ? data.addons_free : [],
-        addons_paid: Array.isArray(data.addons_paid) ? data.addons_paid : []
+        addons_paid: Array.isArray(data.addons_paid) ? data.addons_paid : [],
+        addons_global_map: (data.addons_global_map && typeof data.addons_global_map === "object") ? data.addons_global_map : {}
       };
       if (typeof updateAddonButtons === "function") updateAddonButtons();
       if (window.FNWDimensions) {
@@ -1274,6 +1275,12 @@ async function validateLicense(email, key, saveOnSuccess = true) {
       document.getElementById("appShell").style.display = "block";
       loadLeads();
       render();
+      try {
+        const openTarget = new URLSearchParams(window.location.search).get("open");
+        if (openTarget === "deck" && typeof openDeckModal === "function") setTimeout(openDeckModal, 120);
+        else if (openTarget === "icp" && typeof openIcpModal === "function") setTimeout(openIcpModal, 120);
+        else if (openTarget === "gen" && typeof openGenModal === "function") setTimeout(openGenModal, 120);
+      } catch {}
     } else {
       document.getElementById("appShell").style.display = "none";
       document.getElementById("gateOverlay").classList.remove("hidden");
@@ -2494,7 +2501,85 @@ const FNW_UPSELL_CATALOG = [
 let upsellSelected = new Set();
 let upsellAssessoriaTier = "quinzenal";
 
+function getAddonGlobalStatus(slug) {
+  if (!activeLicense || !activeLicense.addons_global_map) return "ativo";
+  const target = normalizeAddonSlug(slug);
+  const map = activeLicense.addons_global_map;
+  if (map[target]) return String(map[target]).toLowerCase();
+  if (target === "video-studio" && map["video-pitch"]) return String(map["video-pitch"]).toLowerCase();
+  if (target === "video-pitch" && map["video-studio"]) return String(map["video-studio"]).toLowerCase();
+  return "ativo";
+}
+
+function openWaitlistModal(slug, customTitle) {
+  const names = {
+    "refinar-texto": "✨ Refinar Texto",
+    "termos-contrato": "📄 Termos & Contrato",
+    "smartcloser-deck": "🎯 SmartCloser Deck",
+    "video-pitch": "🎬 Video Pitch Studio",
+    "video-studio": "🎬 Video Pitch Studio",
+    "assistente-executivo": "🧠 Assistente Executivo & BI",
+    "cobranca-pix": "💳 Cobrança & Pix Express",
+    "mapa-territorial": "🗺️ Mapa Territorial"
+  };
+  const label = customTitle || names[normalizeAddonSlug(slug)] || slug;
+  const old = document.getElementById("fnwWaitlistBackdrop");
+  if (old) old.remove();
+  const bd = document.createElement("div");
+  bd.id = "fnwWaitlistBackdrop";
+  bd.style.cssText = "position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:rgba(5,7,13,.76);backdrop-filter:blur(5px);padding:16px;";
+  bd.onclick = (e) => { if (e.target === bd) bd.remove(); };
+  bd.innerHTML = `
+    <div style="width:100%;max-width:440px;border-radius:14px;padding:20px;background:var(--fnw-card,#111827);border:1px solid var(--fnw-border,#334155);color:var(--fnw-text,#f8fafc);box-shadow:0 24px 60px rgba(0,0,0,.5);">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <strong style="font-size:15px;">⏳ Acesso Antecipado — Lista de Espera</strong>
+        <button type="button" onclick="document.getElementById('fnwWaitlistBackdrop').remove()" style="background:transparent;border:none;color:var(--fnw-muted,#94a3b8);cursor:pointer;font-size:16px;">✕</button>
+      </div>
+      <div style="font-size:13px;line-height:1.5;margin-bottom:14px;color:var(--fnw-muted,#94a3b8);">
+        O módulo <strong style="color:var(--fnw-text,#f8fafc);">${label}</strong> está em fase final de liberação controlada.<br>
+        Entre na <strong>Lista de Espera VIP</strong> para receber aviso em primeira mão e condição especial de lançamento na sua licença!
+      </div>
+      <div id="fnwWaitlistStatus" style="font-size:12px;min-height:18px;margin-bottom:10px;color:#10b981;"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button type="button" class="btn btn-ghost" onclick="document.getElementById('fnwWaitlistBackdrop').remove()">Fechar</button>
+        <button type="button" class="btn btn-primary" id="btnConfirmWaitlist">🚀 Quero Entrar na Lista de Espera</button>
+      </div>
+    </div>`;
+  document.body.appendChild(bd);
+  document.getElementById("btnConfirmWaitlist").onclick = async () => {
+    const btn = document.getElementById("btnConfirmWaitlist");
+    const st = document.getElementById("fnwWaitlistStatus");
+    btn.disabled = true;
+    btn.textContent = "Registrando...";
+    try {
+      await fetch(LICENSE_API, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "registrar_upgrade",
+          nome: (activeLicense && activeLicense.cliente) || "",
+          email: (activeLicense && activeLicense.email) || "",
+          current_tier: (activeLicense && activeLicense.key) || "licenciado",
+          next_tier: "lista_espera",
+          recurso: `Lista de Espera: ${label} (${slug})`
+        })
+      });
+      st.textContent = "✅ Presença confirmada na Lista de Espera VIP! Avisaremos você primeiro.";
+      btn.textContent = "✅ Inscrito!";
+    } catch {
+      st.style.color = "#f87171";
+      st.textContent = "Não foi possível registrar agora. Tente novamente.";
+      btn.disabled = false;
+      btn.textContent = "🚀 Quero Entrar na Lista de Espera";
+    }
+  };
+}
+
 function openAddonUpsellModal(preselectSlug) {
+  if (preselectSlug && getAddonGlobalStatus(preselectSlug) === "lista_espera") {
+    openWaitlistModal(preselectSlug);
+    return;
+  }
   upsellSelected = new Set();
   if (preselectSlug) upsellSelected.add(preselectSlug);
   renderUpsellAddons();
@@ -2631,49 +2716,57 @@ function normalizeAddonSlug(s) {
 
 function hasAddon(slug) {
   if (!activeLicense) return false;
+  const gSt = getAddonGlobalStatus(slug);
+  if (gSt === "lista_espera" || gSt === "oculto") return false;
   const target = normalizeAddonSlug(slug);
   const all = [].concat(activeLicense.addons || [], activeLicense.addons_free || [], activeLicense.addons_paid || [])
     .map(normalizeAddonSlug);
   return all.includes("*") || all.includes(target);
 }
 
+function applyAddonBtnState(btn, slug, okLabel, lockedLabel, okCheck) {
+  if (!btn) return;
+  const gSt = getAddonGlobalStatus(slug);
+  if (gSt === "oculto") {
+    btn.style.display = "none";
+    return;
+  }
+  btn.style.display = "";
+  if (gSt === "lista_espera") {
+    btn.textContent = "⏳ " + okLabel.replace(/^[^\w\sÀ-ú]+\s*/, "") + " (Lista de Espera)";
+    btn.style.opacity = "0.78";
+    return;
+  }
+  const ok = typeof okCheck === "boolean" ? okCheck : hasAddon(slug);
+  btn.textContent = ok ? okLabel : lockedLabel;
+  btn.style.opacity = ok ? "1" : "0.65";
+}
+
 function updateAddonButtons() {
-  const bRef = document.getElementById("btnAddonRefinar");
-  const bCon = document.getElementById("btnAddonContrato");
-  const bDeck = document.getElementById("btnAddonDeck");
-  const bVid = document.getElementById("btnAddonVideo");
-  const bExec = document.getElementById("btnAddonExec");
-  if (bRef) {
-    const ok = hasAddon("refinar-texto");
-    bRef.textContent = ok ? "✨ Refinar Texto" : "🔒 Refinar Texto";
-    bRef.style.opacity = ok ? "1" : "0.6";
-  }
-  if (bCon) {
-    const ok = hasAddon("termos-contrato");
-    bCon.textContent = ok ? "📄 Termos & Contrato" : "🔒 Termos & Contrato";
-    bCon.style.opacity = ok ? "1" : "0.6";
-  }
-  if (bDeck) {
-    const ok = hasAddon("smartcloser-deck");
-    bDeck.textContent = ok ? "🎯 SmartCloser Deck" : "🔒 SmartCloser Deck (Pro)";
-    bDeck.style.opacity = ok ? "1" : "0.65";
-  }
-  if (bVid) {
-    const ok = hasAddon("video-studio") || hasAddon("video-pitch") || hasAddon("gerar-video");
-    bVid.textContent = ok ? "🎬 Video Pitch Studio" : "🔒 Video Pitch Studio (Pro)";
-    bVid.style.opacity = ok ? "1" : "0.65";
-  }
-  if (bExec) {
-    const ok = hasAddon("assistente-executivo") || hasAddon("executivo") || hasAddon("chief-of-staff");
-    bExec.textContent = ok ? "🧠 Assistente Executivo" : "🔒 Assistente Executivo (Pro)";
-    bExec.style.opacity = ok ? "1" : "0.65";
-  }
-  const bCob = document.getElementById("btnAddonCobranca");
-  if (bCob) {
-    const ok = hasAddon("cobranca-pix") || hasAddon("cobranca") || hasAddon("pix");
-    bCob.textContent = ok ? "💳 Cobrança & Pix Express" : "🔒 Cobrança & Pix Express (Pro)";
-    bCob.style.opacity = ok ? "1" : "0.65";
-  }
+  applyAddonBtnState(document.getElementById("btnAddonRefinar"), "refinar-texto", "✨ Refinar Texto", "🔒 Refinar Texto");
+  applyAddonBtnState(document.getElementById("btnAddonContrato"), "termos-contrato", "📄 Termos & Contrato", "🔒 Termos & Contrato");
+  applyAddonBtnState(document.getElementById("btnAddonDeck"), "smartcloser-deck", "🎯 SmartCloser Deck", "🔒 SmartCloser Deck (Pro)");
+  applyAddonBtnState(
+    document.getElementById("btnAddonVideo"),
+    "video-pitch",
+    "🎬 Video Pitch Studio",
+    "🔒 Video Pitch Studio (Pro)",
+    hasAddon("video-studio") || hasAddon("video-pitch") || hasAddon("gerar-video")
+  );
+  applyAddonBtnState(
+    document.getElementById("btnAddonExec"),
+    "assistente-executivo",
+    "🧠 Assistente Executivo",
+    "🔒 Assistente Executivo (Pro)",
+    hasAddon("assistente-executivo") || hasAddon("executivo") || hasAddon("chief-of-staff")
+  );
+  applyAddonBtnState(
+    document.getElementById("btnAddonCobranca"),
+    "cobranca-pix",
+    "💳 Cobrança & Pix Express",
+    "🔒 Cobrança & Pix Express (Pro)",
+    hasAddon("cobranca-pix") || hasAddon("cobranca") || hasAddon("pix")
+  );
 }
 
 function openCobrancaPix() {
