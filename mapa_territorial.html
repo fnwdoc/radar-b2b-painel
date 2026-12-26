@@ -85,9 +85,9 @@
       </div>
     </div>
     <div class="hdr-actions">
-      <button class="btn sec" type="button" onclick="recarregarLeadsMapa()">🔄 Atualizar Leads</button>
-      <button class="btn" type="button" onclick="centralizarBrasil()">🇧🇷 Enquadrar Todos</button>
-      <a class="btn sec" href="index.html" style="text-decoration:none;">← Painel Web</a>
+      <button class="btn sec" type="button" onclick="recarregarLeadsMapa()" title="Recarrega os prospects ativos do Painel Web e atualiza todos os pinos e contagens no mapa">🔄 Atualizar Leads</button>
+      <button class="btn" type="button" onclick="centralizarBrasil()" title="Ajusta o zoom automaticamente para enquadrar todos os prospects filtrados na tela">🇧🇷 Enquadrar Todos</button>
+      <a class="btn sec" href="index.html" style="text-decoration:none;" title="Volta para a lista de cards, CRM e geração de lotes no Painel Web">← Painel Web</a>
       <span id="fnwDimensionMount"></span>
       <span id="fnwThemeMount"></span>
     </div>
@@ -137,7 +137,7 @@
 
       <div class="card">
         <h3>✨ Inteligência Territorial (IA)</h3>
-        <button class="btn" id="btnIaTerritorio" type="button" style="width:100%;margin-bottom:8px;" onclick="analisarTerritorioIA()">✨ Gerar Estratégia Regional com IA</button>
+        <button class="btn" id="btnIaTerritorio" type="button" style="width:100%;margin-bottom:8px;" onclick="analisarTerritorioIA()" title="Analisa a concentração geográfica dos seus prospects e gera botões de execução imediata para o polo prioritário">✨ Gerar Estratégia Regional com IA</button>
         <pre id="iaTerritorioOut" style="white-space:pre-wrap;min-height:70px;max-height:190px;overflow-y:auto;margin:0;font-size:11.5px;">Clique acima para a IA analisar onde há maior concentração de oportunidades e já gerar os botões de ação imediata.</pre>
         <div id="iaActionButtons" style="display:none;flex-direction:column;gap:6px;margin-top:8px;"></div>
       </div>
@@ -316,7 +316,7 @@
         rankEl.innerHTML = '<div style="font-size:12px;opacity:.75;">Nenhum prospect carregado ainda no Painel Web.</div>';
       } else {
         rankEl.innerHTML = sorted.map(([p, qtd]) => `
-          <div class="rank-row" onclick="focarPraca('${p.replace(/'/g, "\\'")}')">
+          <div class="rank-row" onclick="focarPraca('${p.replace(/'/g, "\\'")}')" title="Clique para dar zoom no mapa direto nesta praça (${p}) e abrir o 1º prospect">
             <span>📍 ${p}</span>
             <strong>${qtd}</strong>
           </div>`).join("");
@@ -420,12 +420,14 @@
         _lastIaAction = obj;
         out.textContent = obj.analise || String(raw || "");
         if (actBox) {
+          const poloLbl = obj.polo_label || "Polo Prioritário";
+          const ufLbl = obj.uf_prioritario || "Mapa";
           actBox.innerHTML = `
-            <button class="btn" type="button" style="width:100%;background:linear-gradient(135deg,#0ea5e9,#10b981);border:none;" onclick="executarFocoPoloIA()">🎯 Focar no ${obj.polo_label || "Polo Prioritário"} (${obj.uf_prioritario || "Mapa"})</button>
-            <button class="btn sec" type="button" style="width:100%;" onclick="executarAtaqueWhatsIA()">💬 ${obj.proxima_acao_cta || "Disparar 1º WhatsApp do Polo"}</button>
+            <button class="btn" type="button" style="width:100%;background:linear-gradient(135deg,#0ea5e9,#10b981);border:none;" onclick="executarFocoPoloIA()" title="Filtra automaticamente o mapa pelo estado ${ufLbl} e aproxima o zoom nos prospects do ${poloLbl}">🎯 Focar no ${poloLbl} (${ufLbl})</button>
+            <button class="btn sec" type="button" style="width:100%;" onclick="executarAtaqueWhatsIA()" title="Abre o WhatsApp do 1º prospect encontrado no ${poloLbl} já com a mensagem regional sugerida pela IA pronta para envio">💬 ${obj.proxima_acao_cta || "Disparar 1º WhatsApp do Polo"}</button>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
-              <a class="btn sec" href="compositor_oferta_fnw.html" target="_blank" style="text-decoration:none;font-size:11.5px;">✨ Montar Oferta</a>
-              <a class="btn sec" href="assistente_executivo.html" style="text-decoration:none;font-size:11.5px;">📊 Gestão &amp; BI</a>
+              <a class="btn sec" href="compositor_oferta_fnw.html" target="_blank" style="text-decoration:none;font-size:11.5px;" title="Abre o Compositor de Oferta (Planos, Addons, Contrato e Link de Pagamento) em nova aba">✨ Montar Oferta</a>
+              <a class="btn sec" href="assistente_executivo.html" style="text-decoration:none;font-size:11.5px;" title="Alterna para o Assistente Executivo & BI para acompanhar funil, auditoria de equipe e prioridades do dia">📊 Gestão &amp; BI</a>
             </div>
           `;
           actBox.style.display = "flex";
