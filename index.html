@@ -574,59 +574,18 @@
 <!-- Painel Principal -->
 <div id="appShell" style="display:none;">
   <header class="topbar" style="flex-direction:column;align-items:stretch;gap:8px;padding:10px 18px;">
-    <!-- LINHA 1: IDENTIDADE + LICENÇA INLINE + CONTROLES DE SISTEMA -->
+    <!-- LINHA 1: IDENTIDADE + ADDONS NO CENTRO + CONTROLES DE SISTEMA -->
     <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
       <div class="brand" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
         <img src="https://d1yei2z3i6k35z.cloudfront.net/3119789/69971d1031628_FNWNEWLogo_26.png" alt="FNW" style="height:30px;width:auto;border-radius:6px;background:#fff;padding:2px;" />
         <h1 style="font-size:16px;margin:0;line-height:1.1;white-space:nowrap;">Radar B2B Licenciado</h1>
         <div class="license-badge" id="licenseBadge" style="margin:0;">● Validando licença...</div>
       </div>
-      <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
-        <span id="fnwThemeMount"></span>
-        <button class="btn" id="btnToggleMode">Modo: Resumido</button>
-        <button class="btn btn-ghost" id="btnLogout" title="Trocar licença">Sair</button>
-      </div>
-    </div>
 
-    <!-- LINHA 2: BARRA OPERATIVA NA SEQUÊNCIA LÓGICA (1. LOTE -> 2. ABORDAGEM -> 3. ADDONS/MÁQUINAS) -->
-    <div class="controls" style="justify-content:space-between;padding-top:8px;border-top:1px solid var(--fnw-border,rgba(148,163,184,.2));gap:10px;">
-      <!-- GRUPO 1: CAPTAÇÃO & LOTE -->
-      <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
-        <button class="btn btn-primary" id="btnOpenGenModal" style="background:linear-gradient(135deg,#0284c7,#6366f1);border:none;">⚡ Gerar Lote (7)</button>
-        <div style="position:relative;display:inline-block;" id="replaceMenuWrap">
-          <button class="btn" id="btnReplaceMenu" onclick="toggleReplaceMenu(event)">📂 Lote &amp; CSV ▾</button>
-          <div id="replaceDropdown" style="display:none;position:absolute;top:calc(100% + 6px);left:0;min-width:245px;background:#1e293b;border:1px solid #334155;border-radius:10px;padding:7px;box-shadow:0 12px 30px rgba(0,0,0,.45);z-index:200;">
-            <button type="button" class="btn" id="btnAddCsv" style="width:100%;text-align:left;margin-bottom:5px;justify-content:flex-start;" onclick="closeReplaceMenu()">➕ Somar Lote (CSV)</button>
-            <button type="button" class="btn" style="width:100%;text-align:left;margin-bottom:5px;justify-content:flex-start;" onclick="closeReplaceMenu();substituirGerandoNovoLote()">⚡ Substituir gerando novo (7)</button>
-            <button type="button" class="btn" id="btnReplaceCsv" style="width:100%;text-align:left;margin-bottom:5px;justify-content:flex-start;" onclick="closeReplaceMenu()">📂 Substituir importando CSV</button>
-            <button type="button" class="btn" id="btnExportCsv" style="width:100%;text-align:left;margin-bottom:5px;justify-content:flex-start;" onclick="closeReplaceMenu()">⬇️ Exportar CSV (c/ CRM)</button>
-            <div style="border-top:1px solid var(--fnw-border,#334155);margin:5px 0;"></div>
-            <button type="button" class="btn" style="width:100%;text-align:left;justify-content:flex-start;color:#f87171;border-color:rgba(248,113,113,.45);" onclick="closeReplaceMenu();limparTodosLeadsComConfirmacao()">🗑️ Limpar todos os leads</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- GRUPO 2: OPERADOR & ABORDAGEM -->
-      <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;flex:1;justify-content:center;">
-        <input type="text" id="operatorNameInput" class="inp-operator" placeholder="Seu nome (ex: Alex)" title="Opcional: seu nome na saudação do WhatsApp" />
-        <select id="abordagemSelect" class="select-abordagem" title="Escolher abordagem da mensagem no WhatsApp">
-          <option value="curiosidade_motor" selected>1. Curiosidade — Orçamento, Momento &amp; Decisor (Campeã)</option>
-          <option value="selecao_parceiros_motor">2. Seleção de Parceiros — Motor de Oportunidades B2B</option>
-          <option value="fu1_motor">↳ FU 1 (48h) — Retomada Curta da Pergunta</option>
-          <option value="fu2_motor">↳ FU 2 (4 dias) — Bastidor do "Motor" (7 oportunidades)</option>
-          <option value="fu3_motor">↳ FU 3 (7 dias) — Fechamento do Grupo de Parceiros</option>
-          <option value="parceiro_fnw">6. Parceiro FNW (Clássica — Não somos agência)</option>
-          <option value="compra_parceria">7. Compra / Contratação Recorrente</option>
-          <option value="solucao_b2b">8. Comercial B2B / Novos Clientes</option>
-          <option value="produtos_b2b">9. Produtos B2B / Fornecimento</option>
-        </select>
-        <button type="button" class="btn" id="btnSaveCustomAb" onclick="promptSaveCustomApproach()" title="Salvar sua própria mensagem campeã no seletor">⭐ + Msg</button>
-      </div>
-
-      <!-- GRUPO 3: ADDONS (4 MÁQUINAS) -->
+      <!-- ADDONS (4 MÁQUINAS) CENTRALIZADO NA LINHA 1 -->
       <div style="position:relative;display:inline-block;" id="addonsMenuWrap">
-        <button class="btn" id="btnAddonsDropdown" onclick="toggleAddonsMenu(event)">🧩 Addons ▾</button>
-        <div id="addonsDropdown" style="display:none;position:absolute;top:calc(100% + 6px);right:0;min-width:255px;max-height:78vh;overflow-y:auto;background:#1e293b;border:1px solid #334155;border-radius:10px;padding:8px;box-shadow:0 12px 30px rgba(0,0,0,.45);z-index:200;">
+        <button class="btn" id="btnAddonsDropdown" onclick="toggleAddonsMenu(event)" style="font-weight:700;">🧩 Addons ▾</button>
+        <div id="addonsDropdown" style="display:none;position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);min-width:255px;max-height:78vh;overflow-y:auto;background:#1e293b;border:1px solid #334155;border-radius:10px;padding:8px;box-shadow:0 12px 30px rgba(0,0,0,.45);z-index:250;">
           <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--fnw-muted,#94a3b8);padding:3px 6px 4px;">1. Produto</div>
           <button class="btn" id="btnAddonIcp" style="width:100%;text-align:left;margin-bottom:4px;justify-content:flex-start;" onclick="closeAddonsMenu();openIcpModal()">🎯 Calibrador de ICP (Nuvem)</button>
           <button class="btn" id="btnAddonOferta" style="width:100%;text-align:left;margin-bottom:6px;justify-content:flex-start;" onclick="closeAddonsMenu();window.open('compositor_oferta_fnw.html','fnwOferta','width=1200,height=800,resizable=yes,scrollbars=yes')">✨ Compositor de Oferta</button>
@@ -644,6 +603,48 @@
           <button class="btn" id="btnAddonExec" style="width:100%;text-align:left;margin-bottom:4px;justify-content:flex-start;" onclick="closeAddonsMenu();openAssistenteExecutivo()">🧠 Assistente Executivo &amp; BI</button>
           <button class="btn" id="btnAddonContrato" style="width:100%;text-align:left;justify-content:flex-start;" onclick="closeAddonsMenu();openContratoModal()">📄 Termos &amp; Contrato</button>
         </div>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
+        <span id="fnwThemeMount"></span>
+        <button class="btn" id="btnToggleMode">Modo: Resumido</button>
+        <button class="btn btn-ghost" id="btnLogout" title="Trocar licença">Sair</button>
+      </div>
+    </div>
+
+    <!-- LINHA 2: BARRA OPERATIVA NA SEQUÊNCIA LÓGICA (1. LOTE -> 2. OPERADOR & ABORDAGEM) -->
+    <div class="controls" style="justify-content:flex-start;padding-top:8px;border-top:1px solid var(--fnw-border,rgba(148,163,184,.2));gap:12px;">
+      <!-- GRUPO 1: CAPTAÇÃO & LOTE -->
+      <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
+        <button class="btn btn-primary" id="btnOpenGenModal" style="background:linear-gradient(135deg,#0284c7,#6366f1);border:none;">⚡ Gerar Lote (7)</button>
+        <div style="position:relative;display:inline-block;" id="replaceMenuWrap">
+          <button class="btn" id="btnReplaceMenu" onclick="toggleReplaceMenu(event)">📂 Lote &amp; CSV ▾</button>
+          <div id="replaceDropdown" style="display:none;position:absolute;top:calc(100% + 6px);left:0;min-width:245px;background:#1e293b;border:1px solid #334155;border-radius:10px;padding:7px;box-shadow:0 12px 30px rgba(0,0,0,.45);z-index:200;">
+            <button type="button" class="btn" id="btnAddCsv" style="width:100%;text-align:left;margin-bottom:5px;justify-content:flex-start;" onclick="closeReplaceMenu()">➕ Somar Lote (CSV)</button>
+            <button type="button" class="btn" style="width:100%;text-align:left;margin-bottom:5px;justify-content:flex-start;" onclick="closeReplaceMenu();substituirGerandoNovoLote()">⚡ Substituir gerando novo (7)</button>
+            <button type="button" class="btn" id="btnReplaceCsv" style="width:100%;text-align:left;margin-bottom:5px;justify-content:flex-start;" onclick="closeReplaceMenu()">📂 Substituir importando CSV</button>
+            <button type="button" class="btn" id="btnExportCsv" style="width:100%;text-align:left;margin-bottom:5px;justify-content:flex-start;" onclick="closeReplaceMenu()">⬇️ Exportar CSV (c/ CRM)</button>
+            <div style="border-top:1px solid var(--fnw-border,#334155);margin:5px 0;"></div>
+            <button type="button" class="btn" style="width:100%;text-align:left;justify-content:flex-start;color:#f87171;border-color:rgba(248,113,113,.45);" onclick="closeReplaceMenu();limparTodosLeadsComConfirmacao()">🗑️ Limpar todos os leads</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- GRUPO 2: OPERADOR & ABORDAGEM -->
+      <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;flex:1;">
+        <input type="text" id="operatorNameInput" class="inp-operator" placeholder="Seu nome (ex: Alex)" title="Opcional: seu nome na saudação do WhatsApp" />
+        <select id="abordagemSelect" class="select-abordagem" title="Escolher abordagem da mensagem no WhatsApp">
+          <option value="curiosidade_motor" selected>1. Curiosidade — Orçamento, Momento &amp; Decisor (Campeã)</option>
+          <option value="selecao_parceiros_motor">2. Seleção de Parceiros — Motor de Oportunidades B2B</option>
+          <option value="fu1_motor">↳ FU 1 (48h) — Retomada Curta da Pergunta</option>
+          <option value="fu2_motor">↳ FU 2 (4 dias) — Bastidor do "Motor" (7 oportunidades)</option>
+          <option value="fu3_motor">↳ FU 3 (7 dias) — Fechamento do Grupo de Parceiros</option>
+          <option value="parceiro_fnw">6. Parceiro FNW (Clássica — Não somos agência)</option>
+          <option value="compra_parceria">7. Compra / Contratação Recorrente</option>
+          <option value="solucao_b2b">8. Comercial B2B / Novos Clientes</option>
+          <option value="produtos_b2b">9. Produtos B2B / Fornecimento</option>
+        </select>
+        <button type="button" class="btn" id="btnSaveCustomAb" onclick="promptSaveCustomApproach()" title="Salvar sua própria mensagem campeã no seletor">⭐ + Msg</button>
       </div>
 
       <input type="file" id="fileAdd" accept=".csv,text/csv" />
