@@ -1107,16 +1107,28 @@
       };
     }
 
+    let _fnwLastCompositorDeck = null;
     function abrirOfertaNoSmartCloserDeck() {
       const deck = buildSmartCloserDeckFromOferta();
+      _fnwLastCompositorDeck = deck;
       try {
         localStorage.setItem("whitelabel_studio_v3_slides", JSON.stringify(deck.slides));
         localStorage.setItem("whitelabel_studio_v3_deck_settings", JSON.stringify(deck.deckSettings));
         localStorage.setItem("studio_v3_active_theme", deck.activeThemeId || "deepnavy");
         localStorage.setItem("fnw_smartcloser_pending_deck", JSON.stringify(deck));
       } catch (e) {}
-      window.open(`studio.html?autoload=1&v=${Date.now()}`, "fnwSmartCloserStudio", "width=1280,height=820,resizable=yes,scrollbars=yes");
+      const w = window.open(`studio.html?autoload=1&v=${Date.now()}`, "fnwSmartCloserStudio", "width=1280,height=820,resizable=yes,scrollbars=yes");
+      if (w) {
+        [600, 1400, 2600].forEach(ms => setTimeout(() => {
+          try { if (w && !w.closed) w.postMessage({ type: "FNW_IMPORT_DECK", deck }, "*"); } catch (e) {}
+        }, ms));
+      }
     }
+    window.addEventListener("message", (e) => {
+      if (e.data && e.data.type === "FNW_STUDIO_READY" && _fnwLastCompositorDeck && e.source) {
+        try { e.source.postMessage({ type: "FNW_IMPORT_DECK", deck: _fnwLastCompositorDeck }, "*"); } catch (err) {}
+      }
+    });
 
     function baixarJsonOfertaDeck() {
       const deck = buildSmartCloserDeckFromOferta();

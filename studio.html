@@ -11452,46 +11452,72 @@
 </script>
 
 <script>
-/* Bridge FNW Radar B2B -> SmartCloser Studio (Auto-load Deck: Load + Storage + Focus) */
+/* Bridge FNW Radar B2B -> SmartCloser Studio (Auto-load Deck: localStorage + postMessage handshake) */
+let _fnwLastImportedSig = "";
+function fnwApplyImportedDeck(imported) {
+  try {
+    if (!imported || !Array.isArray(imported.slides) || !imported.slides.length) return false;
+    const sig = (imported.deckSettings?.deckTitle || "") + "|" + (imported.slides[0]?.title || "") + "|" + imported.slides.length;
+    if (sig && sig === _fnwLastImportedSig) return true;
+    _fnwLastImportedSig = sig;
+    slidesData = imported.slides;
+    if (typeof saveSlidesToStorage === 'function') saveSlidesToStorage();
+    if (imported.deckSettings) {
+      deckSettings = Object.assign(deckSettings, imported.deckSettings);
+      if (typeof saveDeckSettingsToStorage === 'function') saveDeckSettingsToStorage();
+      if (typeof applyDeckSettingsToDom === 'function') applyDeckSettingsToDom();
+    }
+    if (imported.activeThemeId) {
+      activeThemeId = imported.activeThemeId;
+      localStorage.setItem('studio_v3_active_theme', activeThemeId);
+    }
+    if (imported.customLogoData) {
+      customLogoData = imported.customLogoData;
+      localStorage.setItem('studio_v3_custom_logo', customLogoData);
+    }
+    if (imported.customLogoHeight) {
+      customLogoHeight = imported.customLogoHeight;
+      localStorage.setItem('studio_v3_logo_height', customLogoHeight);
+    }
+    // Fecha modal de Seletor de Modos se estiver aberto por cima da proposta
+    ['v3ModeSelectorModal', 'modeSelectorModal', 'whitelabelModeModal'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = 'none';
+    });
+    if (typeof loadSlideByIndex === 'function') loadSlideByIndex(0, false);
+    if (typeof renderSidebarList === 'function') renderSidebarList();
+    if (typeof currentView !== 'undefined' && currentView === 'gallery' && typeof renderDeckGrid === 'function') renderDeckGrid();
+    if (typeof updateDeckMetricsDisplay === 'function') updateDeckMetricsDisplay();
+    if (typeof updateTopbarBrandUI === 'function') updateTopbarBrandUI();
+    if (typeof broadcastCurrentState === 'function') broadcastCurrentState();
+    localStorage.removeItem('fnw_smartcloser_pending_deck');
+    if (typeof showToast === 'function') showToast('🎯 Proposta carregada no SmartCloser (' + slidesData.length + ' slides)!');
+    return true;
+  } catch (err) {
+    console.error('Erro ao auto-carregar deck FNW:', err);
+    return false;
+  }
+}
 function fnwTryConsumePendingDeck() {
   try {
     const raw = localStorage.getItem('fnw_smartcloser_pending_deck');
     if (!raw) return;
-    const imported = JSON.parse(raw);
-    if (imported && Array.isArray(imported.slides) && imported.slides.length) {
-      slidesData = imported.slides;
-      if (typeof saveSlidesToStorage === 'function') saveSlidesToStorage();
-      if (imported.deckSettings) {
-        deckSettings = Object.assign(deckSettings, imported.deckSettings);
-        if (typeof saveDeckSettingsToStorage === 'function') saveDeckSettingsToStorage();
-        if (typeof applyDeckSettingsToDom === 'function') applyDeckSettingsToDom();
-      }
-      if (imported.activeThemeId) {
-        activeThemeId = imported.activeThemeId;
-        localStorage.setItem('studio_v3_active_theme', activeThemeId);
-      }
-      if (imported.customLogoData) {
-        customLogoData = imported.customLogoData;
-        localStorage.setItem('studio_v3_custom_logo', customLogoData);
-      }
-      if (imported.customLogoHeight) {
-        customLogoHeight = imported.customLogoHeight;
-        localStorage.setItem('studio_v3_logo_height', customLogoHeight);
-      }
-      if (typeof loadSlideByIndex === 'function') loadSlideByIndex(0);
-      if (typeof renderSidebarList === 'function') renderSidebarList();
-      if (typeof currentView !== 'undefined' && currentView === 'gallery' && typeof renderDeckGrid === 'function') renderDeckGrid();
-      if (typeof updateDeckMetricsDisplay === 'function') updateDeckMetricsDisplay();
-      if (typeof updateTopbarBrandUI === 'function') updateTopbarBrandUI();
-      if (typeof broadcastCurrentState === 'function') broadcastCurrentState();
-      localStorage.removeItem('fnw_smartcloser_pending_deck');
-      if (typeof showToast === 'function') showToast('🎯 Deck SmartCloser atualizado (' + slidesData.length + ' slides)!');
-    }
-  } catch (err) {
-    console.error('Erro ao auto-carregar deck FNW:', err);
-  }
+    fnwApplyImportedDeck(JSON.parse(raw));
+  } catch (err) {}
 }
-window.addEventListener('DOMContentLoaded', () => { setTimeout(fnwTryConsumePendingDeck, 350); });
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'FNW_IMPORT_DECK' && e.data.deck) {
+    fnwApplyImportedDeck(e.data.deck);
+  }
+});
+window.addEventListener('DOMContentLoaded', () => {
+  setTimeout(() => {
+    fnwTryConsumePendingDeck();
+    if (window.opener && !window.opener.closed) {
+      try { window.opener.postMessage({ type: 'FNW_STUDIO_READY' }, '*'); } catch (e) {}
+    }
+  }, 300);
+});
 window.addEventListener('storage', (e) => { if (e.key === 'fnw_smartcloser_pending_deck' && e.newValue) fnwTryConsumePendingDeck(); });
 window.addEventListener('focus', () => { fnwTryConsumePendingDeck(); });
 </script>

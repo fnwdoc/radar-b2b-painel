@@ -3353,6 +3353,9 @@ function buildDynamicPanelDeckSvgs(emp, dec, ofe, ctx, presenter) {
     if (studioWin && !studioWin.closed) {
       studioWin.location.href = studioUrl;
       studioWin.focus();
+      [600, 1400, 2600].forEach(ms => setTimeout(() => {
+        try { if (studioWin && !studioWin.closed) studioWin.postMessage({ type: "FNW_IMPORT_DECK", deck: lastGeneratedDeck }, "*"); } catch (e) {}
+      }, ms));
     } else {
       abrirNoStudio();
     }
@@ -3386,8 +3389,18 @@ function abrirNoStudio() {
       localStorage.setItem("fnw_smartcloser_pending_deck", JSON.stringify(lastGeneratedDeck));
     } catch (e) {}
   }
-  window.open("studio.html?autoload=1&v=" + Date.now(), "fnwSmartCloserStudio", "width=1280,height=800,resizable=yes,scrollbars=yes");
+  const w = window.open("studio.html?autoload=1&v=" + Date.now(), "fnwSmartCloserStudio", "width=1280,height=800,resizable=yes,scrollbars=yes");
+  if (w && lastGeneratedDeck) {
+    [600, 1400, 2600].forEach(ms => setTimeout(() => {
+      try { if (w && !w.closed) w.postMessage({ type: "FNW_IMPORT_DECK", deck: lastGeneratedDeck }, "*"); } catch (e) {}
+    }, ms));
+  }
 }
+window.addEventListener("message", (e) => {
+  if (e.data && e.data.type === "FNW_STUDIO_READY" && lastGeneratedDeck && e.source) {
+    try { e.source.postMessage({ type: "FNW_IMPORT_DECK", deck: lastGeneratedDeck }, "*"); } catch (err) {}
+  }
+});
 
 function enviarDeckParaVideoStudio() {
   if (!lastGeneratedDeck) return;
