@@ -104,7 +104,7 @@
     </div>
     <p class="sub">1. Monte o plano → 2. Gere o SmartCloser Deck ou Contrato → 3. Dispare o link de pagamento</p>
 
-    <!-- MODAL WIZARD GUIADO (2 COLUNAS: PERGUNTA/OPÇÕES À ESQUERDA | PROPOSTA VIVA À DIREITA) -->
+    <!-- MODAL WIZARD GUIADO (2 COLUNAS: PERGUNTA CENTRAL BINÁRIA À ESQUERDA | PROPOSTA VIVA À DIREITA) -->
     <div id="wizardShell" class="wiz-overlay no-print" onclick="if(event.target===this) setOfertaUiMode('form')">
       <div class="wiz-modal">
         <div class="wiz-prog-track"><div class="wiz-prog-fill" id="wizProgressBar"></div></div>
@@ -113,7 +113,7 @@
             <img src="https://d1yei2z3i6k35z.cloudfront.net/3119789/69971d1031628_FNWNEWLogo_26.png" alt="FNW" style="height:26px;width:auto;border-radius:5px;background:#fff;padding:2px;" />
             <div>
               <strong style="font-size:14px;display:block;line-height:1.15;">Assistente de Oferta FNW</strong>
-              <span id="wizStepCounter" style="font-size:11px;color:var(--fnw-muted,#94a3b8);">Pergunta 1 de 6</span>
+              <span id="wizStepCounter" style="font-size:11px;color:var(--fnw-muted,#94a3b8);">Condução Guiada</span>
             </div>
           </div>
           <div style="display:flex;align-items:center;gap:8px;">
@@ -122,12 +122,12 @@
           </div>
         </div>
         <div class="wiz-split">
-          <!-- COLUNA ESQUERDA: 1 PERGUNTA CLARA POR VEZ -->
-          <div class="wiz-left">
-            <div id="wizardBody" class="wiz-left-anim" style="margin:auto 0;"></div>
+          <!-- COLUNA ESQUERDA: 1 PERGUNTA CENTRAL + 2 OPÇÕES CLARAS -->
+          <div class="wiz-left" style="padding:28px 30px;">
+            <div id="wizardBody" class="wiz-left-anim" style="margin:auto 0;max-width:520px;width:100%;align-self:center;"></div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:12px;border-top:1px solid var(--fnw-border,#334155);">
-              <button type="button" class="sec" id="wizPrevBtn" onclick="goWizardStep(wizCurrentStep - 1)">← Voltar</button>
-              <button type="button" id="wizNextBtn" onclick="goWizardStep(wizCurrentStep + 1)">Continuar →</button>
+              <button type="button" class="sec" id="wizPrevBtn" onclick="wizGoBack()">← Voltar</button>
+              <button type="button" id="wizNextBtn" onclick="wizContinueAction()" style="display:none;">Continuar →</button>
             </div>
           </div>
           <!-- COLUNA DIREITA: FORMULAÇÃO VIVA DA OFERTA -->
@@ -885,9 +885,20 @@
       window.open(`cobranca_fnw.html?${p.toString()}`, "fnwCobrancaPix", "width=1240,height=820,resizable=yes,scrollbars=yes");
     }
 
-    // ===== WIZARD GUIADO (4 PASSOS POR CARDS) =====
+    // ===== WIZARD CONVERSACIONAL BINÁRIO (1 PERGUNTA CENTRAL • 2 OPÇÕES POR TELA) =====
     let ofertaUiMode = "wizard";
-    let wizCurrentStep = 1;
+    let wizNode = "q_origem";
+    let wizHistory = [];
+    let wizNextTarget = null;
+
+    const WIZ_PROGRESS = {
+      q_origem: 14, q_cliente_dados: 22,
+      q_formato: 32, q_nichos_qtd: 44, q_nichos_multi: 52,
+      q_wl_pagto: 58, q_prazo_tipo: 60, q_prazo_curto: 68, q_prazo_longo: 68,
+      q_addons_yn: 76, q_addons_pick: 82,
+      q_assessoria_yn: 88, q_assessoria_cadencia: 94, q_assessoria_cadencia_b: 96,
+      q_final: 100
+    };
 
     function setOfertaUiMode(mode) {
       ofertaUiMode = mode === "form" ? "form" : "wizard";
@@ -906,35 +917,39 @@
       }
     }
 
-    function goWizardStep(n) {
-      wizCurrentStep = Math.max(1, Math.min(6, Number(n) || 1));
+    function wizGoTo(nextNode) {
+      if (nextNode !== wizNode) wizHistory.push(wizNode);
+      wizNode = nextNode;
       renderWizardStep(true);
       renderWizardRightPreview();
     }
 
-    let wizClientSubStep = false;
+    function wizGoBack() {
+      if (!wizHistory.length) return;
+      wizNode = wizHistory.pop();
+      renderWizardStep(true);
+      renderWizardRightPreview();
+    }
+
+    function wizContinueAction() {
+      if (wizNextTarget) wizGoTo(wizNextTarget);
+    }
 
     function wizPickOrigem(val) {
       document.getElementById("origemModo").value = val;
       alternarOrigemCompositor();
-      if (val === "conta_atual") {
-        wizClientSubStep = false;
-        setTimeout(() => goWizardStep(2), 180);
-      } else {
-        wizClientSubStep = true;
-        renderWizardStep(false);
-        renderWizardRightPreview();
-      }
+      if (val === "conta_atual") setTimeout(() => wizGoTo("q_formato"), 160);
+      else setTimeout(() => wizGoTo("q_cliente_dados"), 160);
     }
-    function wizPickPlan(val) {
+    function wizPickPlan(val, nextNode) {
       document.getElementById("plano").value = val;
       aplicarPlano();
-      setTimeout(() => goWizardStep(val === "0" ? 4 : 3), 180);
+      setTimeout(() => wizGoTo(nextNode), 160);
     }
     function wizPickPrazo(val) {
       document.getElementById("prazoContrato").value = String(val);
       aplicarPlano();
-      setTimeout(() => goWizardStep(4), 180);
+      setTimeout(() => wizGoTo("q_addons_yn"), 160);
     }
     function wizPickCond(val) {
       document.getElementById("condicaoComercial").value = val;
@@ -945,7 +960,7 @@
       document.getElementById("plano").value = "wl";
       document.getElementById("addWhiteLabel").checked = true;
       onToggleWhiteLabel();
-      setTimeout(() => goWizardStep(5), 180);
+      setTimeout(() => wizGoTo("q_assessoria_yn"), 160);
     }
     function wizToggleAddon(id) {
       const el = document.getElementById(id);
@@ -961,7 +976,7 @@
         if (chk) chk.checked = true;
       }
       recalcular();
-      setTimeout(() => goWizardStep(6), 180);
+      setTimeout(() => wizGoTo("q_final"), 160);
     }
 
     function renderWizardRightPreview() {
@@ -1027,19 +1042,16 @@
         body.classList.add("wiz-left-anim");
       }
       const prog = document.getElementById("wizProgressBar");
-      if (prog) prog.style.width = Math.round((wizCurrentStep / 6) * 100) + "%";
+      if (prog) prog.style.width = (WIZ_PROGRESS[wizNode] || 20) + "%";
       const cnt = document.getElementById("wizStepCounter");
-      if (cnt) cnt.textContent = wizCurrentStep === 6 ? "Proposta pronta!" : `Pergunta ${wizCurrentStep} de 5`;
+      if (cnt) cnt.textContent = wizNode === "q_final" ? "Proposta concluída!" : "Responda para montar a oferta ao vivo";
 
       const prevBtn = document.getElementById("wizPrevBtn");
       const nextBtn = document.getElementById("wizNextBtn");
-      if (prevBtn) prevBtn.style.visibility = wizCurrentStep === 1 ? "hidden" : "visible";
-      if (nextBtn) {
-        nextBtn.style.display = wizCurrentStep === 6 ? "none" : "inline-block";
-        nextBtn.textContent = wizCurrentStep === 4 ? "Continuar →" : "Pular / Avançar →";
-      }
+      if (prevBtn) prevBtn.style.visibility = wizHistory.length ? "visible" : "hidden";
+      wizNextTarget = null;
+      if (nextBtn) nextBtn.style.display = "none";
 
-      const origem = document.getElementById("origemModo")?.value || "conta_cliente";
       const empVal = document.getElementById("empresa")?.value || "";
       const whatsVal = document.getElementById("whats")?.value || "";
       const plano = document.getElementById("plano")?.value || "5";
@@ -1049,150 +1061,230 @@
       const isGtm = cond === "gtm";
       const empNome = empVal || "este cliente";
 
-      if (wizCurrentStep === 1) {
-        const optsHtml = Array.from(document.getElementById("dbAutoSelect")?.options || [])
-          .map(o => `<option value="${o.value}" ${o.selected ? "selected" : ""}>${o.textContent}</option>`).join("");
+      if (wizNode === "q_origem") {
         body.innerHTML = `
-          <div class="wiz-q-eyebrow">Pergunta 1 de 5</div>
+          <div class="wiz-q-eyebrow">Início</div>
           <h2 class="wiz-q-title">Esta oferta é para a sua conta ou para um cliente?</h2>
-          <p class="wiz-q-sub">Escolha uma das opções abaixo para começarmos.</p>
+          <p class="wiz-q-sub">Escolha uma opção — vamos montando a proposta ao lado juntos.</p>
           <div class="wiz-list">
-            <button type="button" class="wiz-choice ${origem === "conta_atual" && !wizClientSubStep ? "selected" : ""}" onclick="wizPickOrigem('conta_atual')">
+            <button type="button" class="wiz-choice" onclick="wizPickOrigem('conta_atual')">
               <div>
                 <span class="wiz-choice-title">🏢 Para minha conta atual</span>
-                <span class="wiz-choice-sub">Upgrade ou novos módulos em ${contaAtualCache.empresa || "sua licença ativa"}.</span>
+                <span class="wiz-choice-sub">Upgrade ou módulos na licença ${contaAtualCache.empresa || "ativa"}.</span>
               </div>
               <span class="wiz-choice-price">→</span>
             </button>
-            <button type="button" class="wiz-choice ${wizClientSubStep ? "selected" : ""}" onclick="wizPickOrigem('conta_cliente')">
+            <button type="button" class="wiz-choice" onclick="wizPickOrigem('conta_cliente')">
               <div>
                 <span class="wiz-choice-title">🔎 Para um cliente / prospecto</span>
-                <span class="wiz-choice-sub">Escolher do CRM / Banco ou digitar o nome do cliente.</span>
+                <span class="wiz-choice-sub">Selecionar do CRM / Banco ou informar o nome.</span>
               </div>
               <span class="wiz-choice-price">→</span>
             </button>
           </div>
-          ${wizClientSubStep ? `
-            <div style="margin-top:14px;padding:12px;border-radius:10px;border:1px solid var(--fnw-border,#334155);background:var(--fnw-card2,rgba(15,23,42,.2));">
-              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-                <select style="flex:1;min-width:200px;" onchange="document.getElementById('dbAutoSelect').value=this.value;aplicarRegistroAuto(this.value)">${optsHtml}</select>
-                <button type="button" class="sec" style="padding:7px 11px;font-size:12px;" onclick="puxarBancoSheetsOferta().then(()=>{renderWizardStep(false);renderWizardRightPreview();})">🔍 Puxar do Banco</button>
-              </div>
-              <div class="grid2">
-                <div>
-                  <label style="margin-top:0;">Nome da Empresa</label>
-                  <input type="text" value="${empVal.replace(/"/g, "&quot;")}" placeholder="Ex: KSC Consultoria" oninput="document.getElementById('empresa').value=this.value;recalcular(true)" />
-                </div>
-                <div>
-                  <label style="margin-top:0;">WhatsApp (opcional)</label>
-                  <input type="text" value="${whatsVal.replace(/"/g, "&quot;")}" placeholder="11999998888" oninput="document.getElementById('whats').value=this.value;recalcular(true)" />
-                </div>
-              </div>
-            </div>
-          ` : ""}
         `;
-      } else if (wizCurrentStep === 2) {
+      } else if (wizNode === "q_cliente_dados") {
+        const optsHtml = Array.from(document.getElementById("dbAutoSelect")?.options || [])
+          .map(o => `<option value="${o.value}" ${o.selected ? "selected" : ""}>${o.textContent}</option>`).join("");
+        wizNextTarget = "q_formato";
+        if (nextBtn) { nextBtn.style.display = "inline-block"; nextBtn.textContent = "Continuar →"; }
         body.innerHTML = `
-          <div class="wiz-q-eyebrow">Pergunta 2 de 5</div>
-          <h2 class="wiz-q-title">Quantos nichos / ICPs vamos ativar para ${empNome}?</h2>
-          <p class="wiz-q-sub">Clique na opção desejada — a proposta ao lado atualiza e já avançamos.</p>
+          <div class="wiz-q-eyebrow">Identificação do Cliente</div>
+          <h2 class="wiz-q-title">Qual é a empresa ou agência?</h2>
+          <p class="wiz-q-sub">Puxe do CRM em 1 clique ou digite o nome abaixo.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+            <select style="flex:1;min-width:200px;" onchange="document.getElementById('dbAutoSelect').value=this.value;aplicarRegistroAuto(this.value)">${optsHtml}</select>
+            <button type="button" class="sec" style="padding:7px 11px;font-size:12px;" onclick="puxarBancoSheetsOferta().then(()=>{renderWizardStep(false);renderWizardRightPreview();})">🔍 Puxar do Banco</button>
+          </div>
+          <label style="margin-top:0;">Nome da Empresa / Agência</label>
+          <input type="text" value="${empVal.replace(/"/g, "&quot;")}" placeholder="Ex: KSC Consultoria" oninput="document.getElementById('empresa').value=this.value;recalcular(true)" />
+          <label>WhatsApp (opcional p/ envio direto)</label>
+          <input type="text" value="${whatsVal.replace(/"/g, "&quot;")}" placeholder="11999998888" oninput="document.getElementById('whats').value=this.value;recalcular(true)" />
+        `;
+      } else if (wizNode === "q_formato") {
+        body.innerHTML = `
+          <div class="wiz-q-eyebrow">Formato da Licença</div>
+          <h2 class="wiz-q-title">${empNome} busca licença por nichos ou operação WhiteLabel própria?</h2>
+          <p class="wiz-q-sub">Escolha o modelo principal — você pode voltar a qualquer momento.</p>
           <div class="wiz-list">
-            <button type="button" class="wiz-choice ${plano === "1" ? "selected" : ""}" onclick="wizPickPlan('1')">
+            <button type="button" class="wiz-choice ${plano !== "wl" && plano !== "0" ? "selected" : ""}" onclick="wizGoTo('q_nichos_qtd')">
               <div>
-                <span class="wiz-choice-title">1 Nicho — Start</span>
-                <span class="wiz-choice-sub">Porta de entrada focada em 1 único ICP.</span>
+                <span class="wiz-choice-title">🚀 Licença por Nichos / ICPs</span>
+                <span class="wiz-choice-sub">1, 3 ou 5 nichos ativos com Oferta Especial GTM.</span>
               </div>
-              <span class="wiz-choice-price">${isGtm ? "R$ 1.990/mês" : "R$ 2.400/mês"}</span>
+              <span class="wiz-choice-price">A partir de R$ 1.990/mês</span>
             </button>
-            <button type="button" class="wiz-choice ${plano === "3" ? "selected" : ""}" onclick="wizPickPlan('3')">
-              <div>
-                <span class="wiz-choice-title">3 Nichos — Growth</span>
-                <span class="wiz-choice-sub">O cliente escolhe 3 nichos/ICPs (R$ 800/nicho na Oferta GTM).</span>
-              </div>
-              <span class="wiz-choice-price">${isGtm ? "R$ 2.400/mês" : "R$ 5.400/mês"}</span>
-            </button>
-            <button type="button" class="wiz-choice ${plano === "5" ? "selected" : ""}" onclick="wizPickPlan('5')">
-              <div>
-                <span class="wiz-choice-title">5 Nichos — Pack Agências ⭐</span>
-                <span class="wiz-choice-sub"><strong>Setup ISENTO (R$ 0)</strong> no contrato a partir de 6 meses.</span>
-              </div>
-              <span class="wiz-choice-price">${isGtm ? "R$ 2.990/mês" : "R$ 8.000/mês"}</span>
-            </button>
-            <button type="button" class="wiz-choice ${plano === "wl" ? "selected" : ""}" onclick="wizPickPlan('wl')">
+            <button type="button" class="wiz-choice ${plano === "wl" ? "selected" : ""}" onclick="wizPickPlan('wl','q_wl_pagto')">
               <div>
                 <span class="wiz-choice-title">👑 WhiteLabel Enterprise (Anual)</span>
-                <span class="wiz-choice-sub">Nichos ilimitados + marca própria + Cockpit ADMIN + todos os addons no 1º ano.</span>
+                <span class="wiz-choice-sub">Nichos ilimitados + Marca Própria + Cockpit ADMIN + todos os addons no 1º ano.</span>
               </div>
               <span class="wiz-choice-price">12x R$ 6.600</span>
             </button>
           </div>
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:11.5px;color:var(--fnw-muted,#94a3b8);flex-wrap:wrap;gap:8px;">
-            <button type="button" style="background:none;border:none;color:inherit;text-decoration:underline;cursor:pointer;padding:0;font-size:11.5px;" onclick="wizPickPlan('0')">Quero apenas adicionar Addons (R$ 0 base)</button>
-            <button type="button" style="background:none;border:none;color:inherit;text-decoration:underline;cursor:pointer;padding:0;font-size:11.5px;" onclick="wizPickCond('${isGtm ? "tabela" : "gtm"}')">${isGtm ? "Trocar para Tabela Padrão" : "Voltar para 🔥 Oferta GTM"}</button>
+          <div style="display:flex;justify-content:space-between;margin-top:14px;font-size:11.5px;color:var(--fnw-muted,#94a3b8);flex-wrap:wrap;gap:8px;">
+            <button type="button" style="background:none;border:none;color:inherit;text-decoration:underline;cursor:pointer;padding:0;font-size:11.5px;" onclick="wizPickPlan('0','q_addons_pick')">Quero apenas adicionar Addons (R$ 0 base)</button>
+            <button type="button" style="background:none;border:none;color:inherit;text-decoration:underline;cursor:pointer;padding:0;font-size:11.5px;" onclick="wizPickCond('${isGtm ? "tabela" : "gtm"}')">${isGtm ? "Usar Tabela Padrão" : "Usar 🔥 Oferta GTM"}</button>
           </div>
         `;
-      } else if (wizCurrentStep === 3) {
-        if (plano === "wl") {
-          body.innerHTML = `
-            <div class="wiz-q-eyebrow">Pergunta 3 de 5 • WhiteLabel Anual</div>
-            <h2 class="wiz-q-title">Como ${empNome} prefere fechar o WhiteLabel Anual?</h2>
-            <p class="wiz-q-sub">Ambos incluem Setup ISENTO (R$ 0) e todos os recursos e addons atuais e futuros no 1º ano.</p>
-            <div class="wiz-list">
-              <button type="button" class="wiz-choice ${wlForma === "12x" ? "selected" : ""}" onclick="wizPickWLForma('12x')">
-                <div>
-                  <span class="wiz-choice-title">Parcelado Anual (12x)</span>
-                  <span class="wiz-choice-sub">Total anual de R$ 79.200 • Fluxo mensal previsível.</span>
-                </div>
-                <span class="wiz-choice-price">12x R$ 6.600</span>
-              </button>
-              <button type="button" class="wiz-choice ${wlForma === "avista" ? "selected" : ""}" onclick="wizPickWLForma('avista')">
-                <div>
-                  <span class="wiz-choice-title">À Vista com 10% OFF 🔥</span>
-                  <span class="wiz-choice-sub">Economia imediata de R$ 7.920 sobre o valor anual.</span>
-                </div>
-                <span class="wiz-choice-price">R$ 71.280</span>
-              </button>
-            </div>
-          `;
-        } else {
-          body.innerHTML = `
-            <div class="wiz-q-eyebrow">Pergunta 3 de 5 • Permanência &amp; Setup</div>
-            <h2 class="wiz-q-title">Qual prazo de contrato faz mais sentido?</h2>
-            <p class="wiz-q-sub">Quanto maior o compromisso, menor a taxa única de Setup na entrada.</p>
-            <div class="wiz-list">
-              <button type="button" class="wiz-choice ${prazo === "6" ? "selected" : ""}" onclick="wizPickPrazo(6)">
-                <div>
-                  <span class="wiz-choice-title">Semestral (6 meses) ⭐</span>
-                  <span class="wiz-choice-sub">${plano === "5" ? "<strong>Setup 100% ISENTO (R$ 0)</strong> — melhor custo-benefício!" : "Desconto máximo no Setup de entrada."}</span>
-                </div>
-                <span class="wiz-choice-price">${plano === "5" ? "Setup R$ 0" : "Setup " + (isGtm ? "R$ 750" : "R$ 1.500")}</span>
-              </button>
-              <button type="button" class="wiz-choice ${prazo === "3" ? "selected" : ""}" onclick="wizPickPrazo(3)">
-                <div>
-                  <span class="wiz-choice-title">Trimestral (3 meses)</span>
-                  <span class="wiz-choice-sub">Ciclo ideal de 90 dias para validar ROI com tranquilidade.</span>
-                </div>
-                <span class="wiz-choice-price">Setup ${isGtm ? "R$ 1.500" : "R$ 3.000"}</span>
-              </button>
-              <button type="button" class="wiz-choice ${prazo === "1" ? "selected" : ""}" onclick="wizPickPrazo(1)">
-                <div>
-                  <span class="wiz-choice-title">Mensal (sem fidelidade)</span>
-                  <span class="wiz-choice-sub">Mês 1 em cadência assistida (até 21/nicho) → Mês 2+ ilimitado.</span>
-                </div>
-                <span class="wiz-choice-price">Setup ${isGtm ? "R$ 2.400" : "R$ 6.000"}</span>
-              </button>
-              <button type="button" class="wiz-choice ${prazo === "12" ? "selected" : ""}" onclick="wizPickPrazo(12)">
-                <div>
-                  <span class="wiz-choice-title">Anual (12 meses)</span>
-                  <span class="wiz-choice-sub">Trava o valor GTM por 1 ano inteiro com isenção total de Setup.</span>
-                </div>
-                <span class="wiz-choice-price">Setup R$ 0</span>
-              </button>
-            </div>
-          `;
-        }
-      } else if (wizCurrentStep === 4) {
+      } else if (wizNode === "q_nichos_qtd") {
+        body.innerHTML = `
+          <div class="wiz-q-eyebrow">Escopo de Mercado</div>
+          <h2 class="wiz-q-title">${empNome} vai atuar em 1 único nicho ou em múltiplos nichos/clientes?</h2>
+          <p class="wiz-q-sub">Em múltiplos nichos o custo por ICP cai mais de 60%.</p>
+          <div class="wiz-list">
+            <button type="button" class="wiz-choice ${plano === "1" ? "selected" : ""}" onclick="wizPickPlan('1','q_prazo_tipo')">
+              <div>
+                <span class="wiz-choice-title">🎯 1 Único Nicho / ICP (Start)</span>
+                <span class="wiz-choice-sub">Operação focada em 1 mercado específico.</span>
+              </div>
+              <span class="wiz-choice-price">${isGtm ? "R$ 1.990/mês" : "R$ 2.400/mês"}</span>
+            </button>
+            <button type="button" class="wiz-choice ${plano === "3" || plano === "5" ? "selected" : ""}" onclick="wizGoTo('q_nichos_multi')">
+              <div>
+                <span class="wiz-choice-title">📈 Múltiplos Nichos (3 ou 5 ICPs) ⭐</span>
+                <span class="wiz-choice-sub">Ideal para agências e consultorias (até Setup ISENTO no 5 nichos).</span>
+              </div>
+              <span class="wiz-choice-price">R$ 2.400 a R$ 2.990/mês</span>
+            </button>
+          </div>
+        `;
+      } else if (wizNode === "q_nichos_multi") {
+        body.innerHTML = `
+          <div class="wiz-q-eyebrow">Escolha Multi-Nicho</div>
+          <h2 class="wiz-q-title">Prefere 3 nichos ou já garantir 5 nichos com Setup ISENTO no Semestral?</h2>
+          <p class="wiz-q-sub">Por apenas +R$ 590/mês na Oferta GTM, o Pack 5 Nichos zera a taxa de Setup no contrato de 6 meses.</p>
+          <div class="wiz-list">
+            <button type="button" class="wiz-choice ${plano === "3" ? "selected" : ""}" onclick="wizPickPlan('3','q_prazo_tipo')">
+              <div>
+                <span class="wiz-choice-title">3 Nichos / 3 ICPs — Growth</span>
+                <span class="wiz-choice-sub">${isGtm ? "Sai a R$ 800 por nicho/mês." : "Plano expansão 3 nichos."}</span>
+              </div>
+              <span class="wiz-choice-price">${isGtm ? "R$ 2.400/mês" : "R$ 5.400/mês"}</span>
+            </button>
+            <button type="button" class="wiz-choice ${plano === "5" ? "selected" : ""}" onclick="wizPickPlan('5','q_prazo_tipo')">
+              <div>
+                <span class="wiz-choice-title">5 Nichos / 5 ICPs — Pack Agências ⭐</span>
+                <span class="wiz-choice-sub"><strong>Setup ISENTO (R$ 0)</strong> no Semestral (6m+) • R$ 598/nicho.</span>
+              </div>
+              <span class="wiz-choice-price">${isGtm ? "R$ 2.990/mês" : "R$ 8.000/mês"}</span>
+            </button>
+          </div>
+        `;
+      } else if (wizNode === "q_wl_pagto") {
+        body.innerHTML = `
+          <div class="wiz-q-eyebrow">WhiteLabel Enterprise (Anual)</div>
+          <h2 class="wiz-q-title">Prefere parcelar o ano em 12x ou aproveitar 10% OFF à vista?</h2>
+          <p class="wiz-q-sub">Setup ISENTO + todos os recursos e addons atuais e futuros inclusos no 1º ano.</p>
+          <div class="wiz-list">
+            <button type="button" class="wiz-choice ${wlForma === "12x" ? "selected" : ""}" onclick="wizPickWLForma('12x')">
+              <div>
+                <span class="wiz-choice-title">📅 Parcelado Anual (12x)</span>
+                <span class="wiz-choice-sub">Total anual R$ 79.200 • Fluxo mensal previsível.</span>
+              </div>
+              <span class="wiz-choice-price">12x R$ 6.600</span>
+            </button>
+            <button type="button" class="wiz-choice ${wlForma === "avista" ? "selected" : ""}" onclick="wizPickWLForma('avista')">
+              <div>
+                <span class="wiz-choice-title">⚡ À Vista com 10% OFF 🔥</span>
+                <span class="wiz-choice-sub">Economia imediata de R$ 7.920.</span>
+              </div>
+              <span class="wiz-choice-price">R$ 71.280</span>
+            </button>
+          </div>
+        `;
+      } else if (wizNode === "q_prazo_tipo") {
+        body.innerHTML = `
+          <div class="wiz-q-eyebrow">Prazo &amp; Setup</div>
+          <h2 class="wiz-q-title">Prefere um prazo curto ou compromisso estratégico para reduzir/zerar o Setup?</h2>
+          <p class="wiz-q-sub">Quanto maior o prazo, menor a taxa única de entrada.</p>
+          <div class="wiz-list">
+            <button type="button" class="wiz-choice ${prazo === "6" || prazo === "12" ? "selected" : ""}" onclick="wizGoTo('q_prazo_longo')">
+              <div>
+                <span class="wiz-choice-title">⭐ Prazo Estratégico (6 ou 12 meses)</span>
+                <span class="wiz-choice-sub">${plano === "5" ? "<strong>Setup 100% ISENTO (R$ 0)</strong> já no Semestral!" : "Setup mínimo no 6m ou ISENTO no 12m."}</span>
+              </div>
+              <span class="wiz-choice-price">Menor Setup</span>
+            </button>
+            <button type="button" class="wiz-choice ${prazo === "1" || prazo === "3" ? "selected" : ""}" onclick="wizGoTo('q_prazo_curto')">
+              <div>
+                <span class="wiz-choice-title">⏱️ Prazo Curto (Mensal ou Trimestral)</span>
+                <span class="wiz-choice-sub">Entrada mais curta com taxa única de Setup de implementação.</span>
+              </div>
+              <span class="wiz-choice-price">1m ou 3m</span>
+            </button>
+          </div>
+        `;
+      } else if (wizNode === "q_prazo_longo") {
+        body.innerHTML = `
+          <div class="wiz-q-eyebrow">Prazo Estratégico</div>
+          <h2 class="wiz-q-title">Fechamos Semestral (6 meses) ou Anual (12 meses)?</h2>
+          <p class="wiz-q-sub">Ambos travam a condição especial e protegem sua reserva de nicho.</p>
+          <div class="wiz-list">
+            <button type="button" class="wiz-choice ${prazo === "6" ? "selected" : ""}" onclick="wizPickPrazo(6)">
+              <div>
+                <span class="wiz-choice-title">Semestral — 6 meses ⭐</span>
+                <span class="wiz-choice-sub">${plano === "5" ? "<strong>Setup ISENTO (R$ 0)</strong> para Agência 5 Nichos." : "Setup reduzido na entrada."}</span>
+              </div>
+              <span class="wiz-choice-price">${plano === "5" ? "Setup R$ 0" : "Setup " + (isGtm ? "R$ 750" : "R$ 1.500")}</span>
+            </button>
+            <button type="button" class="wiz-choice ${prazo === "12" ? "selected" : ""}" onclick="wizPickPrazo(12)">
+              <div>
+                <span class="wiz-choice-title">Anual — 12 meses</span>
+                <span class="wiz-choice-sub">Preço GTM garantido por 1 ano inteiro + Setup ISENTO.</span>
+              </div>
+              <span class="wiz-choice-price">Setup R$ 0</span>
+            </button>
+          </div>
+        `;
+      } else if (wizNode === "q_prazo_curto") {
+        body.innerHTML = `
+          <div class="wiz-q-eyebrow">Prazo Curto</div>
+          <h2 class="wiz-q-title">Prefere Trimestral (90 dias) ou Mensal sem fidelidade?</h2>
+          <p class="wiz-q-sub">No Trimestral o Setup já cai na entrada e libera escala mais rápida.</p>
+          <div class="wiz-list">
+            <button type="button" class="wiz-choice ${prazo === "3" ? "selected" : ""}" onclick="wizPickPrazo(3)">
+              <div>
+                <span class="wiz-choice-title">Trimestral — 3 meses (Recomendado)</span>
+                <span class="wiz-choice-sub">Ciclo ideal de 90 dias para validar ROI com Setup reduzido.</span>
+              </div>
+              <span class="wiz-choice-price">Setup ${isGtm ? "R$ 1.500" : "R$ 3.000"}</span>
+            </button>
+            <button type="button" class="wiz-choice ${prazo === "1" ? "selected" : ""}" onclick="wizPickPrazo(1)">
+              <div>
+                <span class="wiz-choice-title">Mensal — Sem fidelidade</span>
+                <span class="wiz-choice-sub">Mês 1 em cadência assistida (até 21/nicho) → Mês 2+ ilimitado.</span>
+              </div>
+              <span class="wiz-choice-price">Setup ${isGtm ? "R$ 2.400" : "R$ 6.000"}</span>
+            </button>
+          </div>
+        `;
+      } else if (wizNode === "q_addons_yn") {
+        body.innerHTML = `
+          <div class="wiz-q-eyebrow">Aceleradores (Addons Pro)</div>
+          <h2 class="wiz-q-title">Quer adicionar algum Addon Pro ao pacote agora?</h2>
+          <p class="wiz-q-sub">Ex.: Vídeo Pitch Studio, Assistente BI, SmartCloser Deck, Cobrança Pix ou Antigravity.</p>
+          <div class="wiz-list">
+            <button type="button" class="wiz-choice" onclick="wizGoTo('q_addons_pick')">
+              <div>
+                <span class="wiz-choice-title">✨ Sim, quero escolher Addons Pro</span>
+                <span class="wiz-choice-sub">Selecionar módulos extras com soma automática.</span>
+              </div>
+              <span class="wiz-choice-price">Escolher →</span>
+            </button>
+            <button type="button" class="wiz-choice" onclick="wizGoTo('q_assessoria_yn')">
+              <div>
+                <span class="wiz-choice-title">✅ Não, seguir só com a base inclusa</span>
+                <span class="wiz-choice-sub">Radar Core + ICP + Refinar Texto + Contrato já estão inclusos.</span>
+              </div>
+              <span class="wiz-choice-price">Seguir →</span>
+            </button>
+          </div>
+        `;
+      } else if (wizNode === "q_addons_pick") {
         const isWL = plano === "wl" || document.getElementById("addWhiteLabel")?.checked;
+        wizNextTarget = "q_assessoria_yn";
+        if (nextBtn) { nextBtn.style.display = "inline-block"; nextBtn.textContent = "Continuar →"; }
         const proCards = [
           { id: "addVideo", title: "🎬 Video Pitch Studio", price: "+ R$ 197/mês", desc: "Vídeos comerciais 9:16 com narração IA ou microfone." },
           { id: "addExec", title: "🧠 Assistente Executivo & BI", price: "+ R$ 297/mês", desc: "Prioridades, CRM inteligente e cruzamento BI." },
@@ -1201,9 +1293,9 @@
           { id: "addAG", title: "🚀 Operação via Antigravity", price: "+ R$ 397/mês", desc: "Operação desktop local com agentes autônomos." }
         ];
         body.innerHTML = `
-          <div class="wiz-q-eyebrow">Pergunta 4 de 5 • Opcional</div>
-          <h2 class="wiz-q-title">Quer turbinar o funil com algum Addon Pro?</h2>
-          <p class="wiz-q-sub">Marque quantos quiser (ou clique em Continuar para manter apenas a base).</p>
+          <div class="wiz-q-eyebrow">Escolha os Addons Pro</div>
+          <h2 class="wiz-q-title">Quais aceleradores entram na proposta?</h2>
+          <p class="wiz-q-sub">Marque os desejados e clique em Continuar abaixo.</p>
           <div class="wiz-list">
             ${proCards.map(c => {
               const on = document.getElementById(c.id)?.checked;
@@ -1219,39 +1311,67 @@
             }).join("")}
           </div>
         `;
-      } else if (wizCurrentStep === 5) {
-        const assOn = document.getElementById("addAssessoria")?.checked;
-        const assVal = document.getElementById("assessoriaTier")?.value || "1450";
+      } else if (wizNode === "q_assessoria_yn") {
         body.innerHTML = `
-          <div class="wiz-q-eyebrow">Pergunta 5 de 5 • Assessoria (30 dias)</div>
-          <h2 class="wiz-q-title">Quer acompanhamento da equipe FNW nos primeiros 30 dias?</h2>
-          <p class="wiz-q-sub">Orientações personalizadas com nossa equipe. Aquisição válida por 30 dias.</p>
+          <div class="wiz-q-eyebrow">Acompanhamento Personalizado</div>
+          <h2 class="wiz-q-title">Quer incluir a Assessoria FNW - Equipe nos primeiros 30 dias?</h2>
+          <p class="wiz-q-sub">Acompanhamento e orientações personalizadas com nossa equipe (aquisição válida por 30 dias).</p>
           <div class="wiz-list">
-            <button type="button" class="wiz-choice ${!assOn ? "selected" : ""}" onclick="wizPickAssessoria('off')">
+            <button type="button" class="wiz-choice" onclick="wizGoTo('q_assessoria_cadencia')">
               <div>
-                <span class="wiz-choice-title">Não preciso de assessoria agora</span>
-                <span class="wiz-choice-sub">Seguir apenas com a implementação padrão da licença.</span>
+                <span class="wiz-choice-title">🤝 Sim, incluir Assessoria FNW (30 dias)</span>
+                <span class="wiz-choice-sub">Opções Semanal, Quinzenal ou Mensal.</span>
               </div>
-              <span class="wiz-choice-price">R$ 0</span>
+              <span class="wiz-choice-price">Escolher →</span>
             </button>
-            <button type="button" class="wiz-choice ${assOn && assVal === "1890" ? "selected" : ""}" onclick="wizPickAssessoria(1890)">
+            <button type="button" class="wiz-choice" onclick="wizPickAssessoria('off')">
               <div>
-                <span class="wiz-choice-title">🤝 Assessoria Semanal (4 encontros)</span>
-                <span class="wiz-choice-sub">Acompanhamento semanal intensivo durante 30 dias.</span>
+                <span class="wiz-choice-title">➡️ Não preciso de assessoria agora</span>
+                <span class="wiz-choice-sub">Ir direto para o resumo final e fechamento.</span>
+              </div>
+              <span class="wiz-choice-price">Finalizar →</span>
+            </button>
+          </div>
+        `;
+      } else if (wizNode === "q_assessoria_cadencia") {
+        body.innerHTML = `
+          <div class="wiz-q-eyebrow">Cadência da Assessoria (30 dias)</div>
+          <h2 class="wiz-q-title">Prefere encontros semanais ou mais espaçados?</h2>
+          <p class="wiz-q-sub">Aquisição válida por 30 dias corridos.</p>
+          <div class="wiz-list">
+            <button type="button" class="wiz-choice" onclick="wizPickAssessoria(1890)">
+              <div>
+                <span class="wiz-choice-title">🤝 Semanal (4 encontros / 30 dias)</span>
+                <span class="wiz-choice-sub">Acompanhamento próximo toda semana para máxima velocidade.</span>
               </div>
               <span class="wiz-choice-price">R$ 1.890</span>
             </button>
-            <button type="button" class="wiz-choice ${assOn && assVal === "1450" ? "selected" : ""}" onclick="wizPickAssessoria(1450)">
+            <button type="button" class="wiz-choice" onclick="wizGoTo('q_assessoria_cadencia_b')">
               <div>
-                <span class="wiz-choice-title">🤝 Assessoria Quinzenal (2 encontros)</span>
-                <span class="wiz-choice-sub">Revisão de ICP, abordagens e funil a cada 15 dias (30 dias).</span>
+                <span class="wiz-choice-title">📆 Quinzenal ou Mensal</span>
+                <span class="wiz-choice-sub">Encontros estratégicos de alinhamento (R$ 1.450 ou R$ 1.170).</span>
+              </div>
+              <span class="wiz-choice-price">Ver opções →</span>
+            </button>
+          </div>
+        `;
+      } else if (wizNode === "q_assessoria_cadencia_b") {
+        body.innerHTML = `
+          <div class="wiz-q-eyebrow">Cadência da Assessoria (30 dias)</div>
+          <h2 class="wiz-q-title">Quinzenal (2 encontros) ou Mensal (1 encontro)?</h2>
+          <p class="wiz-q-sub">Aquisição válida por 30 dias corridos.</p>
+          <div class="wiz-list">
+            <button type="button" class="wiz-choice" onclick="wizPickAssessoria(1450)">
+              <div>
+                <span class="wiz-choice-title">🤝 Quinzenal (2 encontros / 30 dias)</span>
+                <span class="wiz-choice-sub">Revisão de ICP, abordagens e funil a cada 15 dias.</span>
               </div>
               <span class="wiz-choice-price">R$ 1.450</span>
             </button>
-            <button type="button" class="wiz-choice ${assOn && assVal === "1170" ? "selected" : ""}" onclick="wizPickAssessoria(1170)">
+            <button type="button" class="wiz-choice" onclick="wizPickAssessoria(1170)">
               <div>
-                <span class="wiz-choice-title">🤝 Assessoria Mensal (1 encontro)</span>
-                <span class="wiz-choice-sub">Sessão estratégica dedicada de destravamento (30 dias).</span>
+                <span class="wiz-choice-title">🤝 Mensal (1 encontro / 30 dias)</span>
+                <span class="wiz-choice-sub">Sessão estratégica dedicada de destravamento.</span>
               </div>
               <span class="wiz-choice-price">R$ 1.170</span>
             </button>
@@ -1259,38 +1379,29 @@
         `;
       } else {
         body.innerHTML = `
-          <div class="wiz-q-eyebrow">Concluído • Proposta Pronta</div>
+          <div class="wiz-q-eyebrow">Proposta Concluída</div>
           <h2 class="wiz-q-title">Tudo pronto para fechar com ${empNome}!</h2>
-          <p class="wiz-q-sub">A oferta completa está resumida ao lado. Escolha seu próximo passo em 1 clique:</p>
+          <p class="wiz-q-sub">Sua oferta está formulada ao lado. Qual o próximo passo agora?</p>
           <div class="wiz-list">
             <button type="button" class="wiz-choice selected" onclick="abrirOfertaNoSmartCloserDeck()">
               <div>
                 <span class="wiz-choice-title">🎯 Apresentar no SmartCloser Deck (5 Slides)</span>
-                <span class="wiz-choice-sub">Abre a apresentação executiva pronta para compartilhar tela e fechar.</span>
+                <span class="wiz-choice-sub">Abre os 5 slides executivos de fechamento prontos para a call.</span>
               </div>
               <span class="wiz-choice-price">Abrir →</span>
             </button>
             <button type="button" class="wiz-choice" onclick="enviarWhats('outOferta')">
               <div>
-                <span class="wiz-choice-title">💬 Enviar Resumo no WhatsApp</span>
-                <span class="wiz-choice-sub">Dispara a proposta formatada direto para o decisor.</span>
+                <span class="wiz-choice-title">💬 Enviar Proposta no WhatsApp</span>
+                <span class="wiz-choice-sub">Dispara o resumo formatado direto para o decisor.</span>
               </div>
               <span class="wiz-choice-price">Enviar →</span>
             </button>
-            <button type="button" class="wiz-choice" onclick="abrirNoCobrancaExpress()">
-              <div>
-                <span class="wiz-choice-title">💳 Gerar Pix / Link de Pagamento</span>
-                <span class="wiz-choice-sub">Já leva o valor do 1º pagamento para o Cobrança &amp; Pix Express.</span>
-              </div>
-              <span class="wiz-choice-price">Cobrar →</span>
-            </button>
-            <button type="button" class="wiz-choice" onclick="enviarWhats('outContrato')">
-              <div>
-                <span class="wiz-choice-title">📄 Enviar Termo &amp; Contrato</span>
-                <span class="wiz-choice-sub">Dispara o contrato completo pronto para aceite eletrônico.</span>
-              </div>
-              <span class="wiz-choice-price">Enviar →</span>
-            </button>
+          </div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:14px;font-size:12px;">
+            <button type="button" class="sec" style="padding:7px 11px;font-size:12px;" onclick="enviarWhats('outContrato')">📄 Enviar Contrato</button>
+            <button type="button" class="sec" style="padding:7px 11px;font-size:12px;" onclick="abrirNoCobrancaExpress()">💳 Gerar Pix / Link</button>
+            <button type="button" class="sec" style="padding:7px 11px;font-size:12px;" onclick="baixarJsonOfertaDeck()">⬇️ Baixar JSON</button>
           </div>
         `;
       }
