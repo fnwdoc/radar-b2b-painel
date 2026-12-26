@@ -603,6 +603,25 @@
             </div>
           </div>
         </div>
+
+        <!-- MODAL UPSELL / ORDER BUMP DE ADDONS (PARA CLIENTE FINAL / LICENCIADO / EXPANSÃO) -->
+        <div id="upsellAddonsModal" onclick="if(event.target===this) fecharModalUpsellAddons()" style="display:none;position:fixed;inset:0;z-index:950;background:rgba(2,6,23,.68);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:16px;">
+          <div style="width:100%;max-width:580px;max-height:88vh;overflow-y:auto;background:var(--card);border:1px solid var(--accent-border);border-radius:16px;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.55);color:var(--text);">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--border);padding-bottom:12px;margin-bottom:12px;">
+              <div>
+                <h3 style="margin:0;font-size:16px;color:var(--text-strong);">💎 Acelere sua Operação — Addons Pro &amp; Upgrade</h3>
+                <div id="upsellAddonsSub" style="font-size:12px;color:var(--muted);margin-top:2px;">Marque os módulos que deseja ativar na sua licença e solicite liberação imediata.</div>
+              </div>
+              <button type="button" class="pill" style="padding:5px 11px;font-size:13px;" onclick="fecharModalUpsellAddons()">✕</button>
+            </div>
+            <div id="upsellAddonsList" style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;"></div>
+            <div id="upsellAddonsStatus" style="font-size:12px;color:var(--muted);min-height:18px;margin-bottom:10px;"></div>
+            <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="pill" onclick="fecharModalUpsellAddons()">Agora não</button>
+              <button type="button" class="pill primary" id="btnSendUpsellReq" style="padding:8px 16px;font-size:12.5px;" onclick="enviarSolicitacaoUpsellAddons()">🚀 Solicitar Liberação / Upgrade</button>
+            </div>
+          </div>
+        </div>
       </div>
 
       <!-- ETAPA 1 -->
@@ -1263,6 +1282,73 @@
       }
     }
 
+    let upsellCtx = { email: "", key: "" };
+    const UPSELL_ADDONS_INFO = [
+      { id: "smartcloser-deck", title: "🎯 SmartCloser Deck & Studio", desc: "Gera apresentações comerciais de 5 slides sob medida para cada decisor em 1 clique." },
+      { id: "video-pitch", title: "🎬 Video Pitch Studio (Voz Neural Google)", desc: "Transforma o deck ou roteiro em vídeo personalizado HD pronto para WhatsApp." },
+      { id: "assistente-executivo", title: "🧠 Assistente Executivo & Cruzamento BI", desc: "Dashboard de funil, alertas de follow-up, atas pós-reunião e cruzamento automático de carteira." },
+      { id: "upgrade_tier", title: "🚀 Upgrade de Nível (Licenciado / Comercial / Franqueado White Label)", desc: "Escale para múltiplos clientes, comissionamento recorrente ou operação White Label." }
+    ];
+
+    function abrirModalUpsellAddons(email, key, curFree, curPaid) {
+      upsellCtx = { email, key };
+      const modal = document.getElementById("upsellAddonsModal");
+      const listEl = document.getElementById("upsellAddonsList");
+      const st = document.getElementById("upsellAddonsStatus");
+      if (!modal || !listEl) return;
+      if (st) { st.textContent = ""; st.style.color = "var(--muted)"; }
+      const paidStr = String(curPaid || "").toLowerCase();
+      const allPaid = paidStr.includes("*") || paidStr.includes("todos");
+      listEl.innerHTML = UPSELL_ADDONS_INFO.map(item => {
+        const alreadyOn = item.id !== "upgrade_tier" && (allPaid || paidStr.includes(item.id));
+        return `
+          <label style="display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--card2);cursor:${alreadyOn ? "default" : "pointer"};opacity:${alreadyOn ? "0.75" : "1"};">
+            <input type="checkbox" class="upsell-addon-cb" value="${item.title}" ${alreadyOn ? "disabled" : "checked"} style="margin-top:3px;width:16px;height:16px;accent-color:var(--accent-solid);" />
+            <div style="flex:1;">
+              <div style="font-size:13px;font-weight:700;color:var(--text-strong);">${item.title} ${alreadyOn ? '<span style="font-size:10.5px;color:#10b981;margin-left:6px;">✅ Já ativo</span>' : '<span style="font-size:10.5px;color:#f59e0b;margin-left:6px;">🔒 Order Bump / Upgrade</span>'}</div>
+              <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">${item.desc}</div>
+            </div>
+          </label>`;
+      }).join("");
+      modal.style.display = "flex";
+    }
+
+    function fecharModalUpsellAddons() {
+      const modal = document.getElementById("upsellAddonsModal");
+      if (modal) modal.style.display = "none";
+    }
+
+    async function enviarSolicitacaoUpsellAddons() {
+      const selected = Array.from(document.querySelectorAll(".upsell-addon-cb:checked")).map(cb => cb.value);
+      const st = document.getElementById("upsellAddonsStatus");
+      if (!selected.length) {
+        if (st) { st.style.color = "#fbbf24"; st.textContent = "Selecione pelo menos 1 módulo ou upgrade acima."; }
+        return;
+      }
+      const c = getCtx();
+      const perfilAtual = (typeof fnwIaChat !== "undefined" && fnwIaChat.perfil) || "cliente_final";
+      const recursoTxt = selected.join(" + ");
+      try {
+        fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "registrar_upgrade",
+            nome: c.remetente || c.empresa || "Operador",
+            email: upsellCtx.email || c.email || "",
+            whatsapp: c.whats || "",
+            nivel_atual: perfilAtual,
+            nivel_desejado: "addons_pro_ou_upgrade",
+            recurso_tentado: `${upsellCtx.key || ""} | ${recursoTxt}`
+          })
+        }).catch(() => {});
+      } catch {}
+      const msg = `Olá FNW! Quero ativar/fazer upgrade na licença ${upsellCtx.key || ""} (${c.empresa || upsellCtx.email}):\n• ${selected.join("\n• ")}`;
+      window.open(`https://wa.me/5511911595028?text=${encodeURIComponent(msg)}`, "_blank");
+      if (st) { st.style.color = "#34d399"; st.textContent = "✅ Solicitação registrada em Upgrades_Interesse e WhatsApp aberto!"; }
+      setTimeout(fecharModalUpsellAddons, 1200);
+    }
+
     async function verificarLicencaProspectoAtivo(autoSyncDrawer = false) {
       const bar = document.getElementById("prospectLicenseBar");
       const txt = document.getElementById("prospectLicTxt");
@@ -1328,10 +1414,17 @@
             ? `✅ <strong>Licença ativa:</strong> ${chave} (${match.cliente || empresa})${icpResumoBar ? ` <span style="color:var(--muted);">• 🎯 ICP: ${icpResumoBar}</span>` : ""}`
             : `⚠️ <strong>Licença ${statusLic.toUpperCase()}:</strong> ${chave} (${match.cliente || empresa})`;
           const isAdminPerfil = String((typeof fnwIaChat !== "undefined" && fnwIaChat.perfil) || "admin").toLowerCase() === "admin";
+          const safeEmail = email.replace(/'/g, "");
+          const safeChave = chave.replace(/'/g, "");
+          const safeFree = String(match.addons_free || "").replace(/'/g, "");
+          const safePaid = String(match.addons_paid || "").replace(/'/g, "");
           btns.innerHTML = `
             <button type="button" class="pill primary" style="padding:4px 10px;font-size:11px;" onclick="abrirNoDrawer('${painelUrl}', 'Painel Web • ${empresa.replace(/'/g, "")}')">⚡ Abrir Painel deste Cliente</button>
-            ${isAdminPerfil ? `<button type="button" class="pill" style="padding:4px 9px;font-size:11px;" onclick="toggleAdminAddonsBar('${email.replace(/'/g, "")}', '${chave.replace(/'/g, "")}', '${String(match.addons_free || "").replace(/'/g, "")}', '${String(match.addons_paid || "").replace(/'/g, "")}')">🧩 Liberar Addons</button>` : ""}
-            ${isAdminPerfil ? `<button type="button" class="pill" style="padding:4px 8px;font-size:11px;" onclick="abrirWormhole('producao')">LicGen</button>` : ""}`;
+            ${isAdminPerfil
+              ? `<button type="button" class="pill" style="padding:4px 9px;font-size:11px;" onclick="toggleAdminAddonsBar('${safeEmail}', '${safeChave}', '${safeFree}', '${safePaid}')">🧩 Liberar Addons</button>
+                 <button type="button" class="pill" style="padding:4px 8px;font-size:11px;" onclick="abrirWormhole('producao')">LicGen</button>`
+              : `<button type="button" class="pill amber" style="padding:4px 10px;font-size:11px;" onclick="abrirModalUpsellAddons('${safeEmail}', '${safeChave}', '${safeFree}', '${safePaid}')">💎 Addons Pro &amp; Upgrade</button>`
+            }`;
           if (autoSyncDrawer && statusLic === "ativo") {
             abrirNoDrawer(painelUrl, `Painel Web • ${match.cliente || empresa}`);
           }
@@ -2432,8 +2525,11 @@
       if (row) row.style.display = isAdmin ? "flex" : "none";
       if (title) {
         title.textContent = isAdmin
-          ? "Prospecto Ativo (puxe direto de Leads_Demo ou preencha abaixo)"
+          ? "Prospecto / Licença Ativa (puxe de Leads_Demo ou Licenças abaixo)"
           : "Dados da Sua Operação / Prospecto Ativo (preencha abaixo ou use o Copiloto 💬 IA ao lado)";
+      }
+      if (typeof verificarLicencaProspectoAtivo === "function" && (document.getElementById("pEmail")?.value || "").includes("@")) {
+        verificarLicencaProspectoAtivo(false);
       }
     }
 
