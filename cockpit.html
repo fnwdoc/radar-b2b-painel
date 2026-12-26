@@ -553,24 +553,54 @@
           <span id="prospectLicTxt" style="color:var(--muted);">Selecione ou preencha um prospecto para verificar a licença e sincronizar com o Painel Web.</span>
           <div id="prospectLicBtns" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;"></div>
         </div>
-        <div id="adminAddonsPanel" style="display:none;margin-top:8px;padding:10px 12px;border-radius:9px;border:1px solid var(--accent-border);background:var(--card2);font-size:12px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
-            <strong style="color:var(--accent);">🧩 Controle Admin de Addons — <span id="admAddonsTarget"></span></strong>
-            <div style="display:flex;gap:6px;">
-              <button type="button" class="pill" style="padding:3px 8px;font-size:11px;" onclick="marcarTodosAddonsAdmin(true)">⭐ Liberar Todos (*)</button>
-              <button type="button" class="pill" style="padding:3px 8px;font-size:11px;" onclick="document.getElementById('adminAddonsPanel').style.display='none'">Fechar</button>
+        <!-- MODAL ADMIN DE GESTÃO DE ADDONS -->
+        <div id="adminAddonsModal" onclick="if(event.target===this) fecharModalAddonsAdmin()" style="display:none;position:fixed;inset:0;z-index:950;background:rgba(2,6,23,.68);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:16px;">
+          <div style="width:100%;max-width:680px;max-height:88vh;overflow-y:auto;background:var(--card);border:1px solid var(--accent-border);border-radius:16px;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.55);color:var(--text);">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--border);padding-bottom:12px;margin-bottom:14px;">
+              <div>
+                <h3 style="margin:0;font-size:16px;color:var(--text-strong);">🧩 Gestão Admin de Addons por Licença</h3>
+                <div id="admAddonsTarget" style="font-size:12px;color:var(--muted);margin-top:2px;"></div>
+              </div>
+              <button type="button" class="pill" style="padding:5px 11px;font-size:13px;" onclick="fecharModalAddonsAdmin()">✕</button>
             </div>
-          </div>
-          <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:8px;">
-            <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" class="adm-addon-free" value="refinar-texto" /> ✨ Refinar Texto (Free)</label>
-            <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" class="adm-addon-free" value="termos-contrato" /> 📄 Termos &amp; Contrato (Free)</label>
-            <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" class="adm-addon-paid" value="smartcloser-deck" /> 🎯 SmartCloser Deck (Pro)</label>
-            <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" class="adm-addon-paid" value="video-pitch" /> 🎬 Video Pitch Studio (Pro)</label>
-            <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" class="adm-addon-paid" value="assistente-executivo" /> 🧠 Assistente Executivo (Pro)</label>
-          </div>
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <button type="button" class="pill primary" id="btnSaveAdminAddons" style="padding:5px 12px;font-size:11.5px;" onclick="salvarAddonsAdminNuvem()">💾 Salvar Addons na Nuvem</button>
-            <span id="admAddonsStatus" style="font-size:11.5px;color:var(--muted);"></span>
+
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
+              <button type="button" class="pill primary" onclick="admAddonsActionAll(true)">⭐ Liberar Todos</button>
+              <button type="button" class="pill" style="border-color:rgba(248,113,113,.5);color:#f87171;" onclick="admAddonsActionAll(false)">🔒 Travar Todos</button>
+              <button type="button" class="pill" onclick="admAddonsSetOnlyFree()">🆓 Apenas Free</button>
+            </div>
+
+            <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));gap:12px;margin-bottom:14px;">
+              <!-- CATEGORIA FREE -->
+              <div style="background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:13px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:10px;flex-wrap:wrap;">
+                  <strong style="font-size:12.5px;color:#10b981;text-transform:uppercase;letter-spacing:.04em;">🆓 Inclusos (Free)</strong>
+                  <div style="display:flex;gap:4px;">
+                    <button type="button" class="pill" style="padding:3px 7px;font-size:10.5px;" onclick="admAddonsToggleCat('free', true)">✅ Todos</button>
+                    <button type="button" class="pill" style="padding:3px 7px;font-size:10.5px;" onclick="admAddonsToggleCat('free', false)">🔒 Travar</button>
+                  </div>
+                </div>
+                <div id="admAddonsFreeList" style="display:flex;flex-direction:column;gap:8px;"></div>
+              </div>
+
+              <!-- CATEGORIA PRO -->
+              <div style="background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:13px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:10px;flex-wrap:wrap;">
+                  <strong style="font-size:12.5px;color:#f59e0b;text-transform:uppercase;letter-spacing:.04em;">💎 Módulos Pro (Paid)</strong>
+                  <div style="display:flex;gap:4px;">
+                    <button type="button" class="pill" style="padding:3px 7px;font-size:10.5px;" onclick="admAddonsToggleCat('paid', true)">✅ Todos</button>
+                    <button type="button" class="pill" style="padding:3px 7px;font-size:10.5px;" onclick="admAddonsToggleCat('paid', false)">🔒 Travar</button>
+                  </div>
+                </div>
+                <div id="admAddonsPaidList" style="display:flex;flex-direction:column;gap:8px;"></div>
+              </div>
+            </div>
+
+            <div id="admAddonsStatus" style="font-size:12px;color:var(--muted);min-height:18px;margin-bottom:10px;"></div>
+            <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="pill" onclick="fecharModalAddonsAdmin()">Cancelar</button>
+              <button type="button" class="pill primary" id="btnSaveAdminAddons" style="padding:8px 16px;font-size:12.5px;" onclick="salvarAddonsAdminNuvem()">💾 Salvar Addons na Nuvem</button>
+            </div>
           </div>
         </div>
       </div>
@@ -1107,41 +1137,103 @@
     }
 
     let admAddonsCtx = { email: "", key: "" };
+    const ADM_ADDONS_CATALOG_DEFAULT = [
+      { id: "refinar-texto", label: "✨ Refinar Texto", cat: "free", checked: false },
+      { id: "termos-contrato", label: "📄 Termos & Contrato", cat: "free", checked: false },
+      { id: "smartcloser-deck", label: "🎯 SmartCloser Deck", cat: "paid", checked: false },
+      { id: "video-pitch", label: "🎬 Video Pitch Studio", cat: "paid", checked: false },
+      { id: "assistente-executivo", label: "🧠 Assistente Executivo", cat: "paid", checked: false }
+    ];
+    let admAddonsState = [];
+
+    function renderAdminAddonsModalLists() {
+      const freeBox = document.getElementById("admAddonsFreeList");
+      const paidBox = document.getElementById("admAddonsPaidList");
+      if (!freeBox || !paidBox) return;
+      const renderItem = (item) => {
+        const targetCat = item.cat === "free" ? "paid" : "free";
+        const moveLabel = item.cat === "free" ? "⇄ Pro" : "⇄ Free";
+        return `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:9px;border:1px solid var(--border);background:var(--input-bg);">
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:12.5px;font-weight:600;color:var(--text);flex:1;margin:0;">
+              <input type="checkbox" ${item.checked ? "checked" : ""} onchange="admAddonsToggleItem('${item.id}', this.checked)" style="width:16px;height:16px;cursor:pointer;accent-color:var(--accent-solid);" />
+              <span>${item.label}</span>
+            </label>
+            <button type="button" class="pill" style="padding:3px 7px;font-size:10.5px;white-space:nowrap;" onclick="admAddonsMoveCat('${item.id}', '${targetCat}')" title="Mover este addon para outra categoria">${moveLabel}</button>
+          </div>`;
+      };
+      const freeItems = admAddonsState.filter(x => x.cat === "free");
+      const paidItems = admAddonsState.filter(x => x.cat === "paid");
+      freeBox.innerHTML = freeItems.length ? freeItems.map(renderItem).join("") : '<div style="font-size:11.5px;color:var(--muted);padding:6px;">Nenhum addon nesta categoria.</div>';
+      paidBox.innerHTML = paidItems.length ? paidItems.map(renderItem).join("") : '<div style="font-size:11.5px;color:var(--muted);padding:6px;">Nenhum addon nesta categoria.</div>';
+    }
+
     function toggleAdminAddonsBar(email, key, curFree, curPaid) {
       admAddonsCtx = { email, key };
-      const box = document.getElementById("adminAddonsPanel");
+      const modal = document.getElementById("adminAddonsModal");
       const tgt = document.getElementById("admAddonsTarget");
       const st = document.getElementById("admAddonsStatus");
-      if (!box) return;
-      if (tgt) tgt.textContent = `${key} (${email})`;
-      if (st) st.textContent = "";
+      if (!modal) return;
+      if (tgt) tgt.textContent = `Licença ${key} • ${email}`;
+      if (st) { st.textContent = ""; st.style.color = "var(--muted)"; }
       const freeStr = String(curFree || "").toLowerCase();
       const paidStr = String(curPaid || "").toLowerCase();
       const allFree = freeStr.includes("*") || freeStr.includes("todos");
       const allPaid = paidStr.includes("*") || paidStr.includes("todos");
-      document.querySelectorAll(".adm-addon-free").forEach(cb => {
-        cb.checked = allFree || freeStr.includes(cb.value);
+
+      admAddonsState = ADM_ADDONS_CATALOG_DEFAULT.map(base => {
+        let cat = base.cat;
+        let checked = false;
+        if (freeStr.includes(base.id)) { cat = "free"; checked = true; }
+        else if (paidStr.includes(base.id)) { cat = "paid"; checked = true; }
+        else if (cat === "free" && allFree) { checked = true; }
+        else if (cat === "paid" && allPaid) { checked = true; }
+        return { ...base, cat, checked };
       });
-      document.querySelectorAll(".adm-addon-paid").forEach(cb => {
-        cb.checked = allPaid || paidStr.includes(cb.value);
-      });
-      box.style.display = box.style.display === "block" ? "none" : "block";
+      renderAdminAddonsModalLists();
+      modal.style.display = "flex";
     }
-    function marcarTodosAddonsAdmin(val) {
-      document.querySelectorAll(".adm-addon-free, .adm-addon-paid").forEach(cb => cb.checked = !!val);
+
+    function fecharModalAddonsAdmin() {
+      const modal = document.getElementById("adminAddonsModal");
+      if (modal) modal.style.display = "none";
     }
+    function admAddonsToggleItem(id, val) {
+      const it = admAddonsState.find(x => x.id === id);
+      if (it) it.checked = !!val;
+    }
+    function admAddonsMoveCat(id, nextCat) {
+      const it = admAddonsState.find(x => x.id === id);
+      if (it) { it.cat = nextCat; renderAdminAddonsModalLists(); }
+    }
+    function admAddonsToggleCat(cat, val) {
+      admAddonsState.forEach(x => { if (x.cat === cat) x.checked = !!val; });
+      renderAdminAddonsModalLists();
+    }
+    function admAddonsActionAll(val) {
+      admAddonsState.forEach(x => { x.checked = !!val; });
+      renderAdminAddonsModalLists();
+    }
+    function admAddonsSetOnlyFree() {
+      admAddonsState.forEach(x => { x.checked = (x.cat === "free"); });
+      renderAdminAddonsModalLists();
+    }
+
     async function salvarAddonsAdminNuvem() {
       const token = (localStorage.getItem(TOKEN_KEY) || "").trim();
       const st = document.getElementById("admAddonsStatus");
       const btn = document.getElementById("btnSaveAdminAddons");
-      if (!token) { st.textContent = "Informe seu Token Admin primeiro."; return; }
-      const freeList = Array.from(document.querySelectorAll(".adm-addon-free:checked")).map(cb => cb.value);
-      const paidList = Array.from(document.querySelectorAll(".adm-addon-paid:checked")).map(cb => cb.value);
-      const addons_free = freeList.length === 2 ? "*" : freeList.join(",");
-      const addons_paid = paidList.length === 3 ? "*" : paidList.join(",");
+      if (!token) { st.style.color = "#f87171"; st.textContent = "Informe seu Token Admin primeiro."; return; }
+      const freeAll = admAddonsState.filter(x => x.cat === "free");
+      const paidAll = admAddonsState.filter(x => x.cat === "paid");
+      const freeChecked = freeAll.filter(x => x.checked).map(x => x.id);
+      const paidChecked = paidAll.filter(x => x.checked).map(x => x.id);
+      const addons_free = freeChecked.join(",");
+      const addons_paid = paidChecked.join(",");
       btn.disabled = true;
+      btn.textContent = "Salvando na nuvem...";
       st.style.color = "var(--muted)";
-      st.textContent = "Salvando na planilha Licencas...";
+      st.textContent = "Atualizando colunas addons_free e addons_paid na planilha Licencas...";
       try {
         const res = await fetch(API_URL, {
           method: "POST",
@@ -1158,14 +1250,16 @@
         const data = await res.json();
         if (!data.ok) throw new Error(data.error || "Erro ao salvar addons.");
         st.style.color = "#34d399";
-        st.textContent = `✅ Addons atualizados (${addons_free || "nenhum"} | Pro: ${addons_paid || "nenhum"})! Recarregando Painel Web...`;
+        st.textContent = `✅ Salvo na nuvem! Free: [${addons_free || "nenhum"}] • Pro: [${addons_paid || "nenhum"}]. Recarregando Painel Web...`;
         const painelUrl = `https://fnwdoc.github.io/radar-b2b-painel/?email=${encodeURIComponent(admAddonsCtx.email)}&key=${encodeURIComponent(admAddonsCtx.key)}`;
         abrirNoDrawer(painelUrl, `Painel Web • ${data.cliente || admAddonsCtx.email}`);
+        setTimeout(() => { fecharModalAddonsAdmin(); verificarLicencaProspectoAtivo(false); }, 1100);
       } catch (err) {
         st.style.color = "#f87171";
         st.textContent = "⚠️ " + (err.message || "Falha ao atualizar addons.");
       } finally {
         btn.disabled = false;
+        btn.textContent = "💾 Salvar Addons na Nuvem";
       }
     }
 
