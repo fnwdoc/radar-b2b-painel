@@ -907,15 +907,15 @@
         <div class="appear-wrap" id="drawerAddonsWrap" style="display:inline-block;">
           <button type="button" onclick="toggleDrawerAddons(event)">🧩 Addons ▾</button>
           <div class="appear-menu" id="drawerAddonsMenu" style="width:245px; padding:8px; right:auto; left:0; max-height:76vh; overflow-y:auto;">
-            <div style="font-size:10px;font-weight:800;text-transform:uppercase;color:#38bdf8;margin:2px 0 5px;">1. 🧩 Produto</div>
+            <div style="font-size:10px;font-weight:800;text-transform:uppercase;color:var(--muted);margin:2px 0 5px;">1. Produto</div>
             <button type="button" class="theme-opt" style="width:100%; text-align:left; margin-bottom:4px;" onclick="closeDrawerAddons(); abrirNoDrawer('https://fnwdoc.github.io/radar-b2b-painel/', 'Painel Web • ICP')">🎯 Calibrador de ICP (Painel)</button>
             <button type="button" class="theme-opt" style="width:100%; text-align:left; margin-bottom:6px;" onclick="closeDrawerAddons(); abrirCompositorOferta()">✨ Compositor de Oferta</button>
-            <div style="font-size:10px;font-weight:800;text-transform:uppercase;color:#c084fc;margin:4px 0 5px;">2. 📣 Marketing</div>
+            <div style="font-size:10px;font-weight:800;text-transform:uppercase;color:var(--muted);margin:4px 0 5px;">2. Marketing</div>
             <button type="button" class="theme-opt" style="width:100%; text-align:left; margin-bottom:4px;" onclick="closeDrawerAddons(); abrirNoDrawer('video_studio.html', 'Video Pitch Studio')">🎬 Video Pitch Studio</button>
-            <div style="font-size:10px;font-weight:800;text-transform:uppercase;color:#f59e0b;margin:4px 0 5px;">3. 🎯 Vendas</div>
+            <div style="font-size:10px;font-weight:800;text-transform:uppercase;color:var(--muted);margin:4px 0 5px;">3. Vendas</div>
             <button type="button" class="theme-opt" style="width:100%; text-align:left; margin-bottom:4px;" onclick="closeDrawerAddons(); abrirNoDrawer('studio.html', 'SmartCloser Studio')">🎯 SmartCloser Studio</button>
             <button type="button" class="theme-opt" style="width:100%; text-align:left; margin-bottom:6px;" onclick="closeDrawerAddons(); abrirNoDrawer('cobranca_fnw.html', 'Cobrança &amp; Pix Express')">💳 Cobrança &amp; Pix Express</button>
-            <div style="font-size:10px;font-weight:800;text-transform:uppercase;color:#10b981;margin:4px 0 5px;">4. ⚙️ Operações</div>
+            <div style="font-size:10px;font-weight:800;text-transform:uppercase;color:var(--muted);margin:4px 0 5px;">4. Operações</div>
             <button type="button" class="theme-opt" style="width:100%; text-align:left; margin-bottom:4px;" onclick="closeDrawerAddons(); abrirNoDrawer('https://fnwdoc.github.io/radar-b2b-painel/', 'Busca de Oportunidades')">⚡ Busca de Oportunidades</button>
             <button type="button" class="theme-opt" style="width:100%; text-align:left; margin-bottom:4px;" onclick="closeDrawerAddons(); abrirNoDrawer('assistente_executivo.html', 'Assistente Executivo &amp; BI')">🧠 Assistente Executivo &amp; BI</button>
             <button type="button" class="theme-opt" style="width:100%; text-align:left;" onclick="closeDrawerAddons(); abrirCompositorOferta()">📄 Termos &amp; Contrato</button>
@@ -1141,10 +1141,10 @@
 
     let admAddonsCtx = { email: "", key: "" };
     const ADM_MACHINES = [
-      { key: "produto",    title: "1. 🧩 Produto",    color: "#38bdf8" },
-      { key: "marketing",  title: "2. 📣 Marketing",  color: "#c084fc" },
-      { key: "vendas",     title: "3. 🎯 Vendas",     color: "#f59e0b" },
-      { key: "operacoes",  title: "4. ⚙️ Operações",  color: "#10b981" }
+      { key: "produto",    title: "1. Produto",    color: "var(--text-strong)" },
+      { key: "marketing",  title: "2. Marketing",  color: "var(--text-strong)" },
+      { key: "vendas",     title: "3. Vendas",     color: "var(--text-strong)" },
+      { key: "operacoes",  title: "4. Operações",  color: "var(--text-strong)" }
     ];
     const ADM_ADDONS_CATALOG_DEFAULT = [
       { id: "icp-calibrador",       label: "🎯 Calibrador de ICP",      machine: "produto",   cat: "free", checked: false },
