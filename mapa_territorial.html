@@ -138,7 +138,8 @@
       <div class="card">
         <h3>✨ Inteligência Territorial (IA)</h3>
         <button class="btn" id="btnIaTerritorio" type="button" style="width:100%;margin-bottom:8px;" onclick="analisarTerritorioIA()">✨ Gerar Estratégia Regional com IA</button>
-        <pre id="iaTerritorioOut" style="white-space:pre-wrap;min-height:70px;max-height:200px;overflow-y:auto;margin:0;font-size:11.5px;">Clique acima para a IA analisar onde há maior concentração de oportunidades e sugerir a ordem de ataque regional.</pre>
+        <pre id="iaTerritorioOut" style="white-space:pre-wrap;min-height:70px;max-height:190px;overflow-y:auto;margin:0;font-size:11.5px;">Clique acima para a IA analisar onde há maior concentração de oportunidades e já gerar os botões de ação imediata.</pre>
+        <div id="iaActionButtons" style="display:none;flex-direction:column;gap:6px;margin-top:8px;"></div>
       </div>
     </aside>
 
@@ -368,20 +369,67 @@
       aplicarFiltrosMapa();
     }
 
+    let _lastIaAction = null;
+
+    function executarFocoPoloIA() {
+      if (!_lastIaAction) return;
+      const ufSel = document.getElementById("fltUf");
+      const buscaEl = document.getElementById("fltBusca");
+      if (_lastIaAction.uf_prioritario && ufSel) {
+        const ufUp = String(_lastIaAction.uf_prioritario).trim().toUpperCase().slice(0, 2);
+        if (Array.from(ufSel.options).some(o => o.value === ufUp)) ufSel.value = ufUp;
+      }
+      if (buscaEl) buscaEl.value = "";
+      aplicarFiltrosMapa();
+    }
+
+    function executarAtaqueWhatsIA() {
+      if (!_lastIaAction) return;
+      const ufUp = String(_lastIaAction.uf_prioritario || "").trim().toUpperCase().slice(0, 2);
+      const alvo = allLeads.find(l => parseCidadeUf(l).uf === ufUp && (l.whatsapp_num || l.whatsapp_display))
+        || allLeads.find(l => l.whatsapp_num || l.whatsapp_display);
+      if (!alvo) { alert("Nenhum lead com WhatsApp encontrado nesse polo."); return; }
+      const whats = (alvo.whatsapp_num || alvo.whatsapp_display || "").replace(/\D/g, "");
+      const emp = alvo.nome_fantasia || alvo.razao_social || "sua empresa";
+      const msg = String(_lastIaAction.mensagem_whatsapp || "Olá! Estamos expandindo atendimento na sua região e identifiquei forte sinergia com a {empresa}. Podemos conversar 5 min?")
+        .replace(/\{empresa\}/gi, emp);
+      window.FNWDimensions.openWhatsApp(whats, msg);
+    }
+
     async function analisarTerritorioIA() {
       const out = document.getElementById("iaTerritorioOut");
       const btn = document.getElementById("btnIaTerritorio");
+      const actBox = document.getElementById("iaActionButtons");
       if (!allLeads.length) { out.textContent = "Carregue um lote no Painel Web primeiro."; return; }
       btn.disabled = true;
-      out.textContent = "✨ Analisando concentração geográfica e estratégia de ataque regional...";
+      if (actBox) { actBox.style.display = "none"; actBox.innerHTML = ""; }
+      out.textContent = "✨ Analisando concentração geográfica e preparando botões de execução...";
       try {
         const resumo = allLeads.slice(0, 40).map(l => {
           const { cidade, uf } = parseCidadeUf(l);
           return `- ${l.nome_fantasia || l.razao_social} (${cidade}/${uf}) | Status: ${l.crm_status || "Novo"}`;
         }).join("\n");
-        const prompt = `Você é um Diretor de Expansão Territorial B2B (MDV).\nAnalise a distribuição geográfica destes prospects qualificados:\n${resumo}\n\nEntregue em português (máx. 10 linhas, direto ao ponto):\n1. Polos prioritários de ataque (onde há maior densidade);\n2. Sugestão de rota/cadência regional (ou potencial de distribuidor regional);\n3. Próxima ação recomendada hoje.`;
-        const resp = await window.FNWDimensions.callIA(prompt);
-        out.textContent = resp;
+        const prompt = `Você é um Diretor de Expansão Territorial B2B (MDV).\nAnalise a distribuição geográfica destes prospects qualificados:\n${resumo}\n\nResponda EXCLUSIVAMENTE em JSON válido com as chaves:\n{\n  "analise": "Texto curto (máx 8 linhas) em português com: 1) Polos prioritários, 2) Rota/cadência regional, 3) Próxima ação hoje",\n  "uf_prioritario": "Sigla UF com 2 letras do polo #1 (ex: SP)",\n  "polo_label": "Nome curto do polo #1 (ex: Cluster SP)",\n  "proxima_acao_cta": "Texto curto de botão para a próxima ação (ex: Atacar Cluster SP agora)",\n  "mensagem_whatsapp": "Mensagem curta e natural de 1º contato regional usando {empresa} como placeholder"\n}`;
+        const raw = await window.FNWDimensions.callIA(prompt, { expectJson: true });
+        let obj = null;
+        try {
+          obj = JSON.parse(String(raw || "").replace(/```json|```/gi, "").trim());
+        } catch {
+          obj = { analise: String(raw || ""), uf_prioritario: "", polo_label: "Polo Prioritário", proxima_acao_cta: "Iniciar Ataque no Polo", mensagem_whatsapp: "" };
+        }
+        _lastIaAction = obj;
+        out.textContent = obj.analise || String(raw || "");
+        if (actBox) {
+          actBox.innerHTML = `
+            <button class="btn" type="button" style="width:100%;background:linear-gradient(135deg,#0ea5e9,#10b981);border:none;" onclick="executarFocoPoloIA()">🎯 Focar no ${obj.polo_label || "Polo Prioritário"} (${obj.uf_prioritario || "Mapa"})</button>
+            <button class="btn sec" type="button" style="width:100%;" onclick="executarAtaqueWhatsIA()">💬 ${obj.proxima_acao_cta || "Disparar 1º WhatsApp do Polo"}</button>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+              <a class="btn sec" href="compositor_oferta_fnw.html" target="_blank" style="text-decoration:none;font-size:11.5px;">✨ Montar Oferta</a>
+              <a class="btn sec" href="assistente_executivo.html" style="text-decoration:none;font-size:11.5px;">📊 Gestão &amp; BI</a>
+            </div>
+          `;
+          actBox.style.display = "flex";
+        }
       } catch (e) {
         out.textContent = "⚠️ " + (e.message || e);
       } finally {
@@ -389,7 +437,7 @@
       }
     }
 
-    (function initMapa() {
+    (async function initMapa() {
       if (window.FNWThemeKit) window.FNWThemeKit.mount("#fnwThemeMount");
       map = L.map("mapCanvas").setView([-14.235, -51.9253], 4);
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -399,7 +447,16 @@
       markersLayer = L.layerGroup().addTo(map);
       recarregarLeadsMapa();
       if (window.FNWDimensions) {
-        window.FNWDimensions.mountPortalSwitcher("#fnwDimensionMount", { currentSlug: "vendas" });
+        try {
+          const sess = await window.FNWDimensions.boot({ slug: "vendas", requireLicense: false });
+          const cred = JSON.parse(localStorage.getItem("fnw_radar_b2b_license_cred_v1") || "null");
+          if (cred && cred.key && cred.email) {
+            const res = await fetch(`${window.FNWDimensions.LICENSE_API}?key=${encodeURIComponent(cred.key)}&email=${encodeURIComponent(cred.email)}`).then(r => r.json()).catch(() => null);
+            if (res && res.valid) {
+              window.FNWDimensions.mountPortalSwitcher("#fnwDimensionMount", { currentSlug: "vendas", license: res });
+            }
+          }
+        } catch {}
       }
     })();
   </script>
