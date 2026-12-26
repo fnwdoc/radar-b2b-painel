@@ -11091,7 +11091,7 @@
     applyV3Identity(brandText, titleText, logoText);
     if (typeof slidesData !== 'undefined' && Array.isArray(newSlides) && newSlides.length) {
       slidesData = JSON.parse(JSON.stringify(newSlides));
-      if (typeof (typeof currentIdx !== "undefined" ? currentIdx : 0) !== 'undefined') (typeof currentIdx !== "undefined" ? currentIdx : 0) = 0;
+      if (typeof currentSlideIdx !== 'undefined') currentSlideIdx = 0;
       if (typeof saveSlidesToStorage === 'function') saveSlidesToStorage();
       if (typeof renderSidebarList === 'function') renderSidebarList();
       if (typeof loadSlideByIndex === 'function') loadSlideByIndex(0);
