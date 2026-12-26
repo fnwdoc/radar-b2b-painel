@@ -10572,7 +10572,10 @@
 
       try {
         syncChannel = new BroadcastChannel(SYNC_CHANNEL_NAME);
-        syncChannel.onmessage = (e) => { handleIncomingSync(e.data); };
+        syncChannel.onmessage = (e) => {
+          if (!isProjectorMode && e.data && e.data.type !== 'PROJECTOR_READY') return;
+          handleIncomingSync(e.data);
+        };
       } catch(e) {}
 
       const urlParams = new URLSearchParams(window.location.search);
@@ -11436,11 +11439,11 @@
       toolbar.appendChild(btn);
     }
 
-    // Hook into loadSlideByIndex to render columns
+    // Hook into loadSlideByIndex to render columns (preservando shouldSync!)
     if (typeof window.loadSlideByIndex === 'function') {
       const origLoad = window.loadSlideByIndex;
-      window.loadSlideByIndex = function(idx) {
-        origLoad(idx);
+      window.loadSlideByIndex = function(idx, shouldSync) {
+        origLoad.apply(this, arguments);
         setTimeout(() => { renderV3SlideColumns(); applyDrawerLabelsForMode(localStorage.getItem('whitelabel_studio_v3_active_mode') || 'apresentacao'); }, 40);
       };
     }

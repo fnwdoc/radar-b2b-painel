@@ -3072,13 +3072,140 @@ async function runGerarSmartCloserDeck() {
     if (!parsed || !Array.isArray(parsed.slides) || !parsed.slides.length) {
       throw lastParseErr || new Error("A IA não retornou os 5 slides em JSON válido. Tente novamente.");
     }
-    const imgs = [
-      "https://fnwdoc.github.io/radar-b2b-painel/assets/deck/slide1_painel_radar.svg",
-      "https://fnwdoc.github.io/radar-b2b-painel/assets/deck/slide2_4_maquinas.svg",
-      "https://fnwdoc.github.io/radar-b2b-painel/assets/deck/slide3_addons_studio.svg",
-      "https://fnwdoc.github.io/radar-b2b-painel/assets/deck/slide4_oferta_roi.svg",
-      "https://fnwdoc.github.io/radar-b2b-painel/assets/deck/slide5_ativacao_pix.svg"
-    ];
+function buildDynamicPanelDeckSvgs(emp, dec, ofe, ctx, presenter) {
+  const esc = (s, n = 56) => {
+    let t = String(s || "").replace(/\s+/g, " ").trim();
+    if (n && t.length > n) t = t.slice(0, n - 1) + "…";
+    return t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  };
+  const uri = (s) => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(s.trim());
+  const frame = (bar, badge, body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640" font-family="Segoe UI, Inter, Arial, sans-serif">
+    <defs>
+      <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0b1220"/><stop offset="100%" stop-color="#111c33"/></linearGradient>
+      <linearGradient id="acc" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#6366f1"/></linearGradient>
+      <linearGradient id="em" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#059669"/><stop offset="100%" stop-color="#10b981"/></linearGradient>
+    </defs>
+    <rect width="960" height="640" rx="22" fill="url(#bg)"/>
+    <rect x="24" y="24" width="912" height="592" rx="16" fill="#0f172a" stroke="#1e293b" stroke-width="2"/>
+    <rect x="24" y="24" width="912" height="44" rx="16" fill="#1e293b"/><rect x="24" y="52" width="912" height="16" fill="#1e293b"/>
+    <circle cx="52" cy="46" r="6" fill="#ef4444" opacity="0.85"/><circle cx="72" cy="46" r="6" fill="#f59e0b" opacity="0.85"/><circle cx="92" cy="46" r="6" fill="#10b981" opacity="0.85"/>
+    <rect x="128" y="34" width="490" height="24" rx="6" fill="#0f172a"/>
+    <text x="142" y="50" fill="#94a3b8" font-size="12" font-weight="600">${esc(bar, 64)}</text>
+    <rect x="738" y="34" width="178" height="24" rx="12" fill="rgba(16,185,129,0.16)" stroke="#10b981"/>
+    <text x="827" y="50" text-anchor="middle" fill="#34d399" font-size="11" font-weight="700">${esc(badge, 24)}</text>
+    ${body}
+  </svg>`;
+  const ctxClean = String(ctx || "Oportunidade B2B qualificada com orçamento, momento e decisor.").replace(/\s+/g, " ").trim();
+  const c1 = esc(ctxClean.slice(0, 68), 70), c2 = esc(ctxClean.slice(68, 136), 70);
+
+  const s1 = frame(`Painel Web Radar B2B — Dossiê ${emp}`, `● ${presenter}`, `
+    <rect x="48" y="92" width="864" height="64" rx="12" fill="#162033" stroke="#263449"/>
+    <text x="72" y="122" fill="#38bdf8" font-size="12" font-weight="800">PROSPECTO IDENTIFICADO NO RADAR B2B</text>
+    <text x="72" y="146" fill="#f8fafc" font-size="19" font-weight="900">${esc(emp, 42)}</text>
+    <rect x="748" y="108" width="144" height="30" rx="15" fill="rgba(16,185,129,0.18)" stroke="#10b981"/>
+    <text x="820" y="128" text-anchor="middle" fill="#34d399" font-size="12" font-weight="800">🟢 Fit Verificado</text>
+    <rect x="48" y="176" width="864" height="96" rx="12" fill="#162033" stroke="#334155"/>
+    <text x="72" y="206" fill="#38bdf8" font-size="11.5" font-weight="800">DECISOR PRINCIPAL</text>
+    <text x="72" y="238" fill="#f8fafc" font-size="22" font-weight="800">${esc(dec || "Responsável Comercial / Diretoria", 48)}</text>
+    <rect x="48" y="290" width="864" height="142" rx="12" fill="#162033" stroke="#10b981"/>
+    <text x="72" y="322" fill="#34d399" font-size="12" font-weight="800">CONTEXTO &amp; FATO VERIFICÁVEL</text>
+    <text x="72" y="356" fill="#e2e8f0" font-size="15">${c1}</text>
+    <text x="72" y="384" fill="#e2e8f0" font-size="15">${c2 || "Validado em tempo real via Google Search Grounding."}</text>
+    <text x="72" y="414" fill="#38bdf8" font-size="12" font-weight="700">🔗 Fonte verificável + Canais rastreados (LinkedIn / Site / WhatsApp)</text>
+    <rect x="48" y="454" width="276" height="122" rx="12" fill="#162033" stroke="#263449"/>
+    <text x="70" y="492" fill="#94a3b8" font-size="11.5" font-weight="700">APRESENTAÇÃO PREPARADA POR</text>
+    <text x="70" y="528" fill="#f8fafc" font-size="18" font-weight="800">${esc(presenter, 24)}</text>
+    <rect x="342" y="454" width="570" height="122" rx="12" fill="rgba(2,132,199,0.14)" stroke="#0284c7"/>
+    <text x="366" y="492" fill="#38bdf8" font-size="11.5" font-weight="800">OFERTA SOB MEDIDA</text>
+    <text x="366" y="528" fill="#f8fafc" font-size="17" font-weight="800">${esc(ofe, 48)}</text>
+  `);
+
+  const s2 = frame(`Diagnóstico Operacional — ${emp}`, `Gargalo vs Escala`, `
+    <text x="480" y="116" text-anchor="middle" fill="#f8fafc" font-size="22" font-weight="800">O Gargalo Atual em ${esc(emp, 30)}</text>
+    <rect x="52" y="150" width="414" height="426" rx="14" fill="#162033" stroke="#ef4444" stroke-opacity="0.5"/>
+    <text x="76" y="188" fill="#f87171" font-size="13" font-weight="800">✕ MODELO TRADICIONAL (MANUAL)</text>
+    <text x="76" y="232" fill="#e2e8f0" font-size="14">• Horas perdidas garimpando listas frias</text>
+    <text x="76" y="272" fill="#e2e8f0" font-size="14">• Contato sem saber o momento real</text>
+    <text x="76" y="312" fill="#e2e8f0" font-size="14">• Abordagem genérica ignorada pelo decisor</text>
+    <text x="76" y="352" fill="#e2e8f0" font-size="14">• Falta de cadência até o fechamento</text>
+    <rect x="76" y="410" width="366" height="130" rx="10" fill="#0f172a" stroke="#263449"/>
+    <text x="94" y="444" fill="#f87171" font-size="12" font-weight="800">CUSTO OCULTO</text>
+    <text x="94" y="476" fill="#cbd5e1" font-size="13.5">Reuniões desqualificadas e pipeline</text>
+    <text x="94" y="502" fill="#cbd5e1" font-size="13.5">imprevisível mês a mês.</text>
+    <rect x="494" y="150" width="414" height="426" rx="14" fill="#162033" stroke="#10b981" stroke-width="2"/>
+    <text x="518" y="188" fill="#34d399" font-size="13" font-weight="800">✓ MOTOR DE INTELIGÊNCIA FNW</text>
+    <text x="518" y="232" fill="#f8fafc" font-size="14" font-weight="700">• 7 oportunidades reais em minutos</text>
+    <text x="518" y="272" fill="#f8fafc" font-size="14" font-weight="700">• Orçamento + Momento + Decisor validado</text>
+    <text x="518" y="312" fill="#f8fafc" font-size="14" font-weight="700">• Abordagem de curiosidade + 3 Follow-ups</text>
+    <text x="518" y="352" fill="#f8fafc" font-size="14" font-weight="700">• Deck, Vídeo Pitch, Contrato e Pix em 1 lugar</text>
+    <rect x="518" y="410" width="366" height="130" rx="10" fill="rgba(16,185,129,0.14)" stroke="#10b981"/>
+    <text x="536" y="444" fill="#34d399" font-size="12" font-weight="800">RESULTADO ESPERADO</text>
+    <text x="536" y="476" fill="#f8fafc" font-size="14" font-weight="700">Conversas diretas com decisores prontos</text>
+    <text x="536" y="502" fill="#f8fafc" font-size="14" font-weight="700">e previsibilidade comercial para ${esc(emp, 18)}.</text>
+  `);
+
+  const s3 = frame(`Arquitetura FNW para ${emp}`, `4 Máquinas + Pipeline`, `
+    <text x="480" y="114" text-anchor="middle" fill="#f8fafc" font-size="21" font-weight="800">Solução Integrada para ${esc(emp, 28)}</text>
+    <text x="480" y="140" text-anchor="middle" fill="#94a3b8" font-size="13">Operação 100% Web • Sem instalar nada • Sincronizado na Nuvem FNW</text>
+    <rect x="52" y="170" width="204" height="250" rx="12" fill="#162033" stroke="#10b981"/><text x="70" y="202" fill="#38bdf8" font-size="12" font-weight="800">1. PRODUTO</text><text x="70" y="240" fill="#f8fafc" font-size="13">✓ Ativação IA &amp; AG</text><text x="70" y="274" fill="#f8fafc" font-size="13">✓ Calibrador de ICP</text><text x="70" y="308" fill="#f8fafc" font-size="13">✓ Compositor Oferta</text><text x="70" y="342" fill="#f8fafc" font-size="13">✓ WhiteLabel Anual</text>
+    <rect x="272" y="170" width="204" height="250" rx="12" fill="#162033" stroke="#10b981"/><text x="290" y="202" fill="#38bdf8" font-size="12" font-weight="800">2. MARKETING</text><text x="290" y="240" fill="#f8fafc" font-size="13">✓ Refinar Texto</text><text x="290" y="274" fill="#f8fafc" font-size="13">✓ Abordagens Nuvem</text><text x="290" y="308" fill="#f8fafc" font-size="13">✓ Video Pitch 9:16</text>
+    <rect x="492" y="170" width="204" height="250" rx="12" fill="#162033" stroke="#10b981"/><text x="510" y="202" fill="#38bdf8" font-size="12" font-weight="800">3. VENDAS</text><text x="510" y="240" fill="#f8fafc" font-size="13">✓ SmartCloser Deck</text><text x="510" y="274" fill="#f8fafc" font-size="13">✓ Cobrança &amp; Pix</text><text x="510" y="308" fill="#f8fafc" font-size="13">✓ Agenda Google</text>
+    <rect x="712" y="170" width="204" height="250" rx="12" fill="#162033" stroke="#10b981"/><text x="730" y="202" fill="#38bdf8" font-size="12" font-weight="800">4. OPERAÇÕES</text><text x="730" y="240" fill="#f8fafc" font-size="13">✓ Busca Lote (7)</text><text x="730" y="274" fill="#f8fafc" font-size="13">✓ Assistente &amp; BI</text><text x="730" y="308" fill="#f8fafc" font-size="13">✓ Termos &amp; Contrato</text><text x="730" y="342" fill="#f8fafc" font-size="13">✓ Assessoria 30d</text>
+    <rect x="52" y="446" width="864" height="134" rx="12" fill="#162033" stroke="#0284c7" stroke-width="1.5"/>
+    <text x="76" y="484" fill="#38bdf8" font-size="13" font-weight="800">🔄 FLUXO COMPLETO EM 1 PAINEL</text>
+    <text x="76" y="522" fill="#f8fafc" font-size="15.5" font-weight="800">ICP → Lote Real (7) → BI → Refinar → SmartCloser Deck → Video Pitch → Oferta &amp; Pix</text>
+    <text x="76" y="554" fill="#34d399" font-size="12.5" font-weight="700">Operação estruturada por ${esc(presenter, 28)} para ${esc(emp, 28)}</text>
+  `);
+
+  const s4 = frame(`Conta a Favor & ROI — ${emp}`, `Escada GTM FNW`, `
+    <text x="480" y="114" text-anchor="middle" fill="#f8fafc" font-size="21" font-weight="800">Conta a Favor · ${esc(emp, 28)}</text>
+    <rect x="52" y="148" width="856" height="118" rx="14" fill="rgba(2,132,199,0.14)" stroke="#0284c7" stroke-width="2"/>
+    <text x="78" y="182" fill="#38bdf8" font-size="12" font-weight="800">CONDIÇÃO APRESENTADA</text>
+    <text x="78" y="218" fill="#f8fafc" font-size="20" font-weight="900">${esc(ofe, 56)}</text>
+    <text x="78" y="246" fill="#cbd5e1" font-size="13">Infraestrutura Enterprise inclusa • Atualizações contínuas na nuvem</text>
+    <rect x="52" y="290" width="272" height="160" rx="12" fill="#162033" stroke="#334155"/>
+    <text x="74" y="324" fill="#94a3b8" font-size="11.5" font-weight="800">START · 1 NICHO</text><text x="74" y="366" fill="#38bdf8" font-size="26" font-weight="900">R$ 1.990/mês</text><text x="74" y="400" fill="#cbd5e1" font-size="12">Oferta Especial GTM</text>
+    <rect x="344" y="290" width="272" height="160" rx="12" fill="#162033" stroke="#10b981" stroke-width="2"/>
+    <text x="366" y="324" fill="#34d399" font-size="11.5" font-weight="800">PACK AGÊNCIAS · 5 NICHOS ⭐</text><text x="366" y="366" fill="#34d399" font-size="26" font-weight="900">R$ 2.990/mês</text><text x="366" y="400" fill="#f8fafc" font-size="12" font-weight="700">Setup ISENTO (R$ 0) no 6m+</text>
+    <rect x="636" y="290" width="272" height="160" rx="12" fill="#162033" stroke="#0284c7"/>
+    <text x="658" y="324" fill="#38bdf8" font-size="11.5" font-weight="800">👑 WHITELABEL ANUAL</text><text x="658" y="366" fill="#f8fafc" font-size="24" font-weight="900">12x R$ 6.600</text><text x="658" y="400" fill="#34d399" font-size="12" font-weight="700">ou R$ 71.280 à vista (-10%)</text>
+    <rect x="52" y="472" width="856" height="110" rx="12" fill="rgba(16,185,129,0.14)" stroke="#10b981"/>
+    <text x="78" y="510" fill="#34d399" font-size="13" font-weight="800">📈 PAYBACK IMEDIATO</text>
+    <text x="78" y="546" fill="#f8fafc" font-size="16" font-weight="700">1 a 2 novos contratos fechados pelo motor já pagam todo o ciclo de ${esc(emp, 20)}.</text>
+  `);
+
+  const s5 = frame(`Ativação & Checkout Pix Express — ${emp}`, `Ativação em 24h`, `
+    <rect x="52" y="96" width="500" height="486" rx="14" fill="#162033" stroke="#334155"/>
+    <text x="78" y="136" fill="#38bdf8" font-size="13.5" font-weight="800">⚡ PRÓXIMOS PASSOS PARA ${esc(emp.toUpperCase(), 22)}</text>
+    <rect x="78" y="164" width="448" height="106" rx="10" fill="#0f172a" stroke="#263449"/>
+    <text x="102" y="200" fill="#f8fafc" font-size="15.5" font-weight="800">1. Aceite Eletrônico no WhatsApp</text>
+    <text x="102" y="226" fill="#34d399" font-size="13" font-weight="700">"DE ACORDO — ${esc(emp, 26)}"</text>
+    <rect x="78" y="288" width="448" height="106" rx="10" fill="#0f172a" stroke="#263449"/>
+    <text x="102" y="324" fill="#f8fafc" font-size="15.5" font-weight="800">2. Confirmação via Pix ou Cartão</text>
+    <text x="102" y="350" fill="#cbd5e1" font-size="13">QR Code oficial BACEN + Ficha NFS-e pronta</text>
+    <rect x="78" y="412" width="448" height="106" rx="10" fill="#0f172a" stroke="#10b981"/>
+    <text x="102" y="448" fill="#f8fafc" font-size="15.5" font-weight="800">3. Sessão de Implementação Assistida</text>
+    <text x="102" y="474" fill="#34d399" font-size="13.5" font-weight="700">Terças ou Quintas — 11h30 ou 15h30</text>
+    <rect x="574" y="96" width="334" height="486" rx="14" fill="#162033" stroke="#0284c7" stroke-width="1.5"/>
+    <text x="741" y="136" text-anchor="middle" fill="#f8fafc" font-size="16" font-weight="800">💳 Checkout Pix Express</text>
+    <text x="741" y="160" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="700">${esc(emp, 26)}</text>
+    <rect x="651" y="190" width="180" height="180" rx="12" fill="#ffffff"/>
+    <rect x="667" y="206" width="42" height="42" rx="5" fill="#0f172a"/><rect x="675" y="214" width="26" height="26" fill="#fff"/><rect x="682" y="221" width="12" height="12" fill="#0f172a"/>
+    <rect x="773" y="206" width="42" height="42" rx="5" fill="#0f172a"/><rect x="781" y="214" width="26" height="26" fill="#fff"/><rect x="788" y="221" width="12" height="12" fill="#0f172a"/>
+    <rect x="667" y="312" width="42" height="42" rx="5" fill="#0f172a"/><rect x="675" y="320" width="26" height="26" fill="#fff"/><rect x="682" y="327" width="12" height="12" fill="#0f172a"/>
+    <rect x="723" y="262" width="36" height="36" rx="6" fill="#0284c7"/><text x="741" y="284" text-anchor="middle" fill="#fff" font-size="11" font-weight="900">FNW</text>
+    <rect x="723" y="210" width="34" height="14" fill="#0f172a"/><rect x="671" y="262" width="38" height="16" fill="#0f172a"/><rect x="773" y="262" width="38" height="16" fill="#0f172a"/><rect x="723" y="312" width="60" height="34" fill="#0f172a"/>
+    <rect x="606" y="400" width="270" height="44" rx="10" fill="url(#em)"/>
+    <text x="741" y="427" text-anchor="middle" fill="#fff" font-size="13" font-weight="800">📋 Copiar Pix Copia e Cola</text>
+    <rect x="606" y="458" width="270" height="40" rx="10" fill="#0f172a" stroke="#334155"/>
+    <text x="741" y="483" text-anchor="middle" fill="#cbd5e1" font-size="12" font-weight="700">📅 Agendar Implementação</text>
+    <text x="741" y="544" text-anchor="middle" fill="#34d399" font-size="12" font-weight="700">● Chave liberada em até 24h</text>
+  `);
+
+  return [s1, s2, s3, s4, s5].map(uri);
+}
+
+    const imgs = buildDynamicPanelDeckSvgs(emp, dec, ofe, ctx, activeLicense.cliente);
     lastGeneratedDeck = {
       deckSettings: {
         mode: "dark", brightness: 100, contrast: 100, backgroundDim: 40, spotlightDim: 80, vignette: false,
