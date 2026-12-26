@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FNW Cobrança &amp; Pix Express — Addon Pro</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --card: #111827;
+    --card2: #0f172a;
+    --border: #263449;
+    --accent: #0ea5e9;
+    --green: #10b981;
+    --amber: #f59e0b;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+  body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 16px 20px 44px; }
+  .wrap { max-width: 1260px; margin: 0 auto; }
+  .topbar {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 12px 18px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand img { height: 36px; width: auto; border-radius: 8px; background: #fff; padding: 2px; }
+  .brand h1 { font-size: 16px; font-weight: 800; }
+  .brand p { font-size: 12px; color: var(--muted); }
+  .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  .btn {
+    border: 1px solid var(--border); background: #1e293b; color: #f8fafc;
+    padding: 8px 13px; border-radius: 9px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px; transition: .15s; text-decoration: none;
+  }
+  .btn:hover { filter: brightness(1.08); }
+  .btn-primary { background: linear-gradient(135deg, #0284c7, #4f46e5); border: none; color: #fff; }
+  .btn-success { background: linear-gradient(135deg, #059669, #10b981); border: none; color: #fff; }
+  .btn-amber { background: linear-gradient(135deg, #d97706, #f59e0b); border: none; color: #fff; }
+
+  .layout { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; align-items: start; }
+  @media (max-width: 980px) { .layout { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: var(--card); border: 1px solid var(--border); border-radius: 15px;
+    padding: 16px; margin-bottom: 14px;
+  }
+  .panel h2 { font-size: 14.5px; color: var(--accent); margin-bottom: 11px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  @media (max-width: 640px) { .grid2, .grid3 { grid-template-columns: 1fr; } }
+
+  label.lbl { display: block; font-size: 11px; color: var(--muted); text-transform: uppercase; font-weight: 700; margin-bottom: 4px; letter-spacing: .03em; }
+  input, select, textarea {
+    width: 100%; background: #070e1d; border: 1px solid #334155; color: #f8fafc;
+    border-radius: 8px; padding: 8px 10px; font-size: 12.5px; font-family: inherit;
+  }
+  textarea { resize: vertical; line-height: 1.45; }
+
+  .bump-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+  @media (max-width: 640px) { .bump-grid { grid-template-columns: 1fr; } }
+  .bump-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 8px 10px; border-radius: 9px; border: 1px solid var(--border); background: var(--card2);
+    font-size: 12px; cursor: pointer;
+  }
+  .bump-item input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; }
+
+  .total-box {
+    background: var(--card2); border: 1px solid var(--border); border-radius: 12px;
+    padding: 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    margin: 12px 0;
+  }
+  .total-val { font-size: 26px; font-weight: 900; color: #10b981; }
+
+  .qr-stage {
+    position: sticky; top: 14px;
+    background: var(--card); border: 1px solid var(--border); border-radius: 15px; padding: 16px;
+  }
+  .qr-box {
+    background: #ffffff; border-radius: 14px; padding: 16px; text-align: center;
+    margin: 10px 0 12px; border: 1px solid #cbd5e1; color: #0f172a;
+  }
+  .qr-box img { width: 210px; height: 210px; object-fit: contain; display: block; margin: 0 auto 8px; }
+  .code-pre {
+    background: var(--card2); border: 1px solid var(--border); border-radius: 9px;
+    padding: 9px 10px; font-size: 11px; word-break: break-all; font-family: ui-monospace, monospace;
+    max-height: 90px; overflow-y: auto; margin-bottom: 10px; color: var(--text);
+  }
+  .queue-item {
+    background: var(--card2); border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+  }
+  .badge-st { font-size: 10.5px; font-weight: 800; padding: 3px 8px; border-radius: 99px; }
+  .st-wait { background: rgba(245,158,11,.15); color: #f59e0b; border: 1px solid rgba(245,158,11,.45); }
+  .st-paid { background: rgba(16,185,129,.15); color: #10b981; border: 1px solid rgba(16,185,129,.45); }
+
+  .toast {
+    position: fixed; bottom: 18px; right: 18px; background: #0f172a; border: 1px solid #38bdf8;
+    color: #f8fafc; padding: 10px 16px; border-radius: 10px; font-size: 12.5px; font-weight: 700;
+    opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 9999;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <div class="brand">
+      <img src="https://d1yei2z3i6k35z.cloudfront.net/3119789/69971d1031628_FNWNEWLogo_26.png" alt="FNW" />
+      <div>
+        <h1>FNW Cobrança &amp; Pix Express</h1>
+        <p>Addon Pro • QR Code Pix oficial (BACEN), Link de Checkout integrado ao Contrato, Nichos &amp; LicGen</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span id="fnwThemeMount"></span>
+      <a class="btn" href="index.html">← Painel Web</a>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- ESQUERDA: CONFIG PIX + CONTRATO / PLANO -->
+    <div>
+      <div class="panel">
+        <h2>🏦 1. Dados do Recebedor (Sua Chave Pix — salva neste navegador)</h2>
+        <div class="grid2">
+          <div>
+            <label class="lbl">Chave Pix (CPF, CNPJ, E-mail, Celular ou Aleatória)</label>
+            <input id="pixKey" placeholder="Ex: 11911595028 ou financeiro@suaempresa.com.br" oninput="saveReceiverAndRebuild()" />
+          </div>
+          <div>
+            <label class="lbl">Nome do Beneficiário (máx. 25 chars)</label>
+            <input id="pixMerchant" placeholder="Ex: FREENATWORK SOLUTIONS" maxlength="25" oninput="saveReceiverAndRebuild()" />
+          </div>
+        </div>
+        <div class="grid3">
+          <div>
+            <label class="lbl">Cidade do Recebedor</label>
+            <input id="pixCity" value="SAO PAULO" maxlength="15" oninput="saveReceiverAndRebuild()" />
+          </div>
+          <div>
+            <label class="lbl">WhatsApp p/ Comprovante (c/ DDD)</label>
+            <input id="pixWhats" value="5511911595028" placeholder="5511999998888" oninput="saveReceiverAndRebuild()" />
+          </div>
+          <div>
+            <label class="lbl">Link Cartão / Assinatura (opcional)</label>
+            <input id="cardLink" placeholder="https://asaas.com/... ou Mercado Pago" oninput="saveReceiverAndRebuild()" />
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>📋 2. Plano, Nível de Licença, Nichos &amp; Order Bump</h2>
+        <div class="grid2">
+          <div>
+            <label class="lbl">Nível / Tipo de Licença</label>
+            <select id="selNivel" onchange="applyNivelPreset()">
+              <option value="cliente_final">Nível 1 • Cliente Final (R$ 2.400/mês por nicho)</option>
+              <option value="licenciado">Nível 2 • Licenciado / Agência (Repasse ao cliente)</option>
+              <option value="comercial">Nível 3 • Comercial Regional</option>
+              <option value="franqueado">Nível 4 • Franqueado White Label</option>
+              <option value="assessoria">Agência → Cliente Final (Assessoria + Motor B2B)</option>
+            </select>
+          </div>
+          <div>
+            <label class="lbl">Cliente / Razão Social</label>
+            <input id="cliNome" placeholder="Ex: JAM21 Assessorias Ltda" oninput="rebuildPreview()" />
+          </div>
+        </div>
+        <div class="grid3">
+          <div>
+            <label class="lbl">CNPJ (para NFS-e)</label>
+            <input id="cliCnpj" placeholder="00.000.000/0001-00" oninput="rebuildPreview()" />
+          </div>
+          <div>
+            <label class="lbl">E-mail do Cliente (Licença)</label>
+            <input id="cliEmail" type="email" placeholder="cliente@empresa.com.br" oninput="rebuildPreview()" />
+          </div>
+          <div>
+            <label class="lbl">WhatsApp do Cliente</label>
+            <input id="cliWhats" placeholder="5511999998888" oninput="rebuildPreview()" />
+          </div>
+        </div>
+        <div class="grid3">
+          <div>
+            <label class="lbl">Qtd. de Nichos / Assentos</label>
+            <input id="qtdNichos" type="number" min="1" max="50" value="1" oninput="recalcTotal()" />
+          </div>
+          <div>
+            <label class="lbl">Valor Mensal por Nicho (R$)</label>
+            <input id="valUnit" type="number" min="0" step="50" value="2400" oninput="recalcTotal()" />
+          </div>
+          <div>
+            <label class="lbl">Setup / Onboarding (R$)</label>
+            <input id="valSetup" type="number" min="0" step="50" value="0" oninput="recalcTotal()" />
+          </div>
+        </div>
+
+        <label class="lbl" style="margin-top:4px;">💎 Order Bump — Addons Pro Inclusos na Cobrança</label>
+        <div class="bump-grid">
+          <label class="bump-item">
+            <span><input type="checkbox" class="bump-cb" data-id="smartcloser-deck" data-price="0" onchange="recalcTotal()" checked /> 🎯 SmartCloser Deck</span>
+            <input type="number" class="bump-price" value="0" min="0" step="50" style="width:74px;padding:4px 6px;font-size:11.5px;" title="Valor adicional R$" oninput="recalcTotal()" onclick="event.stopPropagation()" />
+          </label>
+          <label class="bump-item">
+            <span><input type="checkbox" class="bump-cb" data-id="video-pitch" data-price="0" onchange="recalcTotal()" /> 🎬 Video Pitch Studio</span>
+            <input type="number" class="bump-price" value="290" min="0" step="50" style="width:74px;padding:4px 6px;font-size:11.5px;" title="Valor adicional R$" oninput="recalcTotal()" onclick="event.stopPropagation()" />
+          </label>
+          <label class="bump-item">
+            <span><input type="checkbox" class="bump-cb" data-id="assistente-executivo" data-price="0" onchange="recalcTotal()" /> 🧠 Assistente Executivo</span>
+            <input type="number" class="bump-price" value="390" min="0" step="50" style="width:74px;padding:4px 6px;font-size:11.5px;" title="Valor adicional R$" oninput="recalcTotal()" onclick="event.stopPropagation()" />
+          </label>
+          <label class="bump-item">
+            <span><input type="checkbox" class="bump-cb" data-id="cobranca-pix" data-price="0" onchange="recalcTotal()" /> 💳 Cobrança &amp; Pix Pro</span>
+            <input type="number" class="bump-price" value="190" min="0" step="50" style="width:74px;padding:4px 6px;font-size:11.5px;" title="Valor adicional R$" oninput="recalcTotal()" onclick="event.stopPropagation()" />
+          </label>
+        </div>
+
+        <div class="grid2">
+          <div>
+            <label class="lbl">Desconto Comercial (R$)</label>
+            <input id="valDesc" type="number" min="0" step="50" value="0" oninput="recalcTotal()" />
+          </div>
+          <div>
+            <label class="lbl">Identificador do Pedido (TXID)</label>
+            <input id="pixTxid" value="" maxlength="20" oninput="rebuildPreview()" />
+          </div>
+        </div>
+
+        <label class="lbl">Resumo do Contrato / Condições (exibido no Checkout)</label>
+        <textarea id="termosResumo" rows="2" oninput="rebuildPreview()">Licenciamento FNW Radar B2B com acesso web imediato após confirmação do Pix, suporte de onboarding e atualização contínua de regras.</textarea>
+
+        <div class="total-box">
+          <div>
+            <div style="font-size:11px;color:var(--muted);text-transform:uppercase;font-weight:700;">Total a Cobrar Agora</div>
+            <div class="total-val" id="totalDisplay">R$ 2.400,00</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" onclick="gerarESalvarCobranca()">⚡ Gerar Cobrança &amp; Link Checkout</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>
+          <span>📜 Histórico de Cobranças Geradas</span>
+          <span id="histCount" style="font-size:11.5px;color:var(--muted);font-weight:500;">0 registros</span>
+        </h2>
+        <div id="histList"></div>
+      </div>
+    </div>
+
+    <!-- DIREITA: QR CODE PIX + CHECKOUT + AÇÕES -->
+    <div class="qr-stage">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+        <strong style="font-size:14px;color:var(--accent);">📲 QR Code Pix &amp; Link de Fechamento</strong>
+        <span id="txidBadge" style="font-size:11px;color:var(--muted);font-family:monospace;"></span>
+      </div>
+      <div class="qr-box">
+        <img id="qrImg" alt="QR Code Pix" src="" />
+        <div style="font-size:13px;font-weight:800;color:#0f172a;" id="qrSummaryTitle">Informe sua Chave Pix à esquerda</div>
+        <div style="font-size:11.5px;color:#475569;margin-top:2px;" id="qrSummarySub">O QR Code oficial padrão Banco Central será gerado automaticamente.</div>
+      </div>
+
+      <label class="lbl">Pix Copia e Cola (EMVCo Oficial)</label>
+      <div class="code-pre" id="pixPayloadBox">—</div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+        <button type="button" class="btn btn-primary" onclick="copiarPixCode()">📋 Copiar Pix</button>
+        <button type="button" class="btn btn-success" onclick="copiarLinkCheckout()">🔗 Copiar Link Checkout</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+        <button type="button" class="btn btn-success" onclick="enviarCobrancaWhats()">💬 Enviar no WhatsApp</button>
+        <button type="button" class="btn" onclick="abrirCheckoutPreview()">👁️ Abrir Checkout</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button type="button" class="btn" onclick="copiarFichaNfse()">🧾 Copiar Dados p/ NFS-e</button>
+        <button type="button" class="btn btn-amber" onclick="abrirNoLicGen()">🔑 Liberar no LicGen</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const RECEIVER_KEY = "fnw_pix_receiver_v1";
+const HISTORY_KEY = "fnw_cobrancas_hist_v1";
+let currentTotal = 2400;
+let currentPixPayload = "";
+let currentCheckoutUrl = "";
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2600);
+}
+
+function fmtBrl(v) {
+  return Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+}
+
+function cleanAscii(str, maxLen) {
+  return String(str || "")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^A-Za-z0-9 \-\.]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, maxLen);
+}
+
+// ===== GERADOR OFICIAL PIX BR CODE (EMVCo + CRC16-CCITT) =====
+function emvField(id, val) {
+  const s = String(val || "");
+  return id + String(s.length).padStart(2, "0") + s;
+}
+function crc16Ccitt(payload) {
+  let crc = 0xFFFF;
+  for (let i = 0; i < payload.length; i++) {
+    crc ^= payload.charCodeAt(i) << 8;
+    for (let j = 0; j < 8; j++) {
+      if ((crc & 0x8000) !== 0) crc = ((crc << 1) ^ 0x1021) & 0xFFFF;
+      else crc = (crc << 1) & 0xFFFF;
+    }
+  }
+  return crc.toString(16).toUpperCase().padStart(4, "0");
+}
+function buildPixBrCode({ key, merchant, city, amount, txid }) {
+  const cleanKey = String(key || "").trim();
+  if (!cleanKey) return "";
+  const merch = cleanAscii(merchant || "FNW RADAR B2B", 25).toUpperCase() || "FNW RADAR B2B";
+  const cty = cleanAscii(city || "SAO PAULO", 15).toUpperCase() || "SAO PAULO";
+  const cleanTx = String(txid || "FNW001").replace(/[^A-Za-z0-9]/g, "").slice(0, 25) || "FNW001";
+  const mai = emvField("00", "br.gov.bcb.pix") + emvField("01", cleanKey);
+  let base =
+    emvField("00", "01") +
+    emvField("26", mai) +
+    emvField("52", "0000") +
+    emvField("53", "986");
+  if (Number(amount) > 0) {
+    base += emvField("54", Number(amount).toFixed(2));
+  }
+  base +=
+    emvField("58", "BR") +
+    emvField("59", merch) +
+    emvField("60", cty) +
+    emvField("62", emvField("05", cleanTx)) +
+    "6304";
+  return base + crc16Ccitt(base);
+}
+
+function loadReceiver() {
+  try {
+    const r = JSON.parse(localStorage.getItem(RECEIVER_KEY) || "null");
+    if (r) {
+      if (r.pixKey) document.getElementById("pixKey").value = r.pixKey;
+      if (r.pixMerchant) document.getElementById("pixMerchant").value = r.pixMerchant;
+      if (r.pixCity) document.getElementById("pixCity").value = r.pixCity;
+      if (r.pixWhats) document.getElementById("pixWhats").value = r.pixWhats;
+      if (r.cardLink) document.getElementById("cardLink").value = r.cardLink;
+    }
+  } catch {}
+  if (!document.getElementById("pixTxid").value) {
+    document.getElementById("pixTxid").value = "FNW" + String(Date.now()).slice(-6);
+  }
+}
+
+function saveReceiverAndRebuild() {
+  try {
+    localStorage.setItem(RECEIVER_KEY, JSON.stringify({
+      pixKey: document.getElementById("pixKey").value.trim(),
+      pixMerchant: document.getElementById("pixMerchant").value.trim(),
+      pixCity: document.getElementById("pixCity").value.trim(),
+      pixWhats: document.getElementById("pixWhats").value.trim(),
+      cardLink: document.getElementById("cardLink").value.trim()
+    }));
+  } catch {}
+  rebuildPreview();
+}
+
+function applyNivelPreset() {
+  const n = document.getElementById("selNivel").value;
+  if (n === "cliente_final") { document.getElementById("valUnit").value = 2400; document.getElementById("valSetup").value = 0; }
+  else if (n === "licenciado") { document.getElementById("valUnit").value = 2400; document.getElementById("valSetup").value = 0; }
+  else if (n === "comercial") { document.getElementById("valUnit").value = 4800; document.getElementById("valSetup").value = 1500; }
+  else if (n === "franqueado") { document.getElementById("valUnit").value = 9500; document.getElementById("valSetup").value = 5000; }
+  else if (n === "assessoria") { document.getElementById("valUnit").value = 3500; document.getElementById("valSetup").value = 1000; }
+  recalcTotal();
+}
+
+function getSelectedAddons() {
+  const items = [];
+  document.querySelectorAll(".bump-item").forEach(row => {
+    const cb = row.querySelector(".bump-cb");
+    const pr = row.querySelector(".bump-price");
+    if (cb && cb.checked) {
+      items.push({ id: cb.dataset.id, price: Number(pr?.value || 0) });
+    }
+  });
+  return items;
+}
+
+function recalcTotal() {
+  const qtd = Math.max(1, Number(document.getElementById("qtdNichos").value || 1));
+  const unit = Math.max(0, Number(document.getElementById("valUnit").value || 0));
+  const setup = Math.max(0, Number(document.getElementById("valSetup").value || 0));
+  const desc = Math.max(0, Number(document.getElementById("valDesc").value || 0));
+  const addonsSum = getSelectedAddons().reduce((s, a) => s + a.price, 0);
+  currentTotal = Math.max(0, (qtd * unit) + setup + addonsSum - desc);
+  document.getElementById("totalDisplay").textContent = fmtBrl(currentTotal);
+  rebuildPreview();
+}
+
+function encodeCheckoutPayload(obj) {
+  const json = JSON.stringify(obj);
+  const bytes = new TextEncoder().encode(json);
+  let bin = "";
+  bytes.forEach(b => bin += String.fromCharCode(b));
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function buildOrderObject() {
+  const nivelSel = document.getElementById("selNivel");
+  const nivelLabel = nivelSel.selectedOptions[0]?.textContent || nivelSel.value;
+  return {
+    txid: document.getElementById("pixTxid").value.trim() || ("FNW" + String(Date.now()).slice(-6)),
+    pixKey: document.getElementById("pixKey").value.trim(),
+    merchant: document.getElementById("pixMerchant").value.trim() || "FNW RADAR B2B",
+    city: document.getElementById("pixCity").value.trim() || "SAO PAULO",
+    whatsRec: document.getElementById("pixWhats").value.replace(/\D/g, ""),
+    cardLink: document.getElementById("cardLink").value.trim(),
+    nivel: nivelSel.value,
+    nivelLabel,
+    cliente: document.getElementById("cliNome").value.trim() || "Cliente FNW",
+    cnpj: document.getElementById("cliCnpj").value.trim(),
+    email: document.getElementById("cliEmail").value.trim(),
+    whatsCli: document.getElementById("cliWhats").value.replace(/\D/g, ""),
+    nichos: Math.max(1, Number(document.getElementById("qtdNichos").value || 1)),
+    addons: getSelectedAddons().map(a => a.id),
+    total: currentTotal,
+    termos: document.getElementById("termosResumo").value.trim(),
+    created_at: new Date().toISOString()
+  };
+}
+
+function rebuildPreview() {
+  const o = buildOrderObject();
+  document.getElementById("txidBadge").textContent = "TXID: " + o.txid;
+  currentPixPayload = buildPixBrCode({
+    key: o.pixKey,
+    merchant: o.merchant,
+    city: o.city,
+    amount: o.total,
+    txid: o.txid
+  });
+  document.getElementById("pixPayloadBox").textContent = currentPixPayload || "Informe sua Chave Pix à esquerda para gerar o código oficial.";
+  const qrImg = document.getElementById("qrImg");
+  if (currentPixPayload) {
+    qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=6&data=${encodeURIComponent(currentPixPayload)}`;
+    document.getElementById("qrSummaryTitle").textContent = `${o.cliente} • ${fmtBrl(o.total)}`;
+    document.getElementById("qrSummarySub").textContent = `${o.nivelLabel} • ${o.nichos} nicho(s)${o.addons.length ? " • Addons: " + o.addons.join(", ") : ""}`;
+  } else {
+    qrImg.removeAttribute("src");
+    document.getElementById("qrSummaryTitle").textContent = "Informe sua Chave Pix à esquerda";
+    document.getElementById("qrSummarySub").textContent = "O QR Code oficial padrão Banco Central será gerado automaticamente.";
+  }
+
+  const baseCheckout = location.href.replace(/[^\/]*(\?.*)?$/, "checkout_fnw.html");
+  const packed = encodeCheckoutPayload({
+    t: o.txid, k: o.pixKey, m: o.merchant, c: o.city, w: o.whatsRec, l: o.cardLink,
+    nl: o.nivelLabel, cl: o.cliente, cn: o.cnpj, em: o.email, n: o.nichos,
+    ad: o.addons, v: o.total, tr: o.termos
+  });
+  currentCheckoutUrl = `${baseCheckout}?d=${packed}`;
+}
+
+function loadHist() {
+  try { return JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]"); } catch { return []; }
+}
+function saveHist(arr) {
+  try { localStorage.setItem(HISTORY_KEY, JSON.stringify(arr.slice(0, 40))); } catch {}
+}
+
+function gerarESalvarCobranca() {
+  const o = buildOrderObject();
+  if (!o.pixKey) { showToast("⚠️ Informe sua Chave Pix primeiro."); return; }
+  o.pixCode = currentPixPayload;
+  o.checkoutUrl = currentCheckoutUrl;
+  o.status = "aguardando";
+  const hist = loadHist();
+  hist.unshift(o);
+  saveHist(hist);
+  document.getElementById("pixTxid").value = "FNW" + String(Date.now() + 1).slice(-6);
+  renderHistory();
+  showToast("✅ Cobrança gerada e salva! Copie o Link Checkout ou envie no WhatsApp.");
+}
+
+function togglePaid(idx) {
+  const hist = loadHist();
+  if (!hist[idx]) return;
+  hist[idx].status = hist[idx].status === "pago" ? "aguardando" : "pago";
+  saveHist(hist);
+  renderHistory();
+  showToast(hist[idx].status === "pago" ? "✅ Marcado como PAGO! Clique em LicGen para liberar a licença." : "⏳ Voltou para Aguardando.");
+}
+
+function renderHistory() {
+  const hist = loadHist();
+  document.getElementById("histCount").textContent = `${hist.length} registro(s)`;
+  const box = document.getElementById("histList");
+  if (!hist.length) {
+    box.innerHTML = '<div style="font-size:12px;color:var(--muted);">Nenhuma cobrança gerada ainda.</div>';
+    return;
+  }
+  box.innerHTML = hist.map((h, i) => `
+    <div class="queue-item">
+      <div style="flex:1;min-width:200px;">
+        <div style="font-weight:700;font-size:13px;">${h.cliente} — <span style="color:#10b981;">${fmtBrl(h.total)}</span>
+          <span class="badge-st ${h.status === "pago" ? "st-paid" : "st-wait"}" style="margin-left:6px;">${h.status === "pago" ? "✅ PAGO" : "⏳ AGUARDANDO"}</span>
+        </div>
+        <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">${h.txid} • ${h.nichos} nicho(s) • ${h.email || "sem e-mail"}</div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button type="button" class="btn" style="padding:4px 9px;font-size:11px;" onclick="togglePaid(${i})">${h.status === "pago" ? "↩️ Aguardando" : "✅ Marcar Pago"}</button>
+        <button type="button" class="btn" style="padding:4px 9px;font-size:11px;" onclick="navigator.clipboard.writeText(${JSON.stringify(h.checkoutUrl || "")}).then(()=>showToast('🔗 Link Checkout copiado!'))">🔗 Link</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+function copiarPixCode() {
+  if (!currentPixPayload) { showToast("⚠️ Informe sua Chave Pix primeiro."); return; }
+  navigator.clipboard.writeText(currentPixPayload).then(() => showToast("📋 Pix Copia e Cola copiado!"));
+}
+
+function copiarLinkCheckout() {
+  if (!currentPixPayload) { showToast("⚠️ Informe sua Chave Pix primeiro."); return; }
+  navigator.clipboard.writeText(currentCheckoutUrl).then(() => showToast("🔗 Link de Checkout copiado!"));
+}
+
+function abrirCheckoutPreview() {
+  if (!currentPixPayload) { showToast("⚠️ Informe sua Chave Pix primeiro."); return; }
+  window.open(currentCheckoutUrl, "_blank");
+}
+
+function enviarCobrancaWhats() {
+  if (!currentPixPayload) { showToast("⚠️ Informe sua Chave Pix primeiro."); return; }
+  const o = buildOrderObject();
+  const msg = `Olá! Segue o link seguro de fechamento e Pix do seu plano *${o.nivelLabel}* (${o.nichos} nicho(s) • ${fmtBrl(o.total)}):\n\n🔗 ${currentCheckoutUrl}\n\nAssim que concluir o Pix, basta clicar em "Já paguei" na página para ativarmos sua licença na hora!`;
+  const url = o.whatsCli
+    ? `https://wa.me/${o.whatsCli.startsWith("55") ? o.whatsCli : "55" + o.whatsCli}?text=${encodeURIComponent(msg)}`
+    : `https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`;
+  window.open(url, "_blank");
+}
+
+function copiarFichaNfse() {
+  const o = buildOrderObject();
+  const mesAno = new Date().toLocaleDateString("pt-BR", { month: "2-digit", year: "numeric" });
+  const txt = [
+    "=== DADOS PARA EMISSÃO DE NFS-e ===",
+    `Tomador / Razão Social: ${o.cliente}`,
+    `CNPJ: ${o.cnpj || "(solicitar CNPJ)"}`,
+    `E-mail: ${o.email || "(informar e-mail)"}`,
+    `Valor Total: ${fmtBrl(o.total)}`,
+    `Discriminação do Serviço: Licenciamento de Software / Assessoria FNW Radar B2B (${o.nivelLabel}) — ${o.nichos} nicho(s)${o.addons.length ? " + Addons Pro (" + o.addons.join(", ") + ")" : ""} — Competência ${mesAno} — Pedido ${o.txid}.`
+  ].join("\n");
+  navigator.clipboard.writeText(txt).then(() => showToast("🧾 Ficha pronta para NFS-e copiada!"));
+}
+
+function abrirNoLicGen() {
+  const o = buildOrderObject();
+  const p = new URLSearchParams({
+    cliente: o.cliente,
+    email: o.email,
+    tipo: "producao",
+    nichos: String(o.nichos)
+  });
+  window.open(`gerador_licencas_fnw.html?${p.toString()}`, "_blank");
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  loadReceiver();
+  // Pré-preenche se veio de URL ou contexto do Cockpit
+  try {
+    const p = new URLSearchParams(location.search);
+    if (p.get("cliente")) document.getElementById("cliNome").value = p.get("cliente");
+    if (p.get("email")) document.getElementById("cliEmail").value = p.get("email");
+    if (p.get("whats")) document.getElementById("cliWhats").value = p.get("whats");
+    if (!document.getElementById("cliNome").value) {
+      const ctx = JSON.parse(localStorage.getItem("fnw_cockpit_prospecto_v1") || "null");
+      if (ctx) {
+        if (ctx.pEmpresa) document.getElementById("cliNome").value = ctx.pEmpresa;
+        if (ctx.pEmail) document.getElementById("cliEmail").value = ctx.pEmail;
+        if (ctx.pWhats) document.getElementById("cliWhats").value = ctx.pWhats;
+      }
+    }
+  } catch {}
+  recalcTotal();
+  renderHistory();
+});
+</script>
+<script src="fnw_theme_kit.js?v=20261225f"></script>
+<script>if (window.FNWThemeKit) window.FNWThemeKit.mount("#fnwThemeMount");</script>
+</body>
+</html>

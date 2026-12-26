@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FNW Checkout Seguro — Pix &amp; Ativação</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --card: #111827;
+    --card2: #0f172a;
+    --border: #263449;
+    --accent: #0ea5e9;
+    --green: #10b981;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+  body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 20px 14px 44px; display: flex; justify-content: center; align-items: flex-start; }
+  .box { width: 100%; max-width: 560px; background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 22px; box-shadow: 0 22px 60px rgba(0,0,0,.45); }
+  .head { display: flex; justify-content: space-between; align-items: center; gap: 10px; border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 16px; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand img { height: 36px; width: auto; border-radius: 8px; background: #fff; padding: 2px; }
+  .brand h1 { font-size: 16px; font-weight: 800; }
+  .brand p { font-size: 11.5px; color: var(--muted); }
+  .summary { background: var(--card2); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 14px; font-size: 13px; line-height: 1.5; }
+  .price-row { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+  .price { font-size: 26px; font-weight: 900; color: #10b981; }
+  .qr-card { background: #ffffff; border-radius: 14px; padding: 18px; text-align: center; color: #0f172a; margin-bottom: 14px; border: 1px solid #cbd5e1; }
+  .qr-card img { width: 220px; height: 220px; display: block; margin: 0 auto 8px; }
+  .pix-code { background: var(--card2); border: 1px solid var(--border); border-radius: 9px; padding: 9px; font-size: 11px; word-break: break-all; font-family: ui-monospace, monospace; max-height: 76px; overflow-y: auto; margin-bottom: 12px; }
+  .btn {
+    width: 100%; border: none; border-radius: 11px; padding: 12px 16px; font-size: 14px; font-weight: 800;
+    cursor: pointer; display: inline-flex; justify-content: center; align-items: center; gap: 8px; text-decoration: none; margin-bottom: 9px;
+  }
+  .btn-primary { background: linear-gradient(135deg, #0284c7, #4f46e5); color: #fff; }
+  .btn-green { background: linear-gradient(135deg, #059669, #10b981); color: #fff; }
+  .btn-outline { background: var(--card2); color: var(--text); border: 1px solid var(--border); }
+  .terms { font-size: 11.5px; color: var(--muted); line-height: 1.45; margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--border); }
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="head">
+    <div class="brand">
+      <img src="https://d1yei2z3i6k35z.cloudfront.net/3119789/69971d1031628_FNWNEWLogo_26.png" alt="FNW" />
+      <div>
+        <h1 id="chkTitle">Checkout Seguro • FNW Radar B2B</h1>
+        <p id="chkSub">Pagamento via Pix com liberação rápida da licença</p>
+      </div>
+    </div>
+    <span id="fnwThemeMount"></span>
+  </div>
+
+  <div class="summary" id="chkSummary">Carregando detalhes do pedido...</div>
+
+  <div class="qr-card">
+    <img id="chkQr" alt="QR Code Pix" />
+    <div style="font-size:13px;font-weight:800;">Escaneie o QR Code no app do seu banco</div>
+    <div style="font-size:11.5px;color:#475569;margin-top:2px;" id="chkTxid"></div>
+  </div>
+
+  <div class="pix-code" id="chkPixCode">—</div>
+
+  <button type="button" class="btn btn-primary" id="btnCopyPix" onclick="copyPix()">📋 Copiar Código Pix (Copia e Cola)</button>
+  <a class="btn btn-outline" id="btnCardLink" href="#" target="_blank" style="display:none;">💳 Pagar com Cartão / Assinatura</a>
+  <a class="btn btn-green" id="btnConfirmWa" href="#" target="_blank">✅ Já Paguei — Enviar Comprovante no WhatsApp</a>
+
+  <div class="terms" id="chkTerms"></div>
+</div>
+
+<script>
+let pixStr = "";
+function cleanAscii(str, maxLen) {
+  return String(str || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9 \-\.]/g, " ").replace(/\s+/g, " ").trim().slice(0, maxLen);
+}
+function emvField(id, val) { const s = String(val || ""); return id + String(s.length).padStart(2, "0") + s; }
+function crc16Ccitt(payload) {
+  let crc = 0xFFFF;
+  for (let i = 0; i < payload.length; i++) {
+    crc ^= payload.charCodeAt(i) << 8;
+    for (let j = 0; j < 8; j++) crc = (crc & 0x8000) ? (((crc << 1) ^ 0x1021) & 0xFFFF) : ((crc << 1) & 0xFFFF);
+  }
+  return crc.toString(16).toUpperCase().padStart(4, "0");
+}
+function buildPixBrCode({ key, merchant, city, amount, txid }) {
+  const cleanKey = String(key || "").trim();
+  if (!cleanKey) return "";
+  const merch = cleanAscii(merchant || "FNW RADAR B2B", 25).toUpperCase() || "FNW RADAR B2B";
+  const cty = cleanAscii(city || "SAO PAULO", 15).toUpperCase() || "SAO PAULO";
+  const cleanTx = String(txid || "FNW001").replace(/[^A-Za-z0-9]/g, "").slice(0, 25) || "FNW001";
+  const mai = emvField("00", "br.gov.bcb.pix") + emvField("01", cleanKey);
+  let base = emvField("00", "01") + emvField("26", mai) + emvField("52", "0000") + emvField("53", "986");
+  if (Number(amount) > 0) base += emvField("54", Number(amount).toFixed(2));
+  base += emvField("58", "BR") + emvField("59", merch) + emvField("60", cty) + emvField("62", emvField("05", cleanTx)) + "6304";
+  return base + crc16Ccitt(base);
+}
+function decodePayload(b64u) {
+  const b64 = b64u.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((b64u.length + 3) % 4);
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+function copyPix() {
+  if (!pixStr) return;
+  navigator.clipboard.writeText(pixStr).then(() => {
+    const b = document.getElementById("btnCopyPix");
+    b.textContent = "✅ Código Pix Copiado!";
+    setTimeout(() => b.textContent = "📋 Copiar Código Pix (Copia e Cola)", 2200);
+  });
+}
+
+(function boot() {
+  try {
+    const dParam = new URLSearchParams(location.search).get("d");
+    if (!dParam) throw new Error("Link de checkout sem dados.");
+    const d = decodePayload(dParam);
+    const totalFmt = Number(d.v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    document.getElementById("chkSummary").innerHTML = `
+      <div><strong>Cliente:</strong> ${d.cl || "Cliente"} ${d.cn ? `(${d.cn})` : ""}</div>
+      <div><strong>Plano:</strong> ${d.nl || "FNW Radar B2B"}</div>
+      <div><strong>Nichos / Assentos:</strong> ${d.n || 1}</div>
+      ${Array.isArray(d.ad) && d.ad.length ? `<div><strong>Addons Pro:</strong> ${d.ad.join(", ")}</div>` : ""}
+      <div class="price-row"><span style="font-weight:700;">Total via Pix</span><span class="price">${totalFmt}</span></div>
+    `;
+    pixStr = buildPixBrCode({ key: d.k, merchant: d.m, city: d.c, amount: d.v, txid: d.t });
+    document.getElementById("chkPixCode").textContent = pixStr || "Chave Pix não informada.";
+    document.getElementById("chkTxid").textContent = `Beneficiário: ${d.m || "FNW"} • Pedido: ${d.t || ""}`;
+    if (pixStr) {
+      document.getElementById("chkQr").src = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=6&data=${encodeURIComponent(pixStr)}`;
+    }
+    if (d.l && /^https?:\/\//i.test(d.l)) {
+      const cl = document.getElementById("btnCardLink");
+      cl.href = d.l;
+      cl.style.display = "inline-flex";
+    }
+    const wNum = String(d.w || "5511911595028").replace(/\D/g, "");
+    const wFull = wNum.startsWith("55") ? wNum : "55" + wNum;
+    const msg = `Olá! Acabei de fazer o Pix do pedido *${d.t || ""}* (${d.cl || ""} • ${totalFmt} • ${d.nl || ""}). Segue o comprovante para liberação da licença (${d.em || ""}):`;
+    document.getElementById("btnConfirmWa").href = `https://wa.me/${wFull}?text=${encodeURIComponent(msg)}`;
+    document.getElementById("chkTerms").textContent = d.tr || "";
+  } catch (err) {
+    document.getElementById("chkSummary").textContent = "Link de cobrança inválido ou incompleto.";
+  }
+})();
+</script>
+<script src="fnw_theme_kit.js?v=20261225f"></script>
+<script>if (window.FNWThemeKit) window.FNWThemeKit.mount("#fnwThemeMount");</script>
+</body>
+</html>

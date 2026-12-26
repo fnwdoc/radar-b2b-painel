@@ -608,7 +608,8 @@
           <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#fbbf24;padding:2px 6px 5px;">💎 Módulos Pro (Paid)</div>
           <button class="btn" id="btnAddonDeck" style="width:100%;text-align:left;margin-bottom:4px;justify-content:flex-start;" onclick="closeAddonsMenu();openDeckModal()">🎯 SmartCloser Deck</button>
           <button class="btn" id="btnAddonVideo" style="width:100%;text-align:left;margin-bottom:4px;justify-content:flex-start;" onclick="closeAddonsMenu();openVideoModal()">🎬 Video Pitch Studio</button>
-          <button class="btn" id="btnAddonExec" style="width:100%;text-align:left;justify-content:flex-start;" onclick="closeAddonsMenu();openAssistenteExecutivo()">🧠 Assistente Executivo</button>
+          <button class="btn" id="btnAddonExec" style="width:100%;text-align:left;margin-bottom:4px;justify-content:flex-start;" onclick="closeAddonsMenu();openAssistenteExecutivo()">🧠 Assistente Executivo</button>
+          <button class="btn" id="btnAddonCobranca" style="width:100%;text-align:left;justify-content:flex-start;" onclick="closeAddonsMenu();openCobrancaPix()">💳 Cobrança &amp; Pix Express</button>
         </div>
       </div>
       <button class="btn btn-success" id="btnAddCsv">+ Somar Lote</button>
@@ -2308,6 +2309,24 @@ function updateAddonButtons() {
     bExec.textContent = ok ? "🧠 Assistente Executivo" : "🔒 Assistente Executivo (Pro)";
     bExec.style.opacity = ok ? "1" : "0.65";
   }
+  const bCob = document.getElementById("btnAddonCobranca");
+  if (bCob) {
+    const ok = hasAddon("cobranca-pix") || hasAddon("cobranca") || hasAddon("pix");
+    bCob.textContent = ok ? "💳 Cobrança & Pix Express" : "🔒 Cobrança & Pix Express (Pro)";
+    bCob.style.opacity = ok ? "1" : "0.65";
+  }
+}
+
+function openCobrancaPix() {
+  if (!(hasAddon("cobranca-pix") || hasAddon("cobranca") || hasAddon("pix"))) {
+    showToast("🔒 Addon Pro: Cobrança & Pix Express não liberado neste plano. Solicite liberação à FNW.");
+    return;
+  }
+  const p = new URLSearchParams();
+  if (activeLicense && activeLicense.cliente) p.set("cliente", activeLicense.cliente);
+  if (activeLicense && activeLicense.email) p.set("email", activeLicense.email);
+  const url = "cobranca_fnw.html" + (p.toString() ? "?" + p.toString() : "");
+  window.open(url, "fnwCobrancaPix", "width=1240,height=820,resizable=yes,scrollbars=yes");
 }
 
 async function callSharedWebIa(prompt, expectJson = false) {
