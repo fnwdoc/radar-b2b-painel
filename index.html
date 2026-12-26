@@ -613,6 +613,7 @@
 
             <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--fnw-muted,#94a3b8);padding:2px 6px 4px;">4. Operações</div>
             <button class="btn" id="btnAddonBusca" style="width:100%;text-align:left;margin-bottom:4px;justify-content:flex-start;" onclick="closeAddonsMenu();openGenModal()">⚡ Busca de Oportunidades (Lote 7)</button>
+            <button class="btn" id="btnAddonMapa" style="width:100%;text-align:left;margin-bottom:4px;justify-content:flex-start;" onclick="closeAddonsMenu();openMapaTerritorial()">🗺️ Mapa Territorial</button>
             <button class="btn" id="btnAddonExec" style="width:100%;text-align:left;margin-bottom:4px;justify-content:flex-start;" onclick="closeAddonsMenu();openAssistenteExecutivo()">🧠 Assistente Executivo &amp; BI</button>
             <button class="btn" id="btnAddonContrato" style="width:100%;text-align:left;margin-bottom:4px;justify-content:flex-start;" onclick="closeAddonsMenu();openContratoModal()">📄 Termos &amp; Contrato</button>
             <button class="btn" style="width:100%;text-align:left;justify-content:flex-start;" onclick="closeAddonsMenu();openAddonUpsellModal('assessoria-fnw')">🤝 Assessoria FNW - Equipe</button>
@@ -624,6 +625,7 @@
             <button class="btn" style="width:100%;text-align:left;margin-bottom:4px;justify-content:flex-start;" onclick="closeAddonsMenu();openIaActivationModal()">1. 🔑 Ativação IA &amp; Antigravity</button>
             <button class="btn" style="width:100%;text-align:left;margin-bottom:4px;justify-content:flex-start;" onclick="closeAddonsMenu();openIcpModal()">2. 🎯 Calibrador de ICP</button>
             <button class="btn" style="width:100%;text-align:left;margin-bottom:4px;justify-content:flex-start;" onclick="closeAddonsMenu();openGenModal()">3. ⚡ Busca de Oportunidades (Lote 7)</button>
+            <button class="btn" style="width:100%;text-align:left;margin-bottom:4px;justify-content:flex-start;" onclick="closeAddonsMenu();openMapaTerritorial()">3b. 🗺️ Mapa Territorial</button>
             <button class="btn" style="width:100%;text-align:left;margin-bottom:4px;justify-content:flex-start;" onclick="closeAddonsMenu();openAssistenteExecutivo()">4. 🧠 Assistente Executivo &amp; BI</button>
             <button class="btn" style="width:100%;text-align:left;margin-bottom:4px;justify-content:flex-start;" onclick="closeAddonsMenu();openRefinarModal()">5. ✨ Refinar Texto / Abordagem</button>
             <button class="btn" style="width:100%;text-align:left;margin-bottom:4px;justify-content:flex-start;" onclick="closeAddonsMenu();openDeckModal()">6. 🎯 SmartCloser Deck</button>
@@ -2767,6 +2769,25 @@ function updateAddonButtons() {
     "🔒 Cobrança & Pix Express (Pro)",
     hasAddon("cobranca-pix") || hasAddon("cobranca") || hasAddon("pix")
   );
+  applyAddonBtnState(
+    document.getElementById("btnAddonMapa"),
+    "mapa-territorial",
+    "🗺️ Mapa Territorial",
+    "🔒 Mapa Territorial (Pro)",
+    hasAddon("mapa-territorial") || hasAddon("mapa")
+  );
+}
+
+function openMapaTerritorial() {
+  if (!(hasAddon("mapa-territorial") || hasAddon("mapa"))) {
+    openAddonUpsellModal("mapa-territorial");
+    return;
+  }
+  saveLeads();
+  if (typeof trackUsageEvent === "function") {
+    trackUsageEvent("abriu_mapa_territorial", "", "", `${leads.length} leads no mapa`);
+  }
+  window.open(`mapa_territorial.html?v=${Date.now()}`, "fnwMapaTerritorial", "width=1320,height=840,resizable=yes,scrollbars=yes");
 }
 
 function openCobrancaPix() {

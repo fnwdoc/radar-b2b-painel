@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FNW Mapa Territorial — Inteligência Geográfica B2B</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; height: 100%; overflow: hidden;
+      display: flex; flex-direction: column;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--fnw-bg, #0b1120); color: var(--fnw-text, #f8fafc);
+    }
+    header.map-hdr {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 8px 16px; background: var(--fnw-card, #111827);
+      border-bottom: 1px solid var(--fnw-border, #263449); flex-shrink: 0;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand img { height: 30px; object-fit: contain; }
+    .brand-t { font-size: 14.5px; font-weight: 800; }
+    .brand-s { font-size: 11px; color: var(--fnw-muted, #94a3b8); }
+    .hdr-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+    .map-shell { display: flex; flex: 1; min-height: 0; overflow: hidden; }
+    aside.map-side {
+      width: 340px; max-width: 42vw; flex-shrink: 0; overflow-y: auto;
+      background: var(--fnw-card, #111827); border-right: 1px solid var(--fnw-border, #263449);
+      padding: 14px; display: flex; flex-direction: column; gap: 12px;
+    }
+    #mapCanvas { flex: 1; min-width: 0; height: 100%; background: #0f172a; z-index: 1; }
+    .card {
+      background: var(--fnw-card2, #0f172a); border: 1px solid var(--fnw-border, #263449);
+      border-radius: 10px; padding: 11px;
+    }
+    .card h3 { margin: 0 0 8px; font-size: 12.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--fnw-muted, #94a3b8); }
+    label { display: block; font-size: 11.5px; font-weight: 700; margin: 6px 0 3px; color: var(--fnw-text, #f8fafc); }
+    input, select, textarea, pre {
+      width: 100%; padding: 7px 9px; border-radius: 8px; font-family: inherit; font-size: 12.5px;
+      background: var(--fnw-input-bg, #070e1d); color: var(--fnw-input-text, #f8fafc);
+      border: 1px solid var(--fnw-input-border, #3b4f6e);
+    }
+    input::placeholder, textarea::placeholder { color: var(--fnw-placeholder, #64748b); }
+    option { background: var(--fnw-input-bg, #070e1d); color: var(--fnw-input-text, #f8fafc); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      padding: 7px 11px; border-radius: 8px; border: 1px solid transparent;
+      background: var(--fnw-accent, #0ea5e9); color: #fff; font-weight: 700; font-size: 12px;
+      cursor: pointer; font-family: inherit; white-space: nowrap;
+    }
+    .btn.sec {
+      background: var(--fnw-card2, #0f172a); color: var(--fnw-text, #f8fafc);
+      border-color: var(--fnw-border, #334155);
+    }
+    .kpi-mini { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .kpi-box {
+      padding: 8px; border-radius: 8px; border: 1px solid var(--fnw-border, #334155);
+      background: var(--fnw-card, #111827);
+    }
+    .kpi-box .v { font-size: 18px; font-weight: 900; }
+    .kpi-box .l { font-size: 10.5px; color: var(--fnw-muted, #94a3b8); text-transform: uppercase; font-weight: 700; }
+    .rank-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+      padding: 5px 4px; border-bottom: 1px solid var(--fnw-border, #263449); font-size: 12px; cursor: pointer;
+    }
+    .rank-row:hover { background: rgba(14,165,233,.08); }
+    .legend { display: flex; flex-wrap: wrap; gap: 6px; font-size: 11px; }
+    .legend span { display: inline-flex; align-items: center; gap: 4px; }
+    .dot { width: 10px; height: 10px; border-radius: 999px; display: inline-block; }
+    @media (max-width: 820px) {
+      .map-shell { flex-direction: column; }
+      aside.map-side { width: 100%; max-width: 100%; height: 42%; border-right: none; border-bottom: 1px solid var(--fnw-border, #263449); }
+    }
+  </style>
+</head>
+<body>
+  <header class="map-hdr">
+    <div class="brand">
+      <img src="https://d1yei2z3i6k35z.cloudfront.net/3119789/69971d1031628_FNWNEWLogo_26.png" alt="FNW" />
+      <div>
+        <div class="brand-t">🗺️ Mapa Territorial B2B — FNW Radar</div>
+        <div class="brand-s" id="mapSubStatus">Carregando prospects do Painel Web...</div>
+      </div>
+    </div>
+    <div class="hdr-actions">
+      <button class="btn sec" type="button" onclick="recarregarLeadsMapa()">🔄 Atualizar Leads</button>
+      <button class="btn" type="button" onclick="centralizarBrasil()">🇧🇷 Enquadrar Todos</button>
+      <a class="btn sec" href="index.html" style="text-decoration:none;">← Painel Web</a>
+      <span id="fnwDimensionMount"></span>
+      <span id="fnwThemeMount"></span>
+    </div>
+  </header>
+
+  <div class="map-shell">
+    <aside class="map-side">
+      <div class="kpi-mini">
+        <div class="kpi-box"><div class="v" id="kpiTotalMap">0</div><div class="l">Prospects no Mapa</div></div>
+        <div class="kpi-box"><div class="v" id="kpiCidadesMap">0</div><div class="l">Cidades / Praças</div></div>
+      </div>
+
+      <div class="card">
+        <h3>Filtros Territoriais</h3>
+        <label>Buscar Empresa ou Cidade</label>
+        <input id="fltBusca" type="text" placeholder="Ex.: São Paulo, Campinas, Indústria..." oninput="aplicarFiltrosMapa()" />
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px;">
+          <div>
+            <label>Estado (UF)</label>
+            <select id="fltUf" onchange="aplicarFiltrosMapa()"><option value="">Todos os UFs</option></select>
+          </div>
+          <div>
+            <label>Status CRM</label>
+            <select id="fltStatus" onchange="aplicarFiltrosMapa()">
+              <option value="">Todos</option>
+              <option value="novo">Novo</option>
+              <option value="abordado">Abordado</option>
+              <option value="respondeu">Respondeu / Quente</option>
+              <option value="demo">Demo / Proposta</option>
+              <option value="fechado">Fechado</option>
+            </select>
+          </div>
+        </div>
+        <div class="legend" style="margin-top:10px;">
+          <span><i class="dot" style="background:#0ea5e9;"></i>Novo</span>
+          <span><i class="dot" style="background:#eab308;"></i>Abordado</span>
+          <span><i class="dot" style="background:#f97316;"></i>Quente</span>
+          <span><i class="dot" style="background:#a855f7;"></i>Demo/Prop.</span>
+          <span><i class="dot" style="background:#10b981;"></i>Fechado</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>📍 Densidade por Praça (Top Cidades)</h3>
+        <div id="rankCidades" style="max-height:175px;overflow-y:auto;"></div>
+      </div>
+
+      <div class="card">
+        <h3>✨ Inteligência Territorial (IA)</h3>
+        <button class="btn" id="btnIaTerritorio" type="button" style="width:100%;margin-bottom:8px;" onclick="analisarTerritorioIA()">✨ Gerar Estratégia Regional com IA</button>
+        <pre id="iaTerritorioOut" style="white-space:pre-wrap;min-height:70px;max-height:200px;overflow-y:auto;margin:0;font-size:11.5px;">Clique acima para a IA analisar onde há maior concentração de oportunidades e sugerir a ordem de ataque regional.</pre>
+      </div>
+    </aside>
+
+    <div id="mapCanvas"></div>
+  </div>
+
+  <script src="fnw_theme_kit.js?v=20261226d"></script>
+  <script src="fnw_dimensions_core.js?v=20261226c"></script>
+  <script>
+    const GEO_CACHE_KEY = "fnw_geo_cache_v1";
+    const BR_COORDS = {
+      "sao paulo|sp": [-23.5505, -46.6333], "campinas|sp": [-22.9056, -47.0608], "ribeirao preto|sp": [-21.1704, -47.8103],
+      "sorocaba|sp": [-23.5015, -47.4526], "santos|sp": [-23.9608, -46.3336], "sao jose dos campos|sp": [-23.2237, -45.9009],
+      "guarulhos|sp": [-23.4538, -46.5333], "barueri|sp": [-23.5113, -46.8729], "jundiai|sp": [-23.1857, -46.8978],
+      "piracicaba|sp": [-22.7338, -47.6476], "bauru|sp": [-22.3246, -49.0871], "sao jose do rio preto|sp": [-20.8113, -49.3758],
+      "rio de janeiro|rj": [-22.9068, -43.1729], "niteroi|rj": [-22.8833, -43.1036], "belo horizonte|mg": [-19.9167, -43.9345],
+      "uberlandia|mg": [-18.9186, -48.2772], "juiz de fora|mg": [-21.7642, -43.3503], "contagem|mg": [-19.9321, -44.0539],
+      "curitiba|pr": [-25.4284, -49.2733], "londrina|pr": [-23.3045, -51.1696], "maringa|pr": [-23.4205, -51.9333],
+      "porto alegre|rs": [-30.0346, -51.2177], "caxias do sul|rs": [-29.1678, -51.1794], "florianopolis|sc": [-27.5954, -48.5480],
+      "joinville|sc": [-26.3045, -48.8487], "blumenau|sc": [-26.9194, -49.0661], "itajai|sc": [-26.9078, -48.6619],
+      "brasilia|df": [-15.7939, -47.8828], "goiania|go": [-16.6869, -49.2648], "campo grande|ms": [-20.4697, -54.6201],
+      "cuiaba|mt": [-15.6014, -56.0979], "salvador|ba": [-12.9714, -38.5014], "feira de santana|ba": [-12.2664, -38.9663],
+      "vitoria da conquista|ba": [-14.8619, -40.8442], "recife|pe": [-8.0476, -34.8770], "caruaru|pe": [-8.2829, -35.9761],
+      "fortaleza|ce": [-3.7319, -38.5267], "juazeiro do norte|ce": [-7.2131, -39.3151], "natal|rn": [-5.7945, -35.2110],
+      "joao pessoa|pb": [-7.1195, -34.8450], "maceio|al": [-9.6498, -35.7089], "aracaju|se": [-10.9472, -37.0731],
+      "sao luis|ma": [-2.5307, -44.3068], "teresina|pi": [-5.0892, -42.8019], "belem|pa": [-1.4558, -48.4902],
+      "manaus|am": [-3.1190, -60.0217], "vitoria|es": [-20.3155, -40.3128], "vila velha|es": [-20.3297, -40.2925],
+      "palmas|to": [-10.2491, -48.3243], "porto velho|ro": [-8.7612, -63.9004], "macapa|ap": [0.0349, -51.0694],
+      "boa vista|rr": [2.8235, -60.6758], "rio branco|ac": [-9.9754, -67.8249]
+    };
+    const UF_CENTRO = {
+      sp: [-22.25, -48.6], rj: [-22.25, -42.66], mg: [-18.51, -44.55], es: [-19.18, -40.3],
+      pr: [-24.89, -51.55], sc: [-27.24, -50.21], rs: [-30.03, -53.23], df: [-15.79, -47.88],
+      go: [-15.82, -49.83], mt: [-12.68, -56.92], ms: [-20.77, -54.78], ba: [-12.57, -41.7],
+      pe: [-8.81, -36.95], ce: [-5.49, -39.32], rn: [-5.4, -36.95], pb: [-7.24, -36.78],
+      al: [-9.57, -36.78], se: [-10.57, -37.38], ma: [-4.96, -45.27], pi: [-7.71, -42.72],
+      pa: [-3.79, -52.48], am: [-3.41, -65.85], to: [-10.17, -48.29], ro: [-10.83, -63.34],
+      ap: [1.41, -51.77], rr: [2.73, -62.07], ac: [-9.02, -70.81]
+    };
+
+    let map = null;
+    let markersLayer = null;
+    let allLeads = [];
+    let plottedMarkers = [];
+
+    function normTxt(s) {
+      return String(s || "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    }
+
+    function parseCidadeUf(lead) {
+      const raw = String(lead.cidade_uf || lead.cidade || "").trim();
+      if (!raw) return { cidade: "", uf: "" };
+      const m = raw.match(/^(.+?)\s*[-/,]\s*([A-Za-z]{2})$/);
+      if (m) return { cidade: m[1].trim(), uf: m[2].trim().toUpperCase() };
+      const uf = String(lead.uf || "").trim().toUpperCase();
+      return { cidade: raw, uf };
+    }
+
+    function loadGeoCache() {
+      try { return JSON.parse(localStorage.getItem(GEO_CACHE_KEY) || "{}"); } catch { return {}; }
+    }
+    function saveGeoCache(cache) {
+      try { localStorage.setItem(GEO_CACHE_KEY, JSON.stringify(cache)); } catch {}
+    }
+
+    async function geocodificarCidade(cidade, uf) {
+      const key = `${normTxt(cidade)}|${normTxt(uf)}`;
+      if (BR_COORDS[key]) return BR_COORDS[key];
+      const cache = loadGeoCache();
+      if (cache[key]) return cache[key];
+
+      if (cidade) {
+        try {
+          const q = encodeURIComponent(`${cidade}, ${uf || ""}, Brasil`);
+          const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${q}`, {
+            headers: { "Accept-Language": "pt-BR" }
+          });
+          const arr = await res.json();
+          if (Array.isArray(arr) && arr[0] && arr[0].lat && arr[0].lon) {
+            const pt = [parseFloat(arr[0].lat), parseFloat(arr[0].lon)];
+            cache[key] = pt;
+            saveGeoCache(cache);
+            return pt;
+          }
+        } catch {}
+      }
+      const ufLow = normTxt(uf);
+      if (UF_CENTRO[ufLow]) return UF_CENTRO[ufLow];
+      return [-14.235, -51.9253];
+    }
+
+    function statusColor(st) {
+      const s = normTxt(st);
+      if (s.includes("fech")) return "#10b981";
+      if (s.includes("demo") || s.includes("prop")) return "#a855f7";
+      if (s.includes("resp") || s.includes("quent")) return "#f97316";
+      if (s.includes("abord") || s.includes("envi")) return "#eab308";
+      return "#0ea5e9";
+    }
+
+    function carregarLeadsStorage() {
+      let arr = [];
+      try {
+        const sess = JSON.parse(sessionStorage.getItem("fnw_radar_b2b_active_leads_session") || "null");
+        if (sess && Array.isArray(sess.leads) && sess.leads.length) arr = sess.leads;
+      } catch {}
+      if (!arr.length) {
+        try {
+          const lastKey = localStorage.getItem("fnw_radar_b2b_last_leads_key");
+          if (lastKey) {
+            const p = JSON.parse(localStorage.getItem(lastKey) || "[]");
+            if (Array.isArray(p)) arr = p;
+          }
+        } catch {}
+      }
+      return arr;
+    }
+
+    function popularFiltroUfs() {
+      const sel = document.getElementById("fltUf");
+      const cur = sel.value;
+      const ufs = Array.from(new Set(allLeads.map(l => parseCidadeUf(l).uf).filter(Boolean))).sort();
+      sel.innerHTML = '<option value="">Todos os UFs</option>' + ufs.map(u => `<option value="${u}">${u}</option>`).join("");
+      sel.value = cur;
+    }
+
+    async function plotarLeads(lista) {
+      markersLayer.clearLayers();
+      plottedMarkers = [];
+      const countByPraca = {};
+      const coordsUsed = {};
+
+      for (let i = 0; i < lista.length; i++) {
+        const l = lista[i];
+        const { cidade, uf } = parseCidadeUf(l);
+        const praca = [cidade, uf].filter(Boolean).join(" / ") || "Brasil (sem cidade)";
+        countByPraca[praca] = (countByPraca[praca] || 0) + 1;
+
+        const basePt = await geocodificarCidade(cidade, uf);
+        const ck = basePt.join(",");
+        const nSame = (coordsUsed[ck] || 0);
+        coordsUsed[ck] = nSame + 1;
+        // Jitter suave em espiral para não sobrepor pinos na mesma cidade
+        const angle = nSame * 2.39996;
+        const radius = nSame === 0 ? 0 : (0.018 * Math.sqrt(nSame));
+        const pt = [basePt[0] + Math.sin(angle) * radius, basePt[1] + Math.cos(angle) * radius];
+
+        const col = statusColor(l.crm_status || "novo");
+        const marker = L.circleMarker(pt, {
+          radius: 9, fillColor: col, color: "#ffffff", weight: 2, opacity: 1, fillOpacity: 0.92
+        });
+
+        const nome = l.nome_fantasia || l.razao_social || "Empresa";
+        const whats = (l.whatsapp_num || l.whatsapp_display || "").replace(/\D/g, "");
+        const popHtml = `
+          <div style="font-family:system-ui,sans-serif;min-width:210px;color:#0f172a;">
+            <strong style="font-size:13.5px;">${nome}</strong>
+            <div style="font-size:11.5px;color:#475569;margin:2px 0 6px;">📍 ${praca}${l.cnae ? " • " + l.cnae : ""}</div>
+            ${l.decisor_nome ? `<div style="font-size:11.5px;">👤 <strong>${l.decisor_nome}</strong> ${l.decisor_cargo ? "(" + l.decisor_cargo + ")" : ""}</div>` : ""}
+            <div style="font-size:11px;margin:4px 0 8px;">Status CRM: <strong>${l.crm_status || "Novo"}</strong></div>
+            ${whats ? `<button type="button" onclick="window.FNWDimensions.openWhatsApp('${whats}', 'Olá! Tudo bem?')" style="width:100%;padding:6px 8px;border:none;border-radius:6px;background:#10b981;color:#fff;font-weight:700;cursor:pointer;">💬 Abrir WhatsApp</button>` : ""}
+          </div>`;
+        marker.bindPopup(popHtml);
+        marker.addTo(markersLayer);
+        plottedMarkers.push({ marker, pt, praca });
+      }
+
+      document.getElementById("kpiTotalMap").textContent = String(lista.length);
+      document.getElementById("kpiCidadesMap").textContent = String(Object.keys(countByPraca).length);
+
+      const rankEl = document.getElementById("rankCidades");
+      const sorted = Object.entries(countByPraca).sort((a, b) => b[1] - a[1]);
+      if (!sorted.length) {
+        rankEl.innerHTML = '<div style="font-size:12px;opacity:.75;">Nenhum prospect carregado ainda no Painel Web.</div>';
+      } else {
+        rankEl.innerHTML = sorted.map(([p, qtd]) => `
+          <div class="rank-row" onclick="focarPraca('${p.replace(/'/g, "\\'")}')">
+            <span>📍 ${p}</span>
+            <strong>${qtd}</strong>
+          </div>`).join("");
+      }
+
+      if (plottedMarkers.length) {
+        const group = L.featureGroup(plottedMarkers.map(x => x.marker));
+        map.fitBounds(group.getBounds().pad(0.22), { maxZoom: 11 });
+      }
+      document.getElementById("mapSubStatus").textContent = `${lista.length} prospect(s) plotado(s) em ${sorted.length} praça(s)`;
+    }
+
+    function focarPraca(praca) {
+      const m = plottedMarkers.find(x => x.praca === praca);
+      if (m) {
+        map.setView(m.pt, 11, { animate: true });
+        m.marker.openPopup();
+      }
+    }
+
+    function centralizarBrasil() {
+      if (plottedMarkers.length) {
+        const group = L.featureGroup(plottedMarkers.map(x => x.marker));
+        map.fitBounds(group.getBounds().pad(0.22), { maxZoom: 11 });
+      } else {
+        map.setView([-14.235, -51.9253], 4);
+      }
+    }
+
+    function aplicarFiltrosMapa() {
+      const q = normTxt(document.getElementById("fltBusca").value);
+      const uf = document.getElementById("fltUf").value.toUpperCase();
+      const st = normTxt(document.getElementById("fltStatus").value);
+      const filtrados = allLeads.filter(l => {
+        const { cidade, uf: lUf } = parseCidadeUf(l);
+        if (uf && lUf !== uf) return false;
+        if (st && !normTxt(l.crm_status || "novo").includes(st)) return false;
+        if (q) {
+          const hay = normTxt(`${l.nome_fantasia || ""} ${l.razao_social || ""} ${cidade} ${lUf} ${l.cnae || ""}`);
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+      plotarLeads(filtrados);
+    }
+
+    function recarregarLeadsMapa() {
+      allLeads = carregarLeadsStorage();
+      popularFiltroUfs();
+      aplicarFiltrosMapa();
+    }
+
+    async function analisarTerritorioIA() {
+      const out = document.getElementById("iaTerritorioOut");
+      const btn = document.getElementById("btnIaTerritorio");
+      if (!allLeads.length) { out.textContent = "Carregue um lote no Painel Web primeiro."; return; }
+      btn.disabled = true;
+      out.textContent = "✨ Analisando concentração geográfica e estratégia de ataque regional...";
+      try {
+        const resumo = allLeads.slice(0, 40).map(l => {
+          const { cidade, uf } = parseCidadeUf(l);
+          return `- ${l.nome_fantasia || l.razao_social} (${cidade}/${uf}) | Status: ${l.crm_status || "Novo"}`;
+        }).join("\n");
+        const prompt = `Você é um Diretor de Expansão Territorial B2B (MDV).\nAnalise a distribuição geográfica destes prospects qualificados:\n${resumo}\n\nEntregue em português (máx. 10 linhas, direto ao ponto):\n1. Polos prioritários de ataque (onde há maior densidade);\n2. Sugestão de rota/cadência regional (ou potencial de distribuidor regional);\n3. Próxima ação recomendada hoje.`;
+        const resp = await window.FNWDimensions.callIA(prompt);
+        out.textContent = resp;
+      } catch (e) {
+        out.textContent = "⚠️ " + (e.message || e);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    (function initMapa() {
+      if (window.FNWThemeKit) window.FNWThemeKit.mount("#fnwThemeMount");
+      map = L.map("mapCanvas").setView([-14.235, -51.9253], 4);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "&copy; OpenStreetMap • FNW Radar B2B",
+        maxZoom: 18
+      }).addTo(map);
+      markersLayer = L.layerGroup().addTo(map);
+      recarregarLeadsMapa();
+      if (window.FNWDimensions) {
+        window.FNWDimensions.mountPortalSwitcher("#fnwDimensionMount", { currentSlug: "vendas" });
+      }
+    })();
+  </script>
+</body>
+</html>
