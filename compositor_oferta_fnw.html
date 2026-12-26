@@ -289,15 +289,37 @@
 
       const mensalTotal = mensalBase + addonsMensalTotal;
       const avulsoTotal = setup + assessoriaValor;
-      const porNicho = (planoSel === "custom" || isApenasAddons || mensalBase <= 0) ? "" : ` (${brl(mensalBase / nichosNum)}/nicho base)`;
+      const primeiroPagtoTotal = avulsoTotal + mensalTotal;
+      window._fnwLastOfertaTotais = { mensalBase, addonsMensalTotal, mensalTotal, setup, assessoriaValor, avulsoTotal, primeiroPagtoTotal };
+      const porNicho = (planoSel === "custom" || isApenasAddons || mensalBase <= 0) ? "" : ` (${brl(mensalBase / nichosNum)}/nicho)`;
       const hoje = new Date().toLocaleDateString("pt-BR");
 
-      document.getElementById("resumoBox").innerHTML =
-        `<div><strong>${brl(mensalTotal)}/mês</strong>${porNicho}` +
-        (setup > 0 ? ` + Setup único <strong>${brl(setup)}</strong>` : "") +
-        (assessoriaValor > 0 ? ` + Assessoria 30d <strong>${brl(assessoriaValor)}</strong>` : "") +
-        `</div>` +
-        `<div style="font-size:11.5px; color:#94a3b8; margin-top:3px;">${isApenasAddons ? "Composição de Addons/Upgrade" : nichos + " nicho(s) • " + lotes + " oportunidades/mês"} • ${addonsFree.length} addon(s) free${addonsPaid.length ? " + " + addonsPaid.length + " pago(s)" : ""}</div>`;
+      document.getElementById("resumoBox").innerHTML = `
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-bottom:8px;">
+          <div style="padding:8px 10px;border-radius:8px;border:1px solid var(--fnw-border,#334155);background:var(--fnw-card2,rgba(15,23,42,.3));">
+            <div style="font-size:10.5px;color:var(--fnw-muted,#94a3b8);text-transform:uppercase;font-weight:700;">Plano Base</div>
+            <div style="font-size:15px;font-weight:800;margin-top:2px;">${brl(mensalBase)}/mês</div>
+            ${porNicho ? `<div style="font-size:10.5px;color:var(--fnw-muted,#94a3b8);">${porNicho}</div>` : ""}
+          </div>
+          <div style="padding:8px 10px;border-radius:8px;border:1px solid var(--fnw-border,#334155);background:var(--fnw-card2,rgba(15,23,42,.3));">
+            <div style="font-size:10.5px;color:var(--fnw-muted,#94a3b8);text-transform:uppercase;font-weight:700;">Addons Mensais</div>
+            <div style="font-size:15px;font-weight:800;margin-top:2px;">+ ${brl(addonsMensalTotal)}/mês</div>
+            <div style="font-size:10.5px;color:var(--fnw-muted,#94a3b8);">${addonsPaid.length} addon(s) pro</div>
+          </div>
+          <div style="padding:8px 10px;border-radius:8px;border:1px solid var(--fnw-accent,#0284c7);background:var(--fnw-card2,rgba(2,132,199,.1));">
+            <div style="font-size:10.5px;color:var(--fnw-muted,#94a3b8);text-transform:uppercase;font-weight:700;">Total Mensal</div>
+            <div style="font-size:16px;font-weight:900;margin-top:2px;">${brl(mensalTotal)}/mês</div>
+            <div style="font-size:10.5px;color:var(--fnw-muted,#94a3b8);">Recorrência total</div>
+          </div>
+          <div style="padding:8px 10px;border-radius:8px;border:1px solid var(--fnw-border,#334155);background:var(--fnw-card2,rgba(15,23,42,.3));">
+            <div style="font-size:10.5px;color:var(--fnw-muted,#94a3b8);text-transform:uppercase;font-weight:700;">1º Pagamento (Hoje)</div>
+            <div style="font-size:16px;font-weight:900;margin-top:2px;">${brl(primeiroPagtoTotal)}</div>
+            <div style="font-size:10.5px;color:var(--fnw-muted,#94a3b8);">${setup > 0 ? "Setup " + brl(setup) : "Sem setup"}${assessoriaValor > 0 ? " + Assess. " + brl(assessoriaValor) : ""} + 1º mês</div>
+          </div>
+        </div>
+        <div style="font-size:11.5px;color:var(--fnw-muted,#94a3b8);">
+          ${isApenasAddons ? "Composição de Addons / Upgrade na Licença Atual" : nichos + " nicho(s) • " + lotes + " oportunidades/mês"} • ${addonsFree.length} addon(s) free${addonsPaid.length ? " + " + addonsPaid.length + " pago(s)" : ""}
+        </div>`;
 
       document.getElementById("outOferta").textContent =
         `Proposta Oficial — Motor de Inteligência FNW (${empresa})\n\n` +
@@ -503,11 +525,16 @@
     }
 
     function abrirNoCobrancaExpress() {
+      const t = window._fnwLastOfertaTotais || {};
       const p = new URLSearchParams({
         cliente: document.getElementById("empresa").value.trim(),
         whats: document.getElementById("whats").value.trim(),
         email: document.getElementById("email").value.trim(),
-        cnpj: document.getElementById("docDecisor").value.trim()
+        cnpj: document.getElementById("docDecisor").value.trim(),
+        valor: String(t.primeiroPagtoTotal || t.mensalTotal || 0),
+        mensal: String(t.mensalTotal || 0),
+        setup: String(t.avulsoTotal || 0),
+        v: String(Date.now())
       });
       window.open(`cobranca_fnw.html?${p.toString()}`, "fnwCobrancaPix", "width=1240,height=820,resizable=yes,scrollbars=yes");
     }

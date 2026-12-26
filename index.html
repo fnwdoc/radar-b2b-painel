@@ -2468,7 +2468,8 @@ function openCompositorOferta(extraParams) {
     if (activeLicense.email && !p.has("email")) p.set("email", activeLicense.email);
     if (!p.has("origem")) p.set("origem", "conta_atual");
   }
-  const url = "compositor_oferta_fnw.html" + (p.toString() ? "?" + p.toString() : "");
+  p.set("v", String(Date.now()));
+  const url = "compositor_oferta_fnw.html?" + p.toString();
   window.open(url, "fnwOferta", "width=1240,height=840,resizable=yes,scrollbars=yes");
 }
 
