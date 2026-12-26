@@ -61,18 +61,55 @@
     } catch {}
     refreshIaBadges();
   }
+  const LICENSE_API_IA = "https://script.google.com/macros/s/AKfycby2_Ac3uSksuJCybRcX1djvKyD2c86oX44hwrG2kNYdYNcP5giT-grBu5u8tvpz6_nU/exec";
+  const LICENSE_CRED_KEY = "fnw_radar_b2b_license_cred_v1";
+
+  function getSavedLicenseCreds() {
+    try {
+      const c = JSON.parse(localStorage.getItem(LICENSE_CRED_KEY) || "null");
+      if (c && c.key && c.email) return { key: String(c.key).trim(), email: String(c.email).trim() };
+    } catch {}
+    return null;
+  }
+
   function refreshIaBadges() {
     const k = getIaKeys();
-    const ok = !!(k.gemini || k.openrouter);
+    const hasOwnKey = !!(k.gemini || k.openrouter);
+    const hasLic = !!getSavedLicenseCreds();
     document.querySelectorAll(".fnw-ia-trigger").forEach(btn => {
-      btn.textContent = ok ? "🔑 IA: Ativa" : "🔑 IA: Configurar";
-      btn.style.borderColor = ok ? "#10b981" : "#f59e0b";
+      if (hasOwnKey) {
+        btn.textContent = "🔑 IA: Chave Própria";
+        btn.style.borderColor = "#10b981";
+      } else if (hasLic) {
+        btn.textContent = "🔑 IA: Nuvem FNW";
+        btn.style.borderColor = "#0ea5e9";
+      } else {
+        btn.textContent = "🔑 IA: Configurar";
+        btn.style.borderColor = "#f59e0b";
+      }
     });
   }
   async function callIa(prompt, opts = {}) {
     const expectJson = !!opts.expectJson;
     const { gemini, openrouter } = getIaKeys();
     if (!gemini && !openrouter) {
+      const lic = getSavedLicenseCreds();
+      if (lic) {
+        const res = await fetch(LICENSE_API_IA, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "proxy_ia_licenciado",
+            key: lic.key,
+            email: lic.email,
+            prompt,
+            expectJson
+          })
+        });
+        const j = await res.json();
+        if (j && j.ok && j.resultado) return String(j.resultado).trim();
+        throw new Error((j && j.error) || "Erro na IA Nuvem FNW. Você também pode colar sua chave própria em '🔑 IA'.");
+      }
       throw new Error("Nenhuma chave de IA configurada. Clique em '🔑 IA' no topo para colar sua chave Gemini ou OpenRouter.");
     }
     if (gemini) {
