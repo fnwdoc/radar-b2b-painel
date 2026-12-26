@@ -537,16 +537,34 @@
           <div id="telemetriaAdminList" style="max-height:260px;overflow-y:auto;font-size:12px;color:var(--text);">Clique em Atualizar para consultar Eventos_Uso e Tokens na nuvem.</div>
         </div>
         <div id="addonsGlobalAdminBox" style="display:none;margin-bottom:12px;padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--card2);color:var(--text);">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-            <strong style="font-size:13px;color:var(--text-strong);">🌍 Controle Global de Addons (Ativo / Lista de Espera / Oculto + Exceções Beta)</strong>
-            <div style="display:flex;gap:6px;align-items:center;">
-              <span id="addonsGlobalStatus" class="small"></span>
-              <button type="button" class="pill" style="padding:3px 9px;font-size:11px;" onclick="carregarAddonsGlobalAdmin()">🔄 Atualizar</button>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+            <strong style="font-size:13px;color:var(--text-strong);">🌍 Controle Global de Addons &amp; Lista de Espera VIP</strong>
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+              <button type="button" class="pill primary" id="btnTabGlobalRegras" style="padding:4px 10px;font-size:11.5px;" onclick="alternarAbaGlobal('regras')">⚙️ Regras &amp; Exceções</button>
+              <button type="button" class="pill" id="btnTabGlobalEspera" style="padding:4px 10px;font-size:11.5px;" onclick="alternarAbaGlobal('espera')">📋 Ver Lista de Espera</button>
               <button type="button" class="pill" style="padding:3px 9px;font-size:11px;" onclick="document.getElementById('addonsGlobalAdminBox').style.display='none'">✕</button>
             </div>
           </div>
-          <div style="font-size:11.5px;color:var(--muted);margin-bottom:8px;">Coloque em <strong>Lista de Espera</strong> o que ainda está em ajuste para captar demanda real na aba <code>Upgrades_Interesse</code>, e informe sua chave (ex.: <code>FNW-CRM-013</code>) em <strong>Exceções</strong> para continuar testando normalmente.</div>
-          <div id="addonsGlobalList" style="max-height:280px;overflow-y:auto;font-size:12px;color:var(--text);">Carregando...</div>
+
+          <div id="abaGlobalRegras">
+            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--card);margin-bottom:10px;">
+              <span style="font-size:11.5px;font-weight:700;color:var(--text-strong);">🧪 Chaves Beta (você/testes):</span>
+              <input id="globalBetaPadrao" type="text" placeholder="Ex.: FNW-CRM-013, FNW-TESTE-002" style="flex:1;min-width:200px;padding:5px 8px;font-size:12px;background:var(--input-bg);color:var(--text-strong);border:1px solid var(--input-border);border-radius:6px;" />
+              <button type="button" class="pill" style="padding:5px 10px;font-size:11.5px;" onclick="aplicarBetaEmListaEspera()" title="Preenche automaticamente suas chaves Beta em todos os módulos marcados como Lista de Espera">⚡ Aplicar nos em Espera</button>
+              <button type="button" class="pill primary" id="btnSalvarTodosGlobal" style="padding:5px 12px;font-size:11.5px;" onclick="salvarTodosAddonsGlobal()">💾 Salvar Tudo (1 clique)</button>
+              <span id="addonsGlobalStatus" class="small"></span>
+            </div>
+            <div id="addonsGlobalList" style="max-height:280px;overflow-y:auto;font-size:12px;color:var(--text);">Carregando...</div>
+          </div>
+
+          <div id="abaGlobalEspera" style="display:none;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+              <span id="esperaResumoTxt" class="small">Consultando inscritos na aba Upgrades_Interesse...</span>
+              <button type="button" class="pill" style="padding:3px 9px;font-size:11px;" onclick="carregarListaEsperaAdmin()">🔄 Atualizar Lista</button>
+            </div>
+            <div id="esperaRankingRow" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;"></div>
+            <div id="esperaTabelaList" style="max-height:260px;overflow-y:auto;font-size:12px;color:var(--text);"></div>
+          </div>
         </div>
         <div class="ctx-grid">
           <div>
@@ -963,12 +981,140 @@
     const APP_HTML_PATH = "commander_ag.html";
     let cockpitLeadsCache = [];
 
+    const GLOBAL_ADDONS_CATALOG = [
+      { id: "refinar-texto", label: "✨ Refinar Texto" },
+      { id: "termos-contrato", label: "📄 Termos & Contrato" },
+      { id: "smartcloser-deck", label: "🎯 SmartCloser Deck" },
+      { id: "video-pitch", label: "🎬 Video Pitch Studio" },
+      { id: "assistente-executivo", label: "🧠 Assistente Executivo & BI" },
+      { id: "cobranca-pix", label: "💳 Cobrança & Pix Express" },
+      { id: "mapa-territorial", label: "🗺️ Mapa Territorial" },
+      { id: "dim:geriah-fractal", label: "🧬 Dimensão: GERIAH Fractal" }
+    ];
+
+    function alternarAbaGlobal(aba) {
+      const rEl = document.getElementById("abaGlobalRegras");
+      const eEl = document.getElementById("abaGlobalEspera");
+      const bR = document.getElementById("btnTabGlobalRegras");
+      const bE = document.getElementById("btnTabGlobalEspera");
+      if (aba === "espera") {
+        if (rEl) rEl.style.display = "none";
+        if (eEl) eEl.style.display = "block";
+        if (bR) bR.classList.remove("primary");
+        if (bE) bE.classList.add("primary");
+        carregarListaEsperaAdmin();
+      } else {
+        if (rEl) rEl.style.display = "block";
+        if (eEl) eEl.style.display = "none";
+        if (bR) bR.classList.add("primary");
+        if (bE) bE.classList.remove("primary");
+      }
+    }
+
+    function aplicarBetaEmListaEspera() {
+      const beta = (document.getElementById("globalBetaPadrao")?.value || "").trim().toUpperCase();
+      if (!beta) { alert("Digite suas chaves Beta no campo ao lado primeiro (ex.: FNW-CRM-013)."); return; }
+      try { localStorage.setItem("fnw_global_beta_padrao", beta); } catch {}
+      let count = 0;
+      GLOBAL_ADDONS_CATALOG.forEach(it => {
+        const safeId = it.id.replace(/[^a-z0-9]/gi, "_");
+        const st = document.getElementById("ag_st_" + safeId)?.value;
+        const ex = document.getElementById("ag_ex_" + safeId);
+        if (st === "lista_espera" && ex) {
+          ex.value = beta;
+          count++;
+        }
+      });
+      const stEl = document.getElementById("addonsGlobalStatus");
+      if (stEl) stEl.textContent = `⚡ Preenchido em ${count} módulo(s). Clique em Salvar Tudo!`;
+    }
+
+    async function salvarTodosAddonsGlobal() {
+      let token = "";
+      try { token = (localStorage.getItem(TOKEN_KEY) || "").trim(); } catch {}
+      if (!token) { alert("Informe o Token Admin primeiro."); return; }
+      const btn = document.getElementById("btnSalvarTodosGlobal");
+      const stEl = document.getElementById("addonsGlobalStatus");
+      const beta = (document.getElementById("globalBetaPadrao")?.value || "").trim().toUpperCase();
+      if (beta) { try { localStorage.setItem("fnw_global_beta_padrao", beta); } catch {} }
+      if (btn) { btn.disabled = true; btn.textContent = "Salvando tudo..."; }
+      try {
+        await Promise.all(GLOBAL_ADDONS_CATALOG.map(it => {
+          const safeId = it.id.replace(/[^a-z0-9]/gi, "_");
+          const st = document.getElementById("ag_st_" + safeId)?.value || "ativo";
+          const exc = document.getElementById("ag_ex_" + safeId)?.value || "";
+          return fetch(API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "salvar_addon_global", token, addon_id: it.id, status_global: st, excecoes_chaves: exc })
+          }).then(r => r.json());
+        }));
+        if (stEl) stEl.textContent = "✅ Todos os módulos salvos na nuvem!";
+      } catch (e) {
+        if (stEl) stEl.textContent = "⚠️ Erro ao salvar lote.";
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = "💾 Salvar Tudo (1 clique)"; }
+      }
+    }
+
+    async function carregarListaEsperaAdmin() {
+      const resTxt = document.getElementById("esperaResumoTxt");
+      const rankRow = document.getElementById("esperaRankingRow");
+      const listEl = document.getElementById("esperaTabelaList");
+      let token = "";
+      try { token = (localStorage.getItem(TOKEN_KEY) || "").trim(); } catch {}
+      if (!token) {
+        token = (prompt("Cole seu Token Admin FNW para ver a Lista de Espera:") || "").trim();
+        if (!token) return;
+        try { localStorage.setItem(TOKEN_KEY, token); } catch {}
+      }
+      if (listEl) listEl.textContent = "Carregando inscritos da aba Upgrades_Interesse...";
+      try {
+        const resp = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "listar_lista_espera", token })
+        }).then(r => r.json());
+        if (!resp || !resp.ok) {
+          if (listEl) listEl.innerHTML = `<span style="color:#f87171;">⚠️ ${(resp && resp.error) || "Implante o novo Code.gs com listar_lista_espera."}</span>`;
+          return;
+        }
+        const itens = Array.isArray(resp.itens) ? resp.itens : [];
+        if (resTxt) resTxt.textContent = `📋 ${itens.length} registro(s) de interesse / lista de espera na planilha`;
+        if (rankRow) {
+          const entries = Object.entries(resp.por_recurso || {}).sort((a, b) => b[1] - a[1]);
+          rankRow.innerHTML = entries.map(([k, v]) => `<span style="padding:3px 9px;border-radius:999px;border:1px solid var(--border);background:var(--card);font-size:11px;font-weight:700;">${k}: ${v}</span>`).join("");
+        }
+        if (!itens.length) {
+          if (listEl) listEl.textContent = "Nenhum inscrito na Lista de Espera ainda — assim que um cliente clicar em um módulo '⏳ Lista de Espera', ele aparece aqui.";
+          return;
+        }
+        if (listEl) {
+          listEl.innerHTML = itens.map(it => `
+            <div style="display:grid;grid-template-columns:120px 1.2fr 1.3fr 110px;gap:8px;align-items:center;padding:6px 4px;border-bottom:1px solid var(--border);">
+              <span style="font-size:11px;color:var(--muted);">${it.data_hora}</span>
+              <div><strong style="color:var(--text-strong);">${it.nome || it.email}</strong><div style="font-size:10.5px;color:var(--muted);">${it.email}</div></div>
+              <div><strong>${it.recurso}</strong></div>
+              <span style="font-size:11px;color:var(--muted);">${it.nivel_atual || ""}</span>
+            </div>`).join("");
+        }
+      } catch (e) {
+        if (listEl) listEl.innerHTML = `<span style="color:#f87171;">Erro: ${e.message || e}</span>`;
+      }
+    }
+
     function togglePainelAddonsGlobal() {
       const box = document.getElementById("addonsGlobalAdminBox");
       if (!box) return;
       const opening = box.style.display === "none";
       box.style.display = opening ? "block" : "none";
-      if (opening) carregarAddonsGlobalAdmin();
+      if (opening) {
+        const bp = document.getElementById("globalBetaPadrao");
+        if (bp && !bp.value) {
+          try { bp.value = localStorage.getItem("fnw_global_beta_padrao") || ""; } catch {}
+        }
+        carregarAddonsGlobalAdmin();
+      }
     }
 
     async function carregarAddonsGlobalAdmin() {
@@ -993,17 +1139,13 @@
           return;
         }
         const saved = resp.items || {};
-        const catalog = [
-          { id: "refinar-texto", label: "✨ Refinar Texto" },
-          { id: "termos-contrato", label: "📄 Termos & Contrato" },
-          { id: "smartcloser-deck", label: "🎯 SmartCloser Deck" },
-          { id: "video-pitch", label: "🎬 Video Pitch Studio" },
-          { id: "assistente-executivo", label: "🧠 Assistente Executivo & BI" },
-          { id: "cobranca-pix", label: "💳 Cobrança & Pix Express" },
-          { id: "mapa-territorial", label: "🗺️ Mapa Territorial (Em breve)" },
-          { id: "dim:geriah-fractal", label: "🧬 Dimensão: GERIAH Fractal" }
-        ];
-        if (stEl) stEl.textContent = `${catalog.length} módulos gerenciados`;
+        const catalog = GLOBAL_ADDONS_CATALOG;
+        if (stEl) stEl.textContent = `${catalog.length} módulos`;
+        const bp = document.getElementById("globalBetaPadrao");
+        if (bp && !bp.value) {
+          const firstExc = Object.values(saved).map(x => x.excecoes_chaves).find(Boolean);
+          if (firstExc) bp.value = firstExc;
+        }
         listEl.innerHTML = catalog.map(it => {
           const row = saved[it.id] || { status_global: "ativo", excecoes_chaves: "" };
           const safeId = it.id.replace(/[^a-z0-9]/gi, "_");

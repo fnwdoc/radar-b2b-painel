@@ -459,6 +459,42 @@ function salvarAddonGlobalAdmin_(body) {
   return { ok: true, addon_id: id, status_global: statusGlobal, excecoes_chaves: excecoes };
 }
 
+function listarListaEsperaAdmin_(body) {
+  const op = validateOperator_(body.token);
+  if (!op.ok) return { ok: false, error: op.error };
+  if (op.perfil !== "admin" && op.perfil !== "franqueado") {
+    return getUpgradeInfo_(op.perfil, "admin");
+  }
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sheet = ss.getSheetByName("Upgrades_Interesse");
+  if (!sheet) return { ok: true, total: 0, itens: [], por_recurso: {} };
+
+  const rows = sheet.getDataRange().getValues();
+  const itens = [];
+  const porRecurso = {};
+  for (let i = rows.length - 1; i >= 1; i--) {
+    const [dt, nome, email, atual, desejado, recurso] = rows[i];
+    const rec = String(recurso || "").trim();
+    const des = String(desejado || "").trim().toLowerCase();
+    if (!email && !nome && !rec) continue;
+    const dtStr = dt instanceof Date
+      ? Utilities.formatDate(dt, Session.getScriptTimeZone(), "yyyy-MM-dd HH:mm")
+      : String(dt || "").slice(0, 16);
+    if (rec) porRecurso[rec] = (porRecurso[rec] || 0) + 1;
+    if (itens.length < 100) {
+      itens.push({
+        data_hora: dtStr,
+        nome: String(nome || "").trim(),
+        email: String(email || "").trim().toLowerCase(),
+        nivel_atual: String(atual || "").trim(),
+        nivel_desejado: des,
+        recurso: rec
+      });
+    }
+  }
+  return { ok: true, total: itens.length, itens, por_recurso: porRecurso };
+}
+
 function doGet(e) {
   const action = String((e.parameter && e.parameter.action) || "").trim().toLowerCase();
   if (action === "listar_slots") {
@@ -1388,6 +1424,10 @@ function doPost(e) {
     }
     if (action === "salvar_addon_global") {
       return ContentService.createTextOutput(JSON.stringify(salvarAddonGlobalAdmin_(body)))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+    if (action === "listar_lista_espera") {
+      return ContentService.createTextOutput(JSON.stringify(listarListaEsperaAdmin_(body)))
         .setMimeType(ContentService.MimeType.JSON);
     }
     if (action === "atualizar_icp_licenca") {
