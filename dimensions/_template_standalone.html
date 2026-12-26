@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{DIM_TITLE}} — FNW Dimensions OS</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--fnw-bg, #0b1120); color: var(--fnw-text, #f8fafc);
+      min-height: 100vh;
+    }
+    header.dim-hdr {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px 18px; background: var(--fnw-card, #111827);
+      border-bottom: 1px solid var(--fnw-border, #263449);
+    }
+    .dim-brand { display: flex; align-items: center; gap: 10px; }
+    .dim-brand img { height: 32px; object-fit: contain; }
+    .dim-title { font-size: 15px; font-weight: 800; }
+    .dim-sub { font-size: 11.5px; color: var(--fnw-muted, #94a3b8); }
+    .dim-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    main.dim-main { max-width: 1120px; margin: 20px auto; padding: 0 16px 40px; }
+    .dim-card {
+      background: var(--fnw-card, #111827); border: 1px solid var(--fnw-border, #263449);
+      border-radius: 14px; padding: 18px; margin-bottom: 16px;
+    }
+    .dim-card h2 { margin: 0 0 10px; font-size: 15px; }
+    label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; color: var(--fnw-text, #f8fafc); }
+    input, select, textarea, pre {
+      width: 100%; padding: 9px 11px; border-radius: 8px; font-family: inherit; font-size: 13px;
+      background: var(--fnw-input-bg, #070e1d); color: var(--fnw-input-text, #f8fafc);
+      border: 1px solid var(--fnw-input-border, #3b4f6e);
+    }
+    input::placeholder, textarea::placeholder { color: var(--fnw-placeholder, #64748b); }
+    option { background: var(--fnw-input-bg, #070e1d); color: var(--fnw-input-text, #f8fafc); }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: 9px;
+      border: 1px solid transparent; background: var(--fnw-accent, #0ea5e9); color: #fff;
+      font-weight: 700; font-size: 13px; cursor: pointer;
+    }
+    .btn.sec {
+      background: var(--fnw-card2, #0f172a); color: var(--fnw-text, #f8fafc);
+      border-color: var(--fnw-border, #334155);
+    }
+    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+  </style>
+</head>
+<body>
+  <header class="dim-hdr">
+    <div class="dim-brand">
+      <img src="https://d1yei2z3i6k35z.cloudfront.net/3119789/69971d1031628_FNWNEWLogo_26.png" alt="FNW" />
+      <div>
+        <div class="dim-title">{{DIM_ICON}} {{DIM_TITLE}}</div>
+        <div class="dim-sub" id="dimLicBadge">FNW Dimensions OS • Carregando licença...</div>
+      </div>
+    </div>
+    <div class="dim-actions">
+      <span id="fnwDimensionMount"></span>
+      <span id="fnwThemeMount"></span>
+    </div>
+  </header>
+
+  <main class="dim-main">
+    <div class="dim-card">
+      <h2>{{DIM_WORKSPACE_TITLE}}</h2>
+      <p style="margin:0 0 14px;font-size:13px;color:var(--fnw-muted,#94a3b8);">{{DIM_DESC}}</p>
+      <div class="grid2">
+        <div>
+          <label>Cliente / Registro</label>
+          <input id="dimNome" type="text" placeholder="Ex.: Maria Silva" />
+        </div>
+        <div>
+          <label>WhatsApp (com DDD)</label>
+          <input id="dimWhats" type="text" placeholder="11999998888" />
+        </div>
+      </div>
+      <div style="margin-top:12px;">
+        <label>Contexto / Pedido</label>
+        <textarea id="dimContexto" rows="3" placeholder="Descreva a demanda para a IA gerar a resposta ou ação..."></textarea>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
+        <button class="btn" type="button" onclick="gerarComIA()">✨ Gerar com IA</button>
+        <button class="btn sec" type="button" onclick="enviarWhats()">💬 Enviar no WhatsApp</button>
+        <button class="btn sec" type="button" onclick="abrirPix()">💳 Cobrança Pix</button>
+      </div>
+    </div>
+
+    <div class="dim-card">
+      <h2>Saída / Mensagem Pronta</h2>
+      <pre id="dimOut" style="white-space:pre-wrap;min-height:90px;">Pronto para gerar...</pre>
+    </div>
+  </main>
+
+  <script src="../fnw_theme_kit.js?v=20261226a"></script>
+  <script src="../fnw_dimensions_core.js?v=20261226a"></script>
+  <script>
+    const DIM_SLUG = "{{DIM_SLUG}}";
+    let dimSession = null;
+
+    (async function startDimension() {
+      dimSession = await window.FNWDimensions.boot({
+        slug: DIM_SLUG,
+        requireLicense: true,
+        brand: { name: "{{DIM_TITLE}}" }
+      });
+      const lic = dimSession.license;
+      const badge = document.getElementById("dimLicBadge");
+      if (badge && lic) {
+        badge.textContent = `Licença: ${lic.cliente || lic.email} (${lic.key})`;
+      }
+    })();
+
+    async function gerarComIA() {
+      const nome = document.getElementById("dimNome").value.trim() || "Cliente";
+      const ctx = document.getElementById("dimContexto").value.trim();
+      const out = document.getElementById("dimOut");
+      if (!ctx) { out.textContent = "Preencha o campo Contexto / Pedido primeiro."; return; }
+      out.textContent = "Gerando com FNW IA Kit...";
+      try {
+        const resp = await window.FNWDimensions.callIA(
+          `Você é o assistente da Dimensão {{DIM_TITLE}}. Escreva uma mensagem clara, calorosa e objetiva de WhatsApp para ${nome} sobre: ${ctx}`
+        );
+        out.textContent = resp;
+      } catch (e) {
+        out.textContent = "Erro IA: " + (e.message || e);
+      }
+    }
+
+    function enviarWhats() {
+      const whats = document.getElementById("dimWhats").value.trim();
+      const msg = document.getElementById("dimOut").textContent.trim();
+      window.FNWDimensions.openWhatsApp(whats, msg);
+    }
+
+    function abrirPix() {
+      window.FNWDimensions.openPix({
+        cliente: document.getElementById("dimNome").value.trim(),
+        whats: document.getElementById("dimWhats").value.trim()
+      });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+{
+  "version": "1.0.0",
+  "updated_at": "2026-12-26",
+  "dimensions": [
+    {
+      "slug": "vendas",
+      "name": "Vendas (Radar B2B)",
+      "icon": "🎯",
+      "mode": "portal",
+      "status": "active",
+      "vertical": "Core Universal",
+      "addon": "",
+      "url": "index.html",
+      "desc": "Captação, Qualificação, Abordagem, Proposta, Deck, Vídeo e CRM."
+    },
+    {
+      "slug": "gestao",
+      "name": "Gestão & BI",
+      "icon": "📊",
+      "mode": "portal",
+      "status": "active",
+      "vertical": "Core Universal",
+      "addon": "assistente-executivo",
+      "url": "assistente_executivo.html",
+      "desc": "Dashboard CAC/LTV, Briefing Matinal IA, Atas Executivas e Chief of Staff."
+    },
+    {
+      "slug": "mms-integra",
+      "name": "Painel Integra (MMS)",
+      "icon": "🩺",
+      "mode": "both",
+      "status": "blueprint",
+      "vertical": "Saúde Integrada",
+      "addon": "dim:mms-integra",
+      "url": "dimensions/mms-integra.html",
+      "desc": "Dimensão de Atendimento & Evolução Clínica Integrada (Dra. Marcela / MMS)."
+    },
+    {
+      "slug": "acores-artesaos",
+      "name": "Artesãos & Comércio Local",
+      "icon": "🧶",
+      "mode": "standalone",
+      "status": "blueprint",
+      "vertical": "Comércio & WhatsApp",
+      "addon": "dim:acores-artesaos",
+      "url": "dimensions/acores-artesaos.html",
+      "desc": "Micro-Dimensão ultra-enxuta acoplada ao WhatsApp e Cobrança Pix."
+    }
+  ]
+}
