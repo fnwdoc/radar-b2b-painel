@@ -185,6 +185,12 @@
     </div>
 
     <div class="total-box" id="resumoBox"></div>
+
+    <div class="btn-row no-print" style="margin-top:12px;">
+      <button type="button" onclick="abrirOfertaNoSmartCloserDeck()">🎯 Gerar Apresentação de Fechamento (SmartCloser Deck)</button>
+      <button type="button" class="sec" onclick="baixarJsonOfertaDeck()">⬇️ Baixar JSON da Oferta (Deck)</button>
+      <button type="button" class="sec" onclick="abrirNoCobrancaExpress()">💳 Ir p/ Cobrança &amp; Pix Express</button>
+    </div>
   </div>
 
   <!-- BLOCO 1: RESUMO DA OFERTA -->
@@ -373,7 +379,11 @@
         ? (71280 + setup + assessoriaValor)
         : (mensalTotal * (isWLPlan ? 12 : prazo) + setup + assessoriaValor);
 
-      window._fnwLastOfertaTotais = { mensalBase, addonsMensalTotal, mensalTotal, setup, assessoriaValor, avulsoTotal, primeiroPagtoTotal, totalContrato, prazo };
+      window._fnwLastOfertaTotais = {
+        empresa, doc, email, condLabel, prazoLabel, nichos, lotes, isWLPlan, wlAVista,
+        addonsFree, addonsPaid, mensalBase, addonsMensalTotal, mensalTotal,
+        setup, assessoriaValor, assessoriaLabel, avulsoTotal, primeiroPagtoTotal, totalContrato, prazo, linkPagto
+      };
       const porNicho = (planoSel === "custom" || isApenasAddons || isWLPlan || mensalBase <= 0) ? "" : ` (${brl(mensalBase / nichosNum)}/nicho)`;
       const hoje = new Date().toLocaleDateString("pt-BR");
 
@@ -628,6 +638,152 @@
       if (r.email) document.getElementById("email").value = r.email;
       if (r.doc) document.getElementById("docDecisor").value = r.doc;
       recalcular();
+    }
+
+    function buildSmartCloserDeckFromOferta() {
+      recalcular();
+      const d = window._fnwLastOfertaTotais || {};
+      const emp = d.empresa && d.empresa !== "[Agência / Empresa]" ? d.empresa : "Cliente FNW";
+      const imgs = [
+        "https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1200&q=80"
+      ];
+      const invLine = d.wlAVista
+        ? `Investimento Anual à Vista: ${brl(71280)} (10% OFF — economia de R$ 7.920)`
+        : (d.isWLPlan ? `Investimento Anual: 12x de ${brl(6600)}/mês (Total: ${brl(79200)}/ano)` : `Mensalidade Total: ${brl(d.mensalTotal)}/mês (${d.prazoLabel})`);
+
+      const slidesRaw = [
+        {
+          topic: "PROPOSTA EXECUTIVA",
+          title: `Motor de Inteligência B2B · ${emp}`,
+          subtitle: `${d.condLabel || "Oferta Especial GTM"} • ${d.prazoLabel || "Semestral"}`,
+          leadText: `Arquitetura comercial sob medida para gerar oportunidades B2B reais combinando orçamento, momento e decisor para ${emp}.`,
+          bullets: [
+            `Escopo ativo: ${d.nichos} nicho(s)/ICP(s) — ${d.lotes}`,
+            `Modelo de operação: Distribuição Regional (MDV) com margem comercial própria`,
+            `Implementação assistida com janela dedicada (Terça ou Quinta — 11h30 ou 15h30)`
+          ],
+          notes: {
+            fala: `Obrigado pelo tempo, ${emp}. Estruturamos esta proposta exatamente para o momento de vocês: sair da prospecção manual e operar um motor previsível de oportunidades qualificadas.`,
+            acao: "Confirmar o nome dos decisores presentes e validar o objetivo comercial dos próximos 90 dias.",
+            pergunta: "Antes de entrarmos nos números, qual desses nichos/ICPs vocês querem atacar já na primeira semana?",
+            tempo: "02 min"
+          }
+        },
+        {
+          topic: "BASE & INFRAESTRUTURA INCLUSA",
+          title: "Ecossistema Core + 4 Máquinas FNW",
+          subtitle: "Tudo operante na nuvem, sem instalar nada",
+          leadText: "Infraestrutura Enterprise inclusa na licença com os módulos essenciais liberados desde o Dia 1.",
+          bullets: (d.addonsFree && d.addonsFree.length ? d.addonsFree : ["Radar B2B Core + Infra Enterprise", "Refinar Texto", "Termos & Contrato FNW"]).map(x => `Incluso (Free): ${x}`),
+          notes: {
+            fala: "Toda a parte pesada de inteligência, busca real validada, calibrador de ICP e biblioteca de abordagens já vem pronta na base — sua equipe foca 100% em fechar.",
+            acao: "Mostrar rapidamente o fluxo no Painel Web (Lote -> Abordagem -> CRM).",
+            pergunta: "Quanto tempo sua equipe gasta hoje só para garimpar 7 empresas reais com decisor identificado?",
+            tempo: "02 min"
+          }
+        },
+        {
+          topic: "ACELERADORES & ADDONS PRO",
+          title: d.isWLPlan ? "WhiteLabel Enterprise — Tudo Incluso no 1º Ano" : "Módulos Selecionados para Escala",
+          subtitle: d.isWLPlan ? "Marca própria + Cockpit ADMIN + Recursos atuais e futuros" : `${(d.addonsPaid || []).length} acelerador(es) composto(s) na proposta`,
+          leadText: d.isWLPlan
+            ? "Licença anual completa com todos os recursos e addons atuais e futuros garantidos no primeiro ano."
+            : ((d.addonsPaid && d.addonsPaid.length) ? "Composição personalizada de aceleradores de marketing, vendas e operações." : "Pronto para evoluir modularmente com Vídeo Pitch, Assistente BI, SmartCloser Deck e Cobrança Pix."),
+          bullets: (d.addonsPaid && d.addonsPaid.length)
+            ? d.addonsPaid.slice(0, 6)
+            : ["Possibilidade de ativar Video Pitch Studio (+R$ 197/mês)", "Assistente Executivo & Cruzamento BI (+R$ 297/mês)", "Cobrança & Pix Express (+R$ 147/mês) e Assessoria FNW (30 dias)"],
+          notes: {
+            fala: d.isWLPlan
+              ? "No WhiteLabel Anual você não se preocupa com upgrades: todos os addons atuais e os que lançarmos nos próximos 12 meses já estão inclusos, com sua marca e Cockpit ADMIN."
+              : "Cada módulo aqui foi escolhido para destravar uma etapa específica do funil — da gravação do pitch até o Pix na conta.",
+            acao: "Validar se algum outro módulo faz sentido entrar já nesta ativação.",
+            pergunta: "Desses aceleradores, qual você sente que traz retorno mais rápido já nos primeiros 15 dias?",
+            tempo: "02 min"
+          }
+        },
+        {
+          topic: "INVESTIMENTO & CONTA A FAVOR",
+          title: d.wlAVista ? `${brl(71280)} à Vista (10% OFF)` : `${brl(d.mensalTotal)}/mês`,
+          subtitle: `1º Pagamento (Hoje): ${brl(d.primeiroPagtoTotal)} • Total do Contrato: ${brl(d.totalContrato)}`,
+          leadText: invLine,
+          bullets: [
+            `Setup Único (1x): ${d.setup === 0 ? "ISENTO (R$ 0 — benefício de permanência)" : brl(d.setup)}`,
+            d.assessoriaValor > 0 ? `Assessoria FNW - Equipe (30 dias): ${brl(d.assessoriaValor)}` : `Infraestrutura Enterprise + atualizações inclusas`,
+            `Total do Contrato (${d.isWLPlan ? "12 meses" : d.prazo + " meses"}): ${brl(d.totalContrato)}`
+          ],
+          notes: {
+            fala: `Aqui está a conta aberta e transparente: ${invLine}, com Setup ${d.setup === 0 ? "100% isento" : "de " + brl(d.setup)}, fechando o 1º pagamento em ${brl(d.primeiroPagtoTotal)}. Um único cliente fechado pelo motor já paga o ciclo inteiro.`,
+            acao: "Fazer silêncio por 3 segundos após apresentar o investimento para deixar o cliente reagir.",
+            pergunta: "Olhando essa estrutura e o ticket médio de vocês, quantos clientes novos pagam esse investimento?",
+            tempo: "03 min"
+          }
+        },
+        {
+          topic: "ATIVAÇÃO & PRÓXIMOS PASSOS",
+          title: `Vamos Ativar ${emp} Esta Semana?`,
+          subtitle: "Aceite simples → Link de Ativação → Janela de Implementação",
+          leadText: "Em menos de 24h sua licença entra em produção com ICP calibrado e primeiro lote real pronto para abordagem.",
+          bullets: [
+            `1. Aceite eletrônico no WhatsApp: "DE ACORDO — ${emp}"`,
+            `2. Confirmação do pagamento${d.linkPagto ? " (link/Pix já pronto)" : " (Pix / Cartão / Link)"}`,
+            `3. Sessão de Implementação Assistida: Terça ou Quinta (11h30 ou 15h30)`
+          ],
+          notes: {
+            fala: `Se fizer sentido para vocês, eu mando agora o resumo e o link no WhatsApp. Vocês respondem "DE ACORDO — ${emp}", confirmam a ativação e já reservamos a janela de Terça ou Quinta.`,
+            acao: "Abrir o WhatsApp / Cobrança Express assim que o cliente der o sinal verde.",
+            pergunta: "Para a sessão de implementação, fica melhor Terça ou Quinta — 11h30 ou 15h30?",
+            tempo: "02 min"
+          }
+        }
+      ];
+
+      return {
+        schema: "fnw-smartcloser-oferta-v1",
+        generatedAt: new Date().toISOString(),
+        oferta: d,
+        deckSettings: {
+          mode: "dark", brightness: 100, contrast: 100, backgroundDim: 40, spotlightDim: 80, vignette: false,
+          aspectRatio: "16/9", borderRadius: 14, transition: "fade", slideTransition: "fade", slideTransitionDuration: 0.45,
+          fontPairing: "playfair_jakarta", deckTitle: `Proposta · ${emp}`,
+          presenterName: "FNW Motor Licenciado", footerEvent: `${emp} • Proposta Comercial`,
+          logoPosition: "top-right", topbarBrandLogo: "https://d1yei2z3i6k35z.cloudfront.net/3119789/69971d1031628_FNWNEWLogo_26.png",
+          topbarLogoHeight: 30, topbarWordmark: "SMARTCLOSER", topbarShowWordmark: true
+        },
+        activeThemeId: "deepnavy",
+        customLogoHeight: 36,
+        slides: slidesRaw.map((s, i) => ({
+          id: "sc-oferta-" + (i + 1), num: i + 1, topic: s.topic, title: s.title, subtitle: s.subtitle,
+          leadText: s.leadText, bullets: s.bullets,
+          media: { type: "image", url: imgs[i % imgs.length], size: 48, height: 95, posX: 0, posY: 0, container: "boxed" },
+          mediaContainer: "boxed", layoutAlign: i % 2 === 0 ? "media-right" : "media-left",
+          notes: s.notes,
+          image: imgs[i % imgs.length]
+        }))
+      };
+    }
+
+    function abrirOfertaNoSmartCloserDeck() {
+      const deck = buildSmartCloserDeckFromOferta();
+      try {
+        localStorage.setItem("fnw_smartcloser_pending_deck", JSON.stringify(deck));
+      } catch (e) {}
+      window.open(`studio.html?autoload=1&v=${Date.now()}`, "fnwSmartCloserStudio", "width=1280,height=820,resizable=yes,scrollbars=yes");
+    }
+
+    function baixarJsonOfertaDeck() {
+      const deck = buildSmartCloserDeckFromOferta();
+      const empSlug = (deck.oferta?.empresa || "cliente").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "") || "oferta";
+      const blob = new Blob([JSON.stringify(deck, null, 2)], { type: "application/json;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `smartcloser_oferta_${empSlug}.json`;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 400);
     }
 
     function abrirNoCobrancaExpress() {
