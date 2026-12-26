@@ -701,14 +701,21 @@
     </div>
     <label style="display:block;font-size:12px;color:#cbd5e1;margin-bottom:4px;">Modo de Lapidação</label>
     <select id="refinarModo" style="width:100%;padding:8px;border-radius:6px;border:1px solid #475569;background:#0f172a;color:#f8fafc;font-size:12.5px;margin-bottom:10px;">
+      <option value="abordagem_b2b">🎯 Lapidar como Abordagem B2B (pronta p/ salvar com [Nome] e [Empresa])</option>
       <option value="rapido">Modo Micro-Prompt Rápido (1 tiro — Cerne + Versão Pronta)</option>
       <option value="loop4">Modo Completo (Cerne + Reescrita + Auditoria Crítica + Versão Definitiva)</option>
     </select>
-    <label style="display:block;font-size:12px;color:#cbd5e1;margin-bottom:4px;">Cole seu rascunho, áudio transcrito ou mensagem de WhatsApp</label>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap;">
+      <label style="font-size:12px;color:#cbd5e1;margin:0;">Cole seu rascunho, áudio transcrito ou puxe a abordagem atual</label>
+      <button type="button" class="btn" style="padding:3px 9px;font-size:11px;" onclick="pullCurrentApproachToRefinar()">📥 Puxar Abordagem Atual</button>
+    </div>
     <textarea id="refinarInput" placeholder="Cole aqui o texto que deseja refinar..." style="width:100%;min-height:110px;padding:9px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#f8fafc;font-size:12.5px;font-family:inherit;margin-bottom:10px;"></textarea>
     <button type="button" id="btnRunRefinar" class="btn btn-primary" style="width:100%;padding:9px;margin-bottom:10px;" onclick="runRefinarTexto()">✨ Refinar Agora</button>
     <pre id="refinarOut" style="display:none;background:#0f172a;border:1px solid #334155;border-radius:8px;padding:12px;font-size:12.5px;white-space:pre-wrap;line-height:1.45;font-family:inherit;"></pre>
-    <button type="button" id="btnCopyRefinar" class="btn btn-success" style="display:none;width:100%;margin-top:8px;" onclick="copyPre('refinarOut', this)">Copiar Texto Refinado</button>
+    <div id="refinarOutActions" style="display:none;gap:8px;margin-top:8px;flex-wrap:wrap;">
+      <button type="button" id="btnCopyRefinar" class="btn btn-success" style="flex:1;" onclick="copyPre('refinarOut', this)">📋 Copiar Texto Refinado</button>
+      <button type="button" id="btnSaveRefinarAb" class="btn btn-primary" style="flex:1;" onclick="saveRefinedAsApproach()">⭐ Salvar como Abordagem (Nuvem)</button>
+    </div>
   </div>
 </div>
 
@@ -2388,23 +2395,75 @@ function openRefinarModal() {
   document.getElementById("refinarModal").style.display = "flex";
 }
 
+function pullCurrentApproachToRefinar() {
+  const mode = getAbordagem();
+  let templateTxt = "";
+  if (String(mode || "").startsWith("custom::")) {
+    const found = loadCustomApproachesPanel().find(x => x.id === mode.slice(8));
+    if (found && found.body) templateTxt = found.body;
+  }
+  if (!templateTxt) {
+    templateTxt = buildMessage({ decisor_nome: "[Nome]", nome_fantasia: "[Empresa]" }, mode)
+      .replace(/bom dia|boa tarde|boa noite/gi, "[saudacao]");
+  }
+  const inp = document.getElementById("refinarInput");
+  if (inp) inp.value = templateTxt;
+  const selModo = document.getElementById("refinarModo");
+  if (selModo) selModo.value = "abordagem_b2b";
+  showToast("📥 Abordagem atual carregada no Refinar Texto!");
+}
+
+function saveRefinedAsApproach() {
+  const txt = (document.getElementById("refinarOut")?.textContent || "").trim();
+  if (!txt) return;
+  const selLabel = document.getElementById("abordagemSelect")?.selectedOptions?.[0]?.textContent || "Abordagem Refinada";
+  const defaultTitle = selLabel.replace(/^[0-9.\s↳⭐]+/, "").slice(0, 40) + " (Refinada)";
+  const title = (prompt("Título para salvar esta abordagem refinada:", defaultTitle) || "").trim();
+  if (!title) return;
+  const list = loadCustomApproachesPanel();
+  const id = "custom_" + Date.now();
+  list.unshift({ id, title, note: "Refinada via Addon ✨ Refinar Texto", body: txt, updated_at: new Date().toISOString(), history: [] });
+  try { localStorage.setItem(CUSTOM_AB_KEY, JSON.stringify(list)); } catch {}
+  if (activeLicense && activeLicense.email && activeLicense.key) {
+    fetch(LICENSE_API, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        action: "atualizar_scripts_licenca",
+        email: activeLicense.email,
+        key: activeLicense.key,
+        scripts_json: JSON.stringify({ approaches: list })
+      })
+    }).catch(() => {});
+  }
+  syncCustomApproachesDropdown();
+  const sel = document.getElementById("abordagemSelect");
+  if (sel) sel.value = "custom::" + id;
+  broadcastActiveApproach();
+  render();
+  document.getElementById("refinarModal").style.display = "none";
+  showToast(`⭐ "${title}" salva na nuvem e ativada no Painel Web, Cockpit e Assistente Executivo!`);
+}
+
 async function runRefinarTexto() {
   const raw = (document.getElementById("refinarInput")?.value || "").trim();
-  const modo = document.getElementById("refinarModo")?.value || "rapido";
+  const modo = document.getElementById("refinarModo")?.value || "abordagem_b2b";
   const btn = document.getElementById("btnRunRefinar");
   const out = document.getElementById("refinarOut");
-  const copyBtn = document.getElementById("btnCopyRefinar");
+  const actionsWrap = document.getElementById("refinarOutActions");
   if (!raw) return;
   btn.disabled = true; btn.textContent = "Lapidando texto...";
-  out.style.display = "none"; copyBtn.style.display = "none";
-  const prompt = modo === "rapido"
-    ? `Extraia o cerne objetivo do texto abaixo e entregue 1 versão refinada, clara e persuasiva pronta para envio (em português):\n\n${raw}`
-    : `Execute o Loop de Lapidação em 4 Passos (1. Cerne, 2. Reescrita, 3. Auditoria Crítica, 4. Versão Definitiva pronta para envio) em português para o texto abaixo:\n\n${raw}`;
+  out.style.display = "none"; if (actionsWrap) actionsWrap.style.display = "none";
+  const prompt = modo === "abordagem_b2b"
+    ? `Reescreva e lapide a mensagem de abordagem B2B abaixo para ficar curta, natural, gerar curiosidade (sem cara de pitch chato) e pronta para enviar no WhatsApp/LinkedIn. MANTENHA exatamente as variaveis [Nome], [Empresa] e [saudacao] se existirem. Retorne APENAS o texto final da mensagem (sem titulos nem explicacoes):\n\n${raw}`
+    : (modo === "rapido"
+      ? `Extraia o cerne objetivo do texto abaixo e entregue 1 versão refinada, clara e persuasiva pronta para envio (em português):\n\n${raw}`
+      : `Execute o Loop de Lapidação em 4 Passos (1. Cerne, 2. Reescrita, 3. Auditoria Crítica, 4. Versão Definitiva pronta para envio) em português para o texto abaixo:\n\n${raw}`);
   try {
     const res = await callSharedWebIa(prompt);
     out.textContent = res;
     out.style.display = "block";
-    copyBtn.style.display = "block";
+    if (actionsWrap) actionsWrap.style.display = "flex";
   } catch (err) {
     out.textContent = "Erro: " + err.message;
     out.style.display = "block";
