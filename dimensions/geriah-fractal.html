@@ -8,19 +8,20 @@
     * { box-sizing: border-box; }
     html, body {
       margin: 0; padding: 0; height: 100%; overflow: hidden;
+      display: flex; flex-direction: column;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: var(--fnw-bg, #0b1120); color: var(--fnw-text, #f8fafc);
     }
     header.dim-bar {
-      height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 0 14px; background: var(--fnw-card, #111827);
-      border-bottom: 1px solid var(--fnw-border, #263449);
+      min-height: 52px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 6px 14px; background: var(--fnw-card, #111827);
+      border-bottom: 1px solid var(--fnw-border, #263449); flex-shrink: 0;
     }
     .dim-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .dim-left img { height: 28px; object-fit: contain; }
     .dim-title { font-size: 13.5px; font-weight: 800; white-space: nowrap; }
     .dim-lic { font-size: 11px; color: var(--fnw-muted, #94a3b8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 240px; }
-    .dim-right { display: flex; align-items: center; gap: 7px; flex-wrap: nowrap; }
+    .dim-right { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
     .btn {
       display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px; border-radius: 8px;
       border: 1px solid transparent; background: var(--fnw-accent, #0ea5e9); color: #fff;
@@ -35,7 +36,7 @@
       background: linear-gradient(135deg, #0ea5e9, #10b981); border: none; color: #fff;
     }
     iframe#geriahFrame {
-      width: 100%; height: calc(100vh - 52px); border: none; display: block; background: #0b1120;
+      width: 100%; flex: 1; min-height: 0; border: none; display: block; background: #0b1120;
     }
     /* Modal Ponte GERIAH -> ICP Radar */
     .modal-bg {
@@ -79,7 +80,7 @@
     </div>
   </header>
 
-  <iframe id="geriahFrame" src="https://fnwdoc.github.io/geriah_fractal_SNPQVE/" title="GERIAH Fractal"></iframe>
+  <iframe id="geriahFrame" src="about:blank" title="GERIAH Fractal"></iframe>
 
   <!-- MODAL PONTE GERIAH -> ICP DO RADAR B2B -->
   <div class="modal-bg" id="syncModal" onclick="if(event.target===this) fecharSyncModal()">
@@ -134,7 +135,7 @@
   </div>
 
   <script src="../fnw_theme_kit.js?v=20261226a"></script>
-  <script src="../fnw_dimensions_core.js?v=20261226b"></script>
+  <script src="../fnw_dimensions_core.js?v=20261226c"></script>
   <script>
     const DIM_SLUG = "geriah-fractal";
     let dimSession = null;
@@ -151,6 +152,25 @@
       const badge = document.getElementById("dimLicBadge");
       if (badge && lic) {
         badge.textContent = `Licença: ${lic.cliente || lic.email} (${lic.key})`;
+      }
+      // Emite sessão SSO oficial do Dimensions OS e carrega o GERIAH Fractal integrado
+      if (lic) {
+        try {
+          sessionStorage.setItem("fnw_dimensions_sso_v1", JSON.stringify({
+            email: lic.email,
+            key: lic.key,
+            cliente: lic.cliente || "",
+            dim: DIM_SLUG,
+            ts: Date.now()
+          }));
+          // Espelha chave OpenRouter do FNWIAKit se o GERIAH estiver sem chave
+          const iaKeys = JSON.parse(localStorage.getItem("fnw_radar_web_ia_keys_v1") || "{}");
+          if (iaKeys.openrouter && !localStorage.getItem("fnw-ia-openrouter-key")) {
+            localStorage.setItem("fnw-ia-openrouter-key", iaKeys.openrouter);
+          }
+        } catch {}
+        const frame = document.getElementById("geriahFrame");
+        if (frame) frame.src = "apps/geriah-fractal-app.html?sso=fnw_dimensions&v=" + Date.now();
       }
     })();
 

@@ -254,7 +254,7 @@
     menu.innerHTML = `<div class="fnw-dim-menu-hdr">🌀 FNW Dimensions OS — Trocar Dimensão</div>`;
 
     list.forEach(d => {
-      const unlocked = d.status === "active" && (!lic || hasDimensionAccess(lic, d.slug, d.addon));
+      const unlocked = d.status === "active" && (d.slug === "vendas" ? true : (lic ? hasDimensionAccess(lic, d.slug, d.addon) : false));
       const isActive = d.slug === currentSlug;
       const item = document.createElement("button");
       item.type = "button";

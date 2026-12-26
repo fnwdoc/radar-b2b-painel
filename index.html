@@ -1243,6 +1243,9 @@ async function validateLicense(email, key, saveOnSuccess = true) {
         addons_paid: Array.isArray(data.addons_paid) ? data.addons_paid : []
       };
       if (typeof updateAddonButtons === "function") updateAddonButtons();
+      if (window.FNWDimensions) {
+        window.FNWDimensions.mountPortalSwitcher("#fnwDimensionMount", { currentSlug: "vendas", license: activeLicense });
+      }
       if (data.scripts_json) {
         try {
           const parsed = typeof data.scripts_json === "string" ? JSON.parse(data.scripts_json) : data.scripts_json;
@@ -3070,11 +3073,11 @@ async function runGerarSmartCloserDeck() {
       throw lastParseErr || new Error("A IA não retornou os 5 slides em JSON válido. Tente novamente.");
     }
     const imgs = [
-      "https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=1200&q=80",
-      "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=1200&q=80",
-      "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1200&q=80",
-      "https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=1200&q=80",
-      "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1200&q=80"
+      "assets/deck/slide1_painel_radar.svg",
+      "assets/deck/slide2_4_maquinas.svg",
+      "assets/deck/slide3_addons_studio.svg",
+      "assets/deck/slide4_oferta_roi.svg",
+      "assets/deck/slide5_ativacao_pix.svg"
     ];
     lastGeneratedDeck = {
       deckSettings: {
@@ -3331,7 +3334,7 @@ function openAssistenteExecutivo() {
 })();
 </script>
 <script src="fnw_theme_kit.js?v=20261226a"></script>
-<script src="fnw_dimensions_core.js?v=20261226b"></script>
+<script src="fnw_dimensions_core.js?v=20261226c"></script>
 <script>
 if (window.FNWThemeKit) window.FNWThemeKit.mount("#fnwThemeMount");
 if (window.FNWDimensions) {
