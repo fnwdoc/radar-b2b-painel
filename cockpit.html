@@ -570,31 +570,7 @@
               <button type="button" class="pill" onclick="admAddonsSetOnlyFree()">🆓 Apenas Free</button>
             </div>
 
-            <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));gap:12px;margin-bottom:14px;">
-              <!-- CATEGORIA FREE -->
-              <div style="background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:13px;">
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:10px;flex-wrap:wrap;">
-                  <strong style="font-size:12.5px;color:#10b981;text-transform:uppercase;letter-spacing:.04em;">🆓 Inclusos (Free)</strong>
-                  <div style="display:flex;gap:4px;">
-                    <button type="button" class="pill" style="padding:3px 7px;font-size:10.5px;" onclick="admAddonsToggleCat('free', true)">✅ Todos</button>
-                    <button type="button" class="pill" style="padding:3px 7px;font-size:10.5px;" onclick="admAddonsToggleCat('free', false)">🔒 Travar</button>
-                  </div>
-                </div>
-                <div id="admAddonsFreeList" style="display:flex;flex-direction:column;gap:8px;"></div>
-              </div>
-
-              <!-- CATEGORIA PRO -->
-              <div style="background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:13px;">
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:10px;flex-wrap:wrap;">
-                  <strong style="font-size:12.5px;color:#f59e0b;text-transform:uppercase;letter-spacing:.04em;">💎 Módulos Pro (Paid)</strong>
-                  <div style="display:flex;gap:4px;">
-                    <button type="button" class="pill" style="padding:3px 7px;font-size:10.5px;" onclick="admAddonsToggleCat('paid', true)">✅ Todos</button>
-                    <button type="button" class="pill" style="padding:3px 7px;font-size:10.5px;" onclick="admAddonsToggleCat('paid', false)">🔒 Travar</button>
-                  </div>
-                </div>
-                <div id="admAddonsPaidList" style="display:flex;flex-direction:column;gap:8px;"></div>
-              </div>
-            </div>
+            <div id="admAddonsMachinesGrid" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(290px, 1fr));gap:12px;margin-bottom:14px;"></div>
 
             <div id="admAddonsStatus" style="font-size:12px;color:var(--muted);min-height:18px;margin-bottom:10px;"></div>
             <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
@@ -930,12 +906,19 @@
         <button onclick="abrirNoDrawer('https://fnwdoc.github.io/radar-b2b-painel/', 'Painel Web')">Painel Web</button>
         <div class="appear-wrap" id="drawerAddonsWrap" style="display:inline-block;">
           <button type="button" onclick="toggleDrawerAddons(event)">🧩 Addons ▾</button>
-          <div class="appear-menu" id="drawerAddonsMenu" style="width:215px; padding:7px; right:auto; left:0;">
-            <button type="button" class="theme-opt" style="width:100%; text-align:left; margin-bottom:5px;" onclick="closeDrawerAddons(); abrirNoDrawer('assistente_executivo.html', 'Assistente Executivo &amp; Dashboard')">🧠 Assistente Executivo</button>
-            <button type="button" class="theme-opt" style="width:100%; text-align:left; margin-bottom:5px;" onclick="closeDrawerAddons(); abrirNoDrawer('studio.html', 'SmartCloser Studio')">🎯 SmartCloser Studio</button>
-            <button type="button" class="theme-opt" style="width:100%; text-align:left; margin-bottom:5px;" onclick="closeDrawerAddons(); abrirNoDrawer('video_studio.html', 'Video Pitch Studio')">🎬 Video Pitch Studio</button>
-            <button type="button" class="theme-opt" style="width:100%; text-align:left; margin-bottom:5px;" onclick="closeDrawerAddons(); abrirNoDrawer('cobranca_fnw.html', 'Cobrança &amp; Pix Express')">💳 Cobrança &amp; Pix Express</button>
-            <button type="button" class="theme-opt" style="width:100%; text-align:left;" onclick="closeDrawerAddons(); abrirCompositorOferta()">📄 Oferta &amp; Contrato</button>
+          <div class="appear-menu" id="drawerAddonsMenu" style="width:245px; padding:8px; right:auto; left:0; max-height:76vh; overflow-y:auto;">
+            <div style="font-size:10px;font-weight:800;text-transform:uppercase;color:#38bdf8;margin:2px 0 5px;">1. 🧩 Produto</div>
+            <button type="button" class="theme-opt" style="width:100%; text-align:left; margin-bottom:4px;" onclick="closeDrawerAddons(); abrirNoDrawer('https://fnwdoc.github.io/radar-b2b-painel/', 'Painel Web • ICP')">🎯 Calibrador de ICP (Painel)</button>
+            <button type="button" class="theme-opt" style="width:100%; text-align:left; margin-bottom:6px;" onclick="closeDrawerAddons(); abrirCompositorOferta()">✨ Compositor de Oferta</button>
+            <div style="font-size:10px;font-weight:800;text-transform:uppercase;color:#c084fc;margin:4px 0 5px;">2. 📣 Marketing</div>
+            <button type="button" class="theme-opt" style="width:100%; text-align:left; margin-bottom:4px;" onclick="closeDrawerAddons(); abrirNoDrawer('video_studio.html', 'Video Pitch Studio')">🎬 Video Pitch Studio</button>
+            <div style="font-size:10px;font-weight:800;text-transform:uppercase;color:#f59e0b;margin:4px 0 5px;">3. 🎯 Vendas</div>
+            <button type="button" class="theme-opt" style="width:100%; text-align:left; margin-bottom:4px;" onclick="closeDrawerAddons(); abrirNoDrawer('studio.html', 'SmartCloser Studio')">🎯 SmartCloser Studio</button>
+            <button type="button" class="theme-opt" style="width:100%; text-align:left; margin-bottom:6px;" onclick="closeDrawerAddons(); abrirNoDrawer('cobranca_fnw.html', 'Cobrança &amp; Pix Express')">💳 Cobrança &amp; Pix Express</button>
+            <div style="font-size:10px;font-weight:800;text-transform:uppercase;color:#10b981;margin:4px 0 5px;">4. ⚙️ Operações</div>
+            <button type="button" class="theme-opt" style="width:100%; text-align:left; margin-bottom:4px;" onclick="closeDrawerAddons(); abrirNoDrawer('https://fnwdoc.github.io/radar-b2b-painel/', 'Busca de Oportunidades')">⚡ Busca de Oportunidades</button>
+            <button type="button" class="theme-opt" style="width:100%; text-align:left; margin-bottom:4px;" onclick="closeDrawerAddons(); abrirNoDrawer('assistente_executivo.html', 'Assistente Executivo &amp; BI')">🧠 Assistente Executivo &amp; BI</button>
+            <button type="button" class="theme-opt" style="width:100%; text-align:left;" onclick="closeDrawerAddons(); abrirCompositorOferta()">📄 Termos &amp; Contrato</button>
           </div>
         </div>
         <button onclick="abrirWormhole('demo')">LicGen</button>
@@ -1157,36 +1140,63 @@
     }
 
     let admAddonsCtx = { email: "", key: "" };
+    const ADM_MACHINES = [
+      { key: "produto",    title: "1. 🧩 Produto",    color: "#38bdf8" },
+      { key: "marketing",  title: "2. 📣 Marketing",  color: "#c084fc" },
+      { key: "vendas",     title: "3. 🎯 Vendas",     color: "#f59e0b" },
+      { key: "operacoes",  title: "4. ⚙️ Operações",  color: "#10b981" }
+    ];
     const ADM_ADDONS_CATALOG_DEFAULT = [
-      { id: "refinar-texto", label: "✨ Refinar Texto", cat: "free", checked: false },
-      { id: "termos-contrato", label: "📄 Termos & Contrato", cat: "free", checked: false },
-      { id: "smartcloser-deck", label: "🎯 SmartCloser Deck", cat: "paid", checked: false },
-      { id: "video-pitch", label: "🎬 Video Pitch Studio", cat: "paid", checked: false },
-      { id: "assistente-executivo", label: "🧠 Assistente Executivo", cat: "paid", checked: false },
-      { id: "cobranca-pix", label: "💳 Cobrança & Pix Express", cat: "paid", checked: false }
+      { id: "icp-calibrador",       label: "🎯 Calibrador de ICP",      machine: "produto",   cat: "free", checked: false },
+      { id: "compositor-oferta",    label: "✨ Compositor de Oferta",   machine: "produto",   cat: "free", checked: false },
+      { id: "refinar-texto",        label: "✨ Refinar Texto",          machine: "marketing", cat: "free", checked: false },
+      { id: "video-pitch",          label: "🎬 Video Pitch Studio",     machine: "marketing", cat: "paid", checked: false },
+      { id: "smartcloser-deck",     label: "🎯 SmartCloser Deck",       machine: "vendas",    cat: "paid", checked: false },
+      { id: "cobranca-pix",         label: "💳 Cobrança & Pix Express", machine: "vendas",    cat: "paid", checked: false },
+      { id: "busca-oportunidades",  label: "⚡ Busca de Oportunidades", machine: "operacoes", cat: "free", checked: false },
+      { id: "assistente-executivo", label: "🧠 Assistente Executivo",   machine: "operacoes", cat: "paid", checked: false },
+      { id: "termos-contrato",      label: "📄 Termos & Contrato",      machine: "operacoes", cat: "free", checked: false }
     ];
     let admAddonsState = [];
 
     function renderAdminAddonsModalLists() {
-      const freeBox = document.getElementById("admAddonsFreeList");
-      const paidBox = document.getElementById("admAddonsPaidList");
-      if (!freeBox || !paidBox) return;
-      const renderItem = (item) => {
-        const targetCat = item.cat === "free" ? "paid" : "free";
-        const moveLabel = item.cat === "free" ? "⇄ Pro" : "⇄ Free";
+      const grid = document.getElementById("admAddonsMachinesGrid");
+      if (!grid) return;
+      grid.innerHTML = ADM_MACHINES.map(m => {
+        const items = admAddonsState.filter(x => x.machine === m.key);
+        const rows = items.map(item => {
+          const nextCat = item.cat === "free" ? "paid" : "free";
+          const catBadge = item.cat === "free"
+            ? '<span style="font-size:10px;padding:1px 6px;border-radius:99px;background:rgba(16,185,129,.15);color:#10b981;font-weight:800;">FREE</span>'
+            : '<span style="font-size:10px;padding:1px 6px;border-radius:99px;background:rgba(245,158,11,.15);color:#f59e0b;font-weight:800;">PRO</span>';
+          return `
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 9px;border-radius:9px;border:1px solid var(--border);background:var(--input-bg);">
+              <label style="display:flex;align-items:center;gap:7px;cursor:pointer;font-size:12px;font-weight:600;color:var(--text);flex:1;margin:0;">
+                <input type="checkbox" ${item.checked ? "checked" : ""} onchange="admAddonsToggleItem('${item.id}', this.checked)" style="width:15px;height:15px;cursor:pointer;accent-color:var(--accent-solid);" />
+                <span>${item.label}</span>
+              </label>
+              <div style="display:flex;align-items:center;gap:4px;">
+                ${catBadge}
+                <button type="button" class="pill" style="padding:2px 6px;font-size:10px;white-space:nowrap;" onclick="admAddonsMoveCat('${item.id}', '${nextCat}')" title="Alternar entre Free e Pro">⇄ ${nextCat === "paid" ? "Pro" : "Free"}</button>
+              </div>
+            </div>`;
+        }).join("");
         return `
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:9px;border:1px solid var(--border);background:var(--input-bg);">
-            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:12.5px;font-weight:600;color:var(--text);flex:1;margin:0;">
-              <input type="checkbox" ${item.checked ? "checked" : ""} onchange="admAddonsToggleItem('${item.id}', this.checked)" style="width:16px;height:16px;cursor:pointer;accent-color:var(--accent-solid);" />
-              <span>${item.label}</span>
-            </label>
-            <button type="button" class="pill" style="padding:3px 7px;font-size:10.5px;white-space:nowrap;" onclick="admAddonsMoveCat('${item.id}', '${targetCat}')" title="Mover este addon para outra categoria">${moveLabel}</button>
+          <div style="background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:9px;flex-wrap:wrap;">
+              <strong style="font-size:12.5px;color:${m.color};text-transform:uppercase;letter-spacing:.04em;">${m.title}</strong>
+              <div style="display:flex;gap:4px;">
+                <button type="button" class="pill" style="padding:3px 7px;font-size:10.5px;" onclick="admAddonsToggleMachine('${m.key}', true)">✅ Todos</button>
+                <button type="button" class="pill" style="padding:3px 7px;font-size:10.5px;" onclick="admAddonsToggleMachine('${m.key}', false)">🔒 Travar</button>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:7px;">${rows}</div>
           </div>`;
-      };
-      const freeItems = admAddonsState.filter(x => x.cat === "free");
-      const paidItems = admAddonsState.filter(x => x.cat === "paid");
-      freeBox.innerHTML = freeItems.length ? freeItems.map(renderItem).join("") : '<div style="font-size:11.5px;color:var(--muted);padding:6px;">Nenhum addon nesta categoria.</div>';
-      paidBox.innerHTML = paidItems.length ? paidItems.map(renderItem).join("") : '<div style="font-size:11.5px;color:var(--muted);padding:6px;">Nenhum addon nesta categoria.</div>';
+      }).join("");
+    }
+    function admAddonsToggleMachine(machineKey, val) {
+      admAddonsState.forEach(x => { if (x.machine === machineKey) x.checked = !!val; });
+      renderAdminAddonsModalLists();
     }
 
     function toggleAdminAddonsBar(email, key, curFree, curPaid) {
