@@ -1071,6 +1071,126 @@ function registrarEventoUso_(body) {
   return { ok: true, registrado_em: nowStr };
 }
 
+function listarEventosUso_(body) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const evSheet = ss.getSheetByName("Eventos_Uso");
+  const evRows = evSheet ? evSheet.getDataRange().getValues() : [];
+  const nowMs = Date.now();
+  const seteDiasMs = 7 * 24 * 60 * 60 * 1000;
+
+  const parseDateMs = (v) => {
+    if (v instanceof Date) return v.getTime();
+    const s = String(v || "").trim().replace(" ", "T");
+    const d = new Date(s);
+    return isNaN(d.getTime()) ? 0 : d.getTime();
+  };
+
+  // Modo 1: Admin / Franqueado (Cockpit) -> Semáforo de todas as licenças
+  if (body.token) {
+    const op = validateOperator_(body.token);
+    if (!op.ok) return { ok: false, error: op.error };
+    if (op.perfil !== "admin" && op.perfil !== "franqueado") {
+      return getUpgradeInfo_(op.perfil, "admin");
+    }
+
+    const byKey = {};
+    const recentes = [];
+    for (let i = evRows.length - 1; i >= 1; i--) {
+      const [dt, chave, cliente, email, acao, emp, cnpj, det] = evRows[i];
+      const k = String(chave || "").trim().toUpperCase();
+      if (!k) continue;
+      const ms = parseDateMs(dt);
+      const dtStr = dt instanceof Date
+        ? Utilities.formatDate(dt, Session.getScriptTimeZone(), "yyyy-MM-dd HH:mm")
+        : String(dt || "").slice(0, 16);
+
+      if (!byKey[k]) {
+        byKey[k] = { chave: k, total_acoes: 0, acoes_7d: 0, ultima_acao_ms: 0, ultima_acao_em: "", ultima_acao_tipo: "" };
+      }
+      byKey[k].total_acoes++;
+      if (ms && (nowMs - ms) <= seteDiasMs) byKey[k].acoes_7d++;
+      if (ms >= byKey[k].ultima_acao_ms) {
+        byKey[k].ultima_acao_ms = ms;
+        byKey[k].ultima_acao_em = dtStr;
+        byKey[k].ultima_acao_tipo = String(acao || "");
+      }
+      if (recentes.length < 40) {
+        recentes.push({ data_hora: dtStr, chave: k, cliente: String(cliente || ""), acao: String(acao || ""), empresa_alvo: String(emp || ""), detalhes: String(det || "") });
+      }
+    }
+
+    const licResp = listarLicencasAdmin_({ token: body.token, limit: 50 });
+    const licencas = (licResp.ok && Array.isArray(licResp.licencas)) ? licResp.licencas : [];
+    const saude = licencas.map(l => {
+      const k = String(l.chave || "").trim().toUpperCase();
+      const st = byKey[k] || { total_acoes: 0, acoes_7d: 0, ultima_acao_ms: 0, ultima_acao_em: "", ultima_acao_tipo: "" };
+      const diasSemUso = st.ultima_acao_ms ? Math.floor((nowMs - st.ultima_acao_ms) / (24 * 60 * 60 * 1000)) : 999;
+      let semaforo = "risco_churn";
+      if (st.acoes_7d > 0 && diasSemUso <= 3) semaforo = "ativo";
+      else if (diasSemUso <= 7) semaforo = "esfriando";
+      return {
+        cliente: l.cliente,
+        email: l.email,
+        chave: k,
+        status: l.status,
+        validade: l.validade,
+        semaforo,
+        dias_sem_uso: diasSemUso,
+        total_acoes: st.total_acoes,
+        acoes_7d: st.acoes_7d,
+        ultima_acao_em: st.ultima_acao_em,
+        ultima_acao_tipo: st.ultima_acao_tipo,
+        tokens_usados_mes: l.tokens_usados_mes || 0,
+        tokens_limite_mes: l.tokens_limite_mes || inferirLimitePadraoTokens_(k, parseAddonList_(l.addons_paid))
+      };
+    });
+
+    return { ok: true, modo: "admin", saude, recentes };
+  }
+
+  // Modo 2: Cliente Licenciado (Assistente Executivo) -> Auditoria & ROI da propria licenca
+  const email = String(body.email || "").trim().toLowerCase();
+  const key = String(body.key || "").trim().toUpperCase();
+  if (!email || !key) return { ok: false, error: "Informe token admin ou email + key da licenca." };
+
+  const lic = validateRow_(email, key);
+  if (!lic.valid) return { ok: false, error: lic.error || "Licenca invalida ou expirada." };
+
+  let totalAcoes = 0;
+  let acoes7d = 0;
+  const porTipo = {};
+  const ultimos = [];
+  for (let i = evRows.length - 1; i >= 1; i--) {
+    const [dt, chave, cliente, rEmail, acao, emp, cnpj, det] = evRows[i];
+    if (String(chave || "").trim().toUpperCase() !== key) continue;
+    totalAcoes++;
+    const ms = parseDateMs(dt);
+    if (ms && (nowMs - ms) <= seteDiasMs) acoes7d++;
+    const tipo = String(acao || "outro").trim();
+    porTipo[tipo] = (porTipo[tipo] || 0) + 1;
+    if (ultimos.length < 30) {
+      const dtStr = dt instanceof Date
+        ? Utilities.formatDate(dt, Session.getScriptTimeZone(), "yyyy-MM-dd HH:mm")
+        : String(dt || "").slice(0, 16);
+      ultimos.push({ data_hora: dtStr, acao: tipo, empresa_alvo: String(emp || ""), detalhes: String(det || "") });
+    }
+  }
+
+  return {
+    ok: true,
+    modo: "cliente",
+    cliente: lic.cliente,
+    chave: key,
+    total_acoes: totalAcoes,
+    acoes_7d: acoes7d,
+    horas_economizadas_est: Math.round((totalAcoes * 18 / 60) * 10) / 10,
+    tokens_usados_mes: lic.tokens_usados_mes || 0,
+    tokens_limite_mes: lic.tokens_limite_mes || 0,
+    por_tipo: porTipo,
+    ultimos_eventos: ultimos
+  };
+}
+
 function doPost(e) {
   try {
     const body = JSON.parse(e.postData.contents || "{}");
@@ -1102,6 +1222,10 @@ function doPost(e) {
     }
     if (action === "registrar_evento_uso") {
       return ContentService.createTextOutput(JSON.stringify(registrarEventoUso_(body)))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+    if (action === "listar_eventos_uso") {
+      return ContentService.createTextOutput(JSON.stringify(listarEventosUso_(body)))
         .setMimeType(ContentService.MimeType.JSON);
     }
     if (action === "atualizar_icp_licenca") {

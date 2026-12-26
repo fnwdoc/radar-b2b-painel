@@ -198,6 +198,7 @@
   <!-- ABAS OPERACIONAIS -->
   <div class="tabs">
     <button class="tab-btn active" onclick="openTab('tabBriefing', this)">☀️ Briefing &amp; Prioridades do Dia</button>
+    <button class="tab-btn" onclick="openTab('tabAuditoriaRoi', this); carregarAuditoriaRoi();">📡 Auditoria &amp; ROI da Equipe</button>
     <button class="tab-btn" onclick="openTab('tabBiCross', this)">🔗 Cruzamento BI (Auto)</button>
     <button class="tab-btn" onclick="openTab('tabAta', this)">📝 Pós-Reunião &amp; Ata Executiva</button>
     <button class="tab-btn" onclick="openTab('tabChief', this)">⚡ Comandos Chief of Staff (IA)</button>
@@ -223,6 +224,22 @@
         </div>
         <div id="freshQueue"></div>
       </div>
+    </div>
+  </div>
+
+  <!-- TAB 1A: AUDITORIA & ROI DA EQUIPE (PROVA DE VALOR REAL) -->
+  <div id="tabAuditoriaRoi" class="tab-pane">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>📡 Auditoria de Produtividade, ROI &amp; Franquia IA</h2>
+        <button class="btn btn-primary" type="button" onclick="carregarAuditoriaRoi()">🔄 Atualizar da Nuvem</button>
+      </div>
+      <p style="font-size:12.5px;color:var(--muted);margin-bottom:12px;">
+        Prova viva da operação comercial em andamento: acompanha cada ação executada na licença, estima horas economizadas pela equipe e monitora o consumo da franquia mensal de IA Nuvem FNW.
+      </p>
+      <div id="auditKpiGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px;"></div>
+      <div id="auditTiposRow" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;"></div>
+      <div id="auditTimeline" style="font-size:12.5px;color:var(--muted);">Clique em "Atualizar da Nuvem" para carregar a auditoria da sua licença.</div>
     </div>
   </div>
 
@@ -1064,13 +1081,68 @@ function saveCustomApproachExec() {
 }
 setTimeout(syncCustomApproachesFromCloud, 300);
 
+async function carregarAuditoriaRoi() {
+  const kpiEl = document.getElementById("auditKpiGrid");
+  const tiposEl = document.getElementById("auditTiposRow");
+  const tlEl = document.getElementById("auditTimeline");
+  if (!tlEl) return;
+  let cred = null;
+  try { cred = JSON.parse(localStorage.getItem(CRED_STORAGE_KEY) || "null"); } catch {}
+  if (!cred || !cred.email || !cred.key) {
+    tlEl.innerHTML = "⚠️ Faça login com sua licença no Painel Web primeiro para visualizar a auditoria na nuvem.";
+    return;
+  }
+  tlEl.textContent = "Consultando Eventos_Uso e Franquia de IA na nuvem...";
+  try {
+    const api = "https://script.google.com/macros/s/AKfycby2_Ac3uSksuJCybRcX1djvKyD2c86oX44hwrG2kNYdYNcP5giT-grBu5u8tvpz6_nU/exec";
+    const resp = await fetch(api, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "listar_eventos_uso", email: cred.email, key: cred.key })
+    }).then(r => r.json());
+    if (!resp || !resp.ok) {
+      tlEl.innerHTML = `<span style="color:#f87171;">⚠️ ${(resp && resp.error) || "Implante o novo Code.gs no Apps Script para ativar a leitura da auditoria."}</span>`;
+      return;
+    }
+    const usd = Number(resp.tokens_usados_mes) || 0;
+    const lim = Number(resp.tokens_limite_mes) || 1500000;
+    const pct = Math.min(100, Math.round((usd / lim) * 100));
+    const barCol = pct >= 85 ? "#ef4444" : (pct >= 55 ? "#f59e0b" : "#10b981");
+    if (kpiEl) {
+      kpiEl.innerHTML = `
+        <div class="kpi-card"><span class="kpi-lbl">Ações (Últimos 7 dias)</span><span class="kpi-val">${resp.acoes_7d || 0}</span><span class="kpi-sub">Ritmo comercial ativo</span></div>
+        <div class="kpi-card"><span class="kpi-lbl">Total Auditado</span><span class="kpi-val">${resp.total_acoes || 0}</span><span class="kpi-sub">Eventos registrados</span></div>
+        <div class="kpi-card good"><span class="kpi-lbl">Tempo Economizado</span><span class="kpi-val">~${resp.horas_economizadas_est || 0}h</span><span class="kpi-sub">Est. 18 min/ação manual</span></div>
+        <div class="kpi-card"><span class="kpi-lbl">Franquia IA Nuvem FNW</span><span class="kpi-val" style="font-size:17px;">${pct}%</span><span class="kpi-sub">${usd.toLocaleString("pt-BR")} / ${lim.toLocaleString("pt-BR")} tok.</span><div style="height:5px;border-radius:999px;background:rgba(148,163,184,.2);overflow:hidden;margin-top:4px;"><div style="width:${pct}%;height:100%;background:${barCol};"></div></div></div>
+      `;
+    }
+    if (tiposEl) {
+      const entries = Object.entries(resp.por_tipo || {}).sort((a, b) => b[1] - a[1]);
+      tiposEl.innerHTML = entries.map(([k, v]) => `<span style="padding:4px 9px;border-radius:999px;border:1px solid var(--border);font-size:11.5px;font-weight:700;">${k}: ${v}</span>`).join("");
+    }
+    const evs = Array.isArray(resp.ultimos_eventos) ? resp.ultimos_eventos : [];
+    if (!evs.length) {
+      tlEl.textContent = "Nenhuma ação registrada ainda para esta licença — assim que sua equipe disparar lotes, WhatsApps ou Decks, tudo aparece aqui.";
+      return;
+    }
+    tlEl.innerHTML = evs.map(e => `
+      <div style="display:flex;justify-content:space-between;gap:10px;padding:7px 4px;border-bottom:1px solid var(--border);flex-wrap:wrap;">
+        <div><strong>${e.acao}</strong>${e.empresa_alvo ? " — " + e.empresa_alvo : ""}${e.detalhes ? ` <span style="opacity:.75;">(${e.detalhes})</span>` : ""}</div>
+        <span style="font-size:11px;opacity:.75;white-space:nowrap;">${e.data_hora}</span>
+      </div>
+    `).join("");
+  } catch (e) {
+    tlEl.innerHTML = `<span style="color:#f87171;">Erro de conexão: ${e.message || e}</span>`;
+  }
+}
+
 window.addEventListener("DOMContentLoaded", () => {
   loadFinCfg();
   reloadPipeline();
 });
 window.addEventListener("storage", reloadPipeline);
 </script>
-<script src="fnw_theme_kit.js?v=20261226a"></script>
+<script src="fnw_theme_kit.js?v=20261226d"></script>
 <script>if (window.FNWThemeKit) window.FNWThemeKit.mount("#fnwThemeMount");</script>
 </body>
 </html>
