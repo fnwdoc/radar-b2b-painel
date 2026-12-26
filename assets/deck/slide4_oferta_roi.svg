@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640" font-family="Segoe UI, Inter, Arial, sans-serif">
+
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1220"/>
+      <stop offset="100%" stop-color="#111c33"/>
+    </linearGradient>
+    <linearGradient id="acc" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0284c7"/>
+      <stop offset="100%" stop-color="#6366f1"/>
+    </linearGradient>
+    <linearGradient id="em" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#059669"/>
+      <stop offset="100%" stop-color="#10b981"/>
+    </linearGradient>
+    <filter id="sh" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#000" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+
+  <rect width="960" height="640" rx="22" fill="url(#bg)"/>
+  <rect x="24" y="24" width="912" height="592" rx="16" fill="#0f172a" stroke="#1e293b" stroke-width="2" filter="url(#sh)"/>
+  <!-- Browser Topbar -->
+  <rect x="24" y="24" width="912" height="44" rx="16" fill="#1e293b"/>
+  <rect x="24" y="52" width="912" height="16" fill="#1e293b"/>
+  <circle cx="52" cy="46" r="6" fill="#ef4444" opacity="0.85"/>
+  <circle cx="72" cy="46" r="6" fill="#f59e0b" opacity="0.85"/>
+  <circle cx="92" cy="46" r="6" fill="#10b981" opacity="0.85"/>
+  <rect x="130" y="34" width="460" height="24" rx="6" fill="#0f172a"/>
+  <text x="146" y="50" fill="#94a3b8" font-size="12" font-weight="600">Compositor de Oferta FNW — Escada GTM & Conta a Favor</text>
+  <rect x="780" y="34" width="136" height="24" rx="12" fill="rgba(16,185,129,0.16)" stroke="#10b981" stroke-width="1"/>
+  <text x="848" y="50" text-anchor="middle" fill="#34d399" font-size="11" font-weight="700">● FNW Nuvem Ativa</text>
+  
+  <text x="480" y="114" text-anchor="middle" fill="#f8fafc" font-size="21" font-weight="800">Escada de Valor FNW — Oferta Especial GTM</text>
+  <text x="480" y="138" text-anchor="middle" fill="#94a3b8" font-size="12.5">Transparência total: Mensalidade + Setup + 1º Pagamento + Total do Contrato</text>
+
+  <!-- 4 Ladder Columns -->
+  <rect x="48" y="166" width="204" height="250" rx="12" fill="#162033" stroke="#334155"/>
+  <text x="66" y="194" fill="#94a3b8" font-size="11" font-weight="800">1. ENTRADA</text>
+  <text x="66" y="218" fill="#f8fafc" font-size="16" font-weight="800">Start · 1 Nicho</text>
+  <text x="66" y="254" fill="#38bdf8" font-size="24" font-weight="900">R$ 1.990</text>
+  <text x="66" y="274" fill="#94a3b8" font-size="11">/mês (Oferta GTM)</text>
+  <text x="66" y="310" fill="#cbd5e1" font-size="11.5">• 1 ICP calibrado</text>
+  <text x="66" y="330" fill="#cbd5e1" font-size="11.5">• Addons Free inclusos</text>
+  <text x="66" y="350" fill="#cbd5e1" font-size="11.5">• Setup R$ 750 no 6m</text>
+
+  <rect x="268" y="166" width="204" height="250" rx="12" fill="#162033" stroke="#334155"/>
+  <text x="286" y="194" fill="#94a3b8" font-size="11" font-weight="800">2. MULTI-NICHO</text>
+  <text x="286" y="218" fill="#f8fafc" font-size="16" font-weight="800">Growth · 3 Nichos</text>
+  <text x="286" y="254" fill="#38bdf8" font-size="24" font-weight="900">R$ 2.400</text>
+  <text x="286" y="274" fill="#94a3b8" font-size="11">/mês (R$ 800/nicho)</text>
+  <text x="286" y="310" fill="#cbd5e1" font-size="11.5">• 3 ICPs à escolha</text>
+  <text x="286" y="330" fill="#cbd5e1" font-size="11.5">• Addons Free inclusos</text>
+  <text x="286" y="350" fill="#cbd5e1" font-size="11.5">• Setup R$ 750 no 6m</text>
+
+  <rect x="488" y="156" width="204" height="270" rx="12" fill="#162033" stroke="#10b981" stroke-width="2.5"/>
+  <rect x="506" y="144" width="168" height="24" rx="12" fill="url(#em)"/>
+  <text x="590" y="160" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="800">⭐ SETUP ISENTO (6M+)</text>
+  <text x="506" y="194" fill="#34d399" font-size="11" font-weight="800">3. PACK AGÊNCIAS</text>
+  <text x="506" y="218" fill="#f8fafc" font-size="16" font-weight="800">Pack · 5 Nichos</text>
+  <text x="506" y="254" fill="#34d399" font-size="24" font-weight="900">R$ 2.990</text>
+  <text x="506" y="274" fill="#94a3b8" font-size="11">/mês (R$ 598/nicho)</text>
+  <text x="506" y="310" fill="#f8fafc" font-size="11.5" font-weight="700">✓ Setup ISENTO (R$ 0)</text>
+  <text x="506" y="330" fill="#cbd5e1" font-size="11.5">✓ 5 ICPs / clientes ativos</text>
+  <text x="506" y="350" fill="#cbd5e1" font-size="11.5">✓ 1º pgto menor que 3N!</text>
+  <text x="506" y="370" fill="#cbd5e1" font-size="11.5">✓ Margem livre (MDV)</text>
+
+  <rect x="708" y="166" width="204" height="250" rx="12" fill="#162033" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="726" y="194" fill="#38bdf8" font-size="11" font-weight="800">4. ENTERPRISE ANUAL</text>
+  <text x="726" y="218" fill="#f8fafc" font-size="16" font-weight="800">👑 WhiteLabel</text>
+  <text x="726" y="254" fill="#f8fafc" font-size="22" font-weight="900">12x R$ 6.600</text>
+  <text x="726" y="274" fill="#34d399" font-size="11" font-weight="700">ou R$ 71.280 (-10%)</text>
+  <text x="726" y="310" fill="#cbd5e1" font-size="11.5">✓ Nichos Ilimitados</text>
+  <text x="726" y="330" fill="#cbd5e1" font-size="11.5">✓ Tudo incluso no 1º ano</text>
+  <text x="726" y="350" fill="#cbd5e1" font-size="11.5">✓ Cockpit ADMIN + Marca</text>
+
+  <!-- ROI Bar -->
+  <rect x="48" y="446" width="864" height="138" rx="12" fill="#162033" stroke="#334155"/>
+  <text x="72" y="476" fill="#38bdf8" font-size="13" font-weight="800">📈 CONTA A FAVOR (PAYBACK RÁPIDO)</text>
+  <text x="72" y="504" fill="#f8fafc" font-size="14" font-weight="700">Apenas 1 a 2 novos clientes B2B fechados pelo motor já pagam o ciclo semestral inteiro.</text>
+  <rect x="72" y="524" width="240" height="40" rx="8" fill="#0f172a" stroke="#263449"/>
+  <text x="192" y="549" text-anchor="middle" fill="#cbd5e1" font-size="12" font-weight="700">Zero custo de SDR extra</text>
+  <rect x="330" y="524" width="260" height="40" rx="8" fill="#0f172a" stroke="#263449"/>
+  <text x="460" y="549" text-anchor="middle" fill="#cbd5e1" font-size="12" font-weight="700">Infraestrutura Enterprise inclusa</text>
+  <rect x="608" y="524" width="280" height="40" rx="8" fill="rgba(16,185,129,0.16)" stroke="#10b981"/>
+  <text x="748" y="549" text-anchor="middle" fill="#34d399" font-size="12" font-weight="800">Distribuição Regional c/ Margem Livre</text>
+
+</svg>

@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640" font-family="Segoe UI, Inter, Arial, sans-serif">
+
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1220"/>
+      <stop offset="100%" stop-color="#111c33"/>
+    </linearGradient>
+    <linearGradient id="acc" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0284c7"/>
+      <stop offset="100%" stop-color="#6366f1"/>
+    </linearGradient>
+    <linearGradient id="em" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#059669"/>
+      <stop offset="100%" stop-color="#10b981"/>
+    </linearGradient>
+    <filter id="sh" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#000" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+
+  <rect width="960" height="640" rx="22" fill="url(#bg)"/>
+  <rect x="24" y="24" width="912" height="592" rx="16" fill="#0f172a" stroke="#1e293b" stroke-width="2" filter="url(#sh)"/>
+  <!-- Browser Topbar -->
+  <rect x="24" y="24" width="912" height="44" rx="16" fill="#1e293b"/>
+  <rect x="24" y="52" width="912" height="16" fill="#1e293b"/>
+  <circle cx="52" cy="46" r="6" fill="#ef4444" opacity="0.85"/>
+  <circle cx="72" cy="46" r="6" fill="#f59e0b" opacity="0.85"/>
+  <circle cx="92" cy="46" r="6" fill="#10b981" opacity="0.85"/>
+  <rect x="130" y="34" width="460" height="24" rx="6" fill="#0f172a"/>
+  <text x="146" y="50" fill="#94a3b8" font-size="12" font-weight="600">fnwdoc.github.io/radar-b2b-painel — Painel Web Licenciado</text>
+  <rect x="780" y="34" width="136" height="24" rx="12" fill="rgba(16,185,129,0.16)" stroke="#10b981" stroke-width="1"/>
+  <text x="848" y="50" text-anchor="middle" fill="#34d399" font-size="11" font-weight="700">● FNW Nuvem Ativa</text>
+  
+  <!-- App Header -->
+  <rect x="44" y="84" width="872" height="54" rx="10" fill="#162033" stroke="#263449"/>
+  <rect x="58" y="96" width="32" height="30" rx="6" fill="#f8fafc"/>
+  <text x="74" y="116" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="900">FNW</text>
+  <text x="102" y="116" fill="#f8fafc" font-size="15" font-weight="800">Radar B2B Licenciado</text>
+  <rect x="285" y="99" width="142" height="24" rx="12" fill="rgba(16,185,129,0.15)" stroke="#10b981"/>
+  <text x="356" y="115" text-anchor="middle" fill="#34d399" font-size="11" font-weight="700">● Licença Ativa</text>
+  <rect x="462" y="97" width="118" height="28" rx="8" fill="#1e293b" stroke="#334155"/>
+  <text x="521" y="115" text-anchor="middle" fill="#e2e8f0" font-size="12" font-weight="700">🧩 Addons ▾</text>
+  <rect x="752" y="97" width="148" height="28" rx="8" fill="url(#acc)"/>
+  <text x="826" y="115" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">⚡ Gerar Lote (7)</text>
+
+  <!-- ICP Bar -->
+  <rect x="44" y="150" width="872" height="36" rx="8" fill="#162033" stroke="#263449"/>
+  <text x="60" y="173" fill="#38bdf8" font-size="12" font-weight="700">ICP Ativo:</text>
+  <text x="128" y="173" fill="#cbd5e1" font-size="12">Empresas B2B com Decisor + Orçamento + Momento Verificável (Google Search Real)</text>
+  <rect x="770" y="157" width="132" height="22" rx="6" fill="#1e293b" stroke="#334155"/>
+  <text x="836" y="172" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="700">🎯 Calibrar ICP</text>
+
+  <!-- Card 1 -->
+  <rect x="44" y="202" width="424" height="390" rx="12" fill="#162033" stroke="#334155" stroke-width="1.5"/>
+  <text x="64" y="232" fill="#f8fafc" font-size="17" font-weight="800">Grupo Alpha Engenharia</text>
+  <text x="64" y="252" fill="#94a3b8" font-size="11.5">CNPJ Ativo • Manaus/AM • Fit Limpo</text>
+  <rect x="336" y="214" width="114" height="24" rx="12" fill="rgba(16,185,129,0.18)" stroke="#10b981"/>
+  <text x="393" y="230" text-anchor="middle" fill="#34d399" font-size="11" font-weight="800">🟢 Score 96/100</text>
+  <rect x="64" y="268" width="384" height="58" rx="8" fill="#0f172a" stroke="#263449"/>
+  <text x="76" y="288" fill="#38bdf8" font-size="11" font-weight="800">DECISOR IDENTIFICADO</text>
+  <text x="76" y="309" fill="#f8fafc" font-size="13.5" font-weight="700">Roberto Mendes — Sócio-Diretor Comercial</text>
+  <rect x="64" y="338" width="384" height="92" rx="8" fill="#0f172a" stroke="#263449"/>
+  <text x="76" y="358" fill="#34d399" font-size="11" font-weight="800">FATO VERIFICÁVEL (COM FONTE)</text>
+  <text x="76" y="379" fill="#e2e8f0" font-size="12">Expansão de unidade comercial e contratação ativa</text>
+  <text x="76" y="397" fill="#e2e8f0" font-size="12">de pré-vendas B2B anunciada no trimestre atual.</text>
+  <text x="76" y="418" fill="#38bdf8" font-size="11" font-weight="700">🔗 Ver Fonte Verificada (Popup)</text>
+  <rect x="64" y="446" width="186" height="36" rx="8" fill="url(#em)"/>
+  <text x="157" y="469" text-anchor="middle" fill="#fff" font-size="12.5" font-weight="800">💬 WhatsApp Direto</text>
+  <rect x="262" y="446" width="186" height="36" rx="8" fill="#1e293b" stroke="#475569"/>
+  <text x="355" y="469" text-anchor="middle" fill="#f8fafc" font-size="12.5" font-weight="700">🌐 Canais ▾ (LI / IG / Site)</text>
+  <rect x="64" y="496" width="384" height="76" rx="8" fill="#0f172a" stroke="#263449"/>
+  <text x="76" y="516" fill="#94a3b8" font-size="11" font-weight="700">STATUS CRM &amp; CADÊNCIA</text>
+  <rect x="76" y="528" width="110" height="28" rx="6" fill="rgba(56,189,248,0.16)" stroke="#38bdf8"/>
+  <text x="131" y="546" text-anchor="middle" fill="#38bdf8" font-size="11.5" font-weight="700">Abordado</text>
+  <rect x="196" y="528" width="120" height="28" rx="6" fill="#1e293b" stroke="#334155"/>
+  <text x="256" y="546" text-anchor="middle" fill="#cbd5e1" font-size="11.5" font-weight="700">📅 Agendar Demo</text>
+  <rect x="326" y="528" width="110" height="28" rx="6" fill="#1e293b" stroke="#334155"/>
+  <text x="381" y="546" text-anchor="middle" fill="#cbd5e1" font-size="11.5" font-weight="700">🎯 Abrir Deck</text>
+
+  <!-- Card 2 -->
+  <rect x="492" y="202" width="424" height="390" rx="12" fill="#162033" stroke="#334155" stroke-width="1.5"/>
+  <text x="512" y="232" fill="#f8fafc" font-size="17" font-weight="800">Vértice Soluções Industriais</text>
+  <text x="512" y="252" fill="#94a3b8" font-size="11.5">CNPJ Ativo • Campinas/SP • Fit Limpo</text>
+  <rect x="784" y="214" width="114" height="24" rx="12" fill="rgba(16,185,129,0.18)" stroke="#10b981"/>
+  <text x="841" y="230" text-anchor="middle" fill="#34d399" font-size="11" font-weight="800">🟢 Score 93/100</text>
+  <rect x="512" y="268" width="384" height="58" rx="8" fill="#0f172a" stroke="#263449"/>
+  <text x="524" y="288" fill="#38bdf8" font-size="11" font-weight="800">DECISOR IDENTIFICADO</text>
+  <text x="524" y="309" fill="#f8fafc" font-size="13.5" font-weight="700">Carla Vasconcelos — Diretora Executiva</text>
+  <rect x="512" y="338" width="384" height="92" rx="8" fill="#0f172a" stroke="#263449"/>
+  <text x="524" y="358" fill="#34d399" font-size="11" font-weight="800">FATO VERIFICÁVEL (COM FONTE)</text>
+  <text x="524" y="379" fill="#e2e8f0" font-size="12">Lançamento de linha B2B corporativa e abertura</text>
+  <text x="524" y="397" fill="#e2e8f0" font-size="12">de novos canais de distribuição regional.</text>
+  <text x="524" y="418" fill="#38bdf8" font-size="11" font-weight="700">🔗 Ver Fonte Verificada (Popup)</text>
+  <rect x="512" y="446" width="186" height="36" rx="8" fill="url(#em)"/>
+  <text x="605" y="469" text-anchor="middle" fill="#fff" font-size="12.5" font-weight="800">💬 WhatsApp Direto</text>
+  <rect x="710" y="446" width="186" height="36" rx="8" fill="#1e293b" stroke="#475569"/>
+  <text x="803" y="469" text-anchor="middle" fill="#f8fafc" font-size="12.5" font-weight="700">🌐 Canais ▾ (LI / IG / Site)</text>
+  <rect x="512" y="496" width="384" height="76" rx="8" fill="#0f172a" stroke="#263449"/>
+  <text x="524" y="516" fill="#94a3b8" font-size="11" font-weight="700">ABORDAGEM DE CURIOSIDADE + 3 FOLLOW-UPS</text>
+  <text x="524" y="538" fill="#cbd5e1" font-size="11.5">✓ Abertura Personalizada  •  ✓ FU1 48h  •  ✓ FU2 4d  •  ✓ FU3 7d</text>
+  <text x="524" y="558" fill="#38bdf8" font-size="11" font-weight="700">Sincronizado na Nuvem FNW</text>
+
+</svg>

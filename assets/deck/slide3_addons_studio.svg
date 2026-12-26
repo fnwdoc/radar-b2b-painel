@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640" font-family="Segoe UI, Inter, Arial, sans-serif">
+
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1220"/>
+      <stop offset="100%" stop-color="#111c33"/>
+    </linearGradient>
+    <linearGradient id="acc" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0284c7"/>
+      <stop offset="100%" stop-color="#6366f1"/>
+    </linearGradient>
+    <linearGradient id="em" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#059669"/>
+      <stop offset="100%" stop-color="#10b981"/>
+    </linearGradient>
+    <filter id="sh" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#000" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+
+  <rect width="960" height="640" rx="22" fill="url(#bg)"/>
+  <rect x="24" y="24" width="912" height="592" rx="16" fill="#0f172a" stroke="#1e293b" stroke-width="2" filter="url(#sh)"/>
+  <!-- Browser Topbar -->
+  <rect x="24" y="24" width="912" height="44" rx="16" fill="#1e293b"/>
+  <rect x="24" y="52" width="912" height="16" fill="#1e293b"/>
+  <circle cx="52" cy="46" r="6" fill="#ef4444" opacity="0.85"/>
+  <circle cx="72" cy="46" r="6" fill="#f59e0b" opacity="0.85"/>
+  <circle cx="92" cy="46" r="6" fill="#10b981" opacity="0.85"/>
+  <rect x="130" y="34" width="460" height="24" rx="6" fill="#0f172a"/>
+  <text x="146" y="50" fill="#94a3b8" font-size="12" font-weight="600">FNW Addons Pro — Aceleradores de Conversão & Escala</text>
+  <rect x="780" y="34" width="136" height="24" rx="12" fill="rgba(16,185,129,0.16)" stroke="#10b981" stroke-width="1"/>
+  <text x="848" y="50" text-anchor="middle" fill="#34d399" font-size="11" font-weight="700">● FNW Nuvem Ativa</text>
+  
+  <!-- Left: Video Pitch 9:16 Studio Mockup -->
+  <rect x="48" y="92" width="276" height="492" rx="16" fill="#162033" stroke="#334155" stroke-width="1.5"/>
+  <text x="68" y="122" fill="#38bdf8" font-size="12" font-weight="800">🎬 VIDEO PITCH STUDIO (9:16)</text>
+  <rect x="76" y="138" width="220" height="350" rx="16" fill="#0b1220" stroke="#0284c7" stroke-width="2"/>
+  <rect x="92" y="160" width="188" height="24" rx="6" fill="rgba(56,189,248,0.16)"/>
+  <text x="186" y="176" text-anchor="middle" fill="#38bdf8" font-size="10.5" font-weight="800">VOZ NEURAL GOOGLE GEMINI</text>
+  <text x="186" y="246" text-anchor="middle" fill="#f8fafc" font-size="18" font-weight="800">Proposta Sob</text>
+  <text x="186" y="272" text-anchor="middle" fill="#f8fafc" font-size="18" font-weight="800">Medida em 60s</text>
+  <text x="186" y="308" text-anchor="middle" fill="#94a3b8" font-size="11.5">Gerado direto do Deck</text>
+  <text x="186" y="326" text-anchor="middle" fill="#94a3b8" font-size="11.5">ou roteiro do prospecto</text>
+  <circle cx="186" cy="392" r="28" fill="url(#acc)"/>
+  <polygon points="178,379 178,405 202,392" fill="#ffffff"/>
+  <rect x="92" y="446" width="188" height="26" rx="6" fill="#162033"/>
+  <text x="186" y="463" text-anchor="middle" fill="#34d399" font-size="10.5" font-weight="700">● Gravação HD + Áudio Nativo</text>
+  <text x="186" y="514" text-anchor="middle" fill="#cbd5e1" font-size="12" font-weight="700">Zero GPU • 100% Navegador</text>
+  <text x="186" y="536" text-anchor="middle" fill="#94a3b8" font-size="11">Pronto para WhatsApp &amp; LinkedIn</text>
+  <rect x="76" y="548" width="220" height="24" rx="6" fill="rgba(2,132,199,0.18)"/>
+  <text x="186" y="564" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="800">Addon Pro • R$ 197/mês</text>
+
+  <!-- Right Top: Assistente Executivo & BI -->
+  <rect x="344" y="92" width="568" height="236" rx="14" fill="#162033" stroke="#334155" stroke-width="1.5"/>
+  <text x="366" y="122" fill="#38bdf8" font-size="12.5" font-weight="800">🧠 ASSISTENTE EXECUTIVO &amp; CRUZAMENTO BI</text>
+  <rect x="772" y="102" width="122" height="24" rx="12" fill="rgba(2,132,199,0.18)"/>
+  <text x="833" y="118" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="800">R$ 297/mês</text>
+  <rect x="366" y="140" width="166" height="72" rx="10" fill="#0f172a" stroke="#263449"/>
+  <text x="380" y="164" fill="#94a3b8" font-size="10.5" font-weight="700">OPORTUNIDADES QUENTES</text>
+  <text x="380" y="196" fill="#f8fafc" font-size="24" font-weight="900">14 Ativas</text>
+  <rect x="546" y="140" width="166" height="72" rx="10" fill="#0f172a" stroke="#263449"/>
+  <text x="560" y="164" fill="#94a3b8" font-size="10.5" font-weight="700">CRUZAMENTOS BI</text>
+  <text x="560" y="196" fill="#34d399" font-size="24" font-weight="900">3 Matches</text>
+  <rect x="726" y="140" width="166" height="72" rx="10" fill="#0f172a" stroke="#263449"/>
+  <text x="740" y="164" fill="#94a3b8" font-size="10.5" font-weight="700">FOLLOW-UPS HOJE</text>
+  <text x="740" y="196" fill="#38bdf8" font-size="24" font-weight="900">5 Priorit.</text>
+  <rect x="366" y="226" width="526" height="84" rx="10" fill="#0f172a" stroke="#263449"/>
+  <text x="382" y="250" fill="#34d399" font-size="11.5" font-weight="800">★ BIBLIOTECA DE ABORDAGENS CAMPEÃS (SINCRONIZADA NA NUVEM)</text>
+  <text x="382" y="272" fill="#cbd5e1" font-size="12">• Salva e versiona suas mensagens de maior taxa de resposta</text>
+  <text x="382" y="292" fill="#cbd5e1" font-size="12">• Reflete automaticamente no Painel Web, Cockpit e Assistente</text>
+
+  <!-- Right Bottom: SmartCloser + Antigravity + WhiteLabel -->
+  <rect x="344" y="346" width="276" height="238" rx="14" fill="#162033" stroke="#334155" stroke-width="1.5"/>
+  <text x="364" y="376" fill="#38bdf8" font-size="12" font-weight="800">🎯 SMARTCLOSER DECK</text>
+  <text x="364" y="402" fill="#f8fafc" font-size="14" font-weight="800">5 Slides de Fechamento</text>
+  <text x="364" y="424" fill="#94a3b8" font-size="11.5">• Gerado em 1 clique do Compositor</text>
+  <text x="364" y="444" fill="#94a3b8" font-size="11.5">• Notas de fala, ação e pergunta</text>
+  <text x="364" y="464" fill="#94a3b8" font-size="11.5">• Exporta JSON p/ Video Studio</text>
+  <rect x="364" y="492" width="236" height="72" rx="10" fill="#0f172a" stroke="#263449"/>
+  <text x="378" y="516" fill="#f8fafc" font-size="12" font-weight="700">🚀 Operação via Antigravity</text>
+  <text x="378" y="536" fill="#94a3b8" font-size="11">Agentes autônomos no desktop</text>
+  <text x="378" y="554" fill="#38bdf8" font-size="11" font-weight="800">Addon Pro • R$ 397/mês</text>
+
+  <rect x="636" y="346" width="276" height="238" rx="14" fill="#162033" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="656" y="376" fill="#38bdf8" font-size="12" font-weight="800">👑 WHITELABEL ANUAL</text>
+  <text x="656" y="406" fill="#f8fafc" font-size="22" font-weight="900">12x R$ 6.600</text>
+  <text x="656" y="428" fill="#34d399" font-size="12" font-weight="700">ou R$ 71.280 à vista (-10%)</text>
+  <text x="656" y="458" fill="#cbd5e1" font-size="11.5">✓ Nichos &amp; ICPs Ilimitados</text>
+  <text x="656" y="478" fill="#cbd5e1" font-size="11.5">✓ Todos addons atuais e futuros (1º ano)</text>
+  <text x="656" y="498" fill="#cbd5e1" font-size="11.5">✓ Cockpit ADMIN + Marca Própria</text>
+  <text x="656" y="518" fill="#cbd5e1" font-size="11.5">✓ Setup 100% ISENTO (R$ 0)</text>
+  <rect x="656" y="536" width="236" height="30" rx="8" fill="url(#acc)"/>
+  <text x="774" y="556" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="800">Escala Máxima com Sua Marca</text>
+
+</svg>
