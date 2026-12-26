@@ -1147,15 +1147,18 @@
       { key: "operacoes",  title: "4. Operações",  color: "var(--text-strong)" }
     ];
     const ADM_ADDONS_CATALOG_DEFAULT = [
-      { id: "icp-calibrador",       label: "🎯 Calibrador de ICP",      machine: "produto",   cat: "free", checked: false },
-      { id: "compositor-oferta",    label: "✨ Compositor de Oferta",   machine: "produto",   cat: "free", checked: false },
-      { id: "refinar-texto",        label: "✨ Refinar Texto",          machine: "marketing", cat: "free", checked: false },
-      { id: "video-pitch",          label: "🎬 Video Pitch Studio",     machine: "marketing", cat: "paid", checked: false },
-      { id: "smartcloser-deck",     label: "🎯 SmartCloser Deck",       machine: "vendas",    cat: "paid", checked: false },
-      { id: "cobranca-pix",         label: "💳 Cobrança & Pix Express", machine: "vendas",    cat: "paid", checked: false },
-      { id: "busca-oportunidades",  label: "⚡ Busca de Oportunidades", machine: "operacoes", cat: "free", checked: false },
-      { id: "assistente-executivo", label: "🧠 Assistente Executivo",   machine: "operacoes", cat: "paid", checked: false },
-      { id: "termos-contrato",      label: "📄 Termos & Contrato",      machine: "operacoes", cat: "free", checked: false }
+      { id: "ativacao-ia-ag",        label: "🔑 Ativação IA & Antigravity (R$ 397/mês AG)", machine: "produto",   cat: "paid", checked: false },
+      { id: "icp-calibrador",        label: "🎯 Calibrador de ICP",                         machine: "produto",   cat: "free", checked: false },
+      { id: "compositor-oferta",     label: "✨ Compositor de Oferta",                      machine: "produto",   cat: "free", checked: false },
+      { id: "whitelabel-enterprise", label: "👑 WhiteLabel Enterprise (R$ 6.600/mês)",      machine: "produto",   cat: "paid", checked: false },
+      { id: "refinar-texto",         label: "✨ Refinar Texto",                             machine: "marketing", cat: "free", checked: false },
+      { id: "video-pitch",           label: "🎬 Video Pitch Studio (R$ 197/mês)",           machine: "marketing", cat: "paid", checked: false },
+      { id: "smartcloser-deck",      label: "🎯 SmartCloser Deck (R$ 197/mês)",             machine: "vendas",    cat: "paid", checked: false },
+      { id: "cobranca-pix",          label: "💳 Cobrança & Pix Express (R$ 147/mês)",       machine: "vendas",    cat: "paid", checked: false },
+      { id: "busca-oportunidades",   label: "⚡ Busca de Oportunidades",                    machine: "operacoes", cat: "free", checked: false },
+      { id: "assistente-executivo",  label: "🧠 Assistente Executivo (R$ 297/mês)",         machine: "operacoes", cat: "paid", checked: false },
+      { id: "termos-contrato",       label: "📄 Termos & Contrato",                         machine: "operacoes", cat: "free", checked: false },
+      { id: "assessoria-fnw",        label: "🤝 Assessoria FNW - Equipe (30d)",             machine: "operacoes", cat: "paid", checked: false }
     ];
     let admAddonsState = [];
 
@@ -1296,11 +1299,13 @@
 
     let upsellCtx = { email: "", key: "" };
     const UPSELL_ADDONS_INFO = [
-      { id: "smartcloser-deck", title: "🎯 SmartCloser Deck & Studio", desc: "Gera apresentações comerciais de 5 slides sob medida para cada decisor em 1 clique." },
-      { id: "video-pitch", title: "🎬 Video Pitch Studio (Voz Neural Google)", desc: "Transforma o deck ou roteiro em vídeo personalizado HD pronto para WhatsApp." },
-      { id: "assistente-executivo", title: "🧠 Assistente Executivo & Cruzamento BI", desc: "Dashboard de funil, alertas de follow-up, atas pós-reunião e cruzamento automático de carteira." },
-      { id: "cobranca-pix", title: "💳 Cobrança & Pix Express (Checkout + QR Code)", desc: "Gera QR Code Pix oficial (BACEN), Pix Copia e Cola, Link de Checkout integrado ao plano/nichos e Ficha NFS-e." },
-      { id: "upgrade_tier", title: "🚀 Upgrade de Nível (Licenciado / Comercial / Franqueado White Label)", desc: "Escale para múltiplos clientes, comissionamento recorrente ou operação White Label." }
+      { id: "video-pitch", title: "🎬 Video Pitch Studio — R$ 197/mês", desc: "Transforma o deck ou roteiro em vídeo personalizado HD com voz neural Google pronto para WhatsApp." },
+      { id: "assistente-executivo", title: "🧠 Assistente Executivo & BI — R$ 297/mês", desc: "Dashboard de funil, alertas de follow-up, atas pós-reunião e cruzamento automático de carteira." },
+      { id: "smartcloser-deck", title: "🎯 SmartCloser Deck — R$ 197/mês", desc: "Gera apresentações comerciais de 5 slides sob medida para cada decisor em 1 clique." },
+      { id: "cobranca-pix", title: "💳 Cobrança & Pix Express — R$ 147/mês", desc: "Gera QR Code Pix oficial (BACEN), Pix Copia e Cola, Link de Checkout integrado ao plano/nichos e Ficha NFS-e." },
+      { id: "ativacao-ia-ag", title: "🚀 Operação via Google Antigravity (AG) — R$ 397/mês", desc: "Libera operação desktop via Google Antigravity com agentes autônomos e lotes avançados." },
+      { id: "assessoria-fnw", title: "🤝 Assessoria FNW - Equipe — Semanal R$ 1.890 | Quinzenal R$ 1.450 | Mensal R$ 1.170", desc: "Acompanhamento e orientações personalizadas com a equipe FNW. Aquisição válida por 30 dias." },
+      { id: "whitelabel-enterprise", title: "👑 WhiteLabel FNW Enterprise — R$ 6.600/mês", desc: "Todos os recursos e addons atuais e futuros + Cockpit ADMIN + Branding próprio completo." }
     ];
 
     function abrirModalUpsellAddons(email, key, curFree, curPaid) {

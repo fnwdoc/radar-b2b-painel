@@ -62,9 +62,14 @@
     </div>
     <p class="sub">1. Monte o plano → 2. Gere o Contrato automático → 3. Dispare o link de pagamento</p>
 
+    <!-- SELETOR DE ORIGEM: CONTA ATUAL vs CONTA CLIENTE (CRM / BASE) -->
     <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border-radius:10px;border:1px solid var(--fnw-border,#334155);background:var(--fnw-card2,#0f172a);margin-bottom:12px;">
+      <select id="origemModo" onchange="alternarOrigemCompositor()" style="max-width:250px;font-weight:700;">
+        <option value="conta_atual">🏢 Conta Atual (Licença Ativa)</option>
+        <option value="conta_cliente" selected>🔎 Conta Cliente (Buscar no CRM)</option>
+      </select>
       <select id="dbAutoSelect" onchange="aplicarRegistroAuto(this.value)" style="flex:1;min-width:220px;">
-        <option value="">⚡ Puxar automaticamente (Painel Web / Cockpit)...</option>
+        <option value="">⚡ Selecionar lead do CRM / Cockpit / Banco...</option>
       </select>
       <button type="button" class="sec" style="padding:7px 12px;font-size:12px;white-space:nowrap;" onclick="puxarBancoSheetsOferta()">🔍 Puxar do Banco (Licenças &amp; Leads)</button>
       <span id="dbAutoStatus" style="font-size:11.5px;color:var(--fnw-muted,#94a3b8);"></span>
@@ -96,6 +101,7 @@
       <div>
         <label>Plano / Nichos Ativos</label>
         <select id="plano" onchange="aplicarPlano()">
+          <option value="0">Apenas Addons / Upgrade na Licença Atual (R$ 0 base)</option>
           <option value="1">Entrada — 1 nicho (R$ 2.400/mês)</option>
           <option value="2">Expansão — 2 nichos (R$ 3.900/mês)</option>
           <option value="3">Expansão — 3 nichos (R$ 5.400/mês)</option>
@@ -115,7 +121,7 @@
 
     <div class="grid2">
       <div>
-        <label>Mensalidade Total (R$)</label>
+        <label>Mensalidade Base do Plano (R$)</label>
         <input id="mensalidade" type="number" value="8000" step="100" oninput="recalcular()" />
       </div>
       <div>
@@ -124,13 +130,29 @@
       </div>
     </div>
 
-    <label>Addons Inclusos (Free) &amp; Opcionais (Paid)</label>
-    <div class="chk-list">
-      <label><input type="checkbox" checked disabled /> Radar B2B Core + Infra Enterprise inclusa (Free)</label>
-      <label><input type="checkbox" id="addRefinar" checked onchange="recalcular()" /> /refinar-texto — Lapidação de Abordagens (Addon Free)</label>
-      <label><input type="checkbox" id="addContrato" checked onchange="recalcular()" /> Termos &amp; Contrato FNW (Addon Free)</label>
-      <label><input type="checkbox" id="addVideo" onchange="recalcular()" /> Gerador de Vídeo Comercial (Addon Paid)</label>
-      <label><input type="checkbox" id="addExec" onchange="recalcular()" /> Assistente Executivo Vertical (Addon Paid)</label>
+    <label>Addons Inclusos (Free) &amp; Addons Pro (Soma Automática na Composição)</label>
+    <div class="chk-list" style="gap:6px;">
+      <label><input type="checkbox" checked disabled /> Radar B2B Core + Infra Enterprise + Calibrador ICP (Free)</label>
+      <label><input type="checkbox" id="addRefinar" checked onchange="recalcular()" /> ✨ Refinar Texto — Lapidação de Abordagens (Free)</label>
+      <label><input type="checkbox" id="addContrato" checked onchange="recalcular()" /> 📄 Termos &amp; Contrato FNW (Free)</label>
+      <div style="border-top:1px solid var(--fnw-border,#334155);margin:4px 0;"></div>
+      <label style="justify-content:space-between;"><span><input type="checkbox" id="addVideo" onchange="recalcular()" /> 🎬 Video Pitch Studio (Pro)</span><strong>+ R$ 197/mês</strong></label>
+      <label style="justify-content:space-between;"><span><input type="checkbox" id="addExec" onchange="recalcular()" /> 🧠 Assistente Executivo &amp; BI (Pro)</span><strong>+ R$ 297/mês</strong></label>
+      <label style="justify-content:space-between;"><span><input type="checkbox" id="addDeck" onchange="recalcular()" /> 🎯 SmartCloser Deck (Pro)</span><strong>+ R$ 197/mês</strong></label>
+      <label style="justify-content:space-between;"><span><input type="checkbox" id="addCobranca" onchange="recalcular()" /> 💳 Cobrança &amp; Pix Express (Pro)</span><strong>+ R$ 147/mês</strong></label>
+      <label style="justify-content:space-between;"><span><input type="checkbox" id="addAG" onchange="recalcular()" /> 🚀 Operação via Google Antigravity (Pro)</span><strong>+ R$ 397/mês</strong></label>
+      <div style="border-top:1px solid var(--fnw-border,#334155);margin:4px 0;"></div>
+      <div style="display:flex;flex-direction:column;gap:5px;padding:6px 8px;border:1px solid var(--fnw-border,#334155);border-radius:8px;">
+        <label style="justify-content:space-between;margin:0;"><span><input type="checkbox" id="addAssessoria" onchange="recalcular()" /> 🤝 Assessoria FNW - Equipe <span style="font-size:11px;opacity:.75;">(acompanhamento personalizado • válida por 30 dias)</span></span><strong id="lblAssessoriaPrice">+ R$ 1.450 (30d)</strong></label>
+        <select id="assessoriaTier" onchange="document.getElementById('addAssessoria').checked=true;recalcular()" style="font-size:12px;padding:6px 8px;">
+          <option value="1890" data-label="Semanal">Semanal (4 encontros / 30 dias) — R$ 1.890</option>
+          <option value="1450" data-label="Quinzenal" selected>Quinzenal (2 encontros / 30 dias) — R$ 1.450</option>
+          <option value="1170" data-label="Mensal">Mensal (1 encontro / 30 dias) — R$ 1.170</option>
+        </select>
+      </div>
+      <div style="padding:6px 8px;border:1px solid var(--fnw-border,#334155);border-radius:8px;">
+        <label style="justify-content:space-between;margin:0;"><span><input type="checkbox" id="addWhiteLabel" onchange="recalcular()" /> 👑 WhiteLabel FNW Enterprise <span style="font-size:11px;opacity:.75;">(Todos os recursos e addons atuais e futuros + Cockpit ADMIN + Branding)</span></span><strong>+ R$ 6.600/mês</strong></label>
+      </div>
     </div>
 
     <label>Link de Pagamento (Pix / Stripe / Asaas / Systeme)</label>
@@ -174,15 +196,34 @@
   </div>
 
   <script>
-    const TABELA = { "1": 2400, "2": 3900, "3": 5400, "4": 6900, "5": 8000 };
+    const TABELA = { "0": 0, "1": 2400, "2": 3900, "3": 5400, "4": 6900, "5": 8000 };
     const PAGTO_KEY = "fnw_compositor_link_pagto";
+    let contaAtualCache = { empresa: "", whats: "", email: "", doc: "" };
 
     function brl(v) { return "R$ " + Math.round(Number(v) || 0).toLocaleString("pt-BR"); }
 
     function aplicarPlano() {
       const p = document.getElementById("plano").value;
-      if (TABELA[p]) document.getElementById("mensalidade").value = TABELA[p];
+      if (TABELA[p] !== undefined) {
+        document.getElementById("mensalidade").value = TABELA[p];
+        if (p === "0") document.getElementById("setup").value = 0;
+      }
       recalcular();
+    }
+
+    function alternarOrigemCompositor() {
+      const modo = document.getElementById("origemModo")?.value || "conta_cliente";
+      const st = document.getElementById("dbAutoStatus");
+      if (modo === "conta_atual") {
+        if (contaAtualCache.empresa) document.getElementById("empresa").value = contaAtualCache.empresa;
+        if (contaAtualCache.whats) document.getElementById("whats").value = contaAtualCache.whats;
+        if (contaAtualCache.email) document.getElementById("email").value = contaAtualCache.email;
+        if (contaAtualCache.doc) document.getElementById("docDecisor").value = contaAtualCache.doc;
+        if (st) st.textContent = contaAtualCache.empresa ? `🏢 Dados da Conta Atual (${contaAtualCache.empresa}) carregados.` : "🏢 Modo Conta Atual ativo.";
+        recalcular();
+      } else {
+        if (st) st.textContent = "🔎 Selecione um cliente no CRM ao lado ou clique em Puxar do Banco.";
+      }
     }
 
     function recalcular() {
@@ -190,65 +231,120 @@
       const email = document.getElementById("email").value.trim() || "[e-mail]";
       const doc = document.getElementById("docDecisor").value.trim() || "[CNPJ / Responsável]";
       const planoSel = document.getElementById("plano").value;
-      const nichos = planoSel === "custom" ? "Personalizado" : planoSel;
+      const isApenasAddons = planoSel === "0";
+      const nichos = planoSel === "custom" ? "Personalizado" : (isApenasAddons ? "Licença Atual" : planoSel);
       const nichosNum = Number(planoSel) || 1;
       const lotes = document.getElementById("lotes").value;
-      const mensal = Number(document.getElementById("mensalidade").value) || 0;
+      const mensalBase = Number(document.getElementById("mensalidade").value) || 0;
       const setup = Number(document.getElementById("setup").value) || 0;
       const linkPagto = document.getElementById("linkPagto").value.trim();
 
       try { if (linkPagto) localStorage.setItem(PAGTO_KEY, linkPagto); } catch {}
 
-      const addonsFree = ["Radar B2B Core + Infra Enterprise"];
-      if (document.getElementById("addRefinar").checked) addonsFree.push("/refinar-texto");
+      const addonsFree = ["Radar B2B Core + Infra Enterprise + Calibrador ICP"];
+      if (document.getElementById("addRefinar").checked) addonsFree.push("Refinar Texto");
       if (document.getElementById("addContrato").checked) addonsFree.push("Termos & Contrato FNW");
 
+      const hasWL = document.getElementById("addWhiteLabel")?.checked;
+      let addonsMensalTotal = 0;
+      let assessoriaValor = 0;
+      let assessoriaLabel = "";
       const addonsPaid = [];
-      if (document.getElementById("addVideo").checked) addonsPaid.push("Gerador de Vídeo");
-      if (document.getElementById("addExec").checked) addonsPaid.push("Assistente Executivo");
 
-      const porNicho = planoSel === "custom" ? "" : ` (${brl(mensal / nichosNum)}/nicho)`;
+      const proItems = [
+        { id: "addVideo", label: "Video Pitch Studio", price: 197 },
+        { id: "addExec", label: "Assistente Executivo & BI", price: 297 },
+        { id: "addDeck", label: "SmartCloser Deck", price: 197 },
+        { id: "addCobranca", label: "Cobrança & Pix Express", price: 147 },
+        { id: "addAG", label: "Operação via Google Antigravity (AG)", price: 397 }
+      ];
+
+      proItems.forEach(it => {
+        if (document.getElementById(it.id)?.checked) {
+          if (hasWL) {
+            addonsPaid.push(`${it.label} (Incluso no WhiteLabel)`);
+          } else {
+            addonsMensalTotal += it.price;
+            addonsPaid.push(`${it.label} (+${brl(it.price)}/mês)`);
+          }
+        }
+      });
+
+      if (hasWL) {
+        addonsMensalTotal += 6600;
+        addonsPaid.push(`WhiteLabel FNW Enterprise — Todos os recursos e addons atuais e futuros + Cockpit ADMIN + Branding (${brl(6600)}/mês)`);
+      }
+
+      const tierSel = document.getElementById("assessoriaTier");
+      const tierVal = Number(tierSel?.value || 1450);
+      const tierOptLabel = tierSel?.options[tierSel.selectedIndex]?.dataset?.label || "Quinzenal";
+      const lblAss = document.getElementById("lblAssessoriaPrice");
+      if (lblAss) lblAss.textContent = `+ ${brl(tierVal)} (30d)`;
+
+      if (document.getElementById("addAssessoria")?.checked) {
+        assessoriaValor = tierVal;
+        assessoriaLabel = `Assessoria FNW - Equipe (${tierOptLabel} • acompanhamento personalizado • válida por 30 dias — ${brl(tierVal)})`;
+        addonsPaid.push(assessoriaLabel);
+      }
+
+      const mensalTotal = mensalBase + addonsMensalTotal;
+      const avulsoTotal = setup + assessoriaValor;
+      const porNicho = (planoSel === "custom" || isApenasAddons || mensalBase <= 0) ? "" : ` (${brl(mensalBase / nichosNum)}/nicho base)`;
       const hoje = new Date().toLocaleDateString("pt-BR");
 
       document.getElementById("resumoBox").innerHTML =
-        `<div><strong>${brl(mensal)}/mês</strong>${porNicho} + Setup único <strong>${brl(setup)}</strong></div>` +
-        `<div style="font-size:11.5px; color:#94a3b8; margin-top:3px;">${nichos} nicho(s) • ${lotes} oportunidades/mês por nicho • ${addonsFree.length} addon(s) free${addonsPaid.length ? " + " + addonsPaid.length + " pago(s)" : ""}</div>`;
+        `<div><strong>${brl(mensalTotal)}/mês</strong>${porNicho}` +
+        (setup > 0 ? ` + Setup único <strong>${brl(setup)}</strong>` : "") +
+        (assessoriaValor > 0 ? ` + Assessoria 30d <strong>${brl(assessoriaValor)}</strong>` : "") +
+        `</div>` +
+        `<div style="font-size:11.5px; color:#94a3b8; margin-top:3px;">${isApenasAddons ? "Composição de Addons/Upgrade" : nichos + " nicho(s) • " + lotes + " oportunidades/mês"} • ${addonsFree.length} addon(s) free${addonsPaid.length ? " + " + addonsPaid.length + " pago(s)" : ""}</div>`;
 
       document.getElementById("outOferta").textContent =
-        `Proposta Oficial — Licença Motor de Inteligência FNW (${empresa})\n\n` +
-        `• Plano: ${nichos} nicho(s) ativo(s) — ${lotes} oportunidades/mês por nicho\n` +
-        `• Mensalidade (Infra Enterprise inclusa): ${brl(mensal)}/mês${porNicho}\n` +
-        `• Setup único de implementação assistida: ${brl(setup)}\n` +
+        `Proposta Oficial — Motor de Inteligência FNW (${empresa})\n\n` +
+        (isApenasAddons
+          ? `• Escopo: Upgrade / Ativação de Addons na Licença Atual\n`
+          : `• Plano Base: ${nichos} nicho(s) ativo(s) — ${lotes} oportunidades/mês por nicho (${brl(mensalBase)}/mês${porNicho})\n`) +
+        `• Mensalidade Total (Plano + Addons Mensais): ${brl(mensalTotal)}/mês\n` +
+        (setup > 0 ? `• Setup único de implementação assistida: ${brl(setup)}\n` : "") +
+        (assessoriaValor > 0 ? `• ${assessoriaLabel}\n` : "") +
         `• Addons inclusos (Free): ${addonsFree.join(", ")}\n` +
-        (addonsPaid.length ? `• Addons adicionais (Paid): ${addonsPaid.join(", ")}\n` : "") +
+        (addonsPaid.length ? `• Addons Pro selecionados:\n  - ${addonsPaid.join("\n  - ")}\n` : "") +
         `\nNo modelo de Distribuição Regional (MDV), vocês repassam o valor ao cliente final e lucram na distribuição.\n` +
         `Estando de acordo, já sigo com o Termo de Licença & Contrato e o link de ativação!`;
 
       document.getElementById("outContrato").textContent =
-        `TERMO DE LICENCIAMENTO E DISTRIBUIÇÃO REGIONAL — FNW MOTOR DE INTELIGÊNCIA\n` +
+        `TERMO DE LICENCIAMENTO, ADDONS E DISTRIBUIÇÃO REGIONAL — FNW MOTOR DE INTELIGÊNCIA\n` +
         `Data: ${hoje}\n\n` +
         `1. PARTES\n` +
         `LICENCIANTE: FNW — Motor de Inteligência Licenciado.\n` +
         `LICENCIADA / DISTRIBUIDORA: ${empresa} (${doc}) | E-mail: ${email}.\n\n` +
         `2. OBJETO E ESCOPO DO PLANO\n` +
-        `- Licença de uso do Motor de Inteligência FNW para operação em ${nichos} nicho(s) ativo(s) (taxonomia Indústria → Segmento → Nicho), com limite de ${lotes} oportunidades/mês por nicho.\n` +
+        `- Licença de uso do Motor de Inteligência FNW (${isApenasAddons ? "Upgrade de Addons em licença ativa" : nichos + " nicho(s) ativo(s), volume " + lotes}).\n` +
         `- Addons Free liberados: ${addonsFree.join(", ")}.\n` +
-        (addonsPaid.length ? `- Addons Pagos contratados: ${addonsPaid.join(", ")}.\n` : "") +
+        (addonsPaid.length ? `- Addons Pro contratados:\n  • ${addonsPaid.join("\n  • ")}\n` : "") +
+        (assessoriaValor > 0 ? `- Regra da Assessoria FNW - Equipe: aquisição válida por 30 (trinta) dias corridos a partir da ativação, contemplando acompanhamento e orientações personalizadas na cadência ${tierOptLabel}.\n` : "") +
+        (hasWL ? `- Regra WhiteLabel FNW Enterprise: inclui todos os recursos e addons atuais e futuros, Cockpit ADMIN completo e personalização de branding próprio.\n` : "") +
         `- Distribuição Regional (MDV): a LICENCIADA está autorizada a operar o motor para sua carteira de clientes finais, definindo livremente sua margem comercial.\n\n` +
         `3. INVESTIMENTO, INFRAESTRUTURA E REATIVAÇÃO\n` +
-        `- Setup único de implementação assistida: ${brl(setup)}.\n` +
-        `- Recorrência mensal (com Infraestrutura Enterprise inclusa): ${brl(mensal)}/mês.\n` +
-        `- Regra de Continuidade (LTV): em caso de pausa ou cancelamento voluntário, a reserva de nicho/região é encerrada; eventual retorno posterior está sujeito a nova taxa de Setup/Reativação (${brl(setup)}).\n\n` +
+        (setup > 0 ? `- Setup único de implementação assistida: ${brl(setup)}.\n` : "") +
+        (assessoriaValor > 0 ? `- Assessoria FNW - Equipe (${tierOptLabel}, válida por 30 dias): ${brl(assessoriaValor)}.\n` : "") +
+        `- Recorrência mensal total (Plano + Addons Mensais): ${brl(mensalTotal)}/mês.\n` +
+        `- Regra de Continuidade (LTV): em caso de pausa ou cancelamento voluntário, a reserva de nicho/região é encerrada; eventual retorno posterior está sujeito a nova taxa de Setup/Reativação.\n\n` +
         `4. PROPRIEDADE INTELECTUAL E LGPD\n` +
         `- O código-fonte, prompts de servidor e arquitetura em nuvem permanecem de propriedade exclusiva da FNW.\n` +
         `- A LICENCIADA compromete-se a utilizar os dados estritamente para prospecção B2B legítima em conformidade com a LGPD, sendo vedado spam ou disparos automatizados em massa.\n\n` +
         `5. ACEITE ELETRÔNICO\n` +
         `Responda "DE ACORDO — ${empresa}" neste canal para validar o aceite e liberar o link de pagamento e a janela de implementação (Terça ou Quinta, 11h30 ou 15h30).`;
 
+      const pagtoResumo = [
+        avulsoTotal > 0 ? `${brl(avulsoTotal)} entrada (Setup/Assessoria)` : "",
+        mensalTotal > 0 ? `${brl(mensalTotal)}/mês` : ""
+      ].filter(Boolean).join(" + ") || brl(0);
+
       document.getElementById("outPagto").textContent =
-        `Termo confirmado para a ${empresa}! Segue o link para ativação da licença (${brl(setup)} Setup + ${brl(mensal)}/mês):\n\n` +
+        `Termo confirmado para a ${empresa}! Segue o link para ativação (${pagtoResumo}):\n\n` +
         `${linkPagto || "[COLE AQUI O LINK DE PAGAMENTO NO CAMPO ACIMA]"}\n\n` +
-        `Assim que o pagamento confirmar, já libero a chave de Produção e confirmamos sua janela de implementação (Terça ou Quinta — 11h30 ou 15h30).`;
+        `Assim que o pagamento confirmar, já libero a chave / addons na nuvem e confirmamos sua janela de implementação (Terça ou Quinta — 11h30 ou 15h30).`;
     }
 
     function enviarWhats(preId) {
@@ -421,12 +517,52 @@
         carregarLocaisNoSelect();
         const savedLink = localStorage.getItem(PAGTO_KEY);
         if (savedLink) document.getElementById("linkPagto").value = savedLink;
+
+        // Preenche cache da Conta Atual a partir da licença/cockpit salvo ou query params
+        try {
+          const ctx = JSON.parse(localStorage.getItem("fnw_cockpit_prospecto_v1") || "null");
+          if (ctx) {
+            contaAtualCache = { empresa: ctx.pEmpresa || "", whats: ctx.pWhats || "", email: ctx.pEmail || "", doc: "" };
+          }
+        } catch {}
+
         const p = new URLSearchParams(window.location.search);
-        if (p.get("empresa")) document.getElementById("empresa").value = p.get("empresa");
-        if (p.get("whats")) document.getElementById("whats").value = p.get("whats");
-        if (p.get("email")) document.getElementById("email").value = p.get("email");
-        if (p.get("doc")) document.getElementById("docDecisor").value = p.get("doc");
-        if (p.get("plano")) { document.getElementById("plano").value = p.get("plano"); aplicarPlano(); }
+        const cliParam = p.get("empresa") || p.get("cliente") || "";
+        if (cliParam) {
+          contaAtualCache.empresa = cliParam;
+          document.getElementById("empresa").value = cliParam;
+        }
+        if (p.get("whats")) { contaAtualCache.whats = p.get("whats"); document.getElementById("whats").value = p.get("whats"); }
+        if (p.get("email")) { contaAtualCache.email = p.get("email"); document.getElementById("email").value = p.get("email"); }
+        if (p.get("doc")) { contaAtualCache.doc = p.get("doc"); document.getElementById("docDecisor").value = p.get("doc"); }
+        if (p.get("origem") === "conta_atual") {
+          document.getElementById("origemModo").value = "conta_atual";
+        }
+        if (p.get("plano")) {
+          document.getElementById("plano").value = p.get("plano");
+          aplicarPlano();
+        }
+        if (p.get("addons")) {
+          const slugs = p.get("addons").split(",").map(s => s.trim().toLowerCase());
+          const mapChk = {
+            "video-studio": "addVideo",
+            "assistente-executivo": "addExec",
+            "smartcloser-deck": "addDeck",
+            "cobranca-pix": "addCobranca",
+            "operacao-antigravity": "addAG",
+            "assessoria-fnw": "addAssessoria",
+            "whitelabel-enterprise": "addWhiteLabel"
+          };
+          slugs.forEach(s => { if (mapChk[s] && document.getElementById(mapChk[s])) document.getElementById(mapChk[s]).checked = true; });
+          if (p.get("assessoria_tier")) {
+            const tMap = { semanal: "1890", quinzenal: "1450", mensal: "1170" };
+            if (tMap[p.get("assessoria_tier")]) document.getElementById("assessoriaTier").value = tMap[p.get("assessoria_tier")];
+          }
+          if (!p.get("plano")) {
+            document.getElementById("plano").value = "0";
+            aplicarPlano();
+          }
+        }
       } catch {}
       recalcular();
     })();

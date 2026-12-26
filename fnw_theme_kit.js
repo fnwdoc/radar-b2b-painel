@@ -432,13 +432,16 @@
       <div class="fnw-ia-wrap">
         <button type="button" class="btn fnw-ia-trigger" style="padding:6px 10px;font-size:12px;width:auto;margin:0;">🔑 IA</button>
         <div class="fnw-ia-menu">
-          <div class="fnw-ap-lbl">🔑 FNW IA Kit (Chave Compartilhada)</div>
-          <div style="font-size:11px;color:#475569;margin-bottom:8px;">A chave salva aqui funciona automaticamente em todos os addons FNW.</div>
-          <input type="password" class="fnw-ia-gem" placeholder="Chave Gemini (AIza...)" />
-          <input type="password" class="fnw-ia-or" placeholder="Opcional: Chave OpenRouter (sk-or-...)" />
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+          <div class="fnw-ap-lbl">🔑 Chave Gemini (IA Compartilhada)</div>
+          <div style="font-size:11px;color:#475569;margin-bottom:8px;">Salve aqui sua chave Gemini para ativar automaticamente todos os módulos FNW.</div>
+          <input type="password" class="fnw-ia-gem" placeholder="Chave Gemini (AIza... ou AQ....)" />
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:4px;">
             <a href="https://aistudio.google.com/apikey" target="_blank" style="font-size:11px;color:#0284c7;text-decoration:none;">↗ Criar chave Gemini</a>
             <button type="button" class="fnw-ap-reset fnw-ia-save" style="background:#0284c7 !important;color:#fff !important;border-color:#0284c7 !important;">Salvar</button>
+          </div>
+          <div style="margin-top:8px;padding-top:7px;border-top:1px solid #e2e8f0;font-size:10.5px;color:#64748b;display:flex;justify-content:space-between;align-items:center;">
+            <span>OpenRouter / Antigravity:</span>
+            <button type="button" class="fnw-ia-adv-btn" style="background:none;border:none;color:#0284c7;font-size:10.5px;font-weight:700;cursor:pointer;padding:0;text-decoration:underline;">Abrir Ativação IA →</button>
           </div>
         </div>
       </div>` : ""}
@@ -506,18 +509,29 @@
         apMenu.classList.remove("open");
         const k = getIaKeys();
         iaMenu.querySelector(".fnw-ia-gem").value = k.gemini;
-        iaMenu.querySelector(".fnw-ia-or").value = k.openrouter;
         const willOpen = !iaMenu.classList.contains("open");
         iaMenu.classList.toggle("open");
         if (willOpen) positionMenu(iaTrigger, iaMenu);
       });
       iaMenu.querySelector(".fnw-ia-save").addEventListener("click", () => {
+        const cur = getIaKeys();
         saveIaKeys(
           iaMenu.querySelector(".fnw-ia-gem").value,
-          iaMenu.querySelector(".fnw-ia-or").value
+          cur.openrouter || ""
         );
         iaMenu.classList.remove("open");
       });
+      const advBtn = iaMenu.querySelector(".fnw-ia-adv-btn");
+      if (advBtn) {
+        advBtn.addEventListener("click", () => {
+          iaMenu.classList.remove("open");
+          if (typeof window.openIaActivationModal === "function") {
+            window.openIaActivationModal();
+          } else {
+            alert("Configure OpenRouter e Antigravity no Addon '🔑 Ativação IA & Antigravity' dentro de Addons → 1. Produto no Painel Web.");
+          }
+        });
+      }
     }
 
     document.addEventListener("click", (e) => {

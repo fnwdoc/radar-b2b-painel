@@ -582,26 +582,60 @@
         <button type="button" class="license-badge" id="licenseShortPill" onclick="toggleConfigMenu(event)" title="Ver detalhes da licença e configurações" style="margin:0;cursor:pointer;">● Validando...</button>
       </div>
 
-      <!-- ADDONS (4 MÁQUINAS) CENTRALIZADO NA LINHA 1 -->
+      <!-- ADDONS (SWITCH PIPELINE / ESTRUTURA) CENTRALIZADO NA LINHA 1 -->
       <div style="position:relative;display:inline-block;" id="addonsMenuWrap">
         <button class="btn" id="btnAddonsDropdown" onclick="toggleAddonsMenu(event)" style="font-weight:700;">🧩 Addons ▾</button>
-        <div id="addonsDropdown" style="display:none;position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);min-width:255px;max-height:78vh;overflow-y:auto;background:#1e293b;border:1px solid #334155;border-radius:10px;padding:8px;box-shadow:0 12px 30px rgba(0,0,0,.45);z-index:250;">
-          <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--fnw-muted,#94a3b8);padding:3px 6px 4px;">1. Produto</div>
-          <button class="btn" id="btnAddonIcp" style="width:100%;text-align:left;margin-bottom:4px;justify-content:flex-start;" onclick="closeAddonsMenu();openIcpModal()">🎯 Calibrador de ICP (Nuvem)</button>
-          <button class="btn" id="btnAddonOferta" style="width:100%;text-align:left;margin-bottom:6px;justify-content:flex-start;" onclick="closeAddonsMenu();window.open('compositor_oferta_fnw.html','fnwOferta','width=1200,height=800,resizable=yes,scrollbars=yes')">✨ Compositor de Oferta</button>
-          <div style="border-top:1px solid var(--fnw-border,#334155);margin:4px 0 6px;"></div>
-          <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--fnw-muted,#94a3b8);padding:2px 6px 4px;">2. Marketing</div>
-          <button class="btn" id="btnAddonRefinar" style="width:100%;text-align:left;margin-bottom:4px;justify-content:flex-start;" onclick="closeAddonsMenu();openRefinarModal()">✨ Refinar Texto</button>
-          <button class="btn" id="btnAddonVideo" style="width:100%;text-align:left;margin-bottom:6px;justify-content:flex-start;" onclick="closeAddonsMenu();openVideoModal()">🎬 Video Pitch Studio</button>
-          <div style="border-top:1px solid var(--fnw-border,#334155);margin:4px 0 6px;"></div>
-          <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--fnw-muted,#94a3b8);padding:2px 6px 4px;">3. Vendas</div>
-          <button class="btn" id="btnAddonDeck" style="width:100%;text-align:left;margin-bottom:4px;justify-content:flex-start;" onclick="closeAddonsMenu();openDeckModal()">🎯 SmartCloser Deck</button>
-          <button class="btn" id="btnAddonCobranca" style="width:100%;text-align:left;margin-bottom:6px;justify-content:flex-start;" onclick="closeAddonsMenu();openCobrancaPix()">💳 Cobrança &amp; Pix Express</button>
-          <div style="border-top:1px solid var(--fnw-border,#334155);margin:4px 0 6px;"></div>
-          <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--fnw-muted,#94a3b8);padding:2px 6px 4px;">4. Operações</div>
-          <button class="btn" id="btnAddonBusca" style="width:100%;text-align:left;margin-bottom:4px;justify-content:flex-start;" onclick="closeAddonsMenu();openGenModal()">⚡ Busca de Oportunidades (Lote 7)</button>
-          <button class="btn" id="btnAddonExec" style="width:100%;text-align:left;margin-bottom:4px;justify-content:flex-start;" onclick="closeAddonsMenu();openAssistenteExecutivo()">🧠 Assistente Executivo &amp; BI</button>
-          <button class="btn" id="btnAddonContrato" style="width:100%;text-align:left;justify-content:flex-start;" onclick="closeAddonsMenu();openContratoModal()">📄 Termos &amp; Contrato</button>
+        <div id="addonsDropdown" style="display:none;position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);min-width:285px;max-height:80vh;overflow-y:auto;background:var(--fnw-surface,#1e293b);border:1px solid var(--fnw-border,#334155);border-radius:10px;padding:8px;box-shadow:0 12px 30px rgba(0,0,0,.45);z-index:250;">
+          <!-- SWITCH IMEDIATO: PIPELINE vs ESTRUTURA -->
+          <div style="display:flex;gap:4px;padding:3px;border-radius:8px;border:1px solid var(--fnw-border,#334155);margin-bottom:8px;background:rgba(15,23,42,.15);">
+            <button type="button" id="btnAddonsModePipe" onclick="setAddonsViewMode('pipeline', event)" style="flex:1;padding:5px 8px;border-radius:6px;border:none;font-size:11px;font-weight:700;cursor:pointer;">🔄 Pipeline</button>
+            <button type="button" id="btnAddonsModeEst" onclick="setAddonsViewMode('estrutura', event)" style="flex:1;padding:5px 8px;border-radius:6px;border:none;font-size:11px;font-weight:700;cursor:pointer;">🏗️ Estrutura</button>
+          </div>
+
+          <!-- MODO ESTRUTURA (4 MÁQUINAS FNW) -->
+          <div id="addonsViewEstrutura">
+            <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--fnw-muted,#94a3b8);padding:3px 6px 4px;">1. Produto</div>
+            <button class="btn" style="width:100%;text-align:left;margin-bottom:4px;justify-content:flex-start;" onclick="closeAddonsMenu();openIaActivationModal()">🔑 Ativação IA &amp; Antigravity</button>
+            <button class="btn" id="btnAddonIcp" style="width:100%;text-align:left;margin-bottom:4px;justify-content:flex-start;" onclick="closeAddonsMenu();openIcpModal()">🎯 Calibrador de ICP (Nuvem)</button>
+            <button class="btn" id="btnAddonOferta" style="width:100%;text-align:left;margin-bottom:4px;justify-content:flex-start;" onclick="closeAddonsMenu();openCompositorOferta()">✨ Compositor de Oferta</button>
+            <button class="btn" style="width:100%;text-align:left;margin-bottom:6px;justify-content:flex-start;" onclick="closeAddonsMenu();openAddonUpsellModal('whitelabel-enterprise')">👑 WhiteLabel Enterprise</button>
+            <div style="border-top:1px solid var(--fnw-border,#334155);margin:4px 0 6px;"></div>
+
+            <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--fnw-muted,#94a3b8);padding:2px 6px 4px;">2. Marketing</div>
+            <button class="btn" id="btnAddonRefinar" style="width:100%;text-align:left;margin-bottom:4px;justify-content:flex-start;" onclick="closeAddonsMenu();openRefinarModal()">✨ Refinar Texto</button>
+            <button class="btn" id="btnAddonVideo" style="width:100%;text-align:left;margin-bottom:6px;justify-content:flex-start;" onclick="closeAddonsMenu();openVideoModal()">🎬 Video Pitch Studio</button>
+            <div style="border-top:1px solid var(--fnw-border,#334155);margin:4px 0 6px;"></div>
+
+            <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--fnw-muted,#94a3b8);padding:2px 6px 4px;">3. Vendas</div>
+            <button class="btn" id="btnAddonDeck" style="width:100%;text-align:left;margin-bottom:4px;justify-content:flex-start;" onclick="closeAddonsMenu();openDeckModal()">🎯 SmartCloser Deck</button>
+            <button class="btn" id="btnAddonCobranca" style="width:100%;text-align:left;margin-bottom:6px;justify-content:flex-start;" onclick="closeAddonsMenu();openCobrancaPix()">💳 Cobrança &amp; Pix Express</button>
+            <div style="border-top:1px solid var(--fnw-border,#334155);margin:4px 0 6px;"></div>
+
+            <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--fnw-muted,#94a3b8);padding:2px 6px 4px;">4. Operações</div>
+            <button class="btn" id="btnAddonBusca" style="width:100%;text-align:left;margin-bottom:4px;justify-content:flex-start;" onclick="closeAddonsMenu();openGenModal()">⚡ Busca de Oportunidades (Lote 7)</button>
+            <button class="btn" id="btnAddonExec" style="width:100%;text-align:left;margin-bottom:4px;justify-content:flex-start;" onclick="closeAddonsMenu();openAssistenteExecutivo()">🧠 Assistente Executivo &amp; BI</button>
+            <button class="btn" id="btnAddonContrato" style="width:100%;text-align:left;margin-bottom:4px;justify-content:flex-start;" onclick="closeAddonsMenu();openContratoModal()">📄 Termos &amp; Contrato</button>
+            <button class="btn" style="width:100%;text-align:left;justify-content:flex-start;" onclick="closeAddonsMenu();openAddonUpsellModal('assessoria-fnw')">🤝 Assessoria FNW - Equipe</button>
+          </div>
+
+          <!-- MODO PIPELINE (SEQUÊNCIA DO CICLO COMERCIAL) -->
+          <div id="addonsViewPipeline" style="display:none;">
+            <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--fnw-muted,#94a3b8);padding:3px 6px 4px;">Ciclo Operacional (Passo a Passo)</div>
+            <button class="btn" style="width:100%;text-align:left;margin-bottom:4px;justify-content:flex-start;" onclick="closeAddonsMenu();openIaActivationModal()">1. 🔑 Ativação IA &amp; Antigravity</button>
+            <button class="btn" style="width:100%;text-align:left;margin-bottom:4px;justify-content:flex-start;" onclick="closeAddonsMenu();openIcpModal()">2. 🎯 Calibrador de ICP</button>
+            <button class="btn" style="width:100%;text-align:left;margin-bottom:4px;justify-content:flex-start;" onclick="closeAddonsMenu();openGenModal()">3. ⚡ Busca de Oportunidades (Lote 7)</button>
+            <button class="btn" style="width:100%;text-align:left;margin-bottom:4px;justify-content:flex-start;" onclick="closeAddonsMenu();openRefinarModal()">4. ✨ Refinar Texto / Abordagem</button>
+            <button class="btn" style="width:100%;text-align:left;margin-bottom:4px;justify-content:flex-start;" onclick="closeAddonsMenu();openVideoModal()">5. 🎬 Video Pitch Studio</button>
+            <button class="btn" style="width:100%;text-align:left;margin-bottom:4px;justify-content:flex-start;" onclick="closeAddonsMenu();openAssistenteExecutivo()">6. 🧠 Assistente Executivo &amp; BI</button>
+            <button class="btn" style="width:100%;text-align:left;margin-bottom:4px;justify-content:flex-start;" onclick="closeAddonsMenu();openDeckModal()">7. 🎯 SmartCloser Deck</button>
+            <button class="btn" style="width:100%;text-align:left;margin-bottom:4px;justify-content:flex-start;" onclick="closeAddonsMenu();openCompositorOferta()">8. ✨ Compositor de Oferta</button>
+            <button class="btn" style="width:100%;text-align:left;margin-bottom:4px;justify-content:flex-start;" onclick="closeAddonsMenu();openContratoModal()">9. 📄 Termos &amp; Contrato</button>
+            <button class="btn" style="width:100%;text-align:left;margin-bottom:6px;justify-content:flex-start;" onclick="closeAddonsMenu();openCobrancaPix()">10. 💳 Cobrança &amp; Pix Express</button>
+            <div style="border-top:1px solid var(--fnw-border,#334155);margin:4px 0 6px;"></div>
+            <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--fnw-muted,#94a3b8);padding:2px 6px 4px;">Acompanhamento &amp; Escala</div>
+            <button class="btn" style="width:100%;text-align:left;margin-bottom:4px;justify-content:flex-start;" onclick="closeAddonsMenu();openAddonUpsellModal('assessoria-fnw')">11. 🤝 Assessoria FNW - Equipe</button>
+            <button class="btn" style="width:100%;text-align:left;justify-content:flex-start;" onclick="closeAddonsMenu();openAddonUpsellModal('whitelabel-enterprise')">12. 👑 WhiteLabel Enterprise</button>
+          </div>
         </div>
       </div>
 
@@ -702,14 +736,17 @@
         <strong style="color:#cbd5e1;">🔑 Chave de IA (sua conta)</strong>
         <a href="https://aistudio.google.com/apikey" target="_blank" style="color:#38bdf8;font-size:11px;text-decoration:none;">↗ Criar chave Gemini</a>
       </div>
-      <input type="password" id="webGeminiKey" placeholder="Chave Gemini (AIza...) — recomendada (com Google Search)" style="width:100%;padding:7px 9px;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#f8fafc;font-size:12px;margin-bottom:6px;" oninput="saveWebIaKeys()" />
+      <input type="password" id="webGeminiKey" placeholder="Chave Gemini (AIza... ou AQ....) — recomendada (com Google Search)" style="width:100%;padding:7px 9px;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#f8fafc;font-size:12px;margin-bottom:6px;" oninput="saveWebIaKeys()" />
       <select id="webGeminiModel" style="width:100%;padding:6px 8px;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#f8fafc;font-size:11.5px;margin-bottom:6px;" onchange="saveWebIaKeys()">
         <option value="auto" selected>Auto — Mais recente disponível na chave (Gemini 3.x + Search)</option>
         <option value="gemini-2.5-flash">Gemini 2.5 Flash (+ Search)</option>
         <option value="gemini-2.5-flash-lite">Gemini 2.5 Flash-Lite</option>
         <option value="gemini-2.5-pro">Gemini 2.5 Pro</option>
       </select>
-      <input type="password" id="webOpenRouterKey" placeholder="Opcional: Chave OpenRouter (sk-or-...)" style="width:100%;padding:7px 9px;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#f8fafc;font-size:12px;" oninput="saveWebIaKeys()" />
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#94a3b8;">
+        <span>OpenRouter (opcional) ou operar via Antigravity?</span>
+        <button type="button" style="background:none;border:none;color:#38bdf8;font-size:11px;font-weight:700;cursor:pointer;padding:0;text-decoration:underline;" onclick="closeGenModal();openIaActivationModal()">Abrir Ativação IA →</button>
+      </div>
     </div>
 
     <label style="display:block;font-size:12px;color:#cbd5e1;margin-bottom:4px;">Eixo da Busca</label>
@@ -724,6 +761,76 @@
     <div id="webGenStatus" style="display:none;font-size:12px;padding:8px 10px;border-radius:8px;margin-bottom:10px;background:#0f172a;border:1px solid #334155;"></div>
 
     <button type="button" id="btnRunWebGen" class="btn btn-primary" style="width:100%;padding:10px;font-size:13px;background:linear-gradient(135deg,#0284c7,#6366f1);border:none;" onclick="runWebBatchGeneration()">⚡ Gerar 7 Oportunidades Agora</button>
+  </div>
+</div>
+
+<!-- MODAL ADDON 1. PRODUTO: ATIVAÇÃO IA & ANTIGRAVITY -->
+<div id="iaActivationModal" style="display:none;position:fixed;inset:0;z-index:1010;background:rgba(2,6,23,.72);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:16px;">
+  <div class="modal-card" style="width:100%;max-width:540px;max-height:90vh;overflow-y:auto;background:var(--fnw-surface,#1e293b);border:1px solid var(--fnw-border,#334155);border-radius:14px;padding:18px;color:var(--fnw-text,#e2e8f0);box-shadow:0 20px 50px rgba(0,0,0,.55);">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--fnw-border,#334155);padding-bottom:10px;margin-bottom:12px;">
+      <strong style="font-size:15px;">🔑 Ativação IA &amp; Antigravity (Produto)</strong>
+      <button type="button" class="btn" style="padding:4px 9px;" onclick="closeIaActivationModal()">×</button>
+    </div>
+
+    <div id="iaActAlertBanner" style="display:none;font-size:12px;padding:9px 11px;border-radius:8px;margin-bottom:12px;background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.4);line-height:1.4;"></div>
+
+    <div style="border:1px solid var(--fnw-border,#334155);border-radius:10px;padding:12px;margin-bottom:12px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;flex-wrap:wrap;">
+        <strong style="font-size:12.5px;">1. Chave Google Gemini (Principal — 100% Web)</strong>
+        <a href="https://aistudio.google.com/apikey" target="_blank" style="color:var(--fnw-accent,#38bdf8);font-size:11.5px;text-decoration:none;font-weight:700;">↗ Criar chave Gemini</a>
+      </div>
+      <div style="font-size:11.5px;color:var(--fnw-muted,#94a3b8);margin-bottom:8px;">A mesma chave funciona em todos os módulos (Lotes, Refinar Texto, Assistente Executivo e Video Pitch Studio).</div>
+      <input type="password" id="iaActGeminiKey" placeholder="Cole sua chave Gemini (AIza... ou AQ....)" style="width:100%;padding:8px 10px;border-radius:7px;font-size:12.5px;margin-bottom:10px;" />
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;flex-wrap:wrap;">
+        <strong style="font-size:12.5px;">2. OpenRouter (Opcional — Fallback com Busca Web)</strong>
+        <a href="https://openrouter.ai/keys" target="_blank" style="color:var(--fnw-accent,#38bdf8);font-size:11.5px;text-decoration:none;font-weight:700;">↗ Criar chave OpenRouter</a>
+      </div>
+      <div style="font-size:11.5px;color:var(--fnw-muted,#94a3b8);margin-bottom:8px;">Usado automaticamente apenas se a chave Gemini atingir limite de cota.</div>
+      <input type="password" id="iaActOpenRouterKey" placeholder="Opcional: Chave OpenRouter (sk-or-...)" style="width:100%;padding:8px 10px;border-radius:7px;font-size:12.5px;margin-bottom:10px;" />
+
+      <button type="button" class="btn btn-primary" style="width:100%;padding:9px;font-size:12.5px;justify-content:center;" onclick="saveIaActivationKeys()">💾 Salvar Chaves IA (Sincroniza em Todos os Módulos)</button>
+    </div>
+
+    <div style="border:1px solid var(--fnw-border,#334155);border-radius:10px;padding:12px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+        <strong style="font-size:13px;">🚀 Operar Licença via Google Antigravity</strong>
+        <span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid var(--fnw-border,#475569);">Addon Pro • R$ 397/mês</span>
+      </div>
+      <p style="font-size:11.5px;color:var(--fnw-muted,#94a3b8);margin:0 0 10px;line-height:1.45;">
+        Quer rodar o Radar B2B localmente com agentes autônomos, geração em lote avançada e automação completa direto no desktop? Baixe o <strong>Google Antigravity</strong> e ative o Addon de Operação via AG na sua licença.
+      </p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a href="https://antigravity.google" target="_blank" rel="noopener" class="btn" style="text-decoration:none;">⬇️ Baixar Google Antigravity</a>
+        <button type="button" class="btn btn-primary" onclick="closeIaActivationModal();openAddonUpsellModal('operacao-antigravity')">💎 Solicitar / Compor Addon AG</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL SELF-SERVICE: ADDONS PRO, ASSESSORIA FNW & WHITELABEL -->
+<div id="addonUpsellPanelModal" style="display:none;position:fixed;inset:0;z-index:1015;background:rgba(2,6,23,.72);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:16px;">
+  <div class="modal-card" style="width:100%;max-width:640px;max-height:90vh;overflow-y:auto;background:var(--fnw-surface,#1e293b);border:1px solid var(--fnw-border,#334155);border-radius:14px;padding:18px;color:var(--fnw-text,#e2e8f0);box-shadow:0 20px 50px rgba(0,0,0,.55);">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--fnw-border,#334155);padding-bottom:10px;margin-bottom:12px;">
+      <div>
+        <strong style="font-size:15px;">💎 Compor &amp; Solicitar Addons FNW</strong>
+        <div style="font-size:11.5px;color:var(--fnw-muted,#94a3b8);margin-top:2px;">Marque os módulos desejados para calcular sua composição na hora e solicitar liberação.</div>
+      </div>
+      <button type="button" class="btn" style="padding:4px 9px;" onclick="closeAddonUpsellModal()">×</button>
+    </div>
+
+    <div id="upsellAddonsList" style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;"></div>
+
+    <div style="border:1px solid var(--fnw-border,#334155);border-radius:10px;padding:11px 13px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+      <div>
+        <div style="font-size:11px;color:var(--fnw-muted,#94a3b8);text-transform:uppercase;font-weight:700;">Total da Composição Selecionada</div>
+        <div id="upsellTotalDisplay" style="font-size:17px;font-weight:800;margin-top:2px;">R$ 0/mês</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn" onclick="openCompositorFromUpsell()">✨ Abrir no Compositor de Oferta</button>
+        <button type="button" class="btn btn-primary" onclick="requestSelectedAddonsWhatsApp()">💬 Solicitar Liberação (WhatsApp)</button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -2080,21 +2187,68 @@ dz.addEventListener("drop", (e) => {
 // Gerador de Lotes Web (FNW IA Kit - Zero Download)
 const WEB_IA_KEYS_STORE = "fnw_radar_web_ia_keys_v1";
 
-function loadWebIaKeys() {
+function getStoredIaKeys() {
   try {
-    const k = JSON.parse(localStorage.getItem(WEB_IA_KEYS_STORE) || "{}");
-    if (k.gemini) document.getElementById("webGeminiKey").value = k.gemini;
-    if (k.openrouter) document.getElementById("webOpenRouterKey").value = k.openrouter;
-  } catch {}
+    return JSON.parse(localStorage.getItem(WEB_IA_KEYS_STORE) || "{}");
+  } catch { return {}; }
+}
+
+function loadWebIaKeys() {
+  const k = getStoredIaKeys();
+  const g1 = document.getElementById("webGeminiKey");
+  const g2 = document.getElementById("iaActGeminiKey");
+  const o2 = document.getElementById("iaActOpenRouterKey");
+  if (g1 && k.gemini) g1.value = k.gemini;
+  if (g2) g2.value = k.gemini || "";
+  if (o2) o2.value = k.openrouter || "";
 }
 
 function saveWebIaKeys() {
   try {
-    localStorage.setItem(WEB_IA_KEYS_STORE, JSON.stringify({
-      gemini: (document.getElementById("webGeminiKey")?.value || "").trim(),
-      openrouter: (document.getElementById("webOpenRouterKey")?.value || "").trim()
-    }));
+    const cur = getStoredIaKeys();
+    const gem = (document.getElementById("webGeminiKey")?.value || "").trim();
+    const next = { gemini: gem, openrouter: cur.openrouter || "" };
+    localStorage.setItem(WEB_IA_KEYS_STORE, JSON.stringify(next));
+    if (window.FNWIAKit && typeof window.FNWIAKit.saveKeys === "function") {
+      window.FNWIAKit.saveKeys(next.gemini, next.openrouter);
+    }
   } catch {}
+}
+
+window.openIaActivationModal = function(alertMsg) {
+  loadWebIaKeys();
+  const b = document.getElementById("iaActAlertBanner");
+  if (b) {
+    if (alertMsg) {
+      b.style.display = "block";
+      b.innerHTML = alertMsg;
+    } else {
+      b.style.display = "none";
+      b.innerHTML = "";
+    }
+  }
+  const m = document.getElementById("iaActivationModal");
+  if (m) m.style.display = "flex";
+  setTimeout(() => { document.getElementById("iaActGeminiKey")?.focus(); }, 60);
+};
+
+function closeIaActivationModal() {
+  const m = document.getElementById("iaActivationModal");
+  if (m) m.style.display = "none";
+}
+
+function saveIaActivationKeys() {
+  const gem = (document.getElementById("iaActGeminiKey")?.value || "").trim();
+  const orKey = (document.getElementById("iaActOpenRouterKey")?.value || "").trim();
+  try {
+    localStorage.setItem(WEB_IA_KEYS_STORE, JSON.stringify({ gemini: gem, openrouter: orKey }));
+    if (window.FNWIAKit && typeof window.FNWIAKit.saveKeys === "function") {
+      window.FNWIAKit.saveKeys(gem, orKey);
+    }
+  } catch {}
+  loadWebIaKeys();
+  closeIaActivationModal();
+  showToast(gem || orKey ? "🔑 Chaves de IA salvas e sincronizadas em todos os módulos!" : "Chaves limpas.");
 }
 
 function openGenModal() {
@@ -2121,15 +2275,16 @@ function parseJsonArrayRobust(text) {
 async function runWebBatchGeneration() {
   const statusEl = document.getElementById("webGenStatus");
   const btn = document.getElementById("btnRunWebGen");
-  const geminiKey = (document.getElementById("webGeminiKey")?.value || "").trim();
-  const openRouterKey = (document.getElementById("webOpenRouterKey")?.value || "").trim();
+  const stored = getStoredIaKeys();
+  const geminiKey = (document.getElementById("webGeminiKey")?.value || stored.gemini || "").trim();
+  const openRouterKey = (stored.openrouter || "").trim();
   const eixo = document.getElementById("webGenEixo")?.value || "Normal";
   const extra = (document.getElementById("webGenExtra")?.value || "").trim();
 
   statusEl.style.display = "block";
   if (!geminiKey && !openRouterKey) {
     statusEl.style.color = "#fca5a5";
-    statusEl.textContent = "Informe sua chave Gemini (recomendada) ou OpenRouter acima para gerar lotes.";
+    statusEl.innerHTML = `Nenhuma chave de IA configurada ainda. <button type="button" class="btn btn-primary" style="margin-top:6px;padding:5px 10px;font-size:11.5px;" onclick="closeGenModal();openIaActivationModal('🔑 Cole sua chave <strong>Gemini</strong> abaixo (ou OpenRouter opcional) para liberar a geração de lotes e todos os addons de IA.')">🔑 Configurar Chave IA Agora</button>`;
     return;
   }
 
@@ -2288,6 +2443,154 @@ async function runWebBatchGeneration() {
 }
 
 // Addons Licenciados no Web App (controlados por addons_free / addons_paid da planilha)
+const ADDONS_VIEW_STORE = "fnw_addons_view_mode_v1";
+function setAddonsViewMode(mode, ev) {
+  if (ev) ev.stopPropagation();
+  const m = mode === "pipeline" ? "pipeline" : "estrutura";
+  try { localStorage.setItem(ADDONS_VIEW_STORE, m); } catch {}
+  const vEst = document.getElementById("addonsViewEstrutura");
+  const vPip = document.getElementById("addonsViewPipeline");
+  const bEst = document.getElementById("btnAddonsModeEst");
+  const bPip = document.getElementById("btnAddonsModePipe");
+  if (vEst) vEst.style.display = m === "estrutura" ? "block" : "none";
+  if (vPip) vPip.style.display = m === "pipeline" ? "block" : "none";
+  const activeStyle = "background:var(--fnw-accent,#0284c7);color:#fff;";
+  const idleStyle = "background:transparent;color:var(--fnw-muted,#94a3b8);";
+  if (bPip) bPip.setAttribute("style", "flex:1;padding:5px 8px;border-radius:6px;border:none;font-size:11px;font-weight:700;cursor:pointer;" + (m === "pipeline" ? activeStyle : idleStyle));
+  if (bEst) bEst.setAttribute("style", "flex:1;padding:5px 8px;border-radius:6px;border:none;font-size:11px;font-weight:700;cursor:pointer;" + (m === "estrutura" ? activeStyle : idleStyle));
+}
+try { setAddonsViewMode(localStorage.getItem(ADDONS_VIEW_STORE) || "estrutura"); } catch {}
+
+function openCompositorOferta(extraParams) {
+  const p = new URLSearchParams(extraParams || {});
+  if (activeLicense) {
+    if (activeLicense.cliente && !p.has("cliente")) p.set("cliente", activeLicense.cliente);
+    if (activeLicense.email && !p.has("email")) p.set("email", activeLicense.email);
+    if (!p.has("origem")) p.set("origem", "conta_atual");
+  }
+  const url = "compositor_oferta_fnw.html" + (p.toString() ? "?" + p.toString() : "");
+  window.open(url, "fnwOferta", "width=1240,height=840,resizable=yes,scrollbars=yes");
+}
+
+const FNW_UPSELL_CATALOG = [
+  { slug: "video-studio", name: "🎬 Video Pitch Studio", price: 197, type: "mensal", desc: "Estúdio de vídeo comercial 9:16 com narração IA (Gemini TTS) ou microfone." },
+  { slug: "assistente-executivo", name: "🧠 Assistente Executivo & BI", price: 297, type: "mensal", desc: "Fila de prioridades, cruzamento BI entre oportunidades e biblioteca de abordagens na nuvem." },
+  { slug: "smartcloser-deck", name: "🎯 SmartCloser Deck", price: 197, type: "mensal", desc: "Apresentação comercial personalizada por prospecto com IA." },
+  { slug: "cobranca-pix", name: "💳 Cobrança & Pix Express", price: 147, type: "mensal", desc: "Gerador de Pix Copia e Cola + QR Code oficial + link de checkout para seus clientes." },
+  { slug: "operacao-antigravity", name: "🚀 Operação via Antigravity (AG)", price: 397, type: "mensal", desc: "Libera operação desktop local via Google Antigravity com agentes autônomos e lotes avançados." },
+  { slug: "assessoria-fnw", name: "🤝 Assessoria FNW - Equipe", price: 1450, type: "30dias", desc: "Acompanhamento e orientações personalizadas com a equipe FNW. Aquisição válida por 30 dias.", tiers: [
+    { key: "semanal", label: "Semanal (4 encontros / 30 dias)", price: 1890 },
+    { key: "quinzenal", label: "Quinzenal (2 encontros / 30 dias)", price: 1450 },
+    { key: "mensal", label: "Mensal (1 encontro / 30 dias)", price: 1170 }
+  ]},
+  { slug: "whitelabel-enterprise", name: "👑 WhiteLabel FNW Enterprise", price: 6600, type: "mensal", desc: "Todos os recursos e addons atuais e futuros + Cockpit ADMIN + Branding próprio completo." }
+];
+
+let upsellSelected = new Set();
+let upsellAssessoriaTier = "quinzenal";
+
+function openAddonUpsellModal(preselectSlug) {
+  upsellSelected = new Set();
+  if (preselectSlug) upsellSelected.add(preselectSlug);
+  renderUpsellAddons();
+  const m = document.getElementById("addonUpsellPanelModal");
+  if (m) m.style.display = "flex";
+}
+function closeAddonUpsellModal() {
+  const m = document.getElementById("addonUpsellPanelModal");
+  if (m) m.style.display = "none";
+}
+function toggleUpsellItem(slug) {
+  if (upsellSelected.has(slug)) upsellSelected.delete(slug);
+  else upsellSelected.add(slug);
+  renderUpsellAddons();
+}
+function changeUpsellAssessoriaTier(val) {
+  upsellAssessoriaTier = val;
+  upsellSelected.add("assessoria-fnw");
+  renderUpsellAddons();
+}
+function renderUpsellAddons() {
+  const list = document.getElementById("upsellAddonsList");
+  const totEl = document.getElementById("upsellTotalDisplay");
+  if (!list || !totEl) return;
+  const hasWL = upsellSelected.has("whitelabel-enterprise");
+  let totalMensal = 0;
+  let total30d = 0;
+
+  list.innerHTML = FNW_UPSELL_CATALOG.map(item => {
+    const checked = upsellSelected.has(item.slug);
+    const activeInLicense = hasAddon(item.slug);
+    let itemPrice = item.price;
+    if (item.tiers) {
+      const t = item.tiers.find(x => x.key === upsellAssessoriaTier) || item.tiers[1];
+      itemPrice = t.price;
+    }
+    if (checked) {
+      if (item.type === "30dias") total30d += itemPrice;
+      else if (item.slug === "whitelabel-enterprise") totalMensal += itemPrice;
+      else if (!hasWL) totalMensal += itemPrice;
+    }
+    const priceLabel = item.type === "30dias"
+      ? `R$ ${itemPrice.toLocaleString("pt-BR")} (30 dias)`
+      : (hasWL && item.slug !== "whitelabel-enterprise" ? "Incluso no WhiteLabel" : `R$ ${itemPrice.toLocaleString("pt-BR")}/mês`);
+
+    return `
+      <div style="border:1px solid ${checked ? "var(--fnw-accent,#0284c7)" : "var(--fnw-border,#334155)"};border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;">
+        <label style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;cursor:pointer;margin:0;">
+          <div style="display:flex;align-items:flex-start;gap:9px;">
+            <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleUpsellItem('${item.slug}')" style="margin-top:3px;width:16px;height:16px;cursor:pointer;" />
+            <div>
+              <div style="font-size:13px;font-weight:700;">${item.name} ${activeInLicense ? '<span style="font-size:10px;font-weight:700;padding:1px 6px;border-radius:999px;border:1px solid #10b981;color:#10b981;margin-left:4px;">Ativo</span>' : ''}</div>
+              <div style="font-size:11.5px;color:var(--fnw-muted,#94a3b8);margin-top:2px;line-height:1.35;">${item.desc}</div>
+            </div>
+          </div>
+          <div style="font-size:12.5px;font-weight:800;white-space:nowrap;">${priceLabel}</div>
+        </label>
+        ${item.tiers ? `
+          <div style="padding-left:25px;">
+            <select onchange="changeUpsellAssessoriaTier(this.value)" style="width:100%;padding:6px 8px;border-radius:6px;font-size:12px;">
+              ${item.tiers.map(t => `<option value="${t.key}" ${t.key === upsellAssessoriaTier ? "selected" : ""}>${t.label} — R$ ${t.price.toLocaleString("pt-BR")}</option>`).join("")}
+            </select>
+          </div>
+        ` : ""}
+      </div>
+    `;
+  }).join("");
+
+  const parts = [];
+  if (totalMensal > 0) parts.push(`R$ ${totalMensal.toLocaleString("pt-BR")}/mês`);
+  if (total30d > 0) parts.push(`+ R$ ${total30d.toLocaleString("pt-BR")} (Assessoria 30 dias)`);
+  totEl.textContent = parts.length ? parts.join(" ") : "Selecione 1 ou mais addons acima";
+}
+
+function openCompositorFromUpsell() {
+  const slugs = Array.from(upsellSelected);
+  const p = { origem: "conta_atual" };
+  if (slugs.length) p.addons = slugs.join(",");
+  if (upsellSelected.has("assessoria-fnw")) p.assessoria_tier = upsellAssessoriaTier;
+  closeAddonUpsellModal();
+  openCompositorOferta(p);
+}
+
+function requestSelectedAddonsWhatsApp() {
+  const slugs = Array.from(upsellSelected);
+  if (!slugs.length) { showToast("Marque pelo menos 1 addon para solicitar."); return; }
+  const cli = (activeLicense && activeLicense.cliente) || "Cliente FNW";
+  const lines = slugs.map(s => {
+    const item = FNW_UPSELL_CATALOG.find(x => x.slug === s);
+    if (!item) return `• ${s}`;
+    if (item.tiers) {
+      const t = item.tiers.find(x => x.key === upsellAssessoriaTier) || item.tiers[1];
+      return `• ${item.name} — ${t.label}: R$ ${t.price.toLocaleString("pt-BR")} (30 dias)`;
+    }
+    return `• ${item.name}: R$ ${item.price.toLocaleString("pt-BR")}/mês`;
+  });
+  const totalTxt = document.getElementById("upsellTotalDisplay")?.textContent || "";
+  const msg = `Olá FNW! Quero ativar os seguintes Addons na licença *${cli}*:\n\n${lines.join("\n")}\n\n💰 Composição estimada: *${totalTxt}*\n\nPode liberar o acesso / link de pagamento?`;
+  window.open("https://wa.me/5511911595028?text=" + encodeURIComponent(msg), "_blank");
+}
+
 function toggleAddonsMenu(ev) {
   if (ev) ev.stopPropagation();
   closeConfigMenu();
@@ -2370,7 +2673,7 @@ function updateAddonButtons() {
 
 function openCobrancaPix() {
   if (!(hasAddon("cobranca-pix") || hasAddon("cobranca") || hasAddon("pix"))) {
-    showToast("🔒 Addon Pro: Cobrança & Pix Express não liberado neste plano. Solicite liberação à FNW.");
+    openAddonUpsellModal("cobranca-pix");
     return;
   }
   const p = new URLSearchParams();
@@ -2382,10 +2685,12 @@ function openCobrancaPix() {
 
 async function callSharedWebIa(prompt, expectJson = false) {
   loadWebIaKeys();
-  const geminiKey = (document.getElementById("webGeminiKey")?.value || "").trim();
-  const openRouterKey = (document.getElementById("webOpenRouterKey")?.value || "").trim();
+  const stored = getStoredIaKeys();
+  const geminiKey = (document.getElementById("webGeminiKey")?.value || stored.gemini || "").trim();
+  const openRouterKey = (stored.openrouter || "").trim();
   if (!geminiKey && !openRouterKey) {
-    throw new Error("Configure sua chave Gemini ou OpenRouter clicando em '⚡ Gerar Lote (7)' primeiro.");
+    openIaActivationModal("🔑 <strong>Chave de IA não configurada.</strong> Cole sua chave Google Gemini abaixo (100% web) para liberar imediatamente este recurso.");
+    throw new Error("Configure sua chave Gemini na janela 'Ativação IA' que acabou de abrir.");
   }
   if (geminiKey) {
     let candidates = [];
@@ -2681,15 +2986,7 @@ function applyDeckOfferPreset() {
 
 function openDeckModal() {
   if (!hasAddon("smartcloser-deck")) {
-    if (window.FNWUpgradeModal) {
-      window.FNWUpgradeModal.show({
-        current_tier: "cliente_final",
-        next_tier: "licenciado",
-        next_tier_label: "Módulo Pro — SmartCloser Deck & Studio",
-        upgrade_cta: "Gere apresentações comerciais de 5 slides personalizadas por lead + SmartCloser Studio. Faça upgrade ou troque um slot do seu plano!",
-        recurso: "SmartCloser Deck"
-      });
-    } else showToast("🔒 O módulo Pro SmartCloser Deck não está ativo no seu plano.");
+    openAddonUpsellModal("smartcloser-deck");
     return;
   }
   const sel = document.getElementById("deckLeadSelect");
@@ -2861,15 +3158,7 @@ let lastGeneratedVideo = null;
 function openVideoModal() {
   const ok = hasAddon("video-studio") || hasAddon("video-pitch") || hasAddon("gerar-video");
   if (!ok) {
-    if (window.FNWUpgradeModal) {
-      window.FNWUpgradeModal.show({
-        current_tier: "cliente_final",
-        next_tier: "licenciado",
-        next_tier_label: "Módulo Pro — Video Pitch Studio",
-        upgrade_cta: "Crie vídeos comerciais personalizados em HD com voz neural e teleprompter para cada lead. Faça upgrade ou ative este módulo!",
-        recurso: "Video Pitch Studio"
-      });
-    } else showToast("🔒 O módulo Pro Video Pitch Studio não está ativo no seu plano.");
+    openAddonUpsellModal("video-studio");
     return;
   }
   const sel = document.getElementById("videoLeadSelect");
@@ -3001,15 +3290,7 @@ async function runGerarVideoPitch() {
 function openAssistenteExecutivo() {
   const ok = hasAddon("assistente-executivo") || hasAddon("executivo") || hasAddon("chief-of-staff");
   if (!ok) {
-    if (window.FNWUpgradeModal) {
-      window.FNWUpgradeModal.show({
-        current_tier: "licenciado",
-        next_tier: "comercial",
-        next_tier_label: "Módulo Pro — Assistente Executivo & Dashboard",
-        upgrade_cta: "Tenha Dashboard de métricas CAC/LTV, Briefing Matinal IA, Atas Executivas e Chief of Staff integrados ao seu pipeline!",
-        recurso: "Assistente Executivo"
-      });
-    } else showToast("🔒 O módulo Pro Assistente Executivo não está ativo no seu plano.");
+    openAddonUpsellModal("assistente-executivo");
     return;
   }
   // Garante flush imediato dos leads + ICP ativos antes de abrir o Assistente Executivo
