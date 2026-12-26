@@ -185,6 +185,12 @@
       body.fnw-themed #contratoModal > div,
       body.fnw-themed #deckModal > div,
       body.fnw-themed #videoModal > div,
+      body.fnw-themed #iaActivationModal > div,
+      body.fnw-themed #addonUpsellPanelModal > div,
+      body.fnw-themed #addonsDropdown,
+      body.fnw-themed #configDropdown,
+      body.fnw-themed #replaceDropdown,
+      body.fnw-themed .channels-menu,
       body.fnw-themed .kpi-card,
       body.fnw-themed .stage-wrap,
       body.fnw-themed .icp-bar,
@@ -213,7 +219,7 @@
         color: var(--fnw-text) !important;
       }
       body.fnw-themed .modal-card * { box-sizing: border-box; }
-      body.fnw-themed .modal-card input,
+      body.fnw-themed .modal-card input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
       body.fnw-themed .modal-card select,
       body.fnw-themed .modal-card textarea {
         width: 100% !important;
