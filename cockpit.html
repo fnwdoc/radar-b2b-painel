@@ -525,28 +525,28 @@
           <select id="listaLeadsCockpit" class="search-inp" style="display:none; flex:1; min-width:240px; border-color:var(--accent);" onchange="selecionarLeadCockpit(this.value)"></select>
           <span id="buscaCockpitStatus" class="small"></span>
         </div>
-        <div id="telemetriaAdminBox" style="display:none;margin-bottom:12px;padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--card-2,rgba(15,23,42,.35));">
+        <div id="telemetriaAdminBox" style="display:none;margin-bottom:12px;padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--card2);color:var(--text);">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-            <strong style="font-size:13px;">📡 Saúde das Licenças (Anti-Churn) &amp; Consumo de IA</strong>
+            <strong style="font-size:13px;color:var(--text-strong);">📡 Saúde das Licenças (Anti-Churn) &amp; Consumo de IA</strong>
             <div style="display:flex;gap:6px;align-items:center;">
               <span id="telemetriaAdminResumo" class="small"></span>
               <button type="button" class="pill" style="padding:3px 9px;font-size:11px;" onclick="carregarTelemetriaAdmin()">🔄 Atualizar</button>
               <button type="button" class="pill" style="padding:3px 9px;font-size:11px;" onclick="document.getElementById('telemetriaAdminBox').style.display='none'">✕</button>
             </div>
           </div>
-          <div id="telemetriaAdminList" style="max-height:260px;overflow-y:auto;font-size:12px;">Clique em Atualizar para consultar Eventos_Uso e Tokens na nuvem.</div>
+          <div id="telemetriaAdminList" style="max-height:260px;overflow-y:auto;font-size:12px;color:var(--text);">Clique em Atualizar para consultar Eventos_Uso e Tokens na nuvem.</div>
         </div>
-        <div id="addonsGlobalAdminBox" style="display:none;margin-bottom:12px;padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--card-2,rgba(15,23,42,.35));">
+        <div id="addonsGlobalAdminBox" style="display:none;margin-bottom:12px;padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--card2);color:var(--text);">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-            <strong style="font-size:13px;">🌍 Controle Global de Addons (Ativo / Lista de Espera / Oculto + Exceções Beta)</strong>
+            <strong style="font-size:13px;color:var(--text-strong);">🌍 Controle Global de Addons (Ativo / Lista de Espera / Oculto + Exceções Beta)</strong>
             <div style="display:flex;gap:6px;align-items:center;">
               <span id="addonsGlobalStatus" class="small"></span>
               <button type="button" class="pill" style="padding:3px 9px;font-size:11px;" onclick="carregarAddonsGlobalAdmin()">🔄 Atualizar</button>
               <button type="button" class="pill" style="padding:3px 9px;font-size:11px;" onclick="document.getElementById('addonsGlobalAdminBox').style.display='none'">✕</button>
             </div>
           </div>
-          <div style="font-size:11.5px;opacity:.8;margin-bottom:8px;">Coloque em <strong>Lista de Espera</strong> o que ainda está em ajuste para captar demanda real na aba <code>Upgrades_Interesse</code>, e informe sua chave (ex.: <code>FNW-CRM-013</code>) em <strong>Exceções</strong> para continuar testando normalmente.</div>
-          <div id="addonsGlobalList" style="max-height:280px;overflow-y:auto;font-size:12px;">Carregando...</div>
+          <div style="font-size:11.5px;color:var(--muted);margin-bottom:8px;">Coloque em <strong>Lista de Espera</strong> o que ainda está em ajuste para captar demanda real na aba <code>Upgrades_Interesse</code>, e informe sua chave (ex.: <code>FNW-CRM-013</code>) em <strong>Exceções</strong> para continuar testando normalmente.</div>
+          <div id="addonsGlobalList" style="max-height:280px;overflow-y:auto;font-size:12px;color:var(--text);">Carregando...</div>
         </div>
         <div class="ctx-grid">
           <div>
@@ -1009,13 +1009,13 @@
           const safeId = it.id.replace(/[^a-z0-9]/gi, "_");
           return `
             <div style="display:grid;grid-template-columns:1.2fr 150px 1.2fr 80px;gap:8px;align-items:center;padding:6px 4px;border-bottom:1px solid var(--border);">
-              <strong>${it.label}</strong>
-              <select id="ag_st_${safeId}" style="padding:4px 6px;font-size:11.5px;">
+              <strong style="color:var(--text-strong);">${it.label}</strong>
+              <select id="ag_st_${safeId}" style="padding:4px 6px;font-size:11.5px;background:var(--input-bg);color:var(--text-strong);border:1px solid var(--input-border);border-radius:6px;">
                 <option value="ativo" ${row.status_global === "ativo" ? "selected" : ""}>✅ Ativo</option>
                 <option value="lista_espera" ${row.status_global === "lista_espera" ? "selected" : ""}>⏳ Lista de Espera</option>
                 <option value="oculto" ${row.status_global === "oculto" ? "selected" : ""}>🙈 Oculto</option>
               </select>
-              <input id="ag_ex_${safeId}" type="text" value="${row.excecoes_chaves || ""}" placeholder="Exceções beta: FNW-CRM-013, ..." style="padding:4px 7px;font-size:11.5px;" />
+              <input id="ag_ex_${safeId}" type="text" value="${row.excecoes_chaves || ""}" placeholder="Exceções beta: FNW-CRM-013, ..." style="padding:4px 7px;font-size:11.5px;background:var(--input-bg);color:var(--text-strong);border:1px solid var(--input-border);border-radius:6px;" />
               <button type="button" class="pill primary" style="padding:4px 8px;font-size:11px;" onclick="salvarAddonGlobalAdmin('${it.id}', '${safeId}', this)">💾 Salvar</button>
             </div>`;
         }).join("");
@@ -2718,6 +2718,12 @@
       const labels = { admin: "👤 Admin", expansao: "👤 Expansão", distribuidor: "👤 Licenciado", cliente_final: "👤 Cliente Final" };
       if (badge) badge.textContent = labels[p] || "👤 Admin";
       if (row) row.style.display = isAdmin ? "flex" : "none";
+      if (!isAdmin) {
+        const tb = document.getElementById("telemetriaAdminBox");
+        const gb = document.getElementById("addonsGlobalAdminBox");
+        if (tb) tb.style.display = "none";
+        if (gb) gb.style.display = "none";
+      }
       if (title) {
         title.textContent = isAdmin
           ? "Prospecto / Licença Ativa (puxe de Leads_Demo ou Licenças abaixo)"
