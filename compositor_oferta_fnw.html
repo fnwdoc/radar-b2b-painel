@@ -62,6 +62,14 @@
     </div>
     <p class="sub">1. Monte o plano → 2. Gere o Contrato automático → 3. Dispare o link de pagamento</p>
 
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border-radius:10px;border:1px solid var(--fnw-border,#334155);background:var(--fnw-card2,#0f172a);margin-bottom:12px;">
+      <select id="dbAutoSelect" onchange="aplicarRegistroAuto(this.value)" style="flex:1;min-width:220px;">
+        <option value="">⚡ Puxar automaticamente (Painel Web / Cockpit)...</option>
+      </select>
+      <button type="button" class="sec" style="padding:7px 12px;font-size:12px;white-space:nowrap;" onclick="puxarBancoSheetsOferta()">🔍 Puxar do Banco (Licenças &amp; Leads)</button>
+      <span id="dbAutoStatus" style="font-size:11.5px;color:var(--fnw-muted,#94a3b8);"></span>
+    </div>
+
     <div class="grid2">
       <div>
         <label>Agência / Empresa</label>
@@ -126,7 +134,10 @@
     </div>
 
     <label>Link de Pagamento (Pix / Stripe / Asaas / Systeme)</label>
-    <input id="linkPagto" type="text" placeholder="Cole aqui o link de pagamento deste plano..." oninput="recalcular()" />
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+      <input id="linkPagto" type="text" placeholder="Cole aqui o link de pagamento deste plano..." oninput="recalcular()" style="flex:1;min-width:220px;" />
+      <button type="button" class="sec" style="padding:8px 12px;font-size:12px;white-space:nowrap;" onclick="abrirNoCobrancaExpress()">💳 Gerar Pix / Link no Cobrança Express</button>
+    </div>
 
     <div class="total-box" id="resumoBox"></div>
   </div>
@@ -262,8 +273,152 @@
       setTimeout(() => btn.textContent = orig, 1400);
     }
 
+    const OFERTA_API_URL = "https://script.google.com/macros/s/AKfycby2_Ac3uSksuJCybRcX1djvKyD2c86oX44hwrG2kNYdYNcP5giT-grBu5u8tvpz6_nU/exec";
+    const OFERTA_TOKEN_KEY = "fnw_wormhole_operator_token";
+    let dbRecordsCache = [];
+
+    function carregarLocaisNoSelect() {
+      const sel = document.getElementById("dbAutoSelect");
+      if (!sel) return;
+      dbRecordsCache = [];
+      sel.innerHTML = '<option value="">⚡ Puxar automaticamente (Painel Web / Cockpit / Banco)...</option>';
+      // 1. Prospecto ativo do Cockpit
+      try {
+        const ctx = JSON.parse(localStorage.getItem("fnw_cockpit_prospecto_v1") || "null");
+        if (ctx && (ctx.pEmpresa || ctx.pEmail)) {
+          const idx = dbRecordsCache.length;
+          dbRecordsCache.push({ empresa: ctx.pEmpresa || "", whats: ctx.pWhats || "", email: ctx.pEmail || "", doc: "" });
+          const opt = document.createElement("option");
+          opt.value = String(idx);
+          opt.textContent = `🧭 Cockpit Ativo: ${ctx.pEmpresa || ctx.pEmail}`;
+          sel.appendChild(opt);
+        }
+      } catch {}
+      // 2. Leads carregados no Painel Web
+      try {
+        let leadsArr = [];
+        const sess = JSON.parse(sessionStorage.getItem("fnw_radar_b2b_active_leads_session") || "null");
+        if (sess && Array.isArray(sess.leads) && sess.leads.length) leadsArr = sess.leads;
+        else {
+          const lastKey = localStorage.getItem("fnw_radar_b2b_last_leads_key");
+          if (lastKey) {
+            const parsed = JSON.parse(localStorage.getItem(lastKey) || "[]");
+            if (Array.isArray(parsed)) leadsArr = parsed;
+          }
+        }
+        if (leadsArr.length) {
+          const grp = document.createElement("optgroup");
+          grp.label = `📋 Leads do Painel Web (${leadsArr.length})`;
+          leadsArr.forEach(l => {
+            const idx = dbRecordsCache.length;
+            dbRecordsCache.push({
+              empresa: l.nome_fantasia || l.razao_social || "",
+              whats: (l.whatsapp_num || l.whatsapp_display || "").replace(/\D/g, ""),
+              email: l.email || "",
+              doc: [l.cnpj, l.decisor_nome].filter(Boolean).join(" • ")
+            });
+            const opt = document.createElement("option");
+            opt.value = String(idx);
+            opt.textContent = `${l.nome_fantasia || l.razao_social}${l.decisor_nome ? " (" + l.decisor_nome + ")" : ""}`;
+            grp.appendChild(opt);
+          });
+          sel.appendChild(grp);
+        }
+      } catch {}
+    }
+
+    async function puxarBancoSheetsOferta() {
+      const st = document.getElementById("dbAutoStatus");
+      const sel = document.getElementById("dbAutoSelect");
+      let token = "";
+      try { token = (localStorage.getItem(OFERTA_TOKEN_KEY) || "").trim(); } catch {}
+      if (!token) {
+        token = (prompt("Informe seu Token Admin FNW para puxar de Licenças & Leads_Demo:") || "").trim();
+        if (!token) return;
+        try { localStorage.setItem(OFERTA_TOKEN_KEY, token); } catch {}
+      }
+      st.textContent = "Consultando banco (Google Sheets)...";
+      try {
+        const [rLic, rLeads] = await Promise.all([
+          fetch(OFERTA_API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "listar_licencas", token, limit: 30 }) }).then(r => r.json()).catch(() => ({ ok: false })),
+          fetch(OFERTA_API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "listar_leads_demo", token, limit: 30 }) }).then(r => r.json()).catch(() => ({ ok: false }))
+        ]);
+        if (!rLic.ok && !rLeads.ok) {
+          st.textContent = rLeads.error || rLic.error || "Token sem permissão Admin.";
+          return;
+        }
+        carregarLocaisNoSelect();
+        const lics = Array.isArray(rLic.licencas) ? rLic.licencas : [];
+        const leads = Array.isArray(rLeads.leads) ? rLeads.leads : [];
+        const byEmail = {};
+        leads.forEach(l => { if (l.email) byEmail[String(l.email).trim().toLowerCase()] = l; });
+        if (lics.length) {
+          const grp = document.createElement("optgroup");
+          grp.label = `🔑 Licenças na Planilha (${lics.length})`;
+          lics.forEach(lic => {
+            const m = byEmail[String(lic.email || "").trim().toLowerCase()] || {};
+            const idx = dbRecordsCache.length;
+            dbRecordsCache.push({
+              empresa: lic.cliente || m.empresa || "",
+              whats: (m.whatsapp || "").replace(/\D/g, ""),
+              email: lic.email || "",
+              doc: [m.cnpj, m.nome].filter(Boolean).join(" • ")
+            });
+            const opt = document.createElement("option");
+            opt.value = String(idx);
+            opt.textContent = `🔑 ${lic.cliente || lic.email} (${lic.chave})`;
+            grp.appendChild(opt);
+          });
+          sel.appendChild(grp);
+        }
+        if (leads.length) {
+          const grp = document.createElement("optgroup");
+          grp.label = `📋 Leads_Demo na Planilha (${leads.length})`;
+          leads.forEach(l => {
+            const idx = dbRecordsCache.length;
+            dbRecordsCache.push({
+              empresa: l.empresa || l.nome || "",
+              whats: (l.whatsapp || "").replace(/\D/g, ""),
+              email: l.email || "",
+              doc: [l.cnpj, l.nome].filter(Boolean).join(" • ")
+            });
+            const opt = document.createElement("option");
+            opt.value = String(idx);
+            opt.textContent = `📋 ${l.empresa || l.nome} (${l.email || l.whatsapp || ""})`;
+            grp.appendChild(opt);
+          });
+          sel.appendChild(grp);
+        }
+        st.textContent = `✅ ${lics.length} licença(s) + ${leads.length} lead(s) carregados!`;
+      } catch {
+        st.textContent = "Erro de conexão com o banco.";
+      }
+    }
+
+    function aplicarRegistroAuto(idxStr) {
+      if (idxStr === "") return;
+      const r = dbRecordsCache[Number(idxStr)];
+      if (!r) return;
+      if (r.empresa) document.getElementById("empresa").value = r.empresa;
+      if (r.whats) document.getElementById("whats").value = r.whats;
+      if (r.email) document.getElementById("email").value = r.email;
+      if (r.doc) document.getElementById("docDecisor").value = r.doc;
+      recalcular();
+    }
+
+    function abrirNoCobrancaExpress() {
+      const p = new URLSearchParams({
+        cliente: document.getElementById("empresa").value.trim(),
+        whats: document.getElementById("whats").value.trim(),
+        email: document.getElementById("email").value.trim(),
+        cnpj: document.getElementById("docDecisor").value.trim()
+      });
+      window.open(`cobranca_fnw.html?${p.toString()}`, "fnwCobrancaPix", "width=1240,height=820,resizable=yes,scrollbars=yes");
+    }
+
     (function init() {
       try {
+        carregarLocaisNoSelect();
         const savedLink = localStorage.getItem(PAGTO_KEY);
         if (savedLink) document.getElementById("linkPagto").value = savedLink;
         const p = new URLSearchParams(window.location.search);
@@ -276,7 +431,7 @@
       recalcular();
     })();
   </script>
-<script src="fnw_theme_kit.js?v=20261224"></script>
+<script src="fnw_theme_kit.js?v=20261225f"></script>
 <script>if (window.FNWThemeKit) window.FNWThemeKit.mount("#fnwThemeMount");</script>
 </body>
 </html>

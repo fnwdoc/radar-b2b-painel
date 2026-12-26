@@ -589,6 +589,7 @@ window.addEventListener("DOMContentLoaded", () => {
     if (p.get("cliente")) document.getElementById("cliNome").value = p.get("cliente");
     if (p.get("email")) document.getElementById("cliEmail").value = p.get("email");
     if (p.get("whats")) document.getElementById("cliWhats").value = p.get("whats");
+    if (p.get("cnpj")) document.getElementById("cliCnpj").value = p.get("cnpj");
     if (!document.getElementById("cliNome").value) {
       const ctx = JSON.parse(localStorage.getItem("fnw_cockpit_prospecto_v1") || "null");
       if (ctx) {
