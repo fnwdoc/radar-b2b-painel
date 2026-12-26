@@ -988,6 +988,30 @@
         ? d.addonsPaid.map(a => `<div style="font-size:11.5px;padding:3px 0;opacity:.9;">• ${a}</div>`).join("")
         : `<div style="font-size:11.5px;color:var(--fnw-muted,#94a3b8);">Nenhum addon pago selecionado (Addons Free já inclusos).</div>`;
 
+      const memParts = [];
+      if (d.wlAVista) {
+        memParts.push(`${brl(71280)} anual à vista (-10%)`);
+      } else {
+        if ((d.mensalTotal || 0) > 0) memParts.push(`${brl(d.mensalTotal)} (1º mês)`);
+        if ((d.setup || 0) > 0) memParts.push(`${brl(d.setup)} (Setup 1x)`);
+      }
+      if ((d.assessoriaValor || 0) > 0) memParts.push(`${brl(d.assessoriaValor)} (Assessoria 30d)`);
+      const memCalculo = memParts.join(" + ");
+
+      const isMensalAvulso = !d.isWLPlan && Number(d.prazo || 6) === 1;
+      const rodapeLabel = isMensalAvulso
+        ? "A partir do 2º mês"
+        : `Total do Contrato (${d.isWLPlan ? "12m" : (d.prazo || 6) + "m"})`;
+      const rodapeValor = isMensalAvulso
+        ? `${brl(d.mensalTotal || 0)}/mês`
+        : brl(d.totalContrato || 0);
+
+      const notaSetupMensal = (isMensalAvulso && (d.setup || 0) > 0)
+        ? `<div style="font-size:11px;padding:7px 9px;border-radius:8px;border:1px solid var(--fnw-border,#334155);line-height:1.4;color:var(--fnw-muted,#94a3b8);">
+            💡 <strong>Por que há Setup no Mensal?</strong> Cobre a implementação assistida, calibração do ICP e reserva do nicho (evitando ativações pontuais de 30 dias). No <strong>Semestral (6m)</strong> o Setup cai para <strong>R$ 750</strong> — ou fica <strong>ISENTO (R$ 0)</strong> no Pack 5 Nichos.
+          </div>`
+        : "";
+
       box.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
           <span style="font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--fnw-muted,#94a3b8);">Formulação da Oferta (Ao Vivo)</span>
@@ -1008,15 +1032,17 @@
             <span style="font-size:11px;text-transform:uppercase;font-weight:700;color:var(--fnw-muted,#94a3b8);">Mensalidade Total</span>
             <strong style="font-size:17px;">${d.wlAVista ? "À Vista (Anual)" : brl(d.mensalTotal || 0) + "/mês"}</strong>
           </div>
-          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:2px;">
             <span style="font-size:11px;text-transform:uppercase;font-weight:700;color:var(--fnw-muted,#94a3b8);">1º Pagamento (Hoje)</span>
             <strong style="font-size:16px;">${brl(d.primeiroPagtoTotal || 0)}</strong>
           </div>
+          ${memCalculo ? `<div style="font-size:10.5px;color:var(--fnw-muted,#94a3b8);text-align:right;margin-bottom:6px;">= ${memCalculo}</div>` : ""}
           <div style="display:flex;justify-content:space-between;align-items:baseline;padding-top:5px;border-top:1px solid var(--fnw-border,rgba(148,163,184,.25));">
-            <span style="font-size:11px;font-weight:700;color:var(--fnw-muted,#94a3b8);">Total do Contrato (${d.isWLPlan ? "12m" : (d.prazo || 6) + "m"})</span>
-            <strong style="font-size:14px;">${brl(d.totalContrato || 0)}</strong>
+            <span style="font-size:11px;font-weight:700;color:var(--fnw-muted,#94a3b8);">${rodapeLabel}</span>
+            <strong style="font-size:14px;">${rodapeValor}</strong>
           </div>
         </div>
+        ${notaSetupMensal}
 
         <div>
           <div style="font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--fnw-muted,#94a3b8);margin-bottom:4px;">Composição de Addons Pro</div>
