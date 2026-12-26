@@ -1110,6 +1110,9 @@
     function abrirOfertaNoSmartCloserDeck() {
       const deck = buildSmartCloserDeckFromOferta();
       try {
+        localStorage.setItem("whitelabel_studio_v3_slides", JSON.stringify(deck.slides));
+        localStorage.setItem("whitelabel_studio_v3_deck_settings", JSON.stringify(deck.deckSettings));
+        localStorage.setItem("studio_v3_active_theme", deck.activeThemeId || "deepnavy");
         localStorage.setItem("fnw_smartcloser_pending_deck", JSON.stringify(deck));
       } catch (e) {}
       window.open(`studio.html?autoload=1&v=${Date.now()}`, "fnwSmartCloserStudio", "width=1280,height=820,resizable=yes,scrollbars=yes");

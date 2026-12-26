@@ -3230,10 +3230,14 @@ function buildDynamicPanelDeckSvgs(emp, dec, ofe, ctx, presenter) {
     trackUsageEvent("gerou_deck", emp, "", `${lastGeneratedDeck.slides.length} slides`);
     btns.style.display = "flex";
     try {
+      localStorage.setItem("whitelabel_studio_v3_slides", JSON.stringify(lastGeneratedDeck.slides));
+      localStorage.setItem("whitelabel_studio_v3_deck_settings", JSON.stringify(lastGeneratedDeck.deckSettings));
+      localStorage.setItem("studio_v3_active_theme", lastGeneratedDeck.activeThemeId || "deepnavy");
       localStorage.setItem("fnw_smartcloser_pending_deck", JSON.stringify(lastGeneratedDeck));
     } catch (e) {}
+    const studioUrl = "studio.html?autoload=1&v=" + Date.now();
     if (studioWin && !studioWin.closed) {
-      studioWin.location.href = "studio.html?autoload=1";
+      studioWin.location.href = studioUrl;
       studioWin.focus();
     } else {
       abrirNoStudio();
@@ -3262,10 +3266,13 @@ function baixarDeckJson() {
 function abrirNoStudio() {
   if (lastGeneratedDeck) {
     try {
+      localStorage.setItem("whitelabel_studio_v3_slides", JSON.stringify(lastGeneratedDeck.slides));
+      localStorage.setItem("whitelabel_studio_v3_deck_settings", JSON.stringify(lastGeneratedDeck.deckSettings));
+      localStorage.setItem("studio_v3_active_theme", lastGeneratedDeck.activeThemeId || "deepnavy");
       localStorage.setItem("fnw_smartcloser_pending_deck", JSON.stringify(lastGeneratedDeck));
     } catch (e) {}
   }
-  window.open("studio.html?autoload=1", "fnwSmartCloserStudio", "width=1280,height=800,resizable=yes,scrollbars=yes");
+  window.open("studio.html?autoload=1&v=" + Date.now(), "fnwSmartCloserStudio", "width=1280,height=800,resizable=yes,scrollbars=yes");
 }
 
 function enviarDeckParaVideoStudio() {
