@@ -471,29 +471,29 @@
           <span id="wizDurationBadge" data-tip="Base de 15 min (Radar + 7 prospects ao vivo) + 3 min por módulo escolhido — na Licença Demo de 4 dias você explora tudo com calma!" style="font-size:11.5px;font-weight:800;padding:3px 10px;border-radius:999px;border:1px solid var(--fnw-accent,#0284c7);color:var(--fnw-accent,#0284c7);cursor:help;">⏱️ Demo estimada: ~24 min</span>
         </div>
         <div class="wiz-grid" id="wizAddonsGrid">
-          <button type="button" class="wiz-opt selected" data-addon="assistente-executivo" onclick="toggleWizAddon(this)">
-            <span class="wiz-opt-hdr"><span>🧠 Assistente Executivo &amp; Auditoria</span><span class="wiz-opt-chk">✓</span></span>
-            <span class="wiz-opt-desc">Funil vivo de conversão, horas economizadas da equipe, briefing matinal IA e monitoramento personalizado.</span>
-          </button>
-          <button type="button" class="wiz-opt selected" data-addon="smartcloser-deck" onclick="toggleWizAddon(this)">
-            <span class="wiz-opt-hdr"><span>🎯 SmartCloser Deck</span><span class="wiz-opt-chk">✓</span></span>
-            <span class="wiz-opt-desc">Apresentação comercial personalizada de 5 slides gerada em segundos para cada empresa prospectada.</span>
+          <button type="button" class="wiz-opt" data-addon="dim:geriah-fractal" onclick="toggleWizAddon(this)">
+            <span class="wiz-opt-hdr"><span>🧬 1. GERIAH Fractal (Diagnóstico &amp; ICP)</span><span class="wiz-opt-chk"></span></span>
+            <span class="wiz-opt-desc">Análise e diagnóstico empresarial para planejamento estratégico, refinamento do público-alvo e descoberta de novos nichos de clientes ideais (ICP).</span>
           </button>
           <button type="button" class="wiz-opt selected" data-addon="mapa-territorial" onclick="toggleWizAddon(this)">
-            <span class="wiz-opt-hdr"><span>🗺️ Mapa Territorial</span><span class="wiz-opt-chk">✓</span></span>
+            <span class="wiz-opt-hdr"><span>🗺️ 2. Mapa Territorial</span><span class="wiz-opt-chk">★</span></span>
             <span class="wiz-opt-desc">Enxergue seus prospects no mapa por cidade/UF, com análise regional automática e ataque por polo em 1 clique.</span>
           </button>
+          <button type="button" class="wiz-opt selected" data-addon="smartcloser-deck" onclick="toggleWizAddon(this)">
+            <span class="wiz-opt-hdr"><span>🎯 3. SmartCloser Deck</span><span class="wiz-opt-chk">★</span></span>
+            <span class="wiz-opt-desc">Apresentação comercial personalizada de 5 slides gerada em segundos para cada empresa prospectada.</span>
+          </button>
           <button type="button" class="wiz-opt" data-addon="video-studio" onclick="toggleWizAddon(this)">
-            <span class="wiz-opt-hdr"><span>🎬 Video Pitch Studio</span><span class="wiz-opt-chk"></span></span>
+            <span class="wiz-opt-hdr"><span>🎬 4. Video Pitch Studio</span><span class="wiz-opt-chk"></span></span>
             <span class="wiz-opt-desc">Vídeos comerciais curtos personalizados (9:16 ou 16:9) com teleprompter e legendas para enviar no WhatsApp.</span>
           </button>
           <button type="button" class="wiz-opt" data-addon="cobranca-pix" onclick="toggleWizAddon(this)">
-            <span class="wiz-opt-hdr"><span>💳 Proposta, Contrato &amp; Pix</span><span class="wiz-opt-chk"></span></span>
+            <span class="wiz-opt-hdr"><span>💳 5. Proposta, Contrato &amp; Pix</span><span class="wiz-opt-chk"></span></span>
             <span class="wiz-opt-desc">Compositor de Oferta + minuta de contrato LGPD + QR Code Pix oficial (Banco Central) no mesmo fluxo.</span>
           </button>
-          <button type="button" class="wiz-opt" data-addon="dim:geriah-fractal" onclick="toggleWizAddon(this)">
-            <span class="wiz-opt-hdr"><span>🧬 GERIAH Fractal (Diagnóstico &amp; ICP)</span><span class="wiz-opt-chk"></span></span>
-            <span class="wiz-opt-desc">Análise e diagnóstico empresarial com IA para planejamento estratégico, refinamento do público-alvo e descoberta de novos nichos de clientes ideais (ICP).</span>
+          <button type="button" class="wiz-opt selected" data-addon="assistente-executivo" onclick="toggleWizAddon(this)">
+            <span class="wiz-opt-hdr"><span>🧠 6. Assistente Executivo &amp; Auditoria</span><span class="wiz-opt-chk">★</span></span>
+            <span class="wiz-opt-desc">Funil vivo de conversão, horas economizadas da equipe, briefing matinal e monitoramento personalizado.</span>
           </button>
         </div>
         <div class="wiz-nav">
@@ -587,7 +587,7 @@
         </div>
 
         <div class="demo-side-box" style="flex:1;">
-          <div style="font-size:10px;font-weight:800;text-transform:uppercase;color:var(--muted);margin-bottom:5px;">Roteiro Personalizado (<span id="demoSideModCount">3</span> módulos)</div>
+          <div style="font-size:10px;font-weight:800;text-transform:uppercase;color:var(--muted);margin-bottom:5px;">Ordem do Deck • <span id="demoSideModCount">3 ★ prioridade(s)</span></div>
           <div id="demoSideModList" style="display:flex;flex-direction:column;gap:4px;font-size:12px;"></div>
         </div>
 
@@ -668,16 +668,28 @@ function toggleFeatureFav(btn) {
   atualizarFavCountBar();
 }
 
+const LP_PIPELINE_ORDER = [
+  "dim:geriah-fractal",
+  "radar-core",
+  "mini-crm",
+  "mapa-territorial",
+  "smartcloser-deck",
+  "video-studio",
+  "termos-contrato",
+  "cobranca-pix",
+  "assistente-executivo"
+];
+
 const LP_MODULE_LABELS = {
+  "dim:geriah-fractal": "🧬 GERIAH Fractal (Diagnóstico & ICP)",
   "radar-core": "📡 Radar de Oportunidades B2B",
   "mini-crm": "📋 Mini-CRM + WhatsApp",
-  "termos-contrato": "✨ Refinador & Contratos (LGPD)",
-  "assistente-executivo": "🧠 Assistente Executivo & Auditoria",
-  "smartcloser-deck": "🎯 SmartCloser Deck",
   "mapa-territorial": "🗺️ Mapa Territorial",
+  "smartcloser-deck": "🎯 SmartCloser Deck",
   "video-studio": "🎬 Video Pitch Studio",
+  "termos-contrato": "✨ Refinador & Contratos (LGPD)",
   "cobranca-pix": "💳 Proposta, Contrato & Pix Express",
-  "dim:geriah-fractal": "🧬 GERIAH Fractal (Diagnóstico & ICP)"
+  "assistente-executivo": "🧠 Assistente Executivo & Auditoria"
 };
 
 function coletarSlugsRoteiro() {
@@ -689,7 +701,10 @@ function coletarSlugsRoteiro() {
     if (b.dataset.fav) set.add(b.dataset.fav);
   });
   _favExtraSet.forEach(s => { if (s) set.add(s); });
-  return Array.from(set);
+  // Sempre ordena na ordem oficial do Pipeline Deck Master
+  const ordered = LP_PIPELINE_ORDER.filter(s => set.has(s));
+  set.forEach(s => { if (!ordered.includes(s)) ordered.push(s); });
+  return ordered;
 }
 
 function coletarItensRoteiroNomes() {
@@ -711,19 +726,24 @@ function atualizarDuracaoDemoUI() {
   const btn = document.getElementById("btnEnviarDemo");
   if (btn && !btn.disabled) btn.textContent = `🚀 Confirmar & Agendar Demo (~${mins} min)`;
 
-  // Atualiza painel direito ao vivo (Construtor de Demos)
+  // Atualiza painel direito ao vivo (Construtor de Demos — Ordem do Pipeline + ⭐ Prioridades)
   const sDur = document.getElementById("demoSideDurBadge");
   if (sDur) sDur.textContent = `⏱️ ~${mins} min`;
   const sMod = document.getElementById("demoSideModelo");
   if (sMod) sMod.textContent = document.getElementById("fAssentos")?.value || "Licenciado (Agência Multi-Clientes)";
-  const nomes = coletarItensRoteiroNomes();
+  const chosenSet = new Set(coletarSlugsRoteiro());
   const sCnt = document.getElementById("demoSideModCount");
-  if (sCnt) sCnt.textContent = String(nomes.length);
+  if (sCnt) sCnt.textContent = `${chosenSet.size} ★ prioridade(s)`;
   const sList = document.getElementById("demoSideModList");
   if (sList) {
-    sList.innerHTML = nomes.length
-      ? nomes.map(n => `<div>▸ ${n}</div>`).join("")
-      : `<div style="color:var(--muted);">▸ Visão Geral do Radar B2B + 7 Prospects</div>`;
+    sList.innerHTML = LP_PIPELINE_ORDER.map((slug, idx) => {
+      const fav = chosenSet.has(slug);
+      const lbl = LP_MODULE_LABELS[slug] || slug;
+      return `<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:2px 0;${fav ? "font-weight:700;color:var(--text);" : "opacity:.55;"}">
+        <span>${idx + 1}. ${lbl}</span>
+        <span style="flex-shrink:0;color:${fav ? "#f59e0b" : "var(--muted)"};" title="${fav ? "Prioridade escolhida para aprofundar na Demo" : "Visão rápida no Deck Master"}">${fav ? "★" : "☆"}</span>
+      </div>`;
+    }).join("");
   }
 }
 
@@ -740,7 +760,7 @@ function toggleWizAddon(btn) {
   btn.classList.toggle("selected");
   const isSel = btn.classList.contains("selected");
   const chk = btn.querySelector(".wiz-opt-chk");
-  if (chk) chk.textContent = isSel ? "✓" : "";
+  if (chk) chk.textContent = isSel ? "★" : "";
   const slug = btn.dataset.addon || "";
   const favBtn = document.querySelector(`.fav-btn[data-fav="${slug}"]`);
   if (favBtn) {
@@ -749,6 +769,8 @@ function toggleWizAddon(btn) {
     if (isSel) _favExtraSet.add(slug);
     else _favExtraSet.delete(slug);
     atualizarFavCountBar();
+  } else {
+    atualizarDuracaoDemoUI();
   }
 }
 
@@ -810,7 +832,8 @@ async function enviarLeadDemo(e) {
   const itensRoteiroSnapshot = coletarItensRoteiroNomes();
   const siteIcp = (document.getElementById("fSiteIcp")?.value || "").trim();
   const { mins } = calcularMinutosDemo();
-  const addons = (allAddons.join(", ") || "Visao Geral") + (siteIcp ? ` | ICP/Site: ${siteIcp}` : "") + ` | Est: ${mins}min`;
+  const navSum = getLpNavSummaryString();
+  const addons = (allAddons.join(", ") || "Visao Geral") + (siteIcp ? ` | ICP/Site: ${siteIcp}` : "") + ` | Est: ${mins}min` + (navSum ? ` | ${navSum}` : "");
 
   const payload = {
     tipo: "lead_demo",
@@ -854,8 +877,8 @@ async function enviarLeadDemo(e) {
       `• Modelo: ${payload.assentos}`,
       `• Dia & Horário: ${payload.janela_demo}`,
       `• Duração estimada: ~${mins} min`,
-      `• Roteiro escolhido (${itensRoteiro.length || 1} item(ns)):`,
-      itensRoteiro.length ? itensRoteiro.map(i => `  ▸ ${i.replace(/[\u{1F000}-\u{1FFFF}\u2600-\u27BF\uFE0F]/gu, "").trim()}`).join("\n") : "  ▸ Visão Geral do Radar B2B + 7 Prospects ao vivo",
+      `• Prioridades marcadas (★ ${itensRoteiro.length || 1} item(ns) na ordem do Deck):`,
+      itensRoteiro.length ? itensRoteiro.map(i => `  ★ ${i.replace(/[\u{1F000}-\u{1FFFF}\u2600-\u27BF\uFE0F]/gu, "").trim()}`).join("\n") : "  ★ Visão Geral do Radar B2B + 7 Prospects ao vivo",
       ``,
       `Já estou pronto para sair com os 7 novos prospects (+ 2 bônus de ICPs) + Demo de 4 dias!`
     ].filter(Boolean).join("\n");
@@ -947,7 +970,8 @@ function buildPassaporteLpJson() {
       referrer: document.referrer || "",
       utm_source: qs.get("utm_source") || "",
       utm_medium: qs.get("utm_medium") || "",
-      utm_campaign: qs.get("utm_campaign") || ""
+      utm_campaign: qs.get("utm_campaign") || "",
+      navegacao: getLpNavSnapshot()
     },
     simulador: {
       ticket_medio: Number(document.getElementById("simTicket")?.value || 3000),
@@ -1190,6 +1214,63 @@ function aplicarRegistroDbNaLp(idxStr) {
   if (r.cnpj) document.getElementById("fCnpj").value = r.cnpj;
   if (r.site) document.getElementById("fSiteIcp").value = r.site;
 }
+
+// Tracking comportamental leve da navegação na LP (incluso no Passaporte JSON e em Leads_Demo)
+const _lpNavTrack = {
+  enteredAt: Date.now(),
+  maxScrollPct: 0,
+  sectionsSeen: [],
+  tooltipsViewed: 0,
+  planClicks: [],
+  device: window.innerWidth <= 768 ? "mobile" : "desktop"
+};
+function getLpNavSnapshot() {
+  const secs = Math.max(1, Math.round((Date.now() - _lpNavTrack.enteredAt) / 1000));
+  return {
+    tempo_segundos: secs,
+    scroll_max_pct: _lpNavTrack.maxScrollPct,
+    secoes_vistas: _lpNavTrack.sectionsSeen.slice(),
+    tooltips_abertos: _lpNavTrack.tooltipsViewed,
+    planos_clicados: _lpNavTrack.planClicks.slice(),
+    dispositivo: _lpNavTrack.device
+  };
+}
+function getLpNavSummaryString() {
+  const s = getLpNavSnapshot();
+  const min = Math.floor(s.tempo_segundos / 60);
+  const rem = s.tempo_segundos % 60;
+  const tStr = min > 0 ? `${min}m${String(rem).padStart(2, "0")}s` : `${rem}s`;
+  const secStr = s.secoes_vistas.length ? s.secoes_vistas.join("+") : "Hero";
+  return `Nav: ${tStr}, scroll ${s.scroll_max_pct}%, viu ${secStr}, tips:${s.tooltips_abertos}, ${s.dispositivo}`;
+}
+(function initLpNavTracker() {
+  window.addEventListener("scroll", () => {
+    const docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const pct = Math.min(100, Math.round((window.scrollY / docH) * 100));
+    if (pct > _lpNavTrack.maxScrollPct) _lpNavTrack.maxScrollPct = pct;
+  }, { passive: true });
+  if ("IntersectionObserver" in window) {
+    const mapNames = { beneficios: "Beneficios", addons: "Modulos", planos: "Planos", demo: "ConstrutorDemo" };
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(en => {
+        if (en.isIntersecting) {
+          const name = mapNames[en.target.id] || en.target.id || "Hero";
+          if (!_lpNavTrack.sectionsSeen.includes(name)) _lpNavTrack.sectionsSeen.push(name);
+        }
+      });
+    }, { threshold: 0.25 });
+    document.querySelectorAll("section[id]").forEach(el => io.observe(el));
+  }
+  document.addEventListener("pointerenter", (e) => {
+    if (e.target && e.target.closest && e.target.closest("[data-tip]")) _lpNavTrack.tooltipsViewed++;
+  }, true);
+  document.querySelectorAll("#planos a.btn").forEach(a => {
+    a.addEventListener("click", () => {
+      const h3 = a.closest(".tier-card")?.querySelector("h3")?.textContent?.trim();
+      if (h3 && !_lpNavTrack.planClicks.includes(h3)) _lpNavTrack.planClicks.push(h3);
+    });
+  });
+})();
 
 window.addEventListener("DOMContentLoaded", () => {
   carregarSlotsDemo();
