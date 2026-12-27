@@ -1383,6 +1383,58 @@
     function renderWizardRightPreview() {
       const box = document.getElementById("wizLivePreview");
       if (!box) return;
+
+      // Se o usuário está no fluxo Wizard do próprio produto/serviço (co_*), mostra a prévia da oferta DELE (White Label)
+      if (String(wizNode || "").startsWith("co_")) {
+        const o = (typeof coGetFormObj === "function") ? coGetFormObj() : {};
+        const fmt = (typeof coFmtBrl === "function") ? coFmtBrl : brl;
+        const escH = s => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        const entHtml = (o.entregaveis && o.entregaveis.length)
+          ? o.entregaveis.slice(0, 6).map(x => `<div style="font-size:11.5px;padding:2px 0;opacity:.92;">▸ ${escH(x)}</div>`).join("")
+          : `<div style="font-size:11.5px;color:var(--fnw-muted,#94a3b8);">Adicione os entregáveis para aparecerem aqui...</div>`;
+        const avista = (o.descVista > 0 && o.valor > 0) ? o.valor * (1 - o.descVista / 100) : 0;
+        const valorLabel = o.modelo === "Mensalidade"
+          ? (o.valor ? fmt(o.valor) + "/mês" : "A definir")
+          : o.modelo === "Valor Único"
+            ? (o.valor ? fmt(o.valor) : "A definir")
+            : (o.valor ? fmt(o.valor) + "/mês" : "A definir");
+        box.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <span style="font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--fnw-muted,#94a3b8);">Sua Oferta (Ao Vivo)</span>
+            <span style="font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid rgba(16,185,129,.45);color:#10b981;">📦 White Label</span>
+          </div>
+          <div style="font-size:16px;font-weight:800;margin-top:2px;">${escH(o.nomeOferta || "Nome da sua oferta...")}</div>
+          <div style="font-size:11.5px;color:var(--fnw-muted,#94a3b8);margin-top:-6px;">${escH(o.marca || "Sua Marca")} → ${escH(o.prospecto || "Cliente destino")}</div>
+
+          <div style="border-top:1px solid var(--fnw-border,#334155);padding-top:8px;">
+            <div class="wiz-live-row"><span>Modelo</span><strong>${escH(o.modelo || "Mensalidade")}</strong></div>
+            <div class="wiz-live-row"><span>Valor Principal</span><strong>${valorLabel}</strong></div>
+            ${o.setup > 0 ? `<div class="wiz-live-row"><span>Entrada / Setup</span><strong>${fmt(o.setup)}</strong></div>` : ""}
+            ${avista > 0 ? `<div class="wiz-live-row"><span>À vista (${o.descVista}% OFF)</span><strong style="color:#10b981;">${fmt(avista)}</strong></div>` : ""}
+          </div>
+
+          <div class="wiz-live-total">
+            <div style="font-size:10.5px;font-weight:800;text-transform:uppercase;color:var(--fnw-muted,#94a3b8);margin-bottom:4px;">Resumo do Investimento</div>
+            <div style="font-size:20px;font-weight:900;">${valorLabel}</div>
+            ${o.pix ? `<div style="font-size:11px;color:var(--fnw-muted,#94a3b8);margin-top:3px;word-break:break-all;">💳 ${escH(o.pix)}</div>` : ""}
+          </div>
+
+          <div style="border-top:1px solid var(--fnw-border,#334155);padding-top:8px;">
+            <div style="font-size:10.5px;font-weight:800;text-transform:uppercase;color:var(--fnw-muted,#94a3b8);margin-bottom:4px;">Entregáveis &amp; Bônus</div>
+            ${entHtml}
+          </div>
+
+          <div style="margin-top:auto;display:flex;flex-direction:column;gap:6px;padding-top:8px;">
+            <button type="button" class="pri" style="width:100%;padding:9px 12px;font-size:12px;" onclick="coAbrirSmartCloser()">🎯 Gerar SmartCloser Deck (White Label)</button>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="sec" style="flex:1;padding:7px 8px;font-size:11.5px;" onclick="coEnviarWhats()">💬 WhatsApp</button>
+              <button type="button" class="sec" style="flex:1;padding:7px 8px;font-size:11.5px;" onclick="coSalvarOferta()">💾 Salvar</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
       const d = window._fnwLastOfertaTotais || {};
       const emp = d.empresa && d.empresa !== "[Agência / Empresa]" ? d.empresa : "Cliente em definição...";
       const addonsList = (d.addonsPaid || []).length
@@ -1498,10 +1550,10 @@
           <h2 class="wiz-q-title">O que você deseja montar agora?</h2>
           <p class="wiz-q-sub">Escolha o tipo de oferta — a formulação e os valores só aparecem após sua escolha.</p>
           <div class="wiz-list">
-            <button type="button" class="wiz-choice" onclick="abrirPreviewEmBreveDoWizard('cliente')">
+            <button type="button" class="wiz-choice" onclick="wizStartClienteOferta()">
               <div>
                 <span class="wiz-choice-title">📦 Criar oferta do meu próprio produto / serviço</span>
-                <span class="wiz-choice-sub">Crie quantas ofertas quiser do seu negócio (WhatsApp, Contrato LGPD, SmartCloser Deck e Pix).</span>
+                <span class="wiz-choice-sub">Wizard guiado para montar e salvar quantas ofertas quiser do seu negócio (WhatsApp, LGPD e SmartCloser White Label).</span>
               </div>
               <span class="wiz-choice-price">→</span>
             </button>
@@ -1534,6 +1586,144 @@
       }
       if (wizNode === "q_origem") {
         // já renderizado acima sem exibir formulação de preço antes da escolha
+      } else if (wizNode === "co_identidade") {
+        if (typeof coEnsureDefaults === "function") coEnsureDefaults();
+        const o = (typeof coGetFormObj === "function") ? coGetFormObj() : {};
+        const saved = (typeof coLoadList === "function") ? coLoadList() : [];
+        const escA = s => String(s || "").replace(/"/g, "&quot;");
+        const savedHtml = saved.length
+          ? `<div style="margin-bottom:12px;padding:8px 10px;border-radius:9px;border:1px solid var(--fnw-border,#334155);background:var(--fnw-card2,#0f172a);">
+               <div style="font-size:11px;font-weight:700;color:var(--fnw-muted,#94a3b8);margin-bottom:6px;">📚 Carregar oferta já salva (${saved.length}) ou preencher nova abaixo:</div>
+               <div style="display:flex;flex-wrap:wrap;gap:5px;">
+                 ${saved.map(x => `<button type="button" class="sec" style="padding:4px 9px;font-size:11px;" onclick="wizLoadSavedCo('${x.id}')">📦 ${escA(x.nomeOferta)}</button>`).join("")}
+                 <button type="button" class="sec" style="padding:4px 9px;font-size:11px;" onclick="coNovaOferta();renderWizardStep(false);renderWizardRightPreview();">+ Em branco</button>
+               </div>
+             </div>`
+          : "";
+        wizNextTarget = "co_modelo";
+        if (nextBtn) { nextBtn.style.display = "inline-block"; nextBtn.textContent = "Continuar →"; }
+        body.innerHTML = `
+          <div class="wiz-q-eyebrow">Minha Oferta • Passo 1 de 4</div>
+          <h2 class="wiz-q-title">Qual produto ou serviço você vai ofertar?</h2>
+          <p class="wiz-q-sub">Preencha os dados básicos — sua proposta vai se montando ao vivo ao lado.</p>
+          ${savedHtml}
+          <label style="margin-top:0;">Sua Marca / Empresa (Apresentador)</label>
+          <input type="text" value="${escA(o.marca)}" placeholder="Ex.: GSB Eventos ou Clínica MMS" oninput="wizSyncCoField('coMarca', this.value)" />
+          <label>Nome da Oferta / Produto / Serviço</label>
+          <input type="text" value="${escA(o.nomeOferta)}" placeholder="Ex.: Pacote Congresso Igreja / Mentoria 90 Dias" oninput="wizSyncCoField('coNomeOferta', this.value)" />
+          <div class="grid2">
+            <div>
+              <label>Cliente / Prospecto Destino</label>
+              <input type="text" value="${escA(o.prospecto)}" placeholder="Ex.: Igreja Vida Nova" oninput="wizSyncCoField('coProspecto', this.value)" />
+            </div>
+            <div>
+              <label>WhatsApp do Prospecto (opcional)</label>
+              <input type="text" value="${escA(o.whats)}" placeholder="11999998888" oninput="wizSyncCoField('coWhats', this.value)" />
+            </div>
+          </div>
+        `;
+      } else if (wizNode === "co_modelo") {
+        const o = (typeof coGetFormObj === "function") ? coGetFormObj() : {};
+        body.innerHTML = `
+          <div class="wiz-q-eyebrow">Minha Oferta • Passo 2 de 4</div>
+          <h2 class="wiz-q-title">Qual é o formato de cobrança desta oferta?</h2>
+          <p class="wiz-q-sub">Escolha como você prefere apresentar o investimento para ${o.prospecto || "seu cliente"}.</p>
+          <div class="wiz-list">
+            <button type="button" class="wiz-choice ${o.modelo === "Mensalidade" ? "selected" : ""}" onclick="wizPickCoModelo('Mensalidade')">
+              <div>
+                <span class="wiz-choice-title">🔄 Mensalidade (Recorrente)</span>
+                <span class="wiz-choice-sub">Assinatura, retainer, acompanhamento mensal ou plano contínuo.</span>
+              </div>
+              <span class="wiz-choice-price">→</span>
+            </button>
+            <button type="button" class="wiz-choice ${o.modelo === "Valor Único" ? "selected" : ""}" onclick="wizPickCoModelo('Valor Único')">
+              <div>
+                <span class="wiz-choice-title">💎 Valor Único / Projeto Fechado</span>
+                <span class="wiz-choice-sub">Evento, entrega pontual, pacote fechado ou produto com pagamento único.</span>
+              </div>
+              <span class="wiz-choice-price">→</span>
+            </button>
+            <button type="button" class="wiz-choice ${o.modelo === "Setup + Mensalidade" ? "selected" : ""}" onclick="wizPickCoModelo('Setup + Mensalidade')">
+              <div>
+                <span class="wiz-choice-title">🚀 Setup Inicial + Mensalidade</span>
+                <span class="wiz-choice-sub">Taxa de implementação/entrada na largada + recorrência mensal.</span>
+              </div>
+              <span class="wiz-choice-price">→</span>
+            </button>
+          </div>
+        `;
+      } else if (wizNode === "co_valores") {
+        const o = (typeof coGetFormObj === "function") ? coGetFormObj() : {};
+        const escA = s => String(s || "").replace(/"/g, "&quot;");
+        wizNextTarget = "co_escopo";
+        if (nextBtn) { nextBtn.style.display = "inline-block"; nextBtn.textContent = "Continuar →"; }
+        body.innerHTML = `
+          <div class="wiz-q-eyebrow">Minha Oferta • Passo 3 de 4</div>
+          <h2 class="wiz-q-title">Defina os valores e forma de pagamento</h2>
+          <p class="wiz-q-sub">Modelo escolhido: <strong>${o.modelo || "Mensalidade"}</strong>. Ajuste livremente.</p>
+          <div class="grid2">
+            <div>
+              <label style="margin-top:0;">${o.modelo === "Valor Único" ? "Valor Total do Projeto (R$)" : "Valor Mensal (R$)"}</label>
+              <input type="number" step="0.01" value="${o.valor || ""}" placeholder="2500" oninput="wizSyncCoField('coValor', this.value)" />
+            </div>
+            <div>
+              <label style="margin-top:0;">Entrada / Setup (R$ opcional)</label>
+              <input type="number" step="0.01" value="${o.setup || ""}" placeholder="0" oninput="wizSyncCoField('coSetup', this.value)" />
+            </div>
+          </div>
+          <div class="grid2">
+            <div>
+              <label>Desconto à Vista (% opcional)</label>
+              <input type="number" step="1" value="${o.descVista || ""}" placeholder="10" oninput="wizSyncCoField('coDescVista', this.value)" />
+            </div>
+            <div>
+              <label>Chave Pix ou Link de Pagamento</label>
+              <input type="text" value="${escA(o.pix)}" placeholder="CNPJ / E-mail / Link" oninput="wizSyncCoField('coPix', this.value)" />
+            </div>
+          </div>
+          <label>Site / Catálogo / Portfólio (opcional — abre ao vivo no SmartCloser Deck)</label>
+          <input type="text" value="${escA(o.siteUrl)}" placeholder="https://suaempresa.com.br" oninput="wizSyncCoField('coSiteUrl', this.value)" />
+        `;
+      } else if (wizNode === "co_escopo") {
+        const o = (typeof coGetFormObj === "function") ? coGetFormObj() : {};
+        wizNextTarget = "co_final";
+        if (nextBtn) { nextBtn.style.display = "inline-block"; nextBtn.textContent = "Finalizar Oferta →"; }
+        body.innerHTML = `
+          <div class="wiz-q-eyebrow">Minha Oferta • Passo 4 de 4</div>
+          <h2 class="wiz-q-title">O que está incluso na sua entrega?</h2>
+          <p class="wiz-q-sub">Liste os entregáveis e bônus (1 por linha). Eles vão direto para o WhatsApp, Minuta LGPD e Slides do Deck.</p>
+          <textarea rows="6" placeholder="- Diagnóstico inicial completo&#10;- Entrega / Execução principal&#10;- Acompanhamento e suporte prioritário&#10;- Bônus exclusivo de fechamento" oninput="wizSyncCoField('coEntregaveis', this.value)">${(o.entregaveisRaw || "").replace(/</g, "&lt;")}</textarea>
+        `;
+      } else if (wizNode === "co_final") {
+        const o = (typeof coGetFormObj === "function") ? coGetFormObj() : {};
+        if (o.nomeOferta && typeof coSalvarOferta === "function") coSalvarOferta();
+        body.innerHTML = `
+          <div class="wiz-q-eyebrow">Sua Oferta Está Pronta!</div>
+          <h2 class="wiz-q-title">Tudo pronto para apresentar "${(o.nomeOferta || "sua oferta").replace(/</g, "&lt;")}"!</h2>
+          <p class="wiz-q-sub">Sua oferta já foi salva na biblioteca. Escolha como quer apresentar ou enviar agora:</p>
+          <div class="wiz-list">
+            <button type="button" class="wiz-choice selected" onclick="coAbrirSmartCloser()">
+              <div>
+                <span class="wiz-choice-title">🎯 Apresentar no SmartCloser Deck (White Label)</span>
+                <span class="wiz-choice-sub">Abre 5 slides prontos com a sua marca${o.siteUrl ? " + seu site ao vivo no Slide 3" : ""}.</span>
+              </div>
+              <span class="wiz-choice-price">Abrir →</span>
+            </button>
+            <button type="button" class="wiz-choice" onclick="coEnviarWhats()">
+              <div>
+                <span class="wiz-choice-title">💬 Enviar Proposta no WhatsApp</span>
+                <span class="wiz-choice-sub">Dispara o resumo formatado com entregáveis, valores e Pix.</span>
+              </div>
+              <span class="wiz-choice-price">Enviar →</span>
+            </button>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;font-size:12px;">
+            <button type="button" class="sec" style="padding:7px 11px;font-size:12px;" onclick="coCopiarWhats()">📋 Copiar WhatsApp</button>
+            <button type="button" class="sec" style="padding:7px 11px;font-size:12px;" onclick="coGerarContrato();abrirPreviewEmBreveDoWizard('cliente');">📄 Ver Minuta LGPD</button>
+            <button type="button" class="sec" style="padding:7px 11px;font-size:12px;" onclick="abrirPreviewEmBreveDoWizard('cliente')">📚 Biblioteca &amp; Backup JSON</button>
+            <button type="button" class="sec" style="padding:7px 11px;font-size:12px;" onclick="coNovaOferta();wizGoTo('co_identidade')">➕ Criar Outra Oferta</button>
+          </div>
+        `;
       } else if (wizNode === "q_cliente_dados") {
         const optsHtml = Array.from(document.getElementById("dbAutoSelect")?.options || [])
           .map(o => `<option value="${o.value}" ${o.selected ? "selected" : ""}>${o.textContent}</option>`).join("");
@@ -1917,6 +2107,29 @@
 <script src="fnw_theme_kit.js?v=20261226a"></script>
 <script>if (window.FNWThemeKit) window.FNWThemeKit.mount("#fnwThemeMount");</script>
   <script>
+    function wizStartClienteOferta() {
+      coEnsureDefaults();
+      wizGoTo("co_identidade");
+    }
+    function wizPickCoModelo(val) {
+      const sel = document.getElementById("coModelo");
+      if (sel) sel.value = val;
+      coRenderPreview();
+      renderWizardRightPreview();
+      setTimeout(() => wizGoTo("co_valores"), 140);
+    }
+    function wizSyncCoField(id, val) {
+      const el = document.getElementById(id);
+      if (el) el.value = val;
+      coRenderPreview();
+      renderWizardRightPreview();
+    }
+    function wizLoadSavedCo(id) {
+      coCarregarOferta(id);
+      renderWizardStep(false);
+      renderWizardRightPreview();
+    }
+
     function abrirPreviewEmBreveDoWizard(tab) {
       if (typeof setOfertaUiMode === "function") setOfertaUiMode("form");
       setCompositorTopTab(tab);
