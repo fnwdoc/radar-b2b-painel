@@ -1020,6 +1020,121 @@
       saveTabPresets(next);
     }
 
+    let _draggedVisorTabId = null;
+    function onVisorTabDragStart(ev, tabId) {
+      _draggedVisorTabId = tabId;
+      ev.dataTransfer.effectAllowed = "move";
+      try { ev.dataTransfer.setData("text/plain", tabId); } catch {}
+      ev.currentTarget.classList.add("dragging");
+    }
+    function onVisorTabDragOver(ev) {
+      ev.preventDefault();
+      ev.dataTransfer.dropEffect = "move";
+      ev.currentTarget.classList.add("drag-over");
+    }
+    function onVisorTabDragLeave(ev) {
+      ev.currentTarget.classList.remove("drag-over");
+    }
+    function onVisorTabDrop(ev, targetTabId) {
+      ev.preventDefault();
+      ev.currentTarget.classList.remove("drag-over");
+      const fromId = _draggedVisorTabId || (ev.dataTransfer ? ev.dataTransfer.getData("text/plain") : "");
+      if (!fromId || fromId === targetTabId) return;
+      const fromIdx = _visorTabs.findIndex(t => t.id === fromId);
+      const toIdx = _visorTabs.findIndex(t => t.id === targetTabId);
+      if (fromIdx < 0 || toIdx < 0) return;
+      const [moved] = _visorTabs.splice(fromIdx, 1);
+      _visorTabs.splice(toIdx, 0, moved);
+      renderVisorTabs();
+      persistVisorState();
+    }
+    function onVisorTabDragEnd(ev) {
+      _draggedVisorTabId = null;
+      document.querySelectorAll(".visor-tab.dragging,.visor-tab.drag-over").forEach(el => {
+        el.classList.remove("dragging", "drag-over");
+      });
+    }
+
+    const DEFAULT_COL3_SHORTCUTS = [
+      { label: "🎯 Radar", url: "../index.html" },
+      { label: "🗺️ Mapa", url: "../mapa_territorial.html" },
+      { label: "🧬 GERIAH", url: "geriah-fractal.html" },
+      { label: "💳 Pix", url: "../cobranca_fnw.html" }
+    ];
+    function getCol3Shortcuts() {
+      const saved = window.FNWDimensions.loadLocal(DIM_SLUG, "col3Shortcuts", null);
+      return Array.isArray(saved) && saved.length ? saved : DEFAULT_COL3_SHORTCUTS.slice();
+    }
+    function saveCol3Shortcuts(arr) {
+      window.FNWDimensions.saveLocal(DIM_SLUG, "col3Shortcuts", arr && arr.length ? arr : DEFAULT_COL3_SHORTCUTS.slice());
+      renderCol3QuickBar();
+      renderCol3QuickPicker();
+    }
+    function renderCol3QuickBar() {
+      const bar = document.getElementById("col3QuickBar");
+      if (!bar) return;
+      const list = getCol3Shortcuts();
+      bar.innerHTML = list.map(s => `<button type="button" class="btn sec sm" onclick="abrirNaColuna3('${esc(s.url)}')" title="${esc(s.url)}">${esc(s.label)}</button>`).join("")
+        + `<button type="button" class="btn sec sm" onclick="toggleCol3QuickConfig()" title="Escolher quais atalhos ficam imediatos na Coluna 3" style="padding:4px 7px;">⚙️</button>`;
+    }
+    function toggleCol3QuickConfig(force) {
+      const box = document.getElementById("col3QuickConfig");
+      if (!box) return;
+      const show = typeof force === "boolean" ? force : (box.style.display === "none" || !box.style.display);
+      box.style.display = show ? "block" : "none";
+      if (show) renderCol3QuickPicker();
+    }
+    function renderCol3QuickPicker() {
+      const wrap = document.getElementById("col3QuickPickerList");
+      if (!wrap) return;
+      const current = getCol3Shortcuts();
+      const curUrls = new Set(current.map(x => x.url));
+      const candidates = [
+        { label: "🎯 Radar", url: "../index.html" },
+        { label: "🗺️ Mapa", url: "../mapa_territorial.html" },
+        { label: "🧬 GERIAH", url: "geriah-fractal.html" },
+        { label: "📦 Oferta", url: "../compositor_oferta_fnw.html" },
+        { label: "📊 Deck", url: "../studio.html" },
+        { label: "🎬 Vídeo", url: "../video_studio.html" },
+        { label: "🧠 Executivo", url: "../assistente_executivo.html" },
+        { label: "💳 Pix", url: "../cobranca_fnw.html" },
+        { label: "🚀 Demo LP", url: "../demo_lp_v2.html" },
+        { label: "🧭 Cockpit", url: "../cockpit.html" }
+      ];
+      resources.filter(r => r.type !== "LOCAL" && r.url && !candidates.some(c => c.url === r.url)).forEach(r => {
+        candidates.push({ label: r.name.slice(0, 18), url: r.url });
+      });
+      wrap.innerHTML = candidates.map((c) => {
+        const on = curUrls.has(c.url);
+        return `<button type="button" class="btn ${on ? "" : "sec"} sm" style="font-size:10.5px;padding:3px 7px;" onclick="toggleCol3ShortcutItem('${esc(c.label)}','${esc(c.url)}')">${on ? "✓ " : "+ "}${esc(c.label)}</button>`;
+      }).join("");
+    }
+    function toggleCol3ShortcutItem(label, url) {
+      const list = getCol3Shortcuts();
+      const idx = list.findIndex(x => x.url === url);
+      if (idx >= 0) {
+        if (list.length <= 1) return;
+        list.splice(idx, 1);
+      } else {
+        list.push({ label, url });
+      }
+      saveCol3Shortcuts(list);
+    }
+    function fixarUrlAtualCol3() {
+      const inp = document.getElementById("mmsRightUrl");
+      const fr = document.getElementById("mmsRightFrame");
+      const url = (inp && inp.value.trim()) || (fr && fr.getAttribute("src")) || "";
+      if (!url) { alert("Digite ou abra uma URL na Coluna 3 primeiro."); return; }
+      const label = prompt("Nome curto do botão na Coluna 3:", inferVisorTabTitle(url).slice(0, 16));
+      if (!label || !label.trim()) return;
+      const list = getCol3Shortcuts().filter(x => x.url !== url);
+      list.push({ label: "⭐ " + label.trim(), url });
+      saveCol3Shortcuts(list);
+    }
+    function resetarAtalhosCol3() {
+      saveCol3Shortcuts(DEFAULT_COL3_SHORTCUTS.slice());
+    }
+
     function renderVisorTabs() {
       const bar = document.getElementById("mmsVisorTabs");
       if (!bar) return;
