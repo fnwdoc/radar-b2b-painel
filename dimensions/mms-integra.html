@@ -213,7 +213,7 @@
       </div>
 
       <!-- FORMULÁRIO INLINE PARA ADICIONAR / EDITAR LINK OU ACESSO -->
-      <div id="resFormBox" style="display:none;padding:10px;border-radius:10px;border:1px dashed var(--fnw-border,#334155);background:var(--fnw-card2,#0f172a);margin-bottom:10px;flex-shrink:0;overflow-y:auto;max-height:270px;">
+      <div id="resFormBox" style="display:none;padding:10px;border-radius:10px;border:1px solid var(--fnw-accent,#10b981);background:var(--fnw-card2,#0f172a);margin-bottom:10px;flex-shrink:0;">
         <div style="font-size:12px;font-weight:800;margin-bottom:4px;" id="resFormTitle">➕ Adicionar Link / Ferramenta</div>
         <label>Nome</label>
         <input id="resName" type="text" placeholder="Ex.: LiveBlood AI ou Mentoria MMS" style="padding:6px 8px;font-size:12px;" />
@@ -541,11 +541,11 @@
             <div class="hub-url">${esc(r.url)}</div>
             <div class="hub-actions">
               ${!isLocal
-                ? `<button type="button" class="btn sm" onclick="abrirNoVisor('${esc(r.url)}')">🌐 Visor</button>
-                   <button type="button" class="btn sec sm" onclick="abrirPopupUrl('${esc(r.url)}')">⧉</button>
+                ? `<button type="button" class="btn sm" onclick="abrirNoVisorById('${esc(r.id)}')">🌐 Visor</button>
+                   <button type="button" class="btn sec sm" onclick="abrirPopupById('${esc(r.id)}')">⧉</button>
                    <a class="btn sec sm" href="${esc(r.url)}" target="_blank" rel="noopener">↗</a>`
-                : `<button type="button" class="btn sm" onclick="abrirNoPc('${esc(r.url)}')">🚀 Abrir no PC</button>
-                   <button type="button" class="btn sec sm" onclick="copiarCaminho('${esc(r.url)}', this)" title="Copiar caminho local">📋</button>`
+                : `<button type="button" class="btn sm" onclick="abrirNoPcById('${esc(r.id)}')">🚀 Abrir no PC</button>
+                   <button type="button" class="btn sec sm" onclick="copiarCaminhoById('${esc(r.id)}', this)" title="Copiar caminho local">📋</button>`
               }
               <button type="button" class="btn sec sm" onclick="toggleFavResource('${esc(r.id)}')" title="Fixar nos atalhos rápidos">${r.fav ? "⭐" : "☆"}</button>
               <button type="button" class="btn sec sm" onclick="editarRecurso('${esc(r.id)}')" title="Editar URL ou descrição">✏️</button>
@@ -560,7 +560,9 @@
       if (!box) return;
       const show = typeof forceState === "boolean" ? forceState : (box.style.display === "none" || !box.style.display);
       box.style.display = show ? "block" : "none";
-      if (!show) {
+      if (show) {
+        setTimeout(() => document.getElementById("resName")?.focus(), 40);
+      } else {
         editingResId = null;
         ["resName", "resCat", "resUrl", "resDesc"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
         document.getElementById("resFormTitle").textContent = "➕ Adicionar Link / Ferramenta";
@@ -674,6 +676,15 @@
       if (!url || url.startsWith("📂")) return;
       window.open(url, "mms_tool_popup", "width=1100,height=760,resizable=yes,scrollbars=yes");
     }
+
+    function getResUrlById(id) {
+      const r = resources.find(x => x.id === id);
+      return r ? r.url : "";
+    }
+    function abrirNoVisorById(id) { abrirNoVisor(getResUrlById(id)); }
+    function abrirPopupById(id) { abrirPopupUrl(getResUrlById(id)); }
+    function abrirNoPcById(id) { abrirNoPc(getResUrlById(id)); }
+    function copiarCaminhoById(id, btn) { copiarCaminho(getResUrlById(id), btn); }
 
     function abrirNoPc(path) {
       if (!path) return;
