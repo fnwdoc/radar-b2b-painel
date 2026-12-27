@@ -1439,8 +1439,9 @@
             <button type="button" class="pri" style="width:100%;padding:9px 12px;font-size:12px;" onclick="coAbrirSmartCloser()">🎯 Gerar SmartCloser Deck (White Label)</button>
             <div style="display:flex;gap:6px;">
               <button type="button" class="sec" style="flex:1;padding:7px 8px;font-size:11.5px;" onclick="coEnviarWhats()">💬 WhatsApp</button>
-              <button type="button" class="sec" style="flex:1;padding:7px 8px;font-size:11.5px;" onclick="coSalvarOferta()">💾 Salvar</button>
+              <button type="button" class="sec" style="flex:1;padding:7px 8px;font-size:11.5px;" onclick="coSalvarOferta(this)">💾 Salvar</button>
             </div>
+            <div id="wizCoSaveToast" style="font-size:11px;min-height:15px;color:#10b981;font-weight:700;text-align:center;"></div>
           </div>
         `;
         return;
@@ -2267,11 +2268,14 @@
       coSetFormObj({ id: null, marca: marcaAtual, pix: pixAtual, siteUrl: siteAtual, modelo: "Mensalidade" });
       coSetStatus("✨ Nova oferta em branco pronta para preencher (sua marca e Pix foram mantidos).");
     }
-    function coSalvarOferta() {
+    function coSalvarOferta(triggerBtn) {
       const obj = coGetFormObj();
       if (!obj.nomeOferta) {
-        coSetStatus("⚠️ Informe pelo menos o Nome da Oferta / Produto / Serviço para salvar.");
-        return;
+        obj.nomeOferta = obj.prospecto
+          ? `Oferta ${obj.prospecto}`
+          : (obj.marca ? `Oferta ${obj.marca}` : `Oferta ${new Date().toLocaleDateString("pt-BR")}`);
+        const inpNome = document.getElementById("coNomeOferta");
+        if (inpNome) inpNome.value = obj.nomeOferta;
       }
       const list = coLoadList();
       const idx = list.findIndex(x => x.id === obj.id);
@@ -2280,7 +2284,18 @@
       coCurrentId = obj.id;
       coSaveList(list);
       coRenderSavedList();
-      coSetStatus(`✅ Oferta "${obj.nomeOferta}" salva na sua biblioteca (${list.length} oferta(s) no total).`);
+      const msg = `✅ "${obj.nomeOferta}" salva na biblioteca (${list.length} oferta(s))!`;
+      coSetStatus(msg);
+      const wizToast = document.getElementById("wizCoSaveToast");
+      if (wizToast) {
+        wizToast.textContent = msg;
+        setTimeout(() => { if (wizToast.textContent === msg) wizToast.textContent = ""; }, 4000);
+      }
+      if (triggerBtn && triggerBtn.tagName === "BUTTON") {
+        const old = triggerBtn.textContent;
+        triggerBtn.textContent = "✅ Salva!";
+        setTimeout(() => { triggerBtn.textContent = old; }, 1800);
+      }
     }
     function coCarregarOferta(id) {
       const found = coLoadList().find(x => x.id === id);
