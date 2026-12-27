@@ -411,7 +411,7 @@
       .fnw-portal-warp.w2 { border-color: rgba(16,185,129,.45); animation-delay: -1.1s; }
       .fnw-portal-warp.w3 { border-color: rgba(167,139,250,.45); animation-delay: -2.2s; }
       .fnw-portal-stage-wrap {
-        position: relative; width: 230px; height: 230px;
+        position: relative; width: 270px; height: 270px;
         display: flex; align-items: center; justify-content: center; margin-bottom: 22px;
         transform-style: preserve-3d;
       }
@@ -452,13 +452,13 @@
       }
       .fnw-portal-core {
         position: relative; z-index: 5;
-        width: 112px; height: 112px; border-radius: 50%;
+        width: 158px; height: 158px; border-radius: 50%;
         background: radial-gradient(circle, rgba(56,189,248,.28) 0%, rgba(15,23,42,.95) 72%);
         border: 1px solid rgba(56,189,248,.55);
         display: flex; align-items: center; justify-content: center;
-        box-shadow: 0 0 52px rgba(14,165,233,.55), inset 0 0 24px rgba(56,189,248,.26);
+        box-shadow: 0 0 58px rgba(14,165,233,.58), inset 0 0 28px rgba(56,189,248,.28);
       }
-      .fnw-portal-core img { height: 44px; width: auto; object-fit: contain; filter: drop-shadow(0 0 14px rgba(56,189,248,.65)); }
+      .fnw-portal-core img { display: block; margin: 0 auto; height: 88px; width: auto; max-width: 128px; object-fit: contain; filter: drop-shadow(0 0 16px rgba(56,189,248,.7)); }
       .fnw-portal-kicker {
         position: relative; z-index: 4;
         font-size: 12.5px; font-weight: 800; letter-spacing: .28em; text-transform: uppercase;
