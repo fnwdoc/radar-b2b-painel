@@ -25,7 +25,7 @@
     .dim-title { font-size: 15.5px; font-weight: 800; color: var(--fnw-text, #f8fafc); }
     .dim-sub { font-size: 11.5px; color: var(--fnw-muted, #94a3b8); }
     .dim-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-    main.dim-main { max-width: 1180px; margin: 18px auto; padding: 0 16px 48px; }
+    main.dim-main { max-width: 1240px; margin: 18px auto; padding: 0 16px 48px; }
     .dim-hero {
       background: var(--fnw-card, #111827);
       border: 1px solid var(--fnw-border, #263449);
@@ -39,26 +39,46 @@
       color: var(--fnw-accent, #10b981);
     }
     .dim-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; align-items: start; }
-    @media (max-width: 900px) { .dim-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 960px) { .dim-grid { grid-template-columns: 1fr; } }
     .dim-card {
       background: var(--fnw-card, #111827);
       border: 1px solid var(--fnw-border, #263449);
       border-radius: 14px; padding: 16px; margin-bottom: 14px;
     }
     .dim-card h2 { margin: 0 0 10px; font-size: 15px; display: flex; align-items: center; gap: 8px; }
-    .tools-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; margin-bottom: 14px; }
-    .tool-tile {
+    .hub-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+    .hub-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); gap: 10px; }
+    .hub-tile {
       background: var(--fnw-card2, #0f172a);
       border: 1px solid var(--fnw-border, #263449);
-      border-radius: 12px; padding: 12px; cursor: pointer; text-align: left;
-      color: var(--fnw-text, #f8fafc); transition: transform .12s, border-color .15s;
+      border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 6px;
+      transition: transform .12s, border-color .15s;
     }
-    .tool-tile:hover { transform: translateY(-2px); border-color: var(--fnw-accent, #10b981); }
-    .tool-tile strong { display: block; font-size: 13px; margin-bottom: 4px; }
-    .tool-tile span { display: block; font-size: 11.5px; color: var(--fnw-muted, #94a3b8); line-height: 1.35; }
+    .hub-tile:hover { transform: translateY(-2px); border-color: var(--fnw-accent, #10b981); }
+    .hub-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .chip {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 6px; text-transform: uppercase;
+    }
+    .chip.web { background: rgba(14,165,233,.16); color: #38bdf8; border: 1px solid rgba(14,165,233,.35); }
+    .chip.local { background: rgba(245,158,11,.16); color: #f59e0b; border: 1px solid rgba(245,158,11,.35); }
+    .hub-title { font-weight: 800; font-size: 13px; color: var(--fnw-text, #f8fafc); line-height: 1.25; }
+    .hub-cat { font-size: 11px; color: var(--fnw-accent, #10b981); font-weight: 700; }
+    .hub-desc { font-size: 11.5px; color: var(--fnw-muted, #94a3b8); line-height: 1.38; flex: 1; }
+    .hub-url { font-family: ui-monospace, monospace; font-size: 10.5px; color: var(--fnw-muted, #94a3b8); word-break: break-all; opacity: .85; }
+    .hub-actions { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 4px; }
+    .visor-box {
+      display: none; margin-top: 12px; border: 1px solid var(--fnw-accent, #10b981);
+      border-radius: 12px; overflow: hidden; background: var(--fnw-card2, #0f172a);
+    }
+    .visor-head {
+      display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px 10px;
+      border-bottom: 1px solid var(--fnw-border, #263449); background: var(--fnw-card, #111827);
+    }
+    .visor-frame { width: 100%; height: 480px; border: none; background: #fff; display: block; }
     label { display: block; font-size: 12px; font-weight: 700; margin: 8px 0 4px; color: var(--fnw-text, #f8fafc); }
     input, select, textarea, pre {
-      width: 100%; padding: 9px 11px; border-radius: 8px; font-family: inherit; font-size: 13px;
+      width: 100%; padding: 8px 10px; border-radius: 8px; font-family: inherit; font-size: 13px;
       background: var(--fnw-input-bg, #070e1d); color: var(--fnw-input-text, #f8fafc);
       border: 1px solid var(--fnw-input-border, #3b4f6e);
     }
@@ -67,7 +87,7 @@
     .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     @media (max-width: 600px) { .grid2 { grid-template-columns: 1fr; } }
     .btn {
-      display: inline-flex; align-items: center; gap: 6px; padding: 8px 13px; border-radius: 9px;
+      display: inline-flex; align-items: center; gap: 5px; padding: 8px 12px; border-radius: 9px;
       border: 1px solid transparent; background: var(--fnw-accent, #10b981); color: #fff;
       font-weight: 700; font-size: 12.5px; cursor: pointer; text-decoration: none;
     }
@@ -75,7 +95,8 @@
       background: var(--fnw-card2, #0f172a); color: var(--fnw-text, #f8fafc);
       border-color: var(--fnw-border, #334155);
     }
-    .btn.sm { padding: 5px 10px; font-size: 11.5px; }
+    .btn.sm { padding: 4px 9px; font-size: 11.5px; }
+    .btn.active-f { background: var(--fnw-accent, #10b981); color: #fff; border-color: transparent; }
     .pat-item {
       background: var(--fnw-card2, #0f172a);
       border: 1px solid var(--fnw-border, #263449);
@@ -107,41 +128,85 @@
   <main class="dim-main">
     <div class="dim-hero">
       <div>
-        <span class="dim-pill">Dimensão Clínica &amp; Atendimento • Foco 100% Saúde Integrativa</span>
-        <h1 style="margin:6px 0 4px;font-size:19px;">Central de Ferramentas &amp; Jornada do Paciente</h1>
+        <span class="dim-pill">Dimensão Clínica MMS • Central de Links, Equipamentos &amp; Jornada</span>
+        <h1 style="margin:6px 0 4px;font-size:19px;">Painel Integra — Acessos, Ferramentas Clínicas &amp; Pacientes</h1>
         <div style="font-size:12.5px;color:var(--fnw-muted,#94a3b8);">
-          Mesma matriz de licenças, IA e segurança do Dimensions OS — reconfigurada para acolhimento, anamnese integrativa, protocolos e acompanhamento.
+          Centraliza todos os sistemas WEB (LiveBlood AI, Labs, Pós, Farmácia Quântica) e softwares LOCAL (Spooky2, Potentizer II, Microscópio) sob a mesma licença e IA do Dimensions OS.
         </div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button type="button" class="btn sec" onclick="exportarCsvPacientes()">📥 Exportar CSV (Prontuário/CRM)</button>
+        <button type="button" class="btn sec" onclick="exportarCsvPacientes()">📥 Exportar CSV</button>
         <button type="button" class="btn sec" onclick="exportarJsonMms()">📦 Backup JSON</button>
-        <a class="btn sec" href="../cobranca_fnw.html" target="_blank">💳 Cobrança Consulta Pix</a>
+        <a class="btn sec" href="../cobranca_fnw.html" target="_blank">💳 Cobrança Pix</a>
       </div>
     </div>
 
-    <!-- CENTRAL DE FERRAMENTAS INTEGRADAS DA CLÍNICA -->
-    <div class="tools-grid">
-      <button type="button" class="tool-tile" onclick="aplicarModoIa('anamnese')">
-        <strong>📋 Síntese de Anamnese IA</strong>
-        <span>Organiza queixas, sono, intestino, estresse e metas em visão integrativa.</span>
-      </button>
-      <button type="button" class="tool-tile" onclick="aplicarModoIa('protocolo')">
-        <strong>🌿 Roteiro de Cuidado &amp; Hábitos</strong>
-        <span>Gera orientações claras de rotina e acompanhamento para enviar ao paciente.</span>
-      </button>
-      <button type="button" class="tool-tile" onclick="aplicarModoIa('acolhimento')">
-        <strong>💬 Acolhimento WhatsApp</strong>
-        <span>Mensagem humanizada pré-consulta, retorno ou check-in de 7 dias.</span>
-      </button>
-      <button type="button" class="tool-tile" onclick="aplicarModoIa('encaminhamento')">
-        <strong>🤝 Rede Multidisciplinar</strong>
-        <span>Resumo estruturado para troca entre médico, nutricionista e terapeuta.</span>
-      </button>
+    <!-- CENTRAL DE LINKS, FERRAMENTAS & ACESSOS (ESTILO INTEGRA STUDIO) -->
+    <div class="dim-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+        <h2 style="margin:0;">⚡ Hub de Links, Ferramentas &amp; Acessos (<span id="resCount">0</span>)</h2>
+        <button type="button" class="btn sm" onclick="toggleFormRecurso()">+ Novo Link / Acesso</button>
+      </div>
+
+      <div class="hub-bar">
+        <input id="resSearch" type="text" placeholder="Buscar ferramenta, equipamento ou link (ex: LiveBlood, Spooky2, Potentizer)..." style="flex:1;min-width:220px;" oninput="renderResources()" />
+        <button type="button" class="btn sec sm active-f" id="fResAll" onclick="setResFilter('ALL')">Todos</button>
+        <button type="button" class="btn sec sm" id="fResWeb" onclick="setResFilter('WEB')">🌐 WEB</button>
+        <button type="button" class="btn sec sm" id="fResLocal" onclick="setResFilter('LOCAL')">💻 LOCAL (PC)</button>
+      </div>
+
+      <!-- FORMULÁRIO INLINE PARA ADICIONAR / EDITAR LINK OU ACESSO -->
+      <div id="resFormBox" style="display:none;padding:12px;border-radius:10px;border:1px dashed var(--fnw-border,#334155);background:var(--fnw-card2,#0f172a);margin-bottom:12px;">
+        <div style="font-size:12.5px;font-weight:800;margin-bottom:6px;" id="resFormTitle">➕ Adicionar Link / Ferramenta</div>
+        <div class="grid2">
+          <div>
+            <label>Nome da Ferramenta / Link</label>
+            <input id="resName" type="text" placeholder="Ex.: LiveBlood AI ou Planilha da Clínica" />
+          </div>
+          <div>
+            <label>Tipo de Acesso</label>
+            <select id="resType">
+              <option value="WEB">🌐 WEB (URL https://...)</option>
+              <option value="LOCAL">💻 LOCAL (Caminho de app/pasta no PC)</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid2">
+          <div>
+            <label>Categoria</label>
+            <input id="resCat" type="text" placeholder="Ex.: Microscopia, Exames, Biofísica, Gestão" />
+          </div>
+          <div>
+            <label>URL ou Caminho Local</label>
+            <input id="resUrl" type="text" placeholder="https://... ou C:\Spooky2\Spooky2.exe" />
+          </div>
+        </div>
+        <label>Descrição rápida</label>
+        <input id="resDesc" type="text" placeholder="Para que serve este acesso no dia a dia da clínica..." />
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+          <button type="button" class="btn sm" onclick="salvarRecurso()">💾 Salvar Acesso</button>
+          <button type="button" class="btn sec sm" onclick="toggleFormRecurso(false)">Cancelar</button>
+        </div>
+      </div>
+
+      <div id="resGrid" class="hub-grid"></div>
+
+      <!-- VISOR INTEGRADO PARA ABRIR FERRAMENTAS WEB SEM SAIR DO PAINEL -->
+      <div id="mmsVisorBox" class="visor-box">
+        <div class="visor-head">
+          <span class="chip web">VISOR INTEGRADO</span>
+          <input id="mmsVisorUrl" type="text" style="flex:1;min-width:200px;padding:5px 8px;font-size:12px;" onkeydown="if(event.key==='Enter') abrirNoVisor(this.value, 'Link Manual')" />
+          <button type="button" class="btn sm" onclick="abrirNoVisor(document.getElementById('mmsVisorUrl').value, 'Link Manual')">▶ Ir</button>
+          <button type="button" class="btn sec sm" onclick="abrirPopupUrl(document.getElementById('mmsVisorUrl').value)">⧉ Popup</button>
+          <button type="button" class="btn sec sm" onclick="window.open(document.getElementById('mmsVisorUrl').value, '_blank')">↗ Aba</button>
+          <button type="button" class="btn sec sm" onclick="fecharVisor()">✕</button>
+        </div>
+        <iframe id="mmsVisorFrame" class="visor-frame" title="Visor Integrado MMS"></iframe>
+      </div>
     </div>
 
+    <!-- JORNADA DO PACIENTE & IA INTEGRATIVA -->
     <div class="dim-grid">
-      <!-- ESQUERDA: ATENDIMENTO & IA INTEGRATIVA -->
       <div>
         <div class="dim-card">
           <h2>🩺 Registro de Paciente &amp; Apoio IA</h2>
@@ -176,8 +241,8 @@
             </div>
           </div>
           <label>Notas Clínicas / Queixas / Contexto da Sessão</label>
-          <textarea id="mmsNotas" rows="4" placeholder="Ex.: Queixa de fadiga crônica, sono fragmentado, alta carga de estresse executivo; busca melhora de energia e foco..."></textarea>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
+          <textarea id="mmsNotas" rows="3" placeholder="Ex.: Queixa de fadiga crônica, sono fragmentado, alta carga de estresse executivo..."></textarea>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
             <button type="button" class="btn" onclick="gerarApoioClinicoIA()">✨ Gerar com IA Integrativa</button>
             <button type="button" class="btn sec" onclick="salvarPaciente()">💾 Salvar na Jornada</button>
             <button type="button" class="btn sec" onclick="enviarWhatsMms()">💬 Enviar no WhatsApp</button>
@@ -186,11 +251,10 @@
 
         <div class="dim-card">
           <h2>📝 Resultado / Orientação Pronta</h2>
-          <pre id="mmsOut" style="white-space:pre-wrap;min-height:110px;margin:0;">Selecione uma ferramenta acima ou clique em "✨ Gerar com IA Integrativa"...</pre>
+          <pre id="mmsOut" style="white-space:pre-wrap;min-height:95px;margin:0;">Clique em "✨ Gerar com IA Integrativa" para gerar síntese, protocolo ou acolhimento...</pre>
         </div>
       </div>
 
-      <!-- DIREITA: JORNADA ATIVA DE PACIENTES -->
       <div class="dim-card">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
           <h2 style="margin:0;">👥 Pacientes na Jornada (<span id="mmsCount">0</span>)</h2>
@@ -207,24 +271,26 @@
     const DIM_SLUG = "mms-integra";
     let dimSession = null;
     let pacientes = [];
+    let resources = [];
+    let resFilter = "ALL";
+    let editingResId = null;
+
+    const DEFAULT_RESOURCES = [
+      { id: "RES-01", name: "LiveBlood AI (Microscopia Sangue Vivo)", type: "WEB", category: "Microscopia & Campo Escuro", url: "https://liveblood-ai.online", desc: "Análise assistida por IA para lâminas de campo escuro (40x/100x), contraste de fase e sangue seco." },
+      { id: "RES-02", name: "LiveBlood Labs (Exames Funcionais)", type: "WEB", category: "Exames Laboratoriais", url: "https://liveblood-ai.com", desc: "Leitura de biomarcadores sanguíneos frente às faixas laboratoriais e metas funcionais ótimas." },
+      { id: "RES-03", name: "Rede Ayla (Acesso Próprio)", type: "WEB", category: "Comunidade Biofísica", url: "https://lojanovaciencia.com", desc: "Acesso rápido aos recursos e comunidade biofísica — ajuste para o link exato da sua conta." },
+      { id: "RES-04", name: "Plataforma Pós-Graduação (Aulas)", type: "WEB", category: "Formação & Referência", url: "https://hotmart.com", desc: "Acesso centralizado às aulas gravadas, programas de estudo e materiais técnicos da pós." },
+      { id: "RES-05", name: "Al Simplifica (Programas)", type: "WEB", category: "Organização Clínica", url: "https://google.com", desc: "Organizador rápido de informações e roteiros — personalize com o link da sua conta." },
+      { id: "RES-06", name: "Farmácia Quântica & Nutracêuticos", type: "WEB", category: "Nutracêuticos & Suplementação", url: "https://alfaquantica.com", desc: "Consulta de catálogos, formulações frequenciais e lista de nutracêuticos para programas." },
+      { id: "RES-07", name: "Spooky2 (Frequências & Plasma)", type: "LOCAL", category: "Equipamento Biofísico (PC)", url: "C:\\Spooky2\\Spooky2.exe", desc: "Software local de geradores de frequência e plasma. Copie o caminho salvo para abrir na sessão." },
+      { id: "RES-08", name: "Potentizer II (Dinamização Frequencial)", type: "LOCAL", category: "Equipamento Biofísico (PC)", url: "C:\\Biofisica\\Potentizer\\Potentizer.exe", desc: "Software local de homeografia e dinamização eletrônica (CH7, CH30, LM)." },
+      { id: "RES-09", name: "Software Câmera Microscópio", type: "LOCAL", category: "Captura Óptica (PC)", url: "C:\\Microscopio\\CameraCapture.exe", desc: "Aplicativo da câmera acoplada ao microscópio de campo escuro para captura de fotos e vídeos." },
+      { id: "RES-10", name: "Pasta de Programas (Prata / Hidrovitalis)", type: "LOCAL", category: "Guias & Programas", url: "C:\\Clinica\\Programas_Integrativos\\", desc: "Atalho de referência para guias clínicos, tabelas de prata coloidal, hidrovitalis e PDFs." }
+    ];
 
     const DEMO_PACIENTES = [
-      {
-        id: "demo-1",
-        nome: "Ana Paula Ferreira (Exemplo)",
-        whats: "11999990001",
-        etapa: "Protocolo Ativo",
-        notas: "Sono fragmentado, fadiga vespertina e rotina de alta pressão. Foco em higiene do sono, manejo de estresse e acompanhamento quinzenal.",
-        atualizado_em: new Date().toISOString().slice(0, 10)
-      },
-      {
-        id: "demo-2",
-        nome: "Carlos Eduardo Mendes (Exemplo)",
-        whats: "11999990002",
-        etapa: "Retorno 30 dias",
-        notas: "Evolução positiva em energia e foco após ajustes nutricionais e rotina de movimento. Revisar exames e consolidar fase 2.",
-        atualizado_em: new Date().toISOString().slice(0, 10)
-      }
+      { id: "demo-1", nome: "Ana Paula Ferreira (Exemplo)", whats: "11999990001", etapa: "Protocolo Ativo", notas: "Sono fragmentado, fadiga vespertina e rotina de alta pressão. Foco em higiene do sono e acompanhamento quinzenal.", atualizado_em: new Date().toISOString().slice(0, 10) },
+      { id: "demo-2", nome: "Carlos Eduardo Mendes (Exemplo)", whats: "11999990002", etapa: "Retorno 30 dias", notas: "Evolução positiva em energia e foco após ajustes nutricionais. Revisar exames e consolidar fase 2.", atualizado_em: new Date().toISOString().slice(0, 10) }
     ];
 
     (async function startMmsDimension() {
@@ -238,15 +304,137 @@
       if (badge && lic) {
         badge.textContent = `Licença ativa: ${lic.cliente || lic.email} (${lic.key}) • Storage isolado`;
       }
-      const saved = window.FNWDimensions.loadLocal(DIM_SLUG, "pacientes", null);
-      pacientes = Array.isArray(saved) && saved.length ? saved : DEMO_PACIENTES.slice();
+      const savedRes = window.FNWDimensions.loadLocal(DIM_SLUG, "resources", null);
+      resources = Array.isArray(savedRes) && savedRes.length ? savedRes : DEFAULT_RESOURCES.slice();
+      const savedPat = window.FNWDimensions.loadLocal(DIM_SLUG, "pacientes", null);
+      pacientes = Array.isArray(savedPat) && savedPat.length ? savedPat : DEMO_PACIENTES.slice();
+      renderResources();
       renderPacientes();
     })();
 
-    function aplicarModoIa(modo) {
-      const sel = document.getElementById("mmsModoIa");
-      if (sel) sel.value = modo;
-      document.getElementById("mmsNotas")?.focus();
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    function setResFilter(type) {
+      resFilter = type;
+      ["fResAll", "fResWeb", "fResLocal"].forEach(id => document.getElementById(id)?.classList.remove("active-f"));
+      const map = { ALL: "fResAll", WEB: "fResWeb", LOCAL: "fResLocal" };
+      document.getElementById(map[type])?.classList.add("active-f");
+      renderResources();
+    }
+
+    function renderResources() {
+      const grid = document.getElementById("resGrid");
+      const cnt = document.getElementById("resCount");
+      const q = (document.getElementById("resSearch")?.value || "").trim().toLowerCase();
+      const filtered = resources.filter(r => {
+        if (resFilter !== "ALL" && r.type !== resFilter) return false;
+        if (q && !`${r.name} ${r.category} ${r.desc} ${r.url}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      if (cnt) cnt.textContent = String(filtered.length);
+      if (!grid) return;
+      if (!filtered.length) {
+        grid.innerHTML = `<div style="font-size:12.5px;color:var(--fnw-muted,#94a3b8);">Nenhuma ferramenta encontrada para este filtro.</div>`;
+        return;
+      }
+      grid.innerHTML = filtered.map(r => {
+        const isWeb = r.type === "WEB";
+        return `
+          <div class="hub-tile">
+            <div class="hub-top">
+              <span class="chip ${isWeb ? "web" : "local"}">${isWeb ? "🌐 WEB" : "💻 LOCAL"}</span>
+              <span class="hub-cat">${esc(r.category)}</span>
+            </div>
+            <div class="hub-title">${esc(r.name)}</div>
+            <div class="hub-desc">${esc(r.desc)}</div>
+            <div class="hub-url">${esc(r.url)}</div>
+            <div class="hub-actions">
+              ${isWeb
+                ? `<button type="button" class="btn sm" onclick="abrirNoVisor('${esc(r.url)}', '${esc(r.name)}')">🌐 Visor</button>
+                   <button type="button" class="btn sec sm" onclick="abrirPopupUrl('${esc(r.url)}')">⧉ Popup</button>
+                   <a class="btn sec sm" href="${esc(r.url)}" target="_blank" rel="noopener">↗ Aba</a>`
+                : `<button type="button" class="btn sm" onclick="copiarCaminho('${esc(r.url)}', this)">📋 Copiar Caminho</button>`
+              }
+              <button type="button" class="btn sec sm" onclick="editarRecurso('${esc(r.id)}')" title="Editar URL ou descrição">✏️</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function toggleFormRecurso(forceState) {
+      const box = document.getElementById("resFormBox");
+      if (!box) return;
+      const show = typeof forceState === "boolean" ? forceState : (box.style.display === "none" || !box.style.display);
+      box.style.display = show ? "block" : "none";
+      if (!show) {
+        editingResId = null;
+        ["resName", "resCat", "resUrl", "resDesc"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
+        document.getElementById("resFormTitle").textContent = "➕ Adicionar Link / Ferramenta";
+      }
+    }
+
+    function editarRecurso(id) {
+      const r = resources.find(x => x.id === id);
+      if (!r) return;
+      editingResId = id;
+      document.getElementById("resFormTitle").textContent = "✏️ Editar Acesso: " + r.name;
+      document.getElementById("resName").value = r.name || "";
+      document.getElementById("resType").value = r.type || "WEB";
+      document.getElementById("resCat").value = r.category || "";
+      document.getElementById("resUrl").value = r.url || "";
+      document.getElementById("resDesc").value = r.desc || "";
+      toggleFormRecurso(true);
+    }
+
+    function salvarRecurso() {
+      const name = document.getElementById("resName").value.trim();
+      const type = document.getElementById("resType").value;
+      const category = document.getElementById("resCat").value.trim() || "Geral";
+      const url = document.getElementById("resUrl").value.trim();
+      const desc = document.getElementById("resDesc").value.trim();
+      if (!name || !url) { alert("Informe o nome e a URL ou caminho local."); return; }
+      if (editingResId) {
+        const idx = resources.findIndex(x => x.id === editingResId);
+        if (idx >= 0) resources[idx] = { id: editingResId, name, type, category, url, desc };
+      } else {
+        resources.unshift({ id: "RES-" + Date.now(), name, type, category, url, desc });
+      }
+      window.FNWDimensions.saveLocal(DIM_SLUG, "resources", resources);
+      toggleFormRecurso(false);
+      renderResources();
+    }
+
+    function abrirNoVisor(url) {
+      if (!url) return;
+      const box = document.getElementById("mmsVisorBox");
+      const frame = document.getElementById("mmsVisorFrame");
+      const inp = document.getElementById("mmsVisorUrl");
+      if (inp) inp.value = url;
+      if (frame) frame.src = url;
+      if (box) { box.style.display = "block"; box.scrollIntoView({ behavior: "smooth", block: "nearest" }); }
+    }
+
+    function fecharVisor() {
+      const box = document.getElementById("mmsVisorBox");
+      const frame = document.getElementById("mmsVisorFrame");
+      if (frame) frame.src = "about:blank";
+      if (box) box.style.display = "none";
+    }
+
+    function abrirPopupUrl(url) {
+      if (!url) return;
+      window.open(url, "mms_tool_popup", "width=1100,height=760,resizable=yes,scrollbars=yes");
+    }
+
+    function copiarCaminho(path, btn) {
+      navigator.clipboard?.writeText(path).then(() => {
+        const old = btn.textContent;
+        btn.textContent = "✅ Copiado!";
+        setTimeout(() => { btn.textContent = old; }, 1600);
+      }).catch(() => prompt("Copie o caminho local:", path));
     }
 
     function renderPacientes() {
@@ -254,16 +442,12 @@
       const cnt = document.getElementById("mmsCount");
       if (cnt) cnt.textContent = String(pacientes.length);
       if (!box) return;
-      if (!pacientes.length) {
-        box.innerHTML = `<div style="font-size:12.5px;color:var(--fnw-muted,#94a3b8);">Nenhum paciente registrado ainda.</div>`;
-        return;
-      }
       box.innerHTML = pacientes.map((p, idx) => `
         <div class="pat-item">
           <div style="flex:1;min-width:180px;">
             <div style="font-weight:800;font-size:13.5px;">${esc(p.nome)}</div>
             <div class="pat-meta"><span class="badge-st">${esc(p.etapa)}</span> • ${esc(p.whats || "Sem WhatsApp")}</div>
-            <div class="pat-meta" style="margin-top:5px;">${esc((p.notas || "").slice(0, 130))}${(p.notas || "").length > 130 ? "…" : ""}</div>
+            <div class="pat-meta" style="margin-top:5px;">${esc((p.notas || "").slice(0, 125))}${(p.notas || "").length > 125 ? "…" : ""}</div>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
             <button type="button" class="btn sec sm" onclick="carregarPaciente(${idx})">Abrir</button>
@@ -271,10 +455,6 @@
           </div>
         </div>
       `).join("");
-    }
-
-    function esc(s) {
-      return String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
     }
 
     function carregarPaciente(idx) {
@@ -312,12 +492,11 @@
       const notas = document.getElementById("mmsNotas").value.trim();
       const out = document.getElementById("mmsOut");
       if (!notas) { out.textContent = "Preencha as Notas Clínicas / Contexto primeiro."; return; }
-
       const instrucoes = {
         anamnese: "Estruture uma síntese organizada de anamnese integrativa (Eixos: Sono, Energia, Estresse, Rotina e Pontos de Atenção) para apoio ao profissional — sem prescrever medicamentos.",
-        protocolo: "Monte um roteiro acolhedor de hábitos saudáveis e próximos passos de acompanhamento para enviar ao paciente (linguagem clara, empática e prática).",
+        protocolo: "Monte um roteiro acolhedor de hábitos saudáveis e próximos passos de acompanhamento para enviar ao paciente.",
         acolhimento: "Escreva uma mensagem curta, calorosa e profissional de WhatsApp para acolhimento/check-in do paciente nesta etapa da jornada.",
-        encaminhamento: "Redija um resumo técnico objetivo para alinhamento com a equipe multidisciplinar (nutrição, psicologia, fisioterapia ou medicina)."
+        encaminhamento: "Redija um resumo técnico objetivo para alinhamento com a equipe multidisciplinar."
       };
       out.textContent = "Gerando com FNW IA Kit...";
       try {
@@ -359,7 +538,7 @@
 
     function exportarJsonMms() {
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([JSON.stringify({ dimensao: DIM_SLUG, exportado_em: new Date().toISOString(), pacientes }, null, 2)], { type: "application/json" }));
+      a.href = URL.createObjectURL(new Blob([JSON.stringify({ dimensao: DIM_SLUG, exportado_em: new Date().toISOString(), resources, pacientes }, null, 2)], { type: "application/json" }));
       a.download = `painel_integra_mms_${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
     }
