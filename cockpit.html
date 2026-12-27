@@ -617,9 +617,9 @@
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
             <span id="demoDeckHint" style="color:var(--muted);">🎯 <strong>Roteiro Dinâmico da Demo (SmartCloser):</strong> gera slides base + 1 slide (3 min) para cada Addon escolhido pelo cliente.</span>
             <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-              <label style="display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--text);cursor:pointer;padding:3px 8px;border-radius:7px;border:1px solid var(--border);background:var(--card);" title="Mantém todos os 9 módulos na ordem estratégica (para nunca esquecer nada), destacando com ⭐ os itens escolhidos pelo cliente">
+              <label style="display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--text);cursor:pointer;padding:3px 8px;border-radius:7px;border:1px solid var(--border);background:var(--card);" title="Mantém todos os 14 módulos do ecossistema na ordem estratégica (para nunca esquecer nada), destacando com ⭐ os itens escolhidos pelo cliente">
                 <input type="checkbox" id="chkDemoMasterCompleta" checked />
-                <span>Master Completa (9 módulos)</span>
+                <span>Master Completa (14 módulos)</span>
               </label>
               <button type="button" class="pill" style="padding:4px 10px;font-size:11.5px;" onclick="toggleColarMsgDemo()" title="Cole a mensagem de agendamento da Demo recebida no WhatsApp para preencher o prospecto e o roteiro automaticamente">📋 Colar Msg Demo (WhatsApp)</button>
               <button type="button" class="pill primary" style="padding:4px 11px;font-size:11.5px;" onclick="abrirDemoNoSmartCloser()" title="Monta automaticamente o Deck com os addons selecionados pelo lead da Demo e abre no SmartCloser Studio">🎯 Abrir Deck da Demo (SmartCloser)</button>
@@ -1558,7 +1558,7 @@
     const FNW_DEMO_BASE_URL = "https://fnwdoc.github.io/radar-b2b-painel/";
     const DEMO_ADDON_SLIDE_MAP = {
       "dim:geriah-fractal": {
-        topic: "DIAGNOSTICO ESTRATEGICO & ICP • 03 MIN",
+        topic: "01 • DIAGNOSTICO ESTRATEGICO & ICP",
         title: "GERIAH Fractal — Diagnóstico Empresarial & Refinamento de ICP",
         subtitle: "Planejamento estratégico com IA para revelar novos públicos-alvo antes de prospectar",
         leadText: "A partir dos dados do negócio, a plataforma gera análises e diagnósticos empresariais com IA para refinar o público-alvo e o perfil de cliente ideal (ICP) — alimentando o Radar B2B automaticamente.",
@@ -1570,8 +1570,34 @@
         embedUrl: FNW_DEMO_BASE_URL + "dimensions/geriah-fractal.html",
         notes: { abertura: "Usar em 1º lugar quando o cliente precisa clarear/expandir seu público-alvo e ICP antes da busca.", prova: "Mostra posicionamento de consultoria estratégica + execução integrada.", tempo: "03 min" }
       },
+      "ia-antigravity": {
+        topic: "02 • MOTOR DE IA HIBRIDO",
+        title: "Ativação IA Híbrida & Agente Antigravity",
+        subtitle: "Use pronto na Nuvem FNW, com chave própria (BYOK) ou no Google Antigravity",
+        leadText: "Flexibilidade total de arquitetura: comece em segundos 100% web com franquia de IA inclusa ou conecte seu próprio motor/agente Antigravity.",
+        bullets: [
+          "Modo Chave na Mão: 100% navegador com franquia mensal de IA inclusa na licença",
+          "Modo BYOK / Antigravity: conecte sua própria conta ou agente para escala ilimitada",
+          "Governança, permissões e atualizações centralizadas na nuvem"
+        ],
+        embedUrl: FNW_DEMO_BASE_URL + "index.html?open=ia",
+        notes: { abertura: "Mostrar rapidamente que o cliente não fica refém de instalação complexa.", prova: "Destacar as duas modalidades: Painel Web pronto vs. Agente Antigravity.", tempo: "02 min" }
+      },
+      "icp-calibrador": {
+        topic: "03 • CALIBRAGEM NA NUVEM",
+        title: "Calibrador de ICP na Nuvem",
+        subtitle: "Defina segmento, região, porte mínimo, exclusões e empresas-referência",
+        leadText: "O ICP fica salvo na nuvem da sua licença e guia todas as buscas, abordagens e apresentações com precisão cirúrgica.",
+        bullets: [
+          "Critérios claros de inclusão, exclusão e porte/faturamento alvo",
+          "Atualização instantânea para toda a equipe comercial",
+          "Recebe dados direto do GERIAH Fractal ou calibragem manual/IA"
+        ],
+        embedUrl: FNW_DEMO_BASE_URL + "index.html?open=icp",
+        notes: { abertura: "Mostrar como o ICP evita perder tempo com curiosos ou empresas fora do perfil.", prova: "Calibrar rapidamente com o site/nicho do cliente.", tempo: "02 min" }
+      },
       "radar-core": {
-        topic: "MODULO BASE • AO VIVO",
+        topic: "04 • BUSCA AO VIVO (LOTE 7)",
         title: "Radar de Oportunidades B2B",
         subtitle: "Busca ao vivo de empresas reais com CNPJ ativo e WhatsApp do decisor",
         leadText: "Calibramos o ICP do seu negócio e geramos na hora um lote de 7 oportunidades reais com dor operacional e argumento de ROI.",
@@ -1584,7 +1610,7 @@
         notes: { abertura: "Operar a busca de lote 7 ao vivo direto no embed ou aba do Painel.", prova: "Mostrar o nível de qualificação muito acima de uma lista fria.", tempo: "05 min" }
       },
       "mini-crm": {
-        topic: "MODULO BASE • AO VIVO",
+        topic: "05 • FUNIL & ABORDAGEM",
         title: "Mini-CRM + WhatsApp Integrado",
         subtitle: "Abordagens prontas por objetivo, funil vivo e agenda de follow-up",
         leadText: "Cada prospect já entra organizado no funil com scripts calibrados para abertura, follow-up e leitura rápida de conversas.",
@@ -1597,7 +1623,7 @@
         notes: { abertura: "Mostrar os cards, filtros de status e o botão de abordagem pronta.", prova: "Mostra organização comercial imediata para SDR/Closer.", tempo: "03 min" }
       },
       "mapa-territorial": {
-        topic: "MODULO ESCOLHIDO • 03 MIN",
+        topic: "06 • INTELIGENCIA GEOGRAFICA",
         title: "Mapa Territorial & Estratégia Regional IA",
         subtitle: "Visão geográfica dos prospects por cidade, UF e status CRM",
         leadText: "Enxergue onde estão os polos de maior concentração e dispare o ataque regional em 1 clique.",
@@ -1610,7 +1636,7 @@
         notes: { abertura: "Interagir direto no Mapa Territorial ao vivo + mostrar os botões da IA.", prova: "Ideal para rotas regionais e modelo de distribuição (MDV).", tempo: "03 min" }
       },
       "assistente-executivo": {
-        topic: "MODULO ESCOLHIDO • 03 MIN",
+        topic: "07 • GESTAO, AUDITORIA & BI",
         title: "Assistente Executivo, Auditoria & BI",
         subtitle: "Governança comercial, Perfil de Monitoramento e horas economizadas",
         leadText: "O gestor acompanha em tempo real cada ação da equipe e personaliza sua lente (Prospecção, Fechamento ou Gestão).",
@@ -1622,10 +1648,23 @@
         embedUrl: FNW_DEMO_BASE_URL + "assistente_executivo.html",
         notes: { abertura: "Mostrar por cima a aba Auditoria & ROI + troca de Perfil de Monitoramento.", prova: "Destacar que mata a dor do gestor de saber se a equipe está produzindo.", tempo: "03 min" }
       },
+      "refinar-texto": {
+        topic: "08 • COMUNICACAO DE ALTA CONVERSAO",
+        title: "Refinador de Texto & Abordagens IA",
+        subtitle: "Transforme rascunhos ou áudios transcritos em mensagens cirúrgicas",
+        leadText: "Destile o cerne de qualquer rascunho, proposta ou objeção de WhatsApp em 1 clique (Modo Rápido ou Lapidação em 4 Passos).",
+        bullets: [
+          "Modo Micro-Prompt Rápido para respostas imediatas no WhatsApp",
+          "Loop de Lapidação em 4 Passos para mensagens decisivas",
+          "Incluso na licença sem custo extra"
+        ],
+        embedUrl: FNW_DEMO_BASE_URL + "index.html?open=refinar",
+        notes: { abertura: "Mostrar o Refinador de Texto lapidando uma mensagem real.", prova: "Eleva a qualidade da comunicação de toda a equipe comercial.", tempo: "02 min" }
+      },
       "smartcloser-deck": {
-        topic: "MODULO ESCOLHIDO • 03 MIN",
+        topic: "09 • APRESENTACAO AO VIVO",
         title: "SmartCloser Deck — Apresentações em Segundos",
-        subtitle: "De cada lead qualificado para um deck comercial pronto",
+        subtitle: "De cada lead qualificado para um deck comercial pronto com sua marca",
         leadText: "Em vez de perder horas montando slides, selecione o prospect e gere uma apresentação sob medida em segundos com a marca e o site do cliente.",
         bullets: [
           "Slides estruturados com contexto real da empresa-alvo",
@@ -1636,7 +1675,7 @@
         notes: { abertura: "Gerar ao vivo 1 Deck do produto do cliente para 1 dos 7 prospects buscados.", prova: "Momento xeque-mate: ele vê o próprio produto/site dentro da apresentação.", tempo: "03 min" }
       },
       "video-studio": {
-        topic: "MODULO ESCOLHIDO • 03 MIN",
+        topic: "10 • VIDEO PERSONALIZADO",
         title: "Video Pitch Studio — Vídeos para WhatsApp",
         subtitle: "Personalização em escala com teleprompter e legendas",
         leadText: "Grave ou gere vídeos curtos (9:16 ou 16:9) personalizados para cada decisor direto no navegador.",
@@ -1648,31 +1687,57 @@
         embedUrl: FNW_DEMO_BASE_URL + "video_studio.html",
         notes: { abertura: "Mostrar a tela do Video Studio por cima (3 min).", prova: "Lembrar que na licença Demo ele pode testar na prática.", tempo: "03 min" }
       },
-      "termos-contrato": {
-        topic: "MODULO BASE • AO VIVO",
-        title: "Refinador de Texto & Contratos (LGPD)",
-        subtitle: "Lapidação de mensagens comerciais e minutas prontas para fechar",
-        leadText: "Transforme rascunhos ou áudios transcritos em mensagens de alta conversão e gere minutas de contrato LGPD em segundos.",
+      "compositor-oferta": {
+        topic: "11 • COMPOSICAO DE PROPOSTA",
+        title: "Compositor de Oferta Sob Medida",
+        subtitle: "Monte escopos, planos, prazos e condições comerciais sem planilhas",
+        leadText: "Estruture propostas claras com cálculo automático de condições, descontos e entrega pronta para envio no WhatsApp.",
         bullets: [
-          "Modo Micro-Prompt Rápido ou Loop de Lapidação em 4 Passos",
-          "Proposta WhatsApp + Minuta de Termos & Contrato pronta",
+          "Composição instantânea de pacotes, módulos e prazos",
+          "Resumo comercial pronto para envio ao decisor",
+          "Conectado direto à minuta de contrato e cobrança"
+        ],
+        embedUrl: FNW_DEMO_BASE_URL + "compositor_oferta_fnw.html",
+        notes: { abertura: "Mostrar o Compositor apenas como recurso do ecossistema (sem forçar oferta na Demo).", prova: "Agiliza o momento do 'me manda uma proposta'.", tempo: "02 min" }
+      },
+      "termos-contrato": {
+        topic: "12 • FORMALIZACAO LGPD",
+        title: "Termos & Contrato (LGPD)",
+        subtitle: "Proposta WhatsApp + Minuta contratual pronta para aceite eletrônico",
+        leadText: "Elimine a burocracia que esfria o fechamento: gere a minuta de Termos & Contrato personalizada em segundos.",
+        bullets: [
+          "Minuta jurídica estruturada com cláusulas LGPD e escopo claro",
+          "Aceite rápido via WhatsApp ou PDF pronto para assinatura",
           "Incluso na licença sem custo adicional"
         ],
-        embedUrl: FNW_DEMO_BASE_URL + "index.html?open=refinar",
-        notes: { abertura: "Mostrar o Refinador de Texto e o gerador de minuta LGPD.", prova: "Economiza tempo do comercial e evita perder timing de fechamento.", tempo: "03 min" }
+        embedUrl: FNW_DEMO_BASE_URL + "index.html?open=contrato",
+        notes: { abertura: "Mostrar o gerador de Termos & Contrato no Painel Web.", prova: "Reduz o tempo entre o 'sim' verbal e o contrato assinado.", tempo: "02 min" }
       },
       "cobranca-pix": {
-        topic: "MODULO ESCOLHIDO • 03 MIN",
-        title: "Proposta, Contrato & Pix Express",
-        subtitle: "Do aceite no WhatsApp ao pagamento confirmado no mesmo fluxo",
-        leadText: "Feche a venda sem atrito: proposta clara, minuta LGPD pronta e QR Code Pix oficial (Banco Central).",
+        topic: "13 • RECEBIMENTO EXPRESSO",
+        title: "Cobrança & Pix Express (BACEN)",
+        subtitle: "Do aceite no WhatsApp ao dinheiro na conta no mesmo fluxo",
+        leadText: "Feche a venda sem atrito com QR Code Pix oficial (padrão Banco Central), Copia e Cola e link de cartão.",
         bullets: [
-          "Composição instantânea de planos, prazos e addons",
-          "Minuta de Termos & Contrato gerada automaticamente",
-          "QR Code Pix oficial + Copia e Cola + link de cartão"
+          "QR Code Pix oficial BACEN gerado na hora",
+          "Botão Copia e Cola pronto para enviar no WhatsApp",
+          "Fecha o ciclo completo: da busca ao pagamento confirmado"
         ],
         embedUrl: FNW_DEMO_BASE_URL + "cobranca_fnw.html",
-        notes: { abertura: "Mostrar o fluxo Proposta -> Contrato -> QR Code Pix ao vivo no slide.", prova: "Reduz o tempo entre o 'sim' e o dinheiro na conta.", tempo: "03 min" }
+        notes: { abertura: "Mostrar a tela de Cobrança & Pix Express ao vivo no slide.", prova: "Concretiza o slogan: da busca de oportunidades ao contrato pago.", tempo: "02 min" }
+      },
+      "escala-whitelabel": {
+        topic: "14 • ESCALA, ASSESSORIA & WHITELABEL",
+        title: "Assessoria FNW & Licença WhiteLabel Enterprise",
+        subtitle: "Escale com acompanhamento próximo ou opere com a sua própria marca",
+        leadText: "Para agências, consultorias e distribuidores: conte com implementação assistida ou ative o ecossistema inteiro em modelo WhiteLabel.",
+        bullets: [
+          "Assessoria FNW: implementação guiada e evolução contínua do processo comercial",
+          "WhiteLabel Enterprise: sua marca, sua tabela e autonomia para ativar clientes",
+          "Arquitetura Dimensions OS pronta para novas verticais sob demanda"
+        ],
+        embedUrl: FNW_DEMO_BASE_URL + "demo_lp_v2.html",
+        notes: { abertura: "Apresentar como horizonte de crescimento para agências e consultores (como Astor/CTECH).", prova: "Mostra que o cliente não compra uma ferramenta isolada, mas um ecossistema escalável.", tempo: "02 min" }
       }
     };
 
@@ -1825,15 +1890,20 @@
       const lower = raw.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
       const detectedSlugs = [];
       const matchers = [
-        { slug: "assistente-executivo", rx: /assistente executivo|auditoria|bi/i },
-        { slug: "smartcloser-deck", rx: /smartcloser|deck|apresentac/i },
-        { slug: "mapa-territorial", rx: /mapa territorial|territorial/i },
-        { slug: "video-studio", rx: /video pitch|video studio/i },
-        { slug: "cobranca-pix", rx: /cobranca|pix express|proposta,?\s*contrato\s*&?\s*pix/i },
-        { slug: "dim:geriah-fractal", rx: /geriah|fractal|bmc/i },
-        { slug: "radar-core", rx: /radar de oportunidades/i },
+        { slug: "dim:geriah-fractal", rx: /geriah|fractal|bmc|diagnostico.*icp/i },
+        { slug: "ia-antigravity", rx: /antigravity|ativacao ia|ia hibrida/i },
+        { slug: "icp-calibrador", rx: /calibrador.*icp/i },
+        { slug: "radar-core", rx: /radar de oportunidades|busca de oportunidades/i },
         { slug: "mini-crm", rx: /mini-crm/i },
-        { slug: "termos-contrato", rx: /refinador|termos.*contrato|contratos \(lgpd\)/i }
+        { slug: "mapa-territorial", rx: /mapa territorial|territorial/i },
+        { slug: "assistente-executivo", rx: /assistente executivo|auditoria|bi/i },
+        { slug: "refinar-texto", rx: /refinar texto|refinador/i },
+        { slug: "smartcloser-deck", rx: /smartcloser|deck|apresentac/i },
+        { slug: "video-studio", rx: /video pitch|video studio/i },
+        { slug: "compositor-oferta", rx: /compositor de oferta|proposta,?\s*contrato/i },
+        { slug: "termos-contrato", rx: /termos.*contrato|contratos \(lgpd\)/i },
+        { slug: "cobranca-pix", rx: /cobranca|pix express|proposta,?\s*contrato\s*&?\s*pix/i },
+        { slug: "escala-whitelabel", rx: /whitelabel|assessoria fnw/i }
       ];
       matchers.forEach(m => { if (m.rx.test(lower)) detectedSlugs.push(m.slug); });
 
