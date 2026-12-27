@@ -177,7 +177,7 @@
     <a href="#beneficios" class="btn">Ver Benefícios &amp; Recursos</a>
   </div>
   <p style="margin-top:12px;font-size:13.5px;font-weight:700;color:#047857;">
-    🎁 Saia da reunião com 7 novos prospects reais para o seu negócio!
+    🎁 Bônus Ganha-Ganha: saia da reunião com 7 novos prospects reais para o seu negócio + 2 bônus extras para 2 ICPs que você trouxer!
   </p>
 </section>
 
@@ -361,9 +361,9 @@
 <section class="sec" id="demo">
   <div class="form-card" style="max-width:760px;">
     <div style="text-align:center;margin-bottom:16px;">
-      <span class="eyebrow" style="margin-bottom:8px;">🎁 Saia da reunião com 7 novos prospects para o seu negócio!</span>
-      <h2 style="font-size:24px;margin-bottom:6px;">Monte sua Demonstração ao Vivo (30 min)</h2>
-      <p style="font-size:13.5px;color:var(--muted);">Em 3 passos rápidos você escolhe o foco da sua operação, conhece o que quer ver rodando na tela e reserva seu horário — sem compromisso.</p>
+      <span class="eyebrow" style="margin-bottom:8px;">🎁 Saia com 7 novos prospects + 2 bônus para 2 ICPs que você trouxer!</span>
+      <h2 style="font-size:24px;margin-bottom:6px;">Monte sua Demonstração ao Vivo + Licença Demo</h2>
+      <p style="font-size:13.5px;color:var(--muted);">Mostramos os módulos por cima em ~3 min cada e você recebe acesso Demo para experimentar na prática — saindo com <strong>7 prospects reais para o seu negócio + 2 bônus para 2 ICPs parceiros</strong>.</p>
     </div>
 
     <div class="wiz-steps">
@@ -403,8 +403,8 @@
       <!-- PASSO 2: MÓDULOS / DIMENSÕES COM EXPLICAÇÃO CLARA -->
       <div id="wizStep2" style="display:none;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
-          <span style="font-size:13px;font-weight:700;">Toque nos módulos que você quer ver ao vivo (+7 min cada):</span>
-          <span id="wizDurationBadge" style="font-size:11.5px;font-weight:800;padding:3px 10px;border-radius:999px;border:1px solid var(--fnw-accent,#0ea5e9);color:var(--fnw-accent,#0ea5e9);">⏱️ Demo estimada: ~36 min</span>
+          <span style="font-size:13px;font-weight:700;">Toque nos módulos que você quer ver por cima na Demo (+3 min cada):</span>
+          <span id="wizDurationBadge" style="font-size:11.5px;font-weight:800;padding:3px 10px;border-radius:999px;border:1px solid var(--fnw-accent,#0284c7);color:var(--fnw-accent,#0284c7);">⏱️ Demo estimada: ~24 min</span>
         </div>
         <div class="wiz-grid" id="wizAddonsGrid">
           <button type="button" class="wiz-opt selected" data-addon="assistente-executivo" onclick="toggleWizAddon(this)">
@@ -543,14 +543,14 @@ function calcularMinutosDemo() {
   const wizCount = document.querySelectorAll("#wizAddonsGrid .wiz-opt.selected").length;
   const extraOnly = Array.from(_favExtraSet).filter(s => !document.querySelector(`#wizAddonsGrid .wiz-opt[data-addon="${s}"]`)).length;
   const totalAddons = wizCount + extraOnly;
-  const mins = 15 + (totalAddons * 7);
+  const mins = 15 + (totalAddons * 3);
   return { totalAddons, mins };
 }
 
 function atualizarDuracaoDemoUI() {
   const { totalAddons, mins } = calcularMinutosDemo();
   const badge = document.getElementById("wizDurationBadge");
-  if (badge) badge.textContent = `⏱️ Demo estimada: ~${mins} min (15 min base + ${totalAddons} × 7 min)`;
+  if (badge) badge.textContent = `⏱️ Demo estimada: ~${mins} min (15 min base + ${totalAddons} × 3 min)`;
   const favMin = document.getElementById("favEstMin");
   if (favMin) favMin.textContent = `~${mins} min`;
   const btn = document.getElementById("btnEnviarDemo");
@@ -600,7 +600,7 @@ function goWizStep(step) {
     const { totalAddons, mins } = calcularMinutosDemo();
     const sum = document.getElementById("wizSummaryBar");
     if (sum) {
-      sum.innerHTML = `<strong>Roteiro da sua Demo (~${mins} min):</strong> ${perf}<br><span style="opacity:.85;">Módulos escolhidos (${totalAddons} × 7 min + 15 min base): ${mods.length ? mods.join(" • ") : "Visão Geral do Radar B2B"}</span>`;
+      sum.innerHTML = `<strong>Roteiro da sua Demo (~${mins} min):</strong> ${perf}<br><span style="opacity:.85;">Módulos escolhidos (${totalAddons} × 3 min + 15 min base): ${mods.length ? mods.join(" • ") : "Visão Geral do Radar B2B"}</span>`;
     }
   }
   atualizarDuracaoDemoUI();
