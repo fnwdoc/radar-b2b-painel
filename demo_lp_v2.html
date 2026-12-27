@@ -357,6 +357,63 @@
   </div>
 </section>
 
+<!-- SIMULADOR DE ROI & ORDEM DE GRANDEZA (QUALIFICA ANTES DO CADASTRO) -->
+<section class="sec-sm" id="simulador">
+  <div class="sec-title">
+    <h2>Simule o retorno antes de agendar</h2>
+    <p>Ajuste o seu ticket médio para enxergar o potencial de receita e a ordem de grandeza do investimento na Oferta GTM.</p>
+  </div>
+  <div class="card" style="max-width:860px;margin:0 auto;padding:24px;">
+    <div class="grid3" style="margin-bottom:16px;">
+      <div>
+        <label class="lbl">Seu Ticket Médio por Cliente (R$)</label>
+        <input id="simTicket" type="number" value="3000" step="250" min="500" oninput="recalcSimLp()" />
+      </div>
+      <div>
+        <label class="lbl">Meta de Novos Clientes / Mês</label>
+        <select id="simClientes" onchange="recalcSimLp()">
+          <option value="1">1 novo cliente / mês</option>
+          <option value="2" selected>2 novos clientes / mês</option>
+          <option value="3">3 novos clientes / mês</option>
+          <option value="5">5 novos clientes / mês</option>
+        </select>
+      </div>
+      <div>
+        <label class="lbl">Ordem de Grandeza (Oferta GTM)</label>
+        <select id="simFaixa" onchange="recalcSimLp()">
+          <option value="1990">Start — 1 Nicho (~R$ 1.990/mês)</option>
+          <option value="2400">Growth — 3 Nichos (~R$ 2.400/mês)</option>
+          <option value="2990" selected>Pack 5 Nichos 6m (~R$ 2.990/mês • Setup ISENTO)</option>
+          <option value="6600">WhiteLabel Anual (12x ~R$ 6.600 • Marca Própria)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid3" style="margin-bottom:14px;">
+      <div style="padding:14px;border-radius:12px;border:1px solid var(--fnw-border,var(--border));background:var(--fnw-card2,var(--card2));">
+        <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:var(--fnw-muted,var(--muted));">Receita Nova (6 meses)</div>
+        <div id="simOutReceita" style="font-size:22px;font-weight:900;color:#047857;margin-top:4px;">R$ 36.000</div>
+        <div id="simOutReceitaSub" style="font-size:11.5px;color:var(--fnw-muted,var(--muted));">12 clientes acumulados em 6m</div>
+      </div>
+      <div style="padding:14px;border-radius:12px;border:1px solid var(--fnw-border,var(--border));background:var(--fnw-card2,var(--card2));">
+        <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:var(--fnw-muted,var(--muted));">Ordem de Investimento</div>
+        <div id="simOutInv" style="font-size:22px;font-weight:900;color:var(--fnw-text,var(--text));margin-top:4px;">~R$ 2.990/mês</div>
+        <div id="simOutInvSub" style="font-size:11.5px;color:var(--fnw-muted,var(--muted));">Setup ISENTO no 5 Nichos (6m)</div>
+      </div>
+      <div style="padding:14px;border-radius:12px;border:1.5px solid var(--fnw-accent,#0284c7);background:var(--fnw-card2,var(--card2));">
+        <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:var(--fnw-accent,#0284c7);">Ponto de Equilíbrio &amp; ROI</div>
+        <div id="simOutRoi" style="font-size:22px;font-weight:900;color:var(--fnw-accent,#0284c7);margin-top:4px;">2,0x</div>
+        <div id="simOutPayback" style="font-size:11.5px;color:var(--fnw-muted,var(--muted));">1 cliente/mês já empata a operação</div>
+      </div>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+      <span style="font-size:12px;color:var(--fnw-muted,var(--muted));">* Valores de referência da Oferta Especial GTM (tempo limitado). A composição exata é validada na Demo.</span>
+      <a href="#demo" class="btn btn-cta" style="padding:10px 18px;font-size:13.5px;" onclick="sincronizarSimuladorNoWizard()">🚀 Faz sentido! Quero minha Demo + 7 Prospects →</a>
+    </div>
+  </div>
+</section>
+
 <!-- FORMULÁRIO WIZARD 3 PASSOS CONECTADO EM LEADS_DEMO -->
 <section class="sec" id="demo">
   <div class="form-card" style="max-width:760px;">
@@ -687,9 +744,55 @@ async function enviarLeadDemo(e) {
   }
 }
 
+function recalcSimLp() {
+  const ticket = Math.max(100, Number(document.getElementById("simTicket")?.value) || 3000);
+  const cliMes = Math.max(1, Number(document.getElementById("simClientes")?.value) || 2);
+  const invMes = Math.max(1, Number(document.getElementById("simFaixa")?.value) || 2990);
+
+  const receita6m = ticket * cliMes * 6;
+  const inv6m = invMes * 6;
+  const roi = (receita6m / inv6m).toFixed(1).replace(".", ",");
+  const cliPayback = Math.max(1, Math.ceil(invMes / ticket));
+
+  const brl = (v) => "R$ " + Math.round(v).toLocaleString("pt-BR");
+  const rEl = document.getElementById("simOutReceita");
+  const rSub = document.getElementById("simOutReceitaSub");
+  const iEl = document.getElementById("simOutInv");
+  const iSub = document.getElementById("simOutInvSub");
+  const roiEl = document.getElementById("simOutRoi");
+  const pbEl = document.getElementById("simOutPayback");
+
+  if (rEl) rEl.textContent = brl(receita6m);
+  if (rSub) rSub.textContent = `${cliMes * 6} novo(s) cliente(s) em 6 meses`;
+  if (iEl) iEl.textContent = `~${brl(invMes)}/mês`;
+  if (iSub) {
+    iSub.textContent = invMes === 2990
+      ? "Pack 5 Nichos • Setup ISENTO (6m)"
+      : (invMes === 6600 ? "Contrato Anual • 10% OFF à vista • Tudo incluso" : "Oferta GTM • IA Nuvem FNW inclusa");
+  }
+  if (roiEl) roiEl.textContent = `${roi}x retorno`;
+  if (pbEl) pbEl.textContent = cliPayback === 1 ? "Apenas 1 cliente/mês já paga a operação" : `${cliPayback} clientes/mês já pagam a operação`;
+}
+
+function sincronizarSimuladorNoWizard() {
+  const faixa = String(document.getElementById("simFaixa")?.value || "2990");
+  const mapPerfil = {
+    "1990": "Cliente Final (1 Operação)",
+    "2400": "Cliente Final (1 Operação)",
+    "2990": "Licenciado (Agência Multi-Clientes)",
+    "6600": "Franqueado White Label"
+  };
+  const alvo = mapPerfil[faixa];
+  if (alvo) {
+    const btn = document.querySelector(`#wizPerfilGrid .wiz-opt[data-val="${alvo}"]`);
+    if (btn) selectWizPerfil(btn);
+  }
+}
+
 window.addEventListener("DOMContentLoaded", () => {
   carregarSlotsDemo();
   atualizarDuracaoDemoUI();
+  recalcSimLp();
 });
 </script>
 <script src="fnw_theme_kit.js?v=20261226a"></script>
