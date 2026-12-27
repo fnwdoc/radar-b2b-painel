@@ -372,16 +372,16 @@
       @keyframes fnwPortalSpinCW { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
       @keyframes fnwPortalSpinCCW { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
       @keyframes fnwCamOrbit {
-        0%   { transform: rotateX(22deg) rotateY(-14deg) scale(0.76) translateZ(-120px); }
-        35%  { transform: rotateX(10deg) rotateY(12deg)  scale(0.96) translateZ(-20px); }
-        70%  { transform: rotateX(-8deg) rotateY(-8deg)  scale(1.06) translateZ(35px); }
-        100% { transform: rotateX(0deg)  rotateY(0deg)   scale(1.12) translateZ(70px); }
+        0%   { transform: rotateX(24deg) rotateY(-16deg) scale(0.82) translateZ(-110px); }
+        35%  { transform: rotateX(10deg) rotateY(14deg)  scale(1.16) translateZ(45px); }
+        70%  { transform: rotateX(-7deg) rotateY(-8deg)  scale(1.36) translateZ(130px); }
+        100% { transform: rotateX(0deg)  rotateY(0deg)   scale(1.52) translateZ(190px); }
       }
       @keyframes fnwRingWarp {
-        0%   { transform: translateZ(-260px) scale(0.45) rotate(0deg); opacity: 0; }
-        25%  { opacity: .85; }
-        85%  { opacity: .55; }
-        100% { transform: translateZ(240px) scale(2.35) rotate(160deg); opacity: 0; }
+        0%   { transform: translateZ(-280px) scale(0.45) rotate(0deg); opacity: 0; }
+        20%  { opacity: .9; }
+        85%  { opacity: .6; }
+        100% { transform: translateZ(340px) scale(3.1) rotate(175deg); opacity: 0; }
       }
       @keyframes fnwPortalPulse {
         0%,100% { transform: translateZ(40px) scale(1); opacity: .9; }
@@ -455,17 +455,24 @@
       }
       .fnw-portal-core img { height: 44px; width: auto; object-fit: contain; filter: drop-shadow(0 0 14px rgba(56,189,248,.65)); }
       .fnw-portal-kicker {
-        font-size: 11px; font-weight: 800; letter-spacing: .28em; text-transform: uppercase;
-        color: #38bdf8; margin-bottom: 6px; animation: fnwPortalFadeIn .5s ease both;
+        position: relative; z-index: 4;
+        font-size: 12px; font-weight: 800; letter-spacing: .28em; text-transform: uppercase;
+        color: #7dd3fc; margin-bottom: 8px; animation: fnwPortalFadeIn .5s ease both;
+        text-shadow: 0 2px 14px rgba(0,0,0,.95);
       }
       .fnw-portal-title {
-        font-size: clamp(22px, 3.6vw, 34px); font-weight: 900; letter-spacing: .08em;
-        background: linear-gradient(90deg, #f8fafc 0%, #38bdf8 50%, #34d399 100%);
-        -webkit-background-clip: text; background-clip: text; color: transparent;
-        margin: 0 0 8px; text-align: center; animation: fnwPortalFadeIn .65s ease both;
+        position: relative; z-index: 4;
+        font-size: clamp(28px, 4.6vw, 46px); font-weight: 900; letter-spacing: .12em;
+        color: #ffffff;
+        text-shadow: 0 4px 24px rgba(0,0,0,.95), 0 0 28px rgba(56,189,248,.65), 0 0 48px rgba(16,185,129,.32);
+        padding: 4px 18px; border-radius: 12px;
+        background: rgba(2, 6, 23, .46); backdrop-filter: blur(4px);
+        margin: 0 0 10px; text-align: center; animation: fnwPortalFadeIn .65s ease both;
       }
       .fnw-portal-sub {
-        font-size: 14px; font-weight: 600; color: #cbd5e1; margin-bottom: 18px;
+        position: relative; z-index: 4;
+        font-size: 15px; font-weight: 600; color: #e2e8f0; margin-bottom: 18px;
+        text-shadow: 0 2px 14px rgba(0,0,0,.95);
         text-align: center; animation: fnwPortalFadeIn .8s ease both;
       }
       .fnw-portal-bar-wrap {
