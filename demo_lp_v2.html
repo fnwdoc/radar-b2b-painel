@@ -521,6 +521,17 @@
       <div id="wizStep3" style="display:none;">
         <div id="wizSummaryBar" style="padding:10px 12px;border-radius:10px;border:1px solid var(--fnw-border,var(--border));background:var(--fnw-card2,var(--card2));font-size:12px;margin-bottom:12px;line-height:1.45;"></div>
 
+        <!-- BARRA EXCLUSIVA DO OPERADOR/ADMIN (INVISÍVEL PARA VISITANTE EXTERNO) -->
+        <div id="lpOperatorAutoBar" style="display:none;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;border-radius:9px;border:1px dashed var(--fnw-accent,#0284c7);background:var(--fnw-card2,var(--card2));margin-bottom:12px;font-size:11.5px;">
+          <strong style="color:var(--fnw-accent,#0284c7);">⚡ Modo Operador:</strong>
+          <button type="button" class="btn" style="padding:4px 9px;font-size:11px;" onclick="puxarProspectoAtualNaLp()">🧭 Puxar do Cockpit Ativo</button>
+          <select id="lpDbAutoSelect" onchange="aplicarRegistroDbNaLp(this.value)" style="flex:1;min-width:180px;padding:4px 7px;font-size:11.5px;display:none;">
+            <option value="">Selecionar do Banco...</option>
+          </select>
+          <button type="button" id="btnLpPuxarBanco" class="btn" style="padding:4px 9px;font-size:11px;display:none;" onclick="puxarBancoSheetsNaLp()">🔍 Puxar do Banco</button>
+          <span id="lpOpAutoStatus" style="color:var(--fnw-muted,var(--muted));"></span>
+        </div>
+
         <div class="grid2">
           <div>
             <label class="lbl">Seu Nome *</label>
@@ -997,10 +1008,109 @@ function enviarOuSolicitarPassaporteWhats() {
   window.open(`https://wa.me/${targetW}?text=${encodeURIComponent(txt)}`, "_blank");
 }
 
+let _lpDbCache = [];
+
+function initOperadorAutoBarLp() {
+  const bar = document.getElementById("lpOperatorAutoBar");
+  const btnBanco = document.getElementById("btnLpPuxarBanco");
+  let hasCockpit = false;
+  let hasToken = false;
+  try {
+    const ctx = JSON.parse(localStorage.getItem("fnw_cockpit_prospecto_v1") || "null");
+    if (ctx && (ctx.pEmpresa || ctx.pEmail || ctx.pWhats)) hasCockpit = true;
+    hasToken = !!(localStorage.getItem("fnw_wormhole_operator_token") || "").trim();
+  } catch {}
+  if (bar && (hasCockpit || hasToken)) {
+    bar.style.display = "flex";
+    if (btnBanco && hasToken) btnBanco.style.display = "inline-flex";
+  }
+  // Também aceita pré-preenchimento seguro por URL (?empresa=&nome=&cargo=&email=&whats=&site=)
+  const qs = new URLSearchParams(window.location.search);
+  if (qs.get("nome")) document.getElementById("fNome").value = qs.get("nome");
+  if (qs.get("cargo")) document.getElementById("fCargo").value = qs.get("cargo");
+  if (qs.get("empresa")) document.getElementById("fEmpresa").value = qs.get("empresa");
+  if (qs.get("whats")) document.getElementById("fWhats").value = qs.get("whats");
+  if (qs.get("email")) document.getElementById("fEmail").value = qs.get("email");
+  if (qs.get("site")) document.getElementById("fSiteIcp").value = qs.get("site");
+  if (qs.get("cnpj")) document.getElementById("fCnpj").value = qs.get("cnpj");
+}
+
+function puxarProspectoAtualNaLp() {
+  const st = document.getElementById("lpOpAutoStatus");
+  try {
+    const ctx = JSON.parse(localStorage.getItem("fnw_cockpit_prospecto_v1") || "null");
+    if (!ctx) { if (st) st.textContent = "Nenhum prospecto ativo no Cockpit."; return; }
+    if (ctx.pEmpresa) document.getElementById("fEmpresa").value = ctx.pEmpresa;
+    if (ctx.pWhats) document.getElementById("fWhats").value = ctx.pWhats;
+    if (ctx.pEmail) document.getElementById("fEmail").value = ctx.pEmail;
+    if (ctx.pIcp) {
+      const mDec = String(ctx.pIcp).match(/Decisor:\s*([^|(]+)/i);
+      if (mDec && !document.getElementById("fNome").value) document.getElementById("fNome").value = mDec[1].trim();
+      const mCnpj = String(ctx.pIcp).match(/CNPJ:\s*([0-9./-]+)/i);
+      if (mCnpj && !document.getElementById("fCnpj").value) document.getElementById("fCnpj").value = mCnpj[1].trim();
+    }
+    if (st) st.textContent = "✅ Preenchido do Prospecto Ativo!";
+  } catch {
+    if (st) st.textContent = "Erro ao ler Cockpit.";
+  }
+}
+
+async function puxarBancoSheetsNaLp() {
+  const st = document.getElementById("lpOpAutoStatus");
+  const sel = document.getElementById("lpDbAutoSelect");
+  let token = "";
+  try { token = (localStorage.getItem("fnw_wormhole_operator_token") || "").trim(); } catch {}
+  if (!token) return;
+  if (st) st.textContent = "Consultando Banco...";
+  try {
+    const [rLeads, rLic] = await Promise.all([
+      fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "listar_leads_demo", token, limit: 30 }) }).then(r => r.json()).catch(() => ({ ok: false })),
+      fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "listar_licencas", token, limit: 30 }) }).then(r => r.json()).catch(() => ({ ok: false }))
+    ]);
+    _lpDbCache = [];
+    sel.innerHTML = '<option value="">-- Selecione do Banco (Leads_Demo / Licenças) --</option>';
+    (rLeads.leads || []).forEach(l => {
+      const idx = _lpDbCache.length;
+      const mSite = String(l.addons_desejados || "").match(/icp\/site:\s*([^|]+)/i);
+      _lpDbCache.push({ nome: l.nome || "", cargo: l.cargo || "", empresa: l.empresa || "", whats: l.whatsapp || "", email: l.email || "", cnpj: l.cnpj || "", site: mSite ? mSite[1].trim() : "" });
+      const opt = document.createElement("option");
+      opt.value = String(idx);
+      opt.textContent = `📋 ${l.empresa || l.nome} (${l.email || l.whatsapp || ""})`;
+      sel.appendChild(opt);
+    });
+    (rLic.licencas || []).forEach(lic => {
+      const idx = _lpDbCache.length;
+      _lpDbCache.push({ nome: "", cargo: "", empresa: lic.cliente || "", whats: "", email: lic.email || "", cnpj: "", site: "" });
+      const opt = document.createElement("option");
+      opt.value = String(idx);
+      opt.textContent = `🔑 ${lic.cliente || lic.email} (${lic.chave})`;
+      sel.appendChild(opt);
+    });
+    sel.style.display = "inline-block";
+    if (st) st.textContent = `✅ ${_lpDbCache.length} registro(s)`;
+  } catch {
+    if (st) st.textContent = "Erro de conexão.";
+  }
+}
+
+function aplicarRegistroDbNaLp(idxStr) {
+  if (idxStr === "") return;
+  const r = _lpDbCache[Number(idxStr)];
+  if (!r) return;
+  if (r.nome) document.getElementById("fNome").value = r.nome;
+  if (r.cargo) document.getElementById("fCargo").value = r.cargo;
+  if (r.empresa) document.getElementById("fEmpresa").value = r.empresa;
+  if (r.whats) document.getElementById("fWhats").value = r.whats;
+  if (r.email) document.getElementById("fEmail").value = r.email;
+  if (r.cnpj) document.getElementById("fCnpj").value = r.cnpj;
+  if (r.site) document.getElementById("fSiteIcp").value = r.site;
+}
+
 window.addEventListener("DOMContentLoaded", () => {
   carregarSlotsDemo();
   atualizarDuracaoDemoUI();
   recalcSimLp();
+  initOperadorAutoBarLp();
 });
 </script>
 <script src="fnw_theme_kit.js?v=20261226a"></script>
