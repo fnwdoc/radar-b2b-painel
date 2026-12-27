@@ -918,15 +918,30 @@ function showLpJsonStatus(msg, isErr) {
 }
 
 function exportarPassaporteLpJson() {
+  const empEl = document.getElementById("fEmpresa");
+  const nomeEl = document.getElementById("fNome");
+  let atual = ((empEl?.value || "").trim() || (nomeEl?.value || "").trim());
+  const msgPrompt = atual
+    ? `Confirme ou ajuste o Nome do Cliente / Empresa para o arquivo JSON (certifique-se de que o formulário do Passo 3 esteja preenchido):`
+    : `Antes de salvar o Passaporte JSON, informe o Nome do Cliente / Empresa (ou preencha o Passo 3 primeiro):`;
+  const informado = prompt(msgPrompt, atual);
+  if (informado === null) return;
+  const limpo = informado.trim();
+  if (!limpo) {
+    showLpJsonStatus("⚠️ Informe o nome do cliente/empresa para salvar o arquivo JSON.", true);
+    return;
+  }
+  if (empEl && !empEl.value.trim()) empEl.value = limpo;
+
   const data = buildPassaporteLpJson();
-  const slug = (data.formulario.empresa || data.formulario.nome || "roteiro")
-    .toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "") || "roteiro";
+  data.cliente_arquivo = limpo;
+  const slug = limpo.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "") || "cliente";
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json;charset=utf-8" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
   a.download = `fnw_passaporte_demo_${slug}.json`;
   a.click();
-  showLpJsonStatus("✅ Passaporte JSON salvo! Você pode enviar este arquivo pelo WhatsApp ou importar depois.");
+  showLpJsonStatus(`✅ Passaporte JSON salvo como "fnw_passaporte_demo_${slug}.json"!`);
 }
 
 function importarPassaporteLpJson(ev) {
