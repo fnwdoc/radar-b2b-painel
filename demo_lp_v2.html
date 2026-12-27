@@ -545,19 +545,27 @@
           </button>
           <button type="button" class="wiz-opt selected" data-addon="smartcloser-deck" onclick="toggleWizAddon(this)">
             <span class="wiz-opt-hdr"><span>🎯 3. SmartCloser Deck</span><span class="wiz-opt-chk">★</span></span>
-            <span class="wiz-opt-desc">Apresentação comercial personalizada de 5 slides gerada em segundos para cada empresa prospectada.</span>
+            <span class="wiz-opt-desc">Apresentação comercial personalizada de 5 slides (White Label) gerada em segundos para cada empresa prospectada.</span>
           </button>
           <button type="button" class="wiz-opt" data-addon="video-studio" onclick="toggleWizAddon(this)">
             <span class="wiz-opt-hdr"><span>🎬 4. Video Pitch Studio</span><span class="wiz-opt-chk"></span></span>
-            <span class="wiz-opt-desc">Vídeos comerciais curtos personalizados (9:16 ou 16:9) com teleprompter e legendas para enviar no WhatsApp.</span>
+            <span class="wiz-opt-desc">Vídeos comerciais curtos personalizados (9:16 ou 16:9) com teleprompter e narração neural para enviar no WhatsApp.</span>
+          </button>
+          <button type="button" class="wiz-opt" data-addon="termos-contrato" onclick="toggleWizAddon(this)">
+            <span class="wiz-opt-hdr"><span>✨ 5. Refinador &amp; Contratos (LGPD)</span><span class="wiz-opt-chk"></span></span>
+            <span class="wiz-opt-desc">Lapidação instantânea de abordagens comerciais + minutas de Termos &amp; Contrato com cláusula LGPD prontas para aceite.</span>
           </button>
           <button type="button" class="wiz-opt" data-addon="cobranca-pix" onclick="toggleWizAddon(this)">
-            <span class="wiz-opt-hdr"><span>💳 5. Proposta, Contrato &amp; Pix</span><span class="wiz-opt-chk"></span></span>
-            <span class="wiz-opt-desc">Compositor de Oferta + minuta de contrato LGPD + QR Code Pix oficial (Banco Central) no mesmo fluxo.</span>
+            <span class="wiz-opt-hdr"><span>📦 6. Construtor de Ofertas &amp; Pix</span><span class="wiz-opt-chk"></span></span>
+            <span class="wiz-opt-desc">Wizard para montar e salvar ofertas do seu próprio produto/serviço (White Label) + WhatsApp, LGPD e QR Code Pix oficial.</span>
           </button>
           <button type="button" class="wiz-opt selected" data-addon="assistente-executivo" onclick="toggleWizAddon(this)">
-            <span class="wiz-opt-hdr"><span>🧠 6. Assistente Executivo &amp; Auditoria</span><span class="wiz-opt-chk">★</span></span>
-            <span class="wiz-opt-desc">Funil vivo de conversão, horas economizadas da equipe, briefing matinal e monitoramento personalizado.</span>
+            <span class="wiz-opt-hdr"><span>🧠 7. Assistente Executivo &amp; BI</span><span class="wiz-opt-chk">★</span></span>
+            <span class="wiz-opt-desc">Funil vivo de conversão, horas economizadas da equipe, atas automáticas e simulador CAC/LTV em tempo real.</span>
+          </button>
+          <button type="button" class="wiz-opt" data-addon="operacao-antigravity" onclick="toggleWizAddon(this)">
+            <span class="wiz-opt-hdr"><span>⚡ 8. Modo Warp (Desktop &amp; Antigravity)</span><span class="wiz-opt-chk"></span></span>
+            <span class="wiz-opt-desc">Conector PC (.bat) para abrir softwares locais em 1 clique + agente Google Antigravity dedicado em alta escala.</span>
           </button>
         </div>
         <div class="wiz-nav">
@@ -753,7 +761,7 @@ const LP_MODULE_LABELS = {
   "smartcloser-deck": "🎯 SmartCloser Deck",
   "video-studio": "🎬 Video Pitch Studio",
   "termos-contrato": "✨ Refinador & Contratos (LGPD)",
-  "cobranca-pix": "💳 Proposta, Contrato & Pix Express",
+  "cobranca-pix": "📦 Construtor de Ofertas, Contrato & Pix",
   "assistente-executivo": "🧠 Assistente Executivo & Auditoria",
   "operacao-antigravity": "⚡ Modo Warp (Desktop & Antigravity)"
 };
@@ -1450,12 +1458,23 @@ function toggleTurboDrawer(force) {
 
 function favoritarModoTurboDemo(btn) {
   const slug = "operacao-antigravity";
+  const wizCard = document.querySelector('#wizAddonsGrid .wiz-opt[data-addon="operacao-antigravity"]');
   if (_favExtraSet.has(slug)) {
     _favExtraSet.delete(slug);
     if (btn) btn.textContent = "⭐ Incluir Modo Warp no roteiro da Demo";
+    if (wizCard) {
+      wizCard.classList.remove("selected");
+      const c = wizCard.querySelector(".wiz-opt-chk");
+      if (c) c.textContent = "";
+    }
   } else {
     _favExtraSet.add(slug);
     if (btn) btn.textContent = "✓ Modo Warp incluído na Demo!";
+    if (wizCard) {
+      wizCard.classList.add("selected");
+      const c = wizCard.querySelector(".wiz-opt-chk");
+      if (c) c.textContent = "★";
+    }
   }
   atualizarDuracaoDemoUI();
 }
