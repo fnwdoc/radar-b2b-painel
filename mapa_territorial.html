@@ -102,6 +102,8 @@
 
       <div class="card">
         <h3>Filtros Territoriais</h3>
+        <label>ICP / Categoria (sincronizado com o Radar)</label>
+        <select id="fltIcp" onchange="aplicarFiltrosMapa()" style="margin-bottom:6px;"><option value="ALL">🎯 Todos os ICPs</option></select>
         <label>Buscar Empresa ou Cidade</label>
         <input id="fltBusca" type="text" placeholder="Ex.: São Paulo, Campinas, Indústria..." oninput="aplicarFiltrosMapa()" />
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px;">
@@ -346,26 +348,73 @@
       }
     }
 
+    function getLeadCategory(l) {
+      if (l && l.icp_tag && String(l.icp_tag).trim()) return String(l.icp_tag).trim();
+      const hay = normTxt([l?.nome_fantasia, l?.razao_social, l?.cnae_principal, l?.principais_produtos, l?.dor_operacional].join(" "));
+      if (/clinica|saude|integrativ|medic|terap|odont|nutri|bem.?estar|nr.?01/.test(hay)) return "Clínicas & Saúde";
+      if (/igreja|templo|ministerio|evangelic|banda|show|evento|sonoriz|locadora.*audio|palco/.test(hay)) return "Eventos, Igrejas & Áudio";
+      if (/agencia|marketing|martech|publicidad|trafego|digital|inbound|abm/.test(hay)) return "Agências & Marketing";
+      if (/consultoria|vendas|comercial|assessoria/.test(hay)) return "Consultoria & Comercial";
+      if (/alimento|natural|granola|industria|fabrica|distribuidor/.test(hay)) return "Indústria & Distribuição";
+      return "Geral / Outros";
+    }
+
+    function popularFiltroIcps() {
+      const sel = document.getElementById("fltIcp");
+      if (!sel) return;
+      const counts = {};
+      allLeads.forEach(l => {
+        const c = getLeadCategory(l);
+        counts[c] = (counts[c] || 0) + 1;
+      });
+      const tags = Object.keys(counts).sort((a, b) => counts[b] - counts[a]);
+      sel.innerHTML = `<option value="ALL">🎯 Todos os ICPs (${allLeads.length})</option>` +
+        tags.map(t => `<option value="${t.replace(/"/g, "&quot;")}">🎯 ${t} (${counts[t]})</option>`).join("");
+    }
+
+    let _lastFilteredMapLeads = [];
+
     function aplicarFiltrosMapa() {
       const q = normTxt(document.getElementById("fltBusca").value);
+      const icp = (document.getElementById("fltIcp")?.value || "ALL");
       const uf = document.getElementById("fltUf").value.toUpperCase();
       const st = normTxt(document.getElementById("fltStatus").value);
       const filtrados = allLeads.filter(l => {
         const { cidade, uf: lUf } = parseCidadeUf(l);
+        if (icp && icp !== "ALL" && getLeadCategory(l) !== icp) return false;
         if (uf && lUf !== uf) return false;
         if (st && !normTxt(l.crm_status || "novo").includes(st)) return false;
         if (q) {
-          const hay = normTxt(`${l.nome_fantasia || ""} ${l.razao_social || ""} ${cidade} ${lUf} ${l.cnae || ""}`);
+          const hay = normTxt(`${l.nome_fantasia || ""} ${l.razao_social || ""} ${cidade} ${lUf} ${l.cnae_principal || l.cnae || ""} ${getLeadCategory(l)}`);
           if (!hay.includes(q)) return false;
         }
         return true;
       });
+      _lastFilteredMapLeads = filtrados;
       plotarLeads(filtrados);
     }
 
+    let _appliedInitialRadarFilter = false;
     function recarregarLeadsMapa() {
       allLeads = carregarLeadsStorage();
+      popularFiltroIcps();
       popularFiltroUfs();
+      if (!_appliedInitialRadarFilter) {
+        _appliedInitialRadarFilter = true;
+        try {
+          const params = new URLSearchParams(window.location.search);
+          let savedF = {};
+          try { savedF = JSON.parse(localStorage.getItem("fnw_radar_active_filter_v1") || "{}"); } catch {}
+          const initIcp = params.get("icp") || savedF.icp || "ALL";
+          const initQ = params.get("q") || savedF.query || "";
+          const icpSel = document.getElementById("fltIcp");
+          const qInp = document.getElementById("fltBusca");
+          if (icpSel && initIcp && Array.from(icpSel.options).some(o => o.value === initIcp)) {
+            icpSel.value = initIcp;
+          }
+          if (qInp && initQ) qInp.value = initQ;
+        } catch {}
+      }
       aplicarFiltrosMapa();
     }
 
@@ -400,12 +449,13 @@
       const out = document.getElementById("iaTerritorioOut");
       const btn = document.getElementById("btnIaTerritorio");
       const actBox = document.getElementById("iaActionButtons");
-      if (!allLeads.length) { out.textContent = "Carregue um lote no Painel Web primeiro."; return; }
+      const baseIaLeads = _lastFilteredMapLeads.length ? _lastFilteredMapLeads : allLeads;
+      if (!baseIaLeads.length) { out.textContent = "Carregue um lote no Painel Web primeiro."; return; }
       btn.disabled = true;
       if (actBox) { actBox.style.display = "none"; actBox.innerHTML = ""; }
       out.textContent = "✨ Analisando concentração geográfica e preparando botões de execução...";
       try {
-        const resumo = allLeads.slice(0, 40).map(l => {
+        const resumo = baseIaLeads.slice(0, 40).map(l => {
           const { cidade, uf } = parseCidadeUf(l);
           return `- ${l.nome_fantasia || l.razao_social} (${cidade}/${uf}) | Status: ${l.crm_status || "Novo"}`;
         }).join("\n");

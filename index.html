@@ -1895,6 +1895,13 @@ function render() {
   renderIcpFilterOptions();
   renderFilters();
   const visibleCount = leads.filter(matchesActiveFilter).length;
+  try {
+    localStorage.setItem("fnw_radar_active_filter_v1", JSON.stringify({
+      icp: activeIcpFilter,
+      query: activeSearchQuery,
+      status: activeFilter
+    }));
+  } catch {}
   const btnExpFilt = document.getElementById("btnExportFilteredCsv");
   if (btnExpFilt) {
     const isFilt = activeIcpFilter !== "ALL" || activeSearchQuery.trim() !== "" || activeFilter !== "Todos";
@@ -2933,7 +2940,10 @@ function openMapaTerritorial() {
   if (typeof trackUsageEvent === "function") {
     trackUsageEvent("abriu_mapa_territorial", "", "", `${leads.length} leads no mapa`);
   }
-  window.open(`mapa_territorial.html?v=${Date.now()}`, "fnwMapaTerritorial", "width=1320,height=840,resizable=yes,scrollbars=yes");
+  const qs = new URLSearchParams({ v: String(Date.now()) });
+  if (activeIcpFilter && activeIcpFilter !== "ALL") qs.set("icp", activeIcpFilter);
+  if (activeSearchQuery && activeSearchQuery.trim()) qs.set("q", activeSearchQuery.trim());
+  window.open(`mapa_territorial.html?${qs.toString()}`, "fnwMapaTerritorial", "width=1320,height=840,resizable=yes,scrollbars=yes");
 }
 
 function openCobrancaPix() {
