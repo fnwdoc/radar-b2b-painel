@@ -136,6 +136,59 @@
       </div>
     </div>
 
+    <!-- SELETOR DE MODO DO COMPOSITOR (OFERTA FNW | MINHAS OFERTAS EM BREVE | PARCEIRO/AFILIADO EM BREVE) -->
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;padding:6px;border-radius:11px;border:1px solid var(--fnw-border,#334155);background:var(--fnw-card2,#0f172a);">
+      <button type="button" id="tabCompFnw" class="pri" style="flex:1;min-width:170px;padding:8px 12px;font-size:12px;" onclick="setCompositorTopTab('fnw')">⚙️ Oferta FNW (Ativo)</button>
+      <button type="button" id="tabCompCliente" class="sec" style="flex:1;min-width:190px;padding:8px 12px;font-size:12px;" onclick="setCompositorTopTab('cliente')">📦 Minhas Ofertas · Wizard <span style="font-size:10px;padding:1px 6px;border-radius:99px;background:rgba(245,158,11,.2);color:#d97706;border:1px solid rgba(245,158,11,.45);margin-left:4px;">Em breve</span></button>
+      <button type="button" id="tabCompParceiro" class="sec" style="flex:1;min-width:210px;padding:8px 12px;font-size:12px;" onclick="setCompositorTopTab('parceiro')">🤝 Indicar / Revender FNW <span style="font-size:10px;padding:1px 6px;border-radius:99px;background:rgba(16,185,129,.18);color:#059669;border:1px solid rgba(16,185,129,.45);margin-left:4px;">Em breve</span></button>
+    </div>
+
+    <!-- PREVIEW EM BREVE: WIZARD MULTI-OFERTAS DO CLIENTE -->
+    <div id="soonMinhasOfertasBox" style="display:none;padding:18px;border-radius:12px;border:1px solid var(--fnw-border,#334155);background:var(--fnw-card2,#0f172a);margin-bottom:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+        <strong style="font-size:15px;">📦 Wizard Multi-Ofertas do Seu Negócio <span style="font-size:11px;padding:2px 8px;border-radius:99px;background:rgba(245,158,11,.18);color:#d97706;border:1px solid rgba(245,158,11,.45);margin-left:6px;">EM BREVE</span></strong>
+        <button type="button" class="sec" style="padding:5px 10px;font-size:11.5px;" onclick="setCompositorTopTab('fnw')">← Voltar para Oferta FNW</button>
+      </div>
+      <p style="margin:0 0 12px;font-size:13px;color:var(--fnw-muted,#94a3b8);line-height:1.5;">
+        Crie, salve e gerencie <strong>quantas ofertas quiser dos seus próprios produtos ou serviços</strong> através de um Wizard guiado em 4 passos — pronto para disparar no WhatsApp, gerar Minuta LGPD, SmartCloser Deck e Pix com a sua marca.
+      </p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin-bottom:14px;font-size:12px;">
+        <div style="padding:10px;border-radius:9px;border:1px solid var(--fnw-border,#334155);background:var(--fnw-card,#111827);"><strong>1. Produto &amp; Público</strong><div style="color:var(--fnw-muted,#94a3b8);margin-top:3px;">Defina nome, segmento e proposta de valor de cada oferta.</div></div>
+        <div style="padding:10px;border-radius:9px;border:1px solid var(--fnw-border,#334155);background:var(--fnw-card,#111827);"><strong>2. Entregáveis &amp; Bônus</strong><div style="color:var(--fnw-muted,#94a3b8);margin-top:3px;">Liste módulos, prazos e diferenciais ganha-ganha.</div></div>
+        <div style="padding:10px;border-radius:9px;border:1px solid var(--fnw-border,#334155);background:var(--fnw-card,#111827);"><strong>3. Preço &amp; Pix Próprio</strong><div style="color:var(--fnw-muted,#94a3b8);margin-top:3px;">Setup, mensalidade ou valor único + sua chave Pix.</div></div>
+        <div style="padding:10px;border-radius:9px;border:1px solid var(--fnw-border,#334155);background:var(--fnw-card,#111827);"><strong>4. Biblioteca JSON</strong><div style="color:var(--fnw-muted,#94a3b8);margin-top:3px;">Salve N ofertas, duplique e dispare em 1 clique.</div></div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <button type="button" class="pri" style="padding:9px 16px;font-size:12.5px;" onclick="registrarInteresseEmBreve('wizard-minhas-ofertas', 'statusSoonCliente')">🔔 Quero Acesso Antecipado (Lista VIP)</button>
+        <span id="statusSoonCliente" style="font-size:12px;color:var(--fnw-muted,#94a3b8);"></span>
+      </div>
+    </div>
+
+    <!-- PREVIEW EM BREVE: PROGRAMA PARCEIRO (AFILIADO / REPRESENTANTE DEDICADO) -->
+    <div id="soonParceiroBox" style="display:none;padding:18px;border-radius:12px;border:1px solid var(--fnw-border,#334155);background:var(--fnw-card2,#0f172a);margin-bottom:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+        <strong style="font-size:15px;">🤝 Programa Parceiro FNW — Indique ou Revenda e Ganhe Comissão <span style="font-size:11px;padding:2px 8px;border-radius:99px;background:rgba(16,185,129,.18);color:#059669;border:1px solid rgba(16,185,129,.45);margin-left:6px;">EM BREVE</span></strong>
+        <button type="button" class="sec" style="padding:5px 10px;font-size:11.5px;" onclick="setCompositorTopTab('fnw')">← Voltar para Oferta FNW</button>
+      </div>
+      <p style="margin:0 0 12px;font-size:13px;color:var(--fnw-muted,#94a3b8);line-height:1.5;">
+        Qualquer cliente ativo do <strong>FNW Dimensions OS</strong> poderá monetizar sua rede indicando ou revendendo o sistema em 2 formatos oficiais com rastreamento automático:
+      </p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-bottom:14px;font-size:12.5px;">
+        <div style="padding:12px;border-radius:10px;border:1px solid var(--fnw-border,#334155);background:var(--fnw-card,#111827);">
+          <strong>🌟 Afiliado / Indicador</strong>
+          <p style="margin:6px 0 0;color:var(--fnw-muted,#94a3b8);line-height:1.45;">Gere seu link rastreado da Demo LP e indique empresas ou colegas. A equipe FNW conduz a demonstração e o fechamento — você recebe comissão pela indicação convertida.</p>
+        </div>
+        <div style="padding:12px;border-radius:10px;border:1px solid var(--fnw-border,#334155);background:var(--fnw-card,#111827);">
+          <strong>🏆 Representante Dedicado</strong>
+          <p style="margin:6px 0 0;color:var(--fnw-muted,#94a3b8);line-height:1.45;">Conduza demonstrações e propostas diretamente na sua carteira de clientes com o SmartCloser Deck e o Compositor FNW, com comissionamento diferenciado e recorrência.</p>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <button type="button" class="pri" style="padding:9px 16px;font-size:12.5px;" onclick="registrarInteresseEmBreve('programa-parceiro-afiliado', 'statusSoonParceiro')">🔔 Quero ser Afiliado / Representante FNW</button>
+        <span id="statusSoonParceiro" style="font-size:12px;color:var(--fnw-muted,#94a3b8);"></span>
+      </div>
+    </div>
+
     <!-- MODO FORMULÁRIO COMPLETO -->
     <div id="formShell">
     <!-- SELETOR DE ORIGEM: CONTA ATUAL vs CONTA CLIENTE (CRM / BASE) -->
@@ -1763,5 +1816,47 @@
   </script>
 <script src="fnw_theme_kit.js?v=20261226a"></script>
 <script>if (window.FNWThemeKit) window.FNWThemeKit.mount("#fnwThemeMount");</script>
+  <script>
+    function setCompositorTopTab(tab) {
+      const f = document.getElementById("formShell");
+      const c = document.getElementById("soonMinhasOfertasBox");
+      const p = document.getElementById("soonParceiroBox");
+      const bf = document.getElementById("tabCompFnw");
+      const bc = document.getElementById("tabCompCliente");
+      const bp = document.getElementById("tabCompParceiro");
+      if (f) f.style.display = tab === "fnw" ? "block" : "none";
+      if (c) c.style.display = tab === "cliente" ? "block" : "none";
+      if (p) p.style.display = tab === "parceiro" ? "block" : "none";
+      if (bf) bf.className = tab === "fnw" ? "pri" : "sec";
+      if (bc) bc.className = tab === "cliente" ? "pri" : "sec";
+      if (bp) bp.className = tab === "parceiro" ? "pri" : "sec";
+    }
+
+    async function registrarInteresseEmBreve(slug, statusId) {
+      const st = document.getElementById(statusId);
+      const emp = (document.getElementById("empresa")?.value || "").trim();
+      const email = (document.getElementById("email")?.value || "").trim();
+      let cred = {};
+      try { cred = JSON.parse(localStorage.getItem("fnw_radar_b2b_license_cred_v1") || "{}"); } catch {}
+      if (st) st.textContent = "⏳ Registrando interesse na Lista VIP...";
+      try {
+        await fetch("https://script.google.com/macros/s/AKfycby2_Ac3uSksuJCybRcX1djvKyD2c86oX44hwrG2kNYdYNcP5giT-grBu5u8tvpz6_nU/exec", {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "registrar_upgrade",
+            nome: emp || cred.cliente || "Cliente Compositor",
+            email: email || cred.email || "",
+            current_tier: cred.key || "compositor",
+            next_tier: slug,
+            recurso: slug
+          })
+        });
+        if (st) st.textContent = "✅ Interesse registrado na Lista VIP! Avisaremos assim que liberar.";
+      } catch {
+        if (st) st.textContent = "✅ Interesse anotado localmente! Fale com a equipe FNW para prioridade.";
+      }
+    }
+  </script>
 </body>
 </html>
