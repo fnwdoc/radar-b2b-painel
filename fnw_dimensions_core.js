@@ -410,9 +410,14 @@
       }
       .fnw-portal-warp.w2 { border-color: rgba(16,185,129,.45); animation-delay: -1.1s; }
       .fnw-portal-warp.w3 { border-color: rgba(167,139,250,.45); animation-delay: -2.2s; }
-      .fnw-portal-stage {
+      .fnw-portal-stage-wrap {
         position: relative; width: 230px; height: 230px;
         display: flex; align-items: center; justify-content: center; margin-bottom: 22px;
+        transform-style: preserve-3d;
+      }
+      .fnw-portal-stage {
+        position: absolute; inset: 0;
+        display: flex; align-items: center; justify-content: center;
         transform-style: preserve-3d;
         animation: fnwCamOrbit 6s cubic-bezier(.22,.61,.36,1) forwards;
       }
@@ -446,27 +451,27 @@
         animation: fnwPortalSpinCW 2.2s linear infinite;
       }
       .fnw-portal-core {
+        position: relative; z-index: 5;
         width: 112px; height: 112px; border-radius: 50%;
-        background: radial-gradient(circle, rgba(56,189,248,.28) 0%, rgba(15,23,42,.92) 72%);
+        background: radial-gradient(circle, rgba(56,189,248,.28) 0%, rgba(15,23,42,.95) 72%);
         border: 1px solid rgba(56,189,248,.55);
         display: flex; align-items: center; justify-content: center;
         box-shadow: 0 0 52px rgba(14,165,233,.55), inset 0 0 24px rgba(56,189,248,.26);
-        animation: fnwPortalPulse 2.2s ease-in-out infinite;
       }
       .fnw-portal-core img { height: 44px; width: auto; object-fit: contain; filter: drop-shadow(0 0 14px rgba(56,189,248,.65)); }
       .fnw-portal-kicker {
         position: relative; z-index: 4;
-        font-size: 12px; font-weight: 800; letter-spacing: .28em; text-transform: uppercase;
-        color: #7dd3fc; margin-bottom: 8px; animation: fnwPortalFadeIn .5s ease both;
-        text-shadow: 0 2px 14px rgba(0,0,0,.95);
+        font-size: 12.5px; font-weight: 800; letter-spacing: .28em; text-transform: uppercase;
+        color: #ffffff; margin-bottom: 8px; animation: fnwPortalFadeIn .5s ease both;
+        text-shadow: 0 2px 16px rgba(0,0,0,.98);
       }
       .fnw-portal-title {
         position: relative; z-index: 4;
-        font-size: clamp(28px, 4.6vw, 46px); font-weight: 900; letter-spacing: .12em;
-        color: #ffffff;
-        text-shadow: 0 4px 24px rgba(0,0,0,.95), 0 0 28px rgba(56,189,248,.65), 0 0 48px rgba(16,185,129,.32);
+        font-size: clamp(30px, 4.8vw, 48px); font-weight: 900; letter-spacing: .12em;
+        color: #7dd3fc;
+        text-shadow: 0 4px 24px rgba(0,0,0,.98), 0 0 32px rgba(56,189,248,.75), 0 0 52px rgba(14,165,233,.38);
         padding: 4px 18px; border-radius: 12px;
-        background: rgba(2, 6, 23, .46); backdrop-filter: blur(4px);
+        background: rgba(2, 6, 23, .52); backdrop-filter: blur(4px);
         margin: 0 0 10px; text-align: center; animation: fnwPortalFadeIn .65s ease both;
       }
       .fnw-portal-sub {
@@ -543,17 +548,19 @@
         <div class="fnw-portal-warp w2"></div>
         <div class="fnw-portal-warp w3"></div>
       </div>
-      <div class="fnw-portal-stage" style="animation-duration:${durationMs}ms;">
-        <div class="fnw-portal-ring r0"></div>
-        <div class="fnw-portal-ring r1"></div>
-        <div class="fnw-portal-ring r2"></div>
-        <div class="fnw-portal-ring r3"></div>
+      <div class="fnw-portal-stage-wrap">
+        <div class="fnw-portal-stage" style="animation-duration:${durationMs}ms;">
+          <div class="fnw-portal-ring r0"></div>
+          <div class="fnw-portal-ring r1"></div>
+          <div class="fnw-portal-ring r2"></div>
+          <div class="fnw-portal-ring r3"></div>
+        </div>
         <div class="fnw-portal-core">
           <img src="${FNW_LOGO_URL}" alt="FNW" />
         </div>
       </div>
       <div class="fnw-portal-kicker">${mode === "boot" ? "INICIALIZANDO PORTAL" : "SALTO DIMENSIONAL"}</div>
-      <h1 class="fnw-portal-title">FNW DIMENSIONS OS</h1>
+      <h1 class="fnw-portal-title">DIMENSIONS OS</h1>
       <div class="fnw-portal-sub">Entrando em <strong>${dimLabel}</strong></div>
       <div class="fnw-portal-bar-wrap">
         <div class="fnw-portal-bar-fill" style="animation-duration:${durationMs}ms;"></div>
