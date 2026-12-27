@@ -294,7 +294,7 @@
           <li>Onboarding assistido + opção Chave Própria (BYOK)</li>
         </ul>
       </div>
-      <a href="#demo" class="btn">Ver Demo &amp; Condição GTM</a>
+      <a href="#demo" class="btn" onclick="escolherNivelPlano('Cliente Final (1 Operação)', '1990')">Ver Demo &amp; Condição GTM</a>
     </div>
 
     <div class="tier-card featured">
@@ -309,7 +309,7 @@
           <li>Transparência total para lucrar na distribuição regional</li>
         </ul>
       </div>
-      <a href="#demo" class="btn btn-primary">Ver Pack 5 Nichos na Demo</a>
+      <a href="#demo" class="btn btn-primary" onclick="escolherNivelPlano('Licenciado (Agência Multi-Clientes)', '2990')">Ver Pack 5 Nichos na Demo</a>
     </div>
 
     <div class="tier-card">
@@ -324,7 +324,7 @@
           <li>Caminho direto para operação White Label</li>
         </ul>
       </div>
-      <a href="#demo" class="btn">Falar com Direção</a>
+      <a href="#demo" class="btn" onclick="escolherNivelPlano('Comercial / Distribuidor Regional', '2990')">Falar com Direção</a>
     </div>
 
     <div class="tier-card">
@@ -339,7 +339,7 @@
           <li>Escala B2B imediata sem desenvolver do zero</li>
         </ul>
       </div>
-      <a href="#demo" class="btn">Aplicar p/ White Label</a>
+      <a href="#demo" class="btn" onclick="escolherNivelPlano('Franqueado White Label', '6600')">Aplicar p/ White Label</a>
     </div>
   </div>
 </section>
@@ -586,6 +586,17 @@
 <script>
 const API_URL = "https://script.google.com/macros/s/AKfycby2_Ac3uSksuJCybRcX1djvKyD2c86oX44hwrG2kNYdYNcP5giT-grBu5u8tvpz6_nU/exec";
 let liveSlots = [];
+
+function escolherNivelPlano(perfilVal, faixaSim) {
+  const btn = document.querySelector(`#wizPerfilGrid .wiz-opt[data-val="${perfilVal}"]`);
+  if (btn) selectWizPerfil(btn);
+  const simF = document.getElementById("simFaixa");
+  if (simF && faixaSim) {
+    simF.value = String(faixaSim);
+    if (typeof recalcSimLp === "function") recalcSimLp();
+  }
+  goWizStep(1);
+}
 
 function selectWizPerfil(btn) {
   document.querySelectorAll("#wizPerfilGrid .wiz-opt").forEach(b => {
