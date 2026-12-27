@@ -411,7 +411,11 @@
     <aside class="mms-right" id="mmsRight">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;flex-shrink:0;">
         <strong style="font-size:12.5px;">◨ Acesso Imediato (Col. 3)</strong>
-        <button type="button" class="btn sec sm" onclick="toggleMmsRight()" title="Recolher Coluna 3">✕</button>
+        <div style="display:flex;gap:4px;">
+          <button type="button" class="btn sec sm" onclick="abrirPopupUrl(document.getElementById('mmsRightUrl').value || document.getElementById('mmsRightFrame').src)" title="Abrir conteúdo da Coluna 3 em janela Popup">⧉ Popup</button>
+          <button type="button" class="btn sec sm" onclick="window.open(document.getElementById('mmsRightUrl').value || document.getElementById('mmsRightFrame').src, '_blank')" title="Abrir em nova aba">↗</button>
+          <button type="button" class="btn sec sm" onclick="toggleMmsRight()" title="Recolher Coluna 3">✕</button>
+        </div>
       </div>
       <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px;flex-shrink:0;">
         <button type="button" class="btn sec sm" onclick="abrirNaColuna3('../index.html')">🎯 Radar</button>
@@ -579,6 +583,16 @@
       if (btn) btn.textContent = collapsed ? "◨ Abrir Col. 3" : "◨ Painel Direito";
     }
 
+    function normalizeEmbedUrl(raw) {
+      const u = String(raw || "").trim();
+      if (!u) return "";
+      const yt = u.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+      if (yt) return "https://www.youtube.com/embed/" + yt[1];
+      const vm = u.match(/vimeo\.com\/(\d+)/);
+      if (vm && !u.includes("player.vimeo.com")) return "https://player.vimeo.com/video/" + vm[1];
+      return u;
+    }
+
     function abrirNaColuna3(url) {
       if (!url) return;
       const sh = document.getElementById("mmsShell");
@@ -586,7 +600,7 @@
       const fr = document.getElementById("mmsRightFrame");
       const inp = document.getElementById("mmsRightUrl");
       if (inp) inp.value = url;
-      if (fr) fr.src = url;
+      if (fr) fr.src = normalizeEmbedUrl(url);
     }
 
     function abrirNaColuna3ById(id) { abrirNaColuna3(getResUrlById(id)); }
@@ -789,7 +803,7 @@
       if (empty) empty.style.display = "none";
       if (wrap) wrap.style.display = "block";
       if (resizer) resizer.style.display = "flex";
-      if (frame) frame.src = url;
+      if (frame) frame.src = normalizeEmbedUrl(url);
     }
 
     function toggleExpandVisor() {
