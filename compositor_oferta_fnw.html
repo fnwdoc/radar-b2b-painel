@@ -1432,6 +1432,20 @@
               </div>
               <span class="wiz-choice-price">→</span>
             </button>
+            <button type="button" class="wiz-choice" onclick="abrirPreviewEmBreveDoWizard('cliente')" style="border-style:dashed;">
+              <div>
+                <span class="wiz-choice-title">📦 Criar oferta do meu próprio produto / serviço <span style="font-size:10px;padding:2px 7px;border-radius:99px;background:rgba(245,158,11,.18);color:#d97706;border:1px solid rgba(245,158,11,.45);margin-left:4px;">Em breve</span></span>
+                <span class="wiz-choice-sub">Wizard Multi-Ofertas para criar quantas ofertas quiser do seu negócio (WhatsApp, Contrato LGPD, Deck e Pix).</span>
+              </div>
+              <span class="wiz-choice-price">🔔</span>
+            </button>
+            <button type="button" class="wiz-choice" onclick="abrirPreviewEmBreveDoWizard('parceiro')" style="border-style:dashed;">
+              <div>
+                <span class="wiz-choice-title">🤝 Indicar ou revender o FNW (Afiliado / Representante) <span style="font-size:10px;padding:2px 7px;border-radius:99px;background:rgba(16,185,129,.18);color:#059669;border:1px solid rgba(16,185,129,.45);margin-left:4px;">Em breve</span></span>
+                <span class="wiz-choice-sub">Ganhe comissão recorrente indicando com link rastreado ou atuando como representante dedicado.</span>
+              </div>
+              <span class="wiz-choice-price">🔔</span>
+            </button>
           </div>
         `;
       } else if (wizNode === "q_cliente_dados") {
@@ -1817,6 +1831,11 @@
 <script src="fnw_theme_kit.js?v=20261226a"></script>
 <script>if (window.FNWThemeKit) window.FNWThemeKit.mount("#fnwThemeMount");</script>
   <script>
+    function abrirPreviewEmBreveDoWizard(tab) {
+      if (typeof setUiMode === "function") setUiMode("form");
+      setCompositorTopTab(tab);
+    }
+
     function setCompositorTopTab(tab) {
       const f = document.getElementById("formShell");
       const c = document.getElementById("soonMinhasOfertasBox");
