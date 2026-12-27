@@ -621,29 +621,87 @@
     document.body.appendChild(veil);
 
     const phaseEl = veil.querySelector("#fnwPortalPhase");
-    const timers = [];
-    if (mode === "boot" && phaseEl) {
-      timers.push(setTimeout(() => { phaseEl.textContent = "Conectando IA compartilhada & Radar B2B..."; }, 1700));
-      timers.push(setTimeout(() => { phaseEl.textContent = `Carregando ${dimLabel}...`; }, 3500));
-      timers.push(setTimeout(() => { phaseEl.textContent = "Portal estabilizado — Bem-vindo!"; }, 5000));
-    }
+    const phaseSteps = (mode === "boot" && phaseEl)
+      ? [
+          { at: 1700, text: "Conectando IA compartilhada & Radar B2B..." },
+          { at: 3500, text: `Carregando ${dimLabel}...` },
+          { at: 5000, text: "Portal estabilizado — Bem-vindo!" }
+        ]
+      : [];
 
     let finished = false;
+    let paused = false;
+    let elapsedMs = 0;
+    let startedAt = Date.now();
+    let closeTimer = null;
+    let phaseTimers = [];
+
+    const clearAllTimers = () => {
+      if (closeTimer) { clearTimeout(closeTimer); closeTimer = null; }
+      phaseTimers.forEach(t => clearTimeout(t));
+      phaseTimers = [];
+    };
+
+    const scheduleRemaining = () => {
+      clearAllTimers();
+      startedAt = Date.now();
+      const rem = Math.max(80, durationMs - elapsedMs);
+      closeTimer = setTimeout(closeVeil, rem);
+      phaseSteps.forEach(st => {
+        const d = st.at - elapsedMs;
+        if (d > 0) phaseTimers.push(setTimeout(() => { if (phaseEl) phaseEl.textContent = st.text; }, d));
+      });
+    };
+
+    const togglePause = () => {
+      if (finished) return;
+      if (!paused) {
+        paused = true;
+        elapsedMs += (Date.now() - startedAt);
+        clearAllTimers();
+        veil.classList.add("paused");
+      } else {
+        paused = false;
+        veil.classList.remove("paused");
+        scheduleRemaining();
+      }
+    };
+
+    const onKeyDown = (e) => {
+      if (finished) return;
+      if (e.code === "Space" || e.key === " ") {
+        e.preventDefault();
+        togglePause();
+      }
+    };
+
     const closeVeil = () => {
       if (finished) return;
       finished = true;
-      timers.forEach(t => clearTimeout(t));
+      clearAllTimers();
+      window.removeEventListener("keydown", onKeyDown, true);
       if (typeof onDone === "function") {
+        veil.classList.remove("paused");
         veil.classList.add("closing");
         setTimeout(() => { onDone(); }, 320);
         return;
       }
       if (!veil.parentNode) return;
+      veil.classList.remove("paused");
       veil.classList.add("closing");
       setTimeout(() => { if (veil.parentNode) veil.remove(); }, 550);
     };
-    veil.querySelector("#fnwPortalSkipBtn").addEventListener("click", closeVeil);
-    timers.push(setTimeout(closeVeil, durationMs));
+
+    veil.querySelector("#fnwPortalSkipBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      closeVeil();
+    });
+    veil.addEventListener("click", (e) => {
+      if (e.target && e.target.closest && e.target.closest("#fnwPortalSkipBtn")) return;
+      togglePause();
+    });
+    window.addEventListener("keydown", onKeyDown, true);
+    scheduleRemaining();
   }
 
   function cleanUrlNoise() {
