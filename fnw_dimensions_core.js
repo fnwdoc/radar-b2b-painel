@@ -313,27 +313,42 @@
       backdrop.className = "fnw-dim-gate-backdrop";
       const saved = getSavedCreds() || { key: "", email: "" };
       backdrop.innerHTML = `
-        <div class="fnw-dim-gate-card">
-          <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
-            <img src="${(opts.brand && opts.brand.logo) || FNW_LOGO_URL}" alt="FNW" style="height:30px;object-fit:contain;" />
+        <div class="fnw-dim-gate-card" id="fnwDimGateCard">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+            <img src="${FNW_LOGO_URL}" alt="FNW" style="height:32px;object-fit:contain;border-radius:6px;background:#fff;padding:2px;" />
             <div>
-              <div style="font-size:15px;font-weight:800;">${(opts.brand && opts.brand.name) || "FNW Dimensions OS"}</div>
-              <div style="font-size:11.5px;color:var(--fnw-muted,#94a3b8);">Acesso Licenciado • Dimensão: ${opts.slug || "core"}</div>
+              <div style="font-size:16px;font-weight:900;line-height:1.15;">Dimensions OS</div>
+              <div style="font-size:11.5px;color:var(--fnw-muted,#94a3b8);font-weight:600;">Acesso Licenciado • v${DIMENSIONS_OS_VERSION}</div>
             </div>
           </div>
           ${opts.reason ? `<div style="padding:8px 10px;border-radius:8px;background:rgba(245,158,11,.12);border:1px solid #f59e0b;font-size:12px;margin-bottom:12px;">${opts.reason}</div>` : ""}
-          <label style="font-size:12px;font-weight:700;">E-mail da Licença</label>
-          <input id="fnwDimEmail" type="email" value="${saved.email}" placeholder="seu@email.com" />
-          <label style="font-size:12px;font-weight:700;">Chave de Licença FNW</label>
-          <input id="fnwDimKey" type="text" value="${saved.key}" placeholder="FNW-XXXX-XXXX" />
-          <div id="fnwDimGateErr" style="font-size:12px;color:#f87171;min-height:16px;margin-bottom:8px;"></div>
-          <button id="fnwDimGateBtn" type="button">Entrar na Dimensão</button>
-          <div style="margin-top:10px;text-align:center;">
-            <a href="${resolveUrl("index.html")}" style="font-size:12px;color:var(--fnw-accent,#0ea5e9);text-decoration:none;">← Voltar ao Painel Principal</a>
+          <div id="fnwDimGateFormStep">
+            <label style="font-size:12px;font-weight:700;">E-mail da Licença</label>
+            <input id="fnwDimEmail" type="email" value="${saved.email}" placeholder="seu@email.com" />
+            <label style="font-size:12px;font-weight:700;">Chave de Licença</label>
+            <input id="fnwDimKey" type="text" value="${saved.key}" placeholder="FNW-XXXX-XXXX" />
+            <div id="fnwDimGateErr" style="font-size:12px;color:#f87171;min-height:16px;margin-bottom:8px;"></div>
+            <button id="fnwDimGateBtn" type="button">Entrar no Portal</button>
+            <div style="margin-top:12px;text-align:center;">
+              <a href="#" id="fnwDimBackLink" style="font-size:12px;color:var(--fnw-accent,#0ea5e9);text-decoration:none;font-weight:700;">← Voltar para a página anterior</a>
+            </div>
           </div>
+          <div id="fnwDimGateHubStep" style="display:none;"></div>
         </div>
       `;
       document.body.appendChild(backdrop);
+
+      const backLink = backdrop.querySelector("#fnwDimBackLink");
+      if (backLink) {
+        backLink.addEventListener("click", (ev) => {
+          ev.preventDefault();
+          if (document.referrer && document.referrer !== window.location.href) {
+            window.history.back();
+          } else {
+            window.location.href = resolveUrl("demo_lp_v2.html");
+          }
+        });
+      }
 
       const btn = backdrop.querySelector("#fnwDimGateBtn");
       const err = backdrop.querySelector("#fnwDimGateErr");
@@ -346,19 +361,78 @@
         err.textContent = "";
         try {
           const lic = await validateLicense(key, email, opts.customApiUrl);
+          saveCreds(key, email);
+          // Se veio pelo Portal de Acesso (?login=1) ou se a chave tiver múltiplas dimensões, mostra o Hub Modal de Dimensões disponíveis!
+          const reg = await loadRegistry();
+          const avail = (reg.dimensions || []).filter(d =>
+            d.status === "active" && ((d.slug === "vendas" || d.slug === "fnw-vendas") ? true : hasDimensionAccess(lic, d.slug, d.addon))
+          );
+          const showHub = !!opts.showDimensionHub && avail.length > 0;
+          if (showHub) {
+            const formStep = backdrop.querySelector("#fnwDimGateFormStep");
+            const hubStep = backdrop.querySelector("#fnwDimGateHubStep");
+            const card = backdrop.querySelector("#fnwDimGateCard");
+            if (card) card.style.maxWidth = "520px";
+            if (formStep) formStep.style.display = "none";
+            if (hubStep) {
+              hubStep.style.display = "block";
+              hubStep.innerHTML = `
+                <div style="font-size:12.5px;margin-bottom:10px;color:var(--fnw-muted,#94a3b8);">
+                  Bem-vindo(a), <strong style="color:var(--fnw-text,#f8fafc);">${lic.cliente || email}</strong>! Escolha a Dimensão disponível na sua chave:
+                </div>
+                <div style="display:flex;flex-direction:column;gap:7px;max-height:52vh;overflow-y:auto;padding-right:2px;">
+                  ${avail.map(d => `
+                    <button type="button" class="fnw-dim-hub-pick" data-slug="${d.slug}" data-url="${d.url}" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;padding:10px 12px;border-radius:10px;border:1px solid var(--fnw-border,#334155);background:var(--fnw-card2,#0f172a);color:var(--fnw-text,#f8fafc);cursor:pointer;">
+                      <span>
+                        <strong style="display:block;font-size:13px;">${d.icon || "🌀"} ${d.name}</strong>
+                        <span style="display:block;font-size:11px;color:var(--fnw-muted,#94a3b8);margin-top:2px;">${d.desc || ""}</span>
+                      </span>
+                      <span style="font-size:11.5px;font-weight:800;color:var(--fnw-accent,#0ea5e9);white-space:nowrap;">Entrar →</span>
+                    </button>
+                  `).join("")}
+                </div>
+                <div style="margin-top:12px;text-align:center;">
+                  <a href="#" id="fnwDimHubBack" style="font-size:12px;color:var(--fnw-accent,#0ea5e9);text-decoration:none;font-weight:700;">← Voltar para a página anterior</a>
+                </div>
+              `;
+              hubStep.querySelector("#fnwDimHubBack")?.addEventListener("click", (ev) => {
+                ev.preventDefault();
+                if (document.referrer && document.referrer !== window.location.href) window.history.back();
+                else window.location.href = resolveUrl("demo_lp_v2.html");
+              });
+              hubStep.querySelectorAll(".fnw-dim-hub-pick").forEach(b => {
+                b.addEventListener("click", () => {
+                  const chosenSlug = b.getAttribute("data-slug");
+                  const chosenUrl = b.getAttribute("data-url");
+                  try { localStorage.setItem(ACTIVE_DIM_KEY, chosenSlug); } catch {}
+                  if (chosenSlug === opts.slug) {
+                    backdrop.remove();
+                    try {
+                      const u = new URL(window.location.href);
+                      u.searchParams.delete("login");
+                      window.history.replaceState(null, "", u.pathname + (u.searchParams.toString() ? "?" + u.searchParams.toString() : ""));
+                    } catch {}
+                    resolve(lic);
+                  } else {
+                    window.location.href = resolveUrl(chosenUrl);
+                  }
+                });
+              });
+            }
+            return;
+          }
           if (!hasDimensionAccess(lic, opts.slug, opts.requiredAddon)) {
             err.textContent = `Sua licença está ativa, mas a Dimensão "${opts.slug}" não está liberada nela.`;
             btn.disabled = false;
-            btn.textContent = "Entrar na Dimensão";
+            btn.textContent = "Entrar no Portal";
             return;
           }
-          saveCreds(key, email);
           backdrop.remove();
           resolve(lic);
         } catch (e) {
           err.textContent = e.message || "Falha ao validar licença.";
           btn.disabled = false;
-          btn.textContent = "Entrar na Dimensão";
+          btn.textContent = "Entrar no Portal";
         }
       });
     });
@@ -592,7 +666,8 @@
       const creds = getSavedCreds();
       if (forceLoginGate) {
         lic = await showLicenseGate(Object.assign({}, cfg, {
-          reason: creds ? "🔑 Confirme seu E-mail e Chave de Licença (ou informe outra conta) para atravessar o portal." : ""
+          showDimensionHub: true,
+          reason: ""
         }));
       } else if (creds) {
         try {
