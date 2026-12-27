@@ -729,7 +729,27 @@ async function enviarLeadDemo(e) {
     msg.style.border = "1.5px solid #059669";
     msg.style.color = "var(--fnw-text, var(--text))";
     const calOk = Boolean(data.calendar_booked || data.calendar_event_id);
-    msg.innerHTML = `<div style="font-weight:700;margin-bottom:8px;">✅ Demo pré-agendada com sucesso${calOk ? " e reservada no Google Calendar" : ""}! Clique abaixo para confirmar agora no WhatsApp:</div><a href="https://wa.me/5511911595028?text=${encodeURIComponent(`Olá Alex! Acabei de agendar minha Demo (~${mins} min) do FNW Dimensions OS / Radar B2B (${payload.empresa} • ${payload.janela_demo}${siteIcp ? " • Site/IG: " + siteIcp : ""}).`)}" target="_blank" style="display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;background:#059669;color:#ffffff;font-weight:800;text-decoration:none;">💬 Confirmar agora no WhatsApp</a>`;
+    const roteiroNomes = Array.from(document.querySelectorAll("#wizAddonsGrid .wiz-opt.selected .wiz-opt-hdr span:first-child"))
+      .map(s => s.textContent.trim());
+    const extrasNomes = Array.from(document.querySelectorAll(".fav-btn.faved"))
+      .map(b => b.closest(".card")?.querySelector("h3")?.textContent?.replace(/Incluso|Pro/gi, "").trim())
+      .filter(Boolean);
+    const itensRoteiro = Array.from(new Set(roteiroNomes.concat(extrasNomes)));
+    const whatsMsg = [
+      `Olá Alex! Acabei de agendar minha Demo do FNW Dimensions OS / Radar B2B:`,
+      ``,
+      `• Nome: ${payload.nome} (${payload.cargo})`,
+      `• Empresa: ${payload.empresa}${payload.cnpj ? " • CNPJ: " + payload.cnpj : ""}`,
+      siteIcp ? `• Site/Rede (ICP): ${siteIcp}` : "",
+      `• Modelo: ${payload.assentos}`,
+      `• Dia & Horário: ${payload.janela_demo}`,
+      `• Duração estimada: ~${mins} min`,
+      `• Roteiro escolhido (${itensRoteiro.length || 1} item(ns)):`,
+      itensRoteiro.length ? itensRoteiro.map(i => `  - ${i}`).join("\n") : "  - Visão Geral do Radar B2B + 7 Prospects ao vivo",
+      ``,
+      `Já estou pronto para sair com os 7 novos prospects (+ 2 bônus de ICPs)!`
+    ].filter(Boolean).join("\n");
+    msg.innerHTML = `<div style="font-weight:700;margin-bottom:8px;">✅ Demo pré-agendada com sucesso${calOk ? " e reservada no Google Calendar" : ""}! Clique abaixo para confirmar seu roteiro agora no WhatsApp:</div><a href="https://wa.me/5511911595028?text=${encodeURIComponent(whatsMsg)}" target="_blank" style="display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;background:#059669;color:#ffffff;font-weight:800;text-decoration:none;">💬 Confirmar Roteiro no WhatsApp</a>`;
     document.getElementById("demoLeadForm").reset();
     carregarSlotsDemo();
   } catch (err) {
