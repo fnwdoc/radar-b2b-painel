@@ -161,9 +161,27 @@
   }
   input::placeholder, textarea::placeholder { color: var(--fnw-placeholder, #64748b); }
   option { background: var(--fnw-input-bg, #070e1d); color: var(--fnw-input-text, #f8fafc); }
-  .faq-item { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 15px 18px; margin-bottom: 10px; }
-  .faq-item strong { display: block; font-size: 14.5px; margin-bottom: 5px; }
-  .faq-item p { font-size: 13px; color: var(--muted); }
+  .faq-acc {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    margin-bottom: 10px; overflow: hidden; transition: border-color .15s;
+  }
+  .faq-acc[open] { border-color: var(--fnw-accent, #0284c7); }
+  .faq-acc summary {
+    list-style: none; cursor: pointer; padding: 15px 18px; font-size: 14.5px; font-weight: 800;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left;
+    color: var(--fnw-text, var(--text)); user-select: none;
+  }
+  .faq-acc summary::-webkit-details-marker { display: none; }
+  .faq-acc summary::after {
+    content: "+"; font-size: 18px; font-weight: 700; color: var(--fnw-accent, #0284c7);
+    transition: transform .2s ease; flex-shrink: 0;
+  }
+  .faq-acc[open] summary::after { content: "−"; }
+  .faq-acc-body {
+    padding: 0 18px 16px; font-size: 13.5px; line-height: 1.55; color: var(--muted); text-align: left;
+    border-top: 1px solid rgba(148,163,184,.12); padding-top: 12px;
+  }
+  .faq-acc-body strong { display: inline; color: var(--fnw-text, var(--text)); }
 
   footer { text-align: left; max-width: 1140px; margin: 0 auto; padding: 28px 20px; border-top: 1px solid var(--border); color: var(--muted); font-size: 12px; }
 
@@ -392,25 +410,13 @@
   </div>
 </section>
 
-<!-- FAQ QUE LEVA PARA A DEMO -->
-<section class="sec-sm">
+<!-- FAQ DINÂMICO EM ACORDEÃO (PRONTO PARA INJETAR NOVAS DÚVIDAS/OBJEÇÕES) -->
+<section class="sec-sm" id="faq">
   <div class="sec-title">
-    <h2>Antes de agendar, 3 respostas diretas</h2>
+    <h2>Perguntas Frequentes (FAQ)</h2>
+    <p>Clique em qualquer pergunta para abrir a resposta direta — e traga suas dúvidas específicas para a sessão ao vivo.</p>
   </div>
-  <div style="width:100%;">
-    <div class="faq-item">
-      <strong>Preciso instalar algum programa para começar?</strong>
-      <p>Não para começar: o painel principal roda 100% no navegador com acesso individual na nuvem e IA inclusa. Para equipes avançadas que desejam operar com cota própria em alta escala, oferecemos também o Addon integrado ao ecossistema oficial Google Antigravity.</p>
-    </div>
-    <div class="faq-item">
-      <strong>Em quanto tempo eu vejo isso funcionando na prática?</strong>
-      <p>Na própria demonstração ao vivo (~20 a 30 minutos) você já vê empresas reais do seu nicho na tela, sai com <strong>7 novos prospects para o seu negócio</strong> + acesso Demo para testar os módulos escolhidos na prática (e ainda leva <strong>2 bônus extras para 2 ICPs que você trouxer</strong>). Se fizer sentido avançar, ativamos sua operação completa no mesmo dia.</p>
-    </div>
-    <div class="faq-item">
-      <strong>Funciona para o meu segmento B2B?</strong>
-      <p>Sim — cada operação é calibrada para o perfil exato de empresas que você (ou seus clientes) atendem. Escolha um horário abaixo e validamos ao vivo para o seu mercado.</p>
-    </div>
-  </div>
+  <div id="lpFaqList" style="width:100%;"></div>
 </section>
 
 <!-- CONSTRUTOR DE DEMOS — WIZARD 2 COLUNAS (PADRÃO COMPOSITOR DE OFERTA) -->
@@ -1086,6 +1092,9 @@ function importarPassaporteLpJson(ev) {
         if (f.site_icp) document.getElementById("fSiteIcp").value = f.site_icp;
         if (f.cnpj) document.getElementById("fCnpj").value = f.cnpj;
       }
+      if (Array.isArray(data.faq_extras) && data.faq_extras.length) {
+        renderLpFaq(data.faq_extras);
+      }
       goWizStep(3);
       showLpJsonStatus("✅ Passaporte JSON importado! Aparência, simulador, roteiro e dados restaurados.");
     } catch (err) {
@@ -1215,6 +1224,50 @@ function aplicarRegistroDbNaLp(idxStr) {
   if (r.site) document.getElementById("fSiteIcp").value = r.site;
 }
 
+// FAQ dinâmico em Acordeão (fácil de injetar novas objeções via código ou Passaporte JSON)
+const LP_FAQ_ITEMS = [
+  {
+    q: "Preciso instalar algum programa para começar?",
+    a: "Não para começar: o <strong>Dimensions OS</strong> roda 100% no navegador com acesso individual na nuvem e IA inclusa. Para equipes que desejam abrir softwares locais do PC em 1 clique ou operar em altíssima escala com cota própria, oferecemos o conector opcional Windows e a integração ao ecossistema <strong>Google Antigravity</strong>."
+  },
+  {
+    q: "Em quanto tempo eu vejo isso funcionando na prática?",
+    a: "Na própria demonstração ao vivo (~20 a 30 minutos) você já vê empresas reais do seu nicho na tela, sai com <strong>7 novos prospects reais para o seu negócio</strong> + <strong>2 bônus extras para 2 ICPs parceiros</strong> + <strong>Licença Demo por 4 dias</strong> para testar tudo na prática. Se fizer sentido avançar, ativamos sua operação completa no mesmo dia."
+  },
+  {
+    q: "Funciona para o meu segmento B2B?",
+    a: "Sim — cada operação é calibrada para o perfil exato de empresas (ICP) que você ou seus clientes atendem, inclusive com apoio do <strong>GERIAH Fractal</strong> para descobrir novos mercados e nichos que você ainda não explorava."
+  },
+  {
+    q: "Já uso outro CRM (Pipedrive, RD, HubSpot, Kommo). Consigo exportar os leads?",
+    a: "Sim! Além do Mini-CRM integrado, você pode filtrar seus prospects por ICP/categoria e <strong>exportar o CSV em 1 clique</strong> para importar direto no CRM que sua equipe já utiliza."
+  },
+  {
+    q: "Os dados e a abordagem respeitam a LGPD?",
+    a: "Sim. O motor trabalha com dados corporativos públicos (CNPJ, CNAE, canais comerciais oficiais) e já inclui gerador de <strong>Proposta + Minuta de Termos & Contrato com cláusula LGPD</strong> pronta para aceite."
+  },
+  {
+    q: "Posso usar o Construtor de Oferta e o SmartCloser Deck para vender MEU próprio produto/serviço?",
+    a: "Com certeza! O sistema permite montar, salvar e apresentar quantas ofertas quiser do <strong>seu próprio produto ou serviço</strong> em formato <strong>White Label</strong> (com sua marca, seu site ao vivo no slide, WhatsApp, minuta LGPD e Pix)."
+  },
+  {
+    q: "Por que os valores são apresentados na Demo e não numa tabela engessada?",
+    a: "Porque cada operação combina nichos/ICPs e módulos opcionais de fábrica de um jeito diferente. Na sessão ao vivo fazemos a <strong>simulação de retorno (ROI)</strong> para o seu ticket médio e montamos a condição GTM exata para o seu momento."
+  }
+];
+
+function renderLpFaq(extraItems) {
+  const host = document.getElementById("lpFaqList");
+  if (!host) return;
+  const items = LP_FAQ_ITEMS.concat(Array.isArray(extraItems) ? extraItems : []);
+  host.innerHTML = items.map((it, idx) => `
+    <details class="faq-acc" ${idx === 0 ? "open" : ""} ontoggle="if(this.open){_lpNavTrack.faqsOpened.push('${String(it.q || "").replace(/'/g, "").slice(0, 40)}');}">
+      <summary>${it.q}</summary>
+      <div class="faq-acc-body">${it.a}</div>
+    </details>
+  `).join("");
+}
+
 // Tracking comportamental leve da navegação na LP (incluso no Passaporte JSON e em Leads_Demo)
 const _lpNavTrack = {
   enteredAt: Date.now(),
@@ -1222,6 +1275,7 @@ const _lpNavTrack = {
   sectionsSeen: [],
   tooltipsViewed: 0,
   planClicks: [],
+  faqsOpened: [],
   device: window.innerWidth <= 768 ? "mobile" : "desktop"
 };
 function getLpNavSnapshot() {
@@ -1232,6 +1286,7 @@ function getLpNavSnapshot() {
     secoes_vistas: _lpNavTrack.sectionsSeen.slice(),
     tooltips_abertos: _lpNavTrack.tooltipsViewed,
     planos_clicados: _lpNavTrack.planClicks.slice(),
+    faqs_abertas: Array.from(new Set(_lpNavTrack.faqsOpened)),
     dispositivo: _lpNavTrack.device
   };
 }
@@ -1273,6 +1328,7 @@ function getLpNavSummaryString() {
 })();
 
 window.addEventListener("DOMContentLoaded", () => {
+  renderLpFaq();
   carregarSlotsDemo();
   atualizarDuracaoDemoUI();
   recalcSimLp();
