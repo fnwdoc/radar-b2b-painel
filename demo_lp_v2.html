@@ -211,7 +211,7 @@
     <p>Toque em <strong>☆ Favoritar p/ Demo</strong> nos recursos que mais te interessam — eles já vão pré-selecionados para o seu roteiro de demonstração.</p>
     <div id="favCountBar" style="margin-top:10px;display:none;justify-content:center;">
       <a href="#demo" onclick="goWizStep(2)" style="display:inline-flex;align-items:center;gap:6px;padding:5px 13px;border-radius:999px;background:rgba(245,158,11,.14);border:1px solid #f59e0b;color:#d97706;font-size:12px;font-weight:800;text-decoration:none;">
-        ⭐ <span id="favCountNum">0</span> favorito(s) no seu roteiro • Ver no Wizard →
+        ⭐ <span id="favCountNum">0</span> favorito(s) • ⏱️ <span id="favEstMin">15 min</span> • Ver no Wizard →
       </a>
     </div>
   </div>
@@ -399,7 +399,10 @@
 
       <!-- PASSO 2: MÓDULOS / DIMENSÕES COM EXPLICAÇÃO CLARA -->
       <div id="wizStep2" style="display:none;">
-        <div style="font-size:13px;font-weight:700;margin-bottom:4px;">Toque nos módulos que você quer ver funcionando ao vivo no seu nicho:</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+          <span style="font-size:13px;font-weight:700;">Toque nos módulos que você quer ver ao vivo (+7 min cada):</span>
+          <span id="wizDurationBadge" style="font-size:11.5px;font-weight:800;padding:3px 10px;border-radius:999px;border:1px solid var(--fnw-accent,#0ea5e9);color:var(--fnw-accent,#0ea5e9);">⏱️ Demo estimada: ~36 min</span>
+        </div>
         <div class="wiz-grid" id="wizAddonsGrid">
           <button type="button" class="wiz-opt selected" data-addon="assistente-executivo" onclick="toggleWizAddon(this)">
             <span class="wiz-opt-hdr"><span>🧠 Assistente Executivo &amp; Auditoria</span><span class="wiz-opt-chk">✓</span></span>
@@ -527,12 +530,31 @@ function toggleFeatureFav(btn) {
   atualizarFavCountBar();
 }
 
+function calcularMinutosDemo() {
+  const wizCount = document.querySelectorAll("#wizAddonsGrid .wiz-opt.selected").length;
+  const extraOnly = Array.from(_favExtraSet).filter(s => !document.querySelector(`#wizAddonsGrid .wiz-opt[data-addon="${s}"]`)).length;
+  const totalAddons = wizCount + extraOnly;
+  const mins = 15 + (totalAddons * 7);
+  return { totalAddons, mins };
+}
+
+function atualizarDuracaoDemoUI() {
+  const { totalAddons, mins } = calcularMinutosDemo();
+  const badge = document.getElementById("wizDurationBadge");
+  if (badge) badge.textContent = `⏱️ Demo estimada: ~${mins} min (15 min base + ${totalAddons} × 7 min)`;
+  const favMin = document.getElementById("favEstMin");
+  if (favMin) favMin.textContent = `~${mins} min`;
+  const btn = document.getElementById("btnEnviarDemo");
+  if (btn && !btn.disabled) btn.textContent = `🚀 Confirmar & Agendar Demo (~${mins} min)`;
+}
+
 function atualizarFavCountBar() {
   const n = document.querySelectorAll(".fav-btn.faved").length;
   const bar = document.getElementById("favCountBar");
   const num = document.getElementById("favCountNum");
   if (num) num.textContent = String(n);
   if (bar) bar.style.display = n > 0 ? "flex" : "none";
+  atualizarDuracaoDemoUI();
 }
 
 function toggleWizAddon(btn) {
@@ -566,11 +588,13 @@ function goWizStep(step) {
     const perf = document.getElementById("fAssentos").value;
     const mods = Array.from(document.querySelectorAll("#wizAddonsGrid .wiz-opt.selected .wiz-opt-hdr span:first-child"))
       .map(s => s.textContent.trim());
+    const { totalAddons, mins } = calcularMinutosDemo();
     const sum = document.getElementById("wizSummaryBar");
     if (sum) {
-      sum.innerHTML = `<strong>Roteiro da sua Demo:</strong> ${perf}<br><span style="opacity:.85;">Módulos escolhidos: ${mods.length ? mods.join(" • ") : "Visão Geral do Radar B2B"}</span>`;
+      sum.innerHTML = `<strong>Roteiro da sua Demo (~${mins} min):</strong> ${perf}<br><span style="opacity:.85;">Módulos escolhidos (${totalAddons} × 7 min + 15 min base): ${mods.length ? mods.join(" • ") : "Visão Geral do Radar B2B"}</span>`;
     }
   }
+  atualizarDuracaoDemoUI();
 }
 
 async function carregarSlotsDemo() {
@@ -651,7 +675,10 @@ async function enviarLeadDemo(e) {
   }
 }
 
-window.addEventListener("DOMContentLoaded", carregarSlotsDemo);
+window.addEventListener("DOMContentLoaded", () => {
+  carregarSlotsDemo();
+  atualizarDuracaoDemoUI();
+});
 </script>
 <script src="fnw_theme_kit.js?v=20261226a"></script>
 <script>if (window.FNWThemeKit) window.FNWThemeKit.mount("#fnwThemeMount", { showIa: false });</script>
