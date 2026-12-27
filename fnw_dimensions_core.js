@@ -472,12 +472,13 @@
     document.head.appendChild(st);
   }
 
-  function playDimensionPortalIntro(slug, registry, forceMode, customLabel) {
+  function playDimensionPortalIntro(slug, registry, forceMode, customLabel, customDurationMs, onDone) {
     try {
       if (window.self !== window.top && !forceMode) return;
     } catch { return; }
 
     const params = new URLSearchParams(window.location.search || "");
+    if (params.get("login") === "1" && !forceMode) return;
     const forceParam = params.get("vinheta");
     let booted = false;
     let lastSlug = "";
@@ -504,7 +505,9 @@
     const old = document.getElementById("fnwPortalVeil");
     if (old) old.remove();
 
-    const durationMs = mode === "boot" ? 6000 : 2500;
+    const durationMs = (typeof customDurationMs === "number" && customDurationMs > 0)
+      ? customDurationMs
+      : (mode === "boot" ? 6000 : 2500);
     const dims = (registry && Array.isArray(registry.dimensions)) ? registry.dimensions : [];
     const dimObj = dims.find(d => d.slug === slug);
     const dimLabel = customLabel || (dimObj ? `${dimObj.icon || "🌀"} ${dimObj.name}` : (slug || "FNW Dimensions OS"));
@@ -544,8 +547,16 @@
       timers.push(setTimeout(() => { phaseEl.textContent = "Portal estabilizado — Bem-vindo!"; }, 5000));
     }
 
+    let finished = false;
     const closeVeil = () => {
+      if (finished) return;
+      finished = true;
       timers.forEach(t => clearTimeout(t));
+      if (typeof onDone === "function") {
+        veil.classList.add("closing");
+        setTimeout(() => { onDone(); }, 320);
+        return;
+      }
       if (!veil.parentNode) return;
       veil.classList.add("closing");
       setTimeout(() => { if (veil.parentNode) veil.remove(); }, 550);
@@ -576,9 +587,14 @@
     playDimensionPortalIntro(_activeSlug, registry);
 
     let lic = null;
+    const forceLoginGate = new URLSearchParams(window.location.search || "").get("login") === "1";
     if (cfg.requireLicense !== false) {
       const creds = getSavedCreds();
-      if (creds) {
+      if (forceLoginGate) {
+        lic = await showLicenseGate(Object.assign({}, cfg, {
+          reason: creds ? "🔑 Confirme seu E-mail e Chave de Licença (ou informe outra conta) para atravessar o portal." : ""
+        }));
+      } else if (creds) {
         try {
           lic = await validateLicense(creds.key, creds.email, cfg.customApiUrl);
           if (!hasDimensionAccess(lic, _activeSlug, cfg.requiredAddon)) {
@@ -609,7 +625,7 @@
     boot,
     loadRegistry,
     mountPortalSwitcher,
-    playPortalIntro: (slug, mode, customLabel) => loadRegistry().then(reg => playDimensionPortalIntro(slug || _activeSlug, reg, mode || "", customLabel || "")),
+    playPortalIntro: (slug, mode, customLabel, customDurationMs, onDone) => loadRegistry().then(reg => playDimensionPortalIntro(slug || _activeSlug, reg, mode || "", customLabel || "", customDurationMs, onDone)),
     hasAddon,
     hasDimensionAccess,
     callIA,

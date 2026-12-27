@@ -26,11 +26,11 @@
     border-bottom: 1px solid var(--fnw-border, var(--border)); padding: 12px 20px;
   }
   .nav-inner {
-    max-width: 1140px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    max-width: 1140px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
   }
   .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 15px; }
   .brand img { height: 34px; width: auto; border-radius: 7px; background: #fff; padding: 2px; }
-  .nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .nav-actions { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; flex: 1; }
 
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 7px;
@@ -235,6 +235,7 @@
       </div>
       <a href="#planos" class="btn">Escada de Planos</a>
       <a href="#demo" class="btn btn-primary">Solicitar Demo Ao Vivo</a>
+      <button type="button" class="btn" onclick="atravessarPortalAcesso()" data-tip="Já possui licença ativa ou Demo de 4 dias? Atravesse o portal informando seu E-mail e Chave de Acesso.">🌀 Entrar no Portal</button>
     </div>
   </div>
 </nav>
@@ -1332,6 +1333,17 @@ function getLpNavSummaryString() {
     });
   });
 })();
+
+function atravessarPortalAcesso() {
+  const dest = "dimensions/fnw-vendas.html?login=1";
+  if (window.FNWDimensions && window.FNWDimensions.playPortalIntro) {
+    window.FNWDimensions.playPortalIntro("fnw-vendas", "switch", "🔑 Portal de Acesso • E-mail & Chave", 1500, () => {
+      window.location.href = dest;
+    });
+  } else {
+    window.location.href = dest;
+  }
+}
 
 window.addEventListener("DOMContentLoaded", () => {
   renderLpFaq();
