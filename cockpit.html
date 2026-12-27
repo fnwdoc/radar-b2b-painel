@@ -1551,7 +1551,47 @@
     let _cockpitSelectedLead = null;
     let _cockpitLastDemoDeck = null;
 
+    const FNW_DEMO_BASE_URL = "https://fnwdoc.github.io/radar-b2b-painel/";
     const DEMO_ADDON_SLIDE_MAP = {
+      "radar-core": {
+        topic: "MODULO BASE • AO VIVO",
+        title: "Radar de Oportunidades B2B",
+        subtitle: "Busca ao vivo de empresas reais com CNPJ ativo e WhatsApp do decisor",
+        leadText: "Calibramos o ICP do seu negócio e geramos na hora um lote de 7 oportunidades reais com dor operacional e argumento de ROI.",
+        bullets: [
+          "Empresas reais filtradas por segmento, porte e região",
+          "WhatsApp comercial ativo + dados verificáveis do decisor",
+          "Exportação instantânea e sincronização com o Painel Web"
+        ],
+        embedUrl: FNW_DEMO_BASE_URL + "index.html?open=gen",
+        notes: { abertura: "Operar a busca de lote 7 ao vivo direto no embed ou aba do Painel.", prova: "Mostrar o nível de qualificação muito acima de uma lista fria.", tempo: "05 min" }
+      },
+      "mini-crm": {
+        topic: "MODULO BASE • AO VIVO",
+        title: "Mini-CRM + WhatsApp Integrado",
+        subtitle: "Abordagens prontas por objetivo, funil vivo e agenda de follow-up",
+        leadText: "Cada prospect já entra organizado no funil com scripts calibrados para abertura, follow-up e leitura rápida de conversas.",
+        bullets: [
+          "Cards clicáveis com disparo direto para o WhatsApp em 1 clique",
+          "Status do funil, histórico de interações e lembretes de retorno",
+          "Funciona 100% no navegador sem precisar instalar CRM complexo"
+        ],
+        embedUrl: FNW_DEMO_BASE_URL + "index.html",
+        notes: { abertura: "Mostrar os cards, filtros de status e o botão de abordagem pronta.", prova: "Mostra organização comercial imediata para SDR/Closer.", tempo: "03 min" }
+      },
+      "termos-contrato": {
+        topic: "MODULO BASE • AO VIVO",
+        title: "Refinador de Texto & Contratos (LGPD)",
+        subtitle: "Lapidação de mensagens comerciais e minutas prontas para fechar",
+        leadText: "Transforme rascunhos ou áudios transcritos em mensagens de alta conversão e gere minutas de contrato LGPD em segundos.",
+        bullets: [
+          "Modo Micro-Prompt Rápido ou Loop de Lapidação em 4 Passos",
+          "Proposta WhatsApp + Minuta de Termos & Contrato pronta",
+          "Incluso na licença sem custo adicional"
+        ],
+        embedUrl: FNW_DEMO_BASE_URL + "index.html?open=refinar",
+        notes: { abertura: "Mostrar o Refinador de Texto e o gerador de minuta LGPD.", prova: "Economiza tempo do comercial e evita perder timing de fechamento.", tempo: "03 min" }
+      },
       "assistente-executivo": {
         topic: "MODULO ESCOLHIDO • 03 MIN",
         title: "Assistente Executivo, Auditoria & BI",
@@ -1562,6 +1602,7 @@
           "Auditoria de produtividade da equipe e tempo economizado",
           "Simulador de metas, CAC e LTV vivo na tela"
         ],
+        embedUrl: FNW_DEMO_BASE_URL + "assistente_executivo.html",
         notes: { abertura: "Mostrar por cima a aba Auditoria & ROI + troca de Perfil de Monitoramento.", prova: "Destacar que mata a dor do gestor de saber se a equipe está produzindo.", tempo: "03 min" }
       },
       "smartcloser-deck": {
@@ -1571,9 +1612,10 @@
         leadText: "Em vez de perder horas montando slides, selecione o prospect e gere uma apresentação sob medida em segundos.",
         bullets: [
           "Slides estruturados com contexto real da empresa-alvo",
-          "Pronto para apresentar ao vivo ou exportar em JSON/PDF",
+          "Suporta embeds interativos ao vivo, vídeo, PDF e áudio",
           "Eleva a percepção de valor da sua oferta na reunião"
         ],
+        embedUrl: FNW_DEMO_BASE_URL + "index.html?open=deck",
         notes: { abertura: "Mostrar que esta própria apresentação da Demo foi gerada no SmartCloser.", prova: "Abrir rapidamente 1 exemplo de geração por lead.", tempo: "03 min" }
       },
       "mapa-territorial": {
@@ -1586,7 +1628,8 @@
           "Ranking de densidade por praça com zoom instantâneo",
           "Análise Territorial IA com botões executáveis de ataque no WhatsApp"
         ],
-        notes: { abertura: "Abrir o Mapa Territorial e clicar em 1 pino + mostrar os botões da IA.", prova: "Ideal para rotas regionais e modelo de distribuição (MDV).", tempo: "03 min" }
+        embedUrl: FNW_DEMO_BASE_URL + "mapa_territorial.html",
+        notes: { abertura: "Interagir direto no Mapa Territorial ao vivo + mostrar os botões da IA.", prova: "Ideal para rotas regionais e modelo de distribuição (MDV).", tempo: "03 min" }
       },
       "video-studio": {
         topic: "MODULO ESCOLHIDO • 03 MIN",
@@ -1598,11 +1641,12 @@
           "Teleprompter integrado e legendas dinâmicas",
           "Multiplica a taxa de resposta frente a texto frio"
         ],
+        embedUrl: FNW_DEMO_BASE_URL + "video_studio.html",
         notes: { abertura: "Mostrar a tela do Video Studio por cima (3 min).", prova: "Lembrar que na licença Demo ele pode testar na prática.", tempo: "03 min" }
       },
       "cobranca-pix": {
         topic: "MODULO ESCOLHIDO • 03 MIN",
-        title: "Compositor de Oferta, Contrato & Pix Express",
+        title: "Proposta, Contrato & Pix Express",
         subtitle: "Do aceite no WhatsApp ao pagamento confirmado no mesmo fluxo",
         leadText: "Feche a venda sem atrito: proposta clara, minuta LGPD pronta e QR Code Pix oficial (Banco Central).",
         bullets: [
@@ -1610,7 +1654,8 @@
           "Minuta de Termos & Contrato gerada automaticamente",
           "QR Code Pix oficial + Copia e Cola + link de cartão"
         ],
-        notes: { abertura: "Mostrar o fluxo Proposta -> Contrato -> QR Code Pix.", prova: "Reduz o tempo entre o 'sim' e o dinheiro na conta.", tempo: "03 min" }
+        embedUrl: FNW_DEMO_BASE_URL + "cobranca_fnw.html",
+        notes: { abertura: "Mostrar o fluxo Proposta -> Contrato -> QR Code Pix ao vivo no slide.", prova: "Reduz o tempo entre o 'sim' e o dinheiro na conta.", tempo: "03 min" }
       },
       "dim:geriah-fractal": {
         topic: "DIMENSAO ESTRATEGICA • 03 MIN",
@@ -1622,7 +1667,8 @@
           "Ponte direta BMC (Segmentos & Oferta) -> ICP na nuvem",
           "Perfeito para consultorias e agências que entregam estratégia + execução"
         ],
-        notes: { abertura: "Mostrar a troca de Dimensão no topo e o botão Sincronizar GERIAH -> ICP.", prova: "Evidencia que é um Sistema Operacional, não uma lista.", tempo: "03 min" }
+        embedUrl: FNW_DEMO_BASE_URL + "dimensions/geriah-fractal.html",
+        notes: { abertura: "Mostrar o GERIAH ao vivo no slide e o botão Sincronizar GERIAH -> ICP.", prova: "Evidencia que é um Sistema Operacional, não uma lista.", tempo: "03 min" }
       }
     };
 
@@ -1637,7 +1683,7 @@
       const siteIcp = siteMatch ? siteMatch[1].trim() : "";
 
       const chosenKeys = Object.keys(DEMO_ADDON_SLIDE_MAP).filter(k => addonsStr.includes(k));
-      const finalKeys = chosenKeys.length ? chosenKeys : ["assistente-executivo", "smartcloser-deck", "mapa-territorial"];
+      const finalKeys = chosenKeys.length ? chosenKeys : ["radar-core", "assistente-executivo", "smartcloser-deck", "mapa-territorial"];
       const estMin = 15 + (finalKeys.length * 3);
 
       const slidesRaw = [
@@ -1648,22 +1694,11 @@
           leadText: "Não é lista de leads. É um Sistema Operacional Comercial — da inteligência de busca de oportunidades ao contrato pago.",
           bullets: [
             siteIcp ? `ICP pré-calibrado a partir de: ${siteIcp}` : (icpRaw ? `Contexto ICP: ${icpRaw.slice(0, 110)}` : "ICP calibrado ao vivo para o seu nicho"),
-            `Roteiro sob medida: 15 min base + ${finalKeys.length} módulo(s) escolhido(s) (+3 min cada)`,
-            "Bônus Ganha-Ganha: saia hoje com 7 novos prospects reais + 2 bônus para 2 ICPs que você trouxer"
+            `Roteiro interativo sob medida: ${finalKeys.length} módulo(s) rodando ao vivo nos próximos slides`,
+            "Bônus Ganha-Ganha: saia hoje com 7 novos prospects reais + 2 bônus para 2 ICPs + Demo de 4 dias"
           ],
-          notes: { abertura: `Dar boas-vindas para ${nome} (${emp}) e alinhar a agenda de ~${estMin} min.`, prova: "Reforçar que ele sai da call com 7 prospects reais + acesso Demo.", tempo: "02 min" }
-        },
-        {
-          topic: "BUSCA AO VIVO • 15 MIN BASE",
-          title: "Seu Próximo Cliente em Menos Tempo e Menos Custo",
-          subtitle: "Calibragem de ICP + Lote real de 7 oportunidades qualificadas",
-          leadText: "Rodamos ao vivo o Radar B2B no seu perfil ideal: CNPJ ativo, WhatsApp comercial do decisor, dor e abordagem pronta.",
-          bullets: [
-            "100% web com IA Nuvem FNW inclusa (ou chave própria BYOK / Google Antigravity)",
-            "Mini-CRM integrado com abordagens por objetivo e follow-up organizado",
-            "Refinador de mensagens + Minuta de Contrato LGPD já inclusos na base"
-          ],
-          notes: { abertura: "Alternar para o Painel Web e rodar o lote de 7 empresas reais do nicho dele.", prova: "Mostrar qualidade do decisor e WhatsApp ativo.", tempo: "13 min" }
+          embedUrl: "",
+          notes: { abertura: `Dar boas-vindas para ${nome} (${emp}) e alinhar a agenda de ~${estMin} min (${finalKeys.length} módulos).`, prova: "Reforçar que ele sai da call com 7 prospects reais + acesso Demo de 4 dias.", tempo: "02 min" }
         }
       ];
 
@@ -1673,14 +1708,15 @@
 
       slidesRaw.push({
         topic: "PROXIMO PASSO • LICENCA DEMO & BONUS",
-        title: "7 Novos Prospects + Acesso Demo + 2 Bônus de ICPs",
+        title: "7 Novos Prospects + Acesso Demo (4 Dias) + 2 Bônus",
         subtitle: "Experimente na prática no seu ritmo — sem compromisso",
-        leadText: "Você já sai desta reunião com 7 novos prospects reais para o seu negócio + acesso Demo liberado + 2 rodadas bônus para 2 ICPs parceiros que você indicar.",
+        leadText: "Você já sai desta reunião com 7 novos prospects reais para o seu negócio + licença Demo de 4 dias + 2 rodadas bônus para 2 ICPs parceiros que você indicar.",
         bullets: [
           "Teste na prática os módulos que mais chamaram sua atenção com sua chave Demo",
           "Valide a taxa de resposta real no WhatsApp com os 7 prospects gerados hoje",
           "Quando fizer sentido avançar, montamos sua Oferta Sob Medida em 1 clique no Compositor"
         ],
+        embedUrl: "",
         notes: { abertura: "Entregar os 7 prospects e a chave Demo sem forçar venda; alinhar os 2 ICPs bônus e combinar retorno em 4 dias.", prova: "Só abrir o Compositor de Oferta se o próprio cliente pedir valores/proposta agora.", tempo: "03 min" }
       });
 
@@ -1697,19 +1733,27 @@
         },
         activeThemeId: "deepnavy",
         customLogoHeight: 36,
-        slides: slidesRaw.map((s, i) => ({
-          id: "sc-demo-" + (i + 1),
-          num: i + 1,
-          topic: s.topic,
-          title: s.title,
-          subtitle: s.subtitle,
-          leadText: s.leadText,
-          bullets: s.bullets,
-          media: { type: "none", url: "", size: 42, height: 90, posX: 0, posY: 0, container: "boxed" },
-          mediaContainer: "boxed",
-          layoutAlign: i % 2 === 0 ? "media-right" : "media-left",
-          notes: s.notes
-        }))
+        slides: slidesRaw.map((s, i) => {
+          const hasEmbed = Boolean(s.embedUrl);
+          return {
+            id: "sc-demo-" + (i + 1),
+            num: i + 1,
+            topic: s.topic,
+            title: s.title,
+            subtitle: s.subtitle,
+            leadText: s.leadText,
+            bullets: s.bullets,
+            showText: true,
+            showImage: hasEmbed,
+            imageSize: hasEmbed ? 55 : 42,
+            media: hasEmbed
+              ? { type: "embed", url: s.embedUrl, size: 55, height: 92, posX: 0, posY: 0, container: "boxed" }
+              : { type: "none", url: "", size: 42, height: 90, posX: 0, posY: 0, container: "boxed" },
+            mediaContainer: "boxed",
+            layoutAlign: i % 2 === 0 ? "media-right" : "media-left",
+            notes: s.notes
+          };
+        })
       };
     }
 
@@ -1791,14 +1835,14 @@
       }
       if (typeof saveCtx === "function") saveCtx();
 
-      const proCount = Object.keys(DEMO_ADDON_SLIDE_MAP).filter(k => addonsStr.toLowerCase().includes(k)).length;
-      const totalSlides = 3 + (proCount || 3);
+      const matchedCount = Object.keys(DEMO_ADDON_SLIDE_MAP).filter(k => addonsStr.toLowerCase().includes(k)).length;
+      const totalSlides = 2 + (matchedCount || 4);
       const hint = document.getElementById("demoDeckHint");
       if (hint) {
-        hint.innerHTML = `🎯 <strong>Demo pronta para ${empresa || nome || "Prospect"}:</strong> ${janela ? janela + " • " : ""}${detectedSlugs.length} item(ns) no roteiro → <strong>${totalSlides} slides</strong> prontos no SmartCloser.`;
+        hint.innerHTML = `🎯 <strong>Demo pronta para ${empresa || nome || "Prospect"}:</strong> ${janela ? janela + " • " : ""}${matchedCount} módulo(s) com Webview ao vivo → <strong>${totalSlides} slides</strong> prontos no SmartCloser.`;
       }
       if (st) {
-        st.textContent = `✅ Lido com sucesso (${empresa || nome} • ${detectedSlugs.length} itens • ${totalSlides} slides)!`;
+        st.textContent = `✅ Lido com sucesso (${empresa || nome} • ${matchedCount} módulos com Webview • ${totalSlides} slides)!`;
       }
       if (abrirDeckDepois) {
         abrirDemoNoSmartCloser();
