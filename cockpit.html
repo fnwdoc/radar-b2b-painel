@@ -616,7 +616,11 @@
         <div style="margin-top:8px;padding:8px 12px;border-radius:9px;border:1px dashed var(--border);background:var(--card2);font-size:12px;">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
             <span id="demoDeckHint" style="color:var(--muted);">🎯 <strong>Roteiro Dinâmico da Demo (SmartCloser):</strong> gera slides base + 1 slide (3 min) para cada Addon escolhido pelo cliente.</span>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+              <label style="display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--text);cursor:pointer;padding:3px 8px;border-radius:7px;border:1px solid var(--border);background:var(--card);" title="Mantém todos os 9 módulos na ordem estratégica (para nunca esquecer nada), destacando com ⭐ os itens escolhidos pelo cliente">
+                <input type="checkbox" id="chkDemoMasterCompleta" checked />
+                <span>Master Completa (9 módulos)</span>
+              </label>
               <button type="button" class="pill" style="padding:4px 10px;font-size:11.5px;" onclick="toggleColarMsgDemo()" title="Cole a mensagem de agendamento da Demo recebida no WhatsApp para preencher o prospecto e o roteiro automaticamente">📋 Colar Msg Demo (WhatsApp)</button>
               <button type="button" class="pill primary" style="padding:4px 11px;font-size:11.5px;" onclick="abrirDemoNoSmartCloser()" title="Monta automaticamente o Deck com os addons selecionados pelo lead da Demo e abre no SmartCloser Studio">🎯 Abrir Deck da Demo (SmartCloser)</button>
               <button type="button" class="pill" style="padding:4px 10px;font-size:11.5px;" onclick="baixarJsonDemoSmartCloser()" title="Baixa o arquivo .json do roteiro personalizado da Demo para importar no SmartCloser">⬇️ Baixar JSON da Demo</button>
@@ -1682,9 +1686,14 @@
       const siteMatch = String(l.addons_desejados || "").match(/icp\/site:\s*([^|]+)/i);
       const siteIcp = siteMatch ? siteMatch[1].trim() : "";
 
-      const chosenKeys = Object.keys(DEMO_ADDON_SLIDE_MAP).filter(k => addonsStr.includes(k));
-      const finalKeys = chosenKeys.length ? chosenKeys : ["radar-core", "assistente-executivo", "smartcloser-deck", "mapa-territorial"];
-      const estMin = 15 + (finalKeys.length * 3);
+      const allKeys = Object.keys(DEMO_ADDON_SLIDE_MAP);
+      const chosenKeys = allKeys.filter(k => addonsStr.includes(k));
+      const chosenSet = new Set(chosenKeys);
+      const masterMode = document.getElementById("chkDemoMasterCompleta")?.checked !== false;
+      const finalKeys = masterMode
+        ? allKeys
+        : (chosenKeys.length ? chosenKeys : ["radar-core", "assistente-executivo", "smartcloser-deck", "mapa-territorial"]);
+      const estMin = 15 + ((chosenKeys.length || 4) * 3);
 
       const slidesRaw = [
         {
@@ -1694,16 +1703,33 @@
           leadText: "Não é lista de leads. É um Sistema Operacional Comercial — da inteligência de busca de oportunidades ao contrato pago.",
           bullets: [
             siteIcp ? `ICP pré-calibrado a partir de: ${siteIcp}` : (icpRaw ? `Contexto ICP: ${icpRaw.slice(0, 110)}` : "ICP calibrado ao vivo para o seu nicho"),
-            `Roteiro interativo sob medida: ${finalKeys.length} módulo(s) rodando ao vivo nos próximos slides`,
+            chosenKeys.length && masterMode
+              ? `Master Completa (${finalKeys.length} módulos): ${chosenKeys.length} prioridade(s) ⭐ escolhida(s) + visão geral do ecossistema`
+              : `Roteiro interativo sob medida: ${finalKeys.length} módulo(s) rodando ao vivo nos próximos slides`,
             "Bônus Ganha-Ganha: saia hoje com 7 novos prospects reais + 2 bônus para 2 ICPs + Demo de 4 dias"
           ],
           embedUrl: "",
-          notes: { abertura: `Dar boas-vindas para ${nome} (${emp}) e alinhar a agenda de ~${estMin} min (${finalKeys.length} módulos).`, prova: "Reforçar que ele sai da call com 7 prospects reais + acesso Demo de 4 dias.", tempo: "02 min" }
+          notes: { abertura: `Dar boas-vindas para ${nome} (${emp}) e alinhar a agenda de ~${estMin} min (foco nos ${chosenKeys.length || finalKeys.length} módulos prioritários).`, prova: "Reforçar que ele sai da call com 7 prospects reais + acesso Demo de 4 dias.", tempo: "02 min" }
         }
       ];
 
       finalKeys.forEach(k => {
-        if (DEMO_ADDON_SLIDE_MAP[k]) slidesRaw.push(DEMO_ADDON_SLIDE_MAP[k]);
+        const baseSlide = DEMO_ADDON_SLIDE_MAP[k];
+        if (!baseSlide) return;
+        const isPriority = chosenSet.has(k);
+        let topic = baseSlide.topic;
+        let notes = Object.assign({}, baseSlide.notes);
+        if (chosenSet.size > 0) {
+          if (isPriority) {
+            topic = `⭐ PRIORIDADE ESCOLHIDA • 03 MIN`;
+            notes.abertura = `[PRIORIDADE DO CLIENTE — 3 min ao vivo] ${notes.abertura || ""}`;
+          } else {
+            topic = `+ ECOSSISTEMA FNW • VISÃO GERAL (OPCIONAL)`;
+            notes.abertura = `[OPCIONAL — citar em 15s ou pular se o tempo apertar] ${notes.abertura || ""}`;
+            notes.tempo = "15 seg";
+          }
+        }
+        slidesRaw.push(Object.assign({}, baseSlide, { topic, notes }));
       });
 
       slidesRaw.push({
