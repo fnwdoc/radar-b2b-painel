@@ -133,8 +133,26 @@
   .tier-list li::before { content: "✓ "; color: #047857; font-weight: 800; }
 
   .form-card {
-    max-width: 680px; margin: 0 auto; background: var(--card); border: 1.5px solid var(--fnw-accent, #0284c7);
-    border-radius: 18px; padding: 26px; box-shadow: 0 20px 50px rgba(0,0,0,.22);
+    max-width: 1020px; margin: 0 auto; background: var(--card); border: 1.5px solid var(--fnw-accent, #0284c7);
+    border-radius: 18px; overflow: hidden; box-shadow: 0 22px 54px rgba(0,0,0,.24);
+  }
+  .demo-wiz-prog { height: 4px; background: var(--card2); width: 100%; }
+  .demo-wiz-prog-fill { height: 100%; width: 33%; background: linear-gradient(90deg, #0ea5e9, #10b981); transition: width .3s ease; }
+  .demo-wiz-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    padding: 16px 22px; border-bottom: 1px solid var(--border); background: var(--card2);
+  }
+  .demo-wiz-split { display: grid; grid-template-columns: 1.32fr 0.85fr; align-items: stretch; }
+  @media (max-width: 860px) { .demo-wiz-split { grid-template-columns: 1fr; } }
+  .demo-wiz-main { padding: 22px 24px; }
+  .demo-wiz-side {
+    padding: 20px; border-left: 1px solid var(--border); background: var(--card2);
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  @media (max-width: 860px) { .demo-wiz-side { border-left: none; border-top: 1px solid var(--border); } }
+  .demo-side-box {
+    padding: 11px 12px; border-radius: 11px; border: 1px solid var(--border); background: var(--card);
+    font-size: 12px; line-height: 1.45;
   }
   label.lbl { display: block; font-size: 11.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; margin: 10px 0 4px; }
   input, select, textarea {
@@ -394,36 +412,30 @@
   </div>
 </section>
 
-<!-- FORMULÁRIO WIZARD 3 PASSOS CONECTADO EM LEADS_DEMO -->
+<!-- CONSTRUTOR DE DEMOS — WIZARD 2 COLUNAS (PADRÃO COMPOSITOR DE OFERTA) -->
 <section class="sec" id="demo">
-  <div class="form-card" style="max-width:760px;">
-    <div style="text-align:center;margin-bottom:16px;">
-      <span class="eyebrow" style="margin-bottom:8px;">🎁 Simulação ao Vivo + 7 Prospects (+ 2 Bônus ICP) + Demo por 4 Dias!</span>
-      <h2 style="font-size:24px;margin-bottom:6px;">Monte sua Demonstração ao Vivo + Licença Demo (4 dias)</h2>
-      <p style="font-size:13.5px;color:var(--muted);">Visão geral dos módulos em ~3 min cada, simulação de retorno ao vivo para o seu mercado e liberação da sua <strong>Licença Demo por 4 dias</strong> — saindo com <strong>7 prospects reais para o seu negócio + 2 bônus para 2 ICPs parceiros</strong>.</p>
-    </div>
-
-    <div class="wiz-steps">
-      <div class="wiz-step active" id="wizPill1" onclick="goWizStep(1)">1. Seu Modelo</div>
-      <div class="wiz-step" id="wizPill2" onclick="goWizStep(2)">2. Roteiro da Demo</div>
-      <div class="wiz-step" id="wizPill3" onclick="goWizStep(3)">3. Horário &amp; Contato</div>
-    </div>
-
-    <!-- PASSAPORTE PORTÁTIL JSON (SALVAR / IMPORTAR / ENVIAR) -->
-    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:8px 12px;border-radius:10px;border:1px dashed var(--fnw-border,var(--border));background:var(--fnw-card2,var(--card2));margin-bottom:14px;font-size:12px;">
-      <span style="color:var(--fnw-muted,var(--muted));" data-tip="Funciona como um arquivo portátil da sua sessão: salva aparência, módulos escolhidos e dados preenchidos para você continuar depois ou enviar para sua equipe.">📦 <strong>Passaporte JSON:</strong> salve ou importe sua configuração completa (aparência, simulador, módulos e dados). <span class="tip-badge">?</span></span>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-        <button type="button" class="btn" style="padding:5px 10px;font-size:11.5px;" onclick="exportarPassaporteLpJson()" data-tip="Baixa um arquivo .json com o nome da sua empresa contendo escolhas, tema visual e formulário para reabrir ou enviar.">⬇️ Salvar JSON</button>
-        <label class="btn" style="padding:5px 10px;font-size:11.5px;margin:0;cursor:pointer;" data-tip="Carrega um Passaporte .json salvo ou recebido e restaura toda a página em 1 segundo.">
-          📂 Importar JSON
-          <input type="file" id="inpImportLpJson" accept=".json,application/json" style="display:none;" onchange="importarPassaporteLpJson(event)" />
-        </label>
-        <button type="button" class="btn" style="padding:5px 10px;font-size:11.5px;" onclick="enviarOuSolicitarPassaporteWhats()" data-tip="Abre o WhatsApp já preenchido com o resumo do seu roteiro para enviar ou solicitar o arquivo JSON.">💬 Enviar / Solicitar</button>
+  <div class="form-card">
+    <div class="demo-wiz-prog"><div class="demo-wiz-prog-fill" id="demoWizProgressFill"></div></div>
+    <div class="demo-wiz-head">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <img src="https://d1yei2z3i6k35z.cloudfront.net/3119789/69971d1031628_FNWNEWLogo_26.png" alt="FNW" style="height:28px;border-radius:6px;" />
+        <div>
+          <div style="font-size:16px;font-weight:900;line-height:1.15;">Construtor de Demos • Dimensions OS</div>
+          <div style="font-size:12px;color:var(--muted);">Monte sua Demonstração ao Vivo + Licença Demo (4 dias) em 3 passos rápidos</div>
+        </div>
+      </div>
+      <div class="wiz-steps" style="margin:0;flex:1;max-width:440px;">
+        <div class="wiz-step active" id="wizPill1" onclick="goWizStep(1)">1. Modelo</div>
+        <div class="wiz-step" id="wizPill2" onclick="goWizStep(2)">2. Roteiro</div>
+        <div class="wiz-step" id="wizPill3" onclick="goWizStep(3)">3. Horário</div>
       </div>
     </div>
-    <div id="lpJsonStatus" style="display:none;font-size:12px;margin:-8px 0 12px;color:#047857;font-weight:700;text-align:center;"></div>
 
-    <form id="demoLeadForm" onsubmit="enviarLeadDemo(event)">
+    <div class="demo-wiz-split">
+      <!-- COLUNA ESQUERDA: PASSO ATUAL LIMPO -->
+      <div class="demo-wiz-main">
+        <div id="lpJsonStatus" style="display:none;font-size:12px;margin:0 0 12px;color:#047857;font-weight:700;text-align:center;"></div>
+        <form id="demoLeadForm" onsubmit="enviarLeadDemo(event)">
       <!-- PASSO 1: PERFIL / MODELO -->
       <div id="wizStep1">
         <div style="font-size:13px;font-weight:700;margin-bottom:4px;">Qual formato faz mais sentido para a sua operação hoje?</div>
@@ -558,7 +570,49 @@
         </div>
         <div id="demoFormMsg" style="display:none;margin-top:12px;padding:10px;border-radius:9px;font-size:13px;text-align:center;"></div>
       </div>
-    </form>
+        </form>
+      </div>
+
+      <!-- COLUNA DIREITA: RESUMO DA DEMO AO VIVO (ESTILO CONSTRUTOR DE OFERTA) -->
+      <aside class="demo-wiz-side" id="demoLiveSidebar">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+          <span style="font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);">Sua Demo (Ao Vivo)</span>
+          <span id="demoSideDurBadge" style="font-size:11px;font-weight:800;padding:2px 9px;border-radius:999px;background:rgba(2,132,199,.14);color:var(--fnw-accent,#0284c7);border:1px solid rgba(2,132,199,.38);">⏱️ ~24 min</span>
+        </div>
+
+        <div class="demo-side-box">
+          <div style="font-size:10px;font-weight:800;text-transform:uppercase;color:var(--muted);margin-bottom:3px;">Formato Escolhido</div>
+          <div id="demoSideModelo" style="font-size:13.5px;font-weight:800;">Licenciado (Agência Multi-Clientes)</div>
+        </div>
+
+        <div class="demo-side-box" style="flex:1;">
+          <div style="font-size:10px;font-weight:800;text-transform:uppercase;color:var(--muted);margin-bottom:5px;">Roteiro Personalizado (<span id="demoSideModCount">3</span> módulos)</div>
+          <div id="demoSideModList" style="display:flex;flex-direction:column;gap:4px;font-size:12px;"></div>
+        </div>
+
+        <div class="demo-side-box" style="border-color:rgba(16,185,129,.45);background:rgba(16,185,129,.08);">
+          <div style="font-size:10.5px;font-weight:800;text-transform:uppercase;color:#059669;margin-bottom:4px;">🎁 Bônus Cortesia da Sessão</div>
+          <div style="font-size:11.5px;line-height:1.5;">
+            ✓ Simulação de retorno ao vivo<br />
+            ✓ <strong>7 novos prospects reais</strong> do seu nicho<br />
+            ✓ <strong>+2 bônus</strong> para 2 ICPs parceiros<br />
+            ✓ <strong>Licença Demo por 4 dias</strong>
+          </div>
+        </div>
+
+        <div style="border-top:1px dashed var(--border);padding-top:10px;">
+          <div style="font-size:10.5px;font-weight:700;color:var(--muted);margin-bottom:6px;" data-tip="Salve ou importe sua configuração completa (aparência, módulos escolhidos e dados) em 1 arquivo portátil .json.">📦 Passaporte JSON <span class="tip-badge">?</span></div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;">
+            <button type="button" class="btn" style="flex:1;justify-content:center;padding:5px 8px;font-size:11px;" onclick="exportarPassaporteLpJson()" data-tip="Baixa um arquivo .json com suas escolhas, tema e formulário.">⬇️ Salvar</button>
+            <label class="btn" style="flex:1;justify-content:center;padding:5px 8px;font-size:11px;margin:0;cursor:pointer;" data-tip="Restaura toda a página a partir de um Passaporte .json.">
+              📂 Importar
+              <input type="file" id="inpImportLpJson" accept=".json,application/json" style="display:none;" onchange="importarPassaporteLpJson(event)" />
+            </label>
+            <button type="button" class="btn" style="flex:1;justify-content:center;padding:5px 8px;font-size:11px;" onclick="enviarOuSolicitarPassaporteWhats()" data-tip="Envia ou solicita o Passaporte JSON pelo WhatsApp.">💬 Whats</button>
+          </div>
+        </div>
+      </aside>
+    </div>
   </div>
 </section>
 
@@ -591,6 +645,7 @@ function selectWizPerfil(btn) {
   const chk = btn.querySelector(".wiz-opt-chk");
   if (chk) chk.textContent = "✓";
   document.getElementById("fAssentos").value = btn.dataset.val || "";
+  atualizarDuracaoDemoUI();
 }
 
 const _favExtraSet = new Set();
@@ -654,6 +709,21 @@ function atualizarDuracaoDemoUI() {
   if (favMin) favMin.textContent = `~${mins} min`;
   const btn = document.getElementById("btnEnviarDemo");
   if (btn && !btn.disabled) btn.textContent = `🚀 Confirmar & Agendar Demo (~${mins} min)`;
+
+  // Atualiza painel direito ao vivo (Construtor de Demos)
+  const sDur = document.getElementById("demoSideDurBadge");
+  if (sDur) sDur.textContent = `⏱️ ~${mins} min`;
+  const sMod = document.getElementById("demoSideModelo");
+  if (sMod) sMod.textContent = document.getElementById("fAssentos")?.value || "Licenciado (Agência Multi-Clientes)";
+  const nomes = coletarItensRoteiroNomes();
+  const sCnt = document.getElementById("demoSideModCount");
+  if (sCnt) sCnt.textContent = String(nomes.length);
+  const sList = document.getElementById("demoSideModList");
+  if (sList) {
+    sList.innerHTML = nomes.length
+      ? nomes.map(n => `<div>▸ ${n}</div>`).join("")
+      : `<div style="color:var(--muted);">▸ Visão Geral do Radar B2B + 7 Prospects</div>`;
+  }
 }
 
 function atualizarFavCountBar() {
@@ -682,6 +752,9 @@ function toggleWizAddon(btn) {
 }
 
 function goWizStep(step) {
+  const pFill = document.getElementById("demoWizProgressFill");
+  if (pFill) pFill.style.width = (step === 1 ? "33%" : (step === 2 ? "66%" : "100%"));
+  atualizarDuracaoDemoUI();
   [1, 2, 3].forEach(n => {
     const el = document.getElementById("wizStep" + n);
     const pill = document.getElementById("wizPill" + n);
