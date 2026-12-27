@@ -224,6 +224,8 @@
         <div style="display:flex;gap:7px;flex-wrap:wrap;">
           <button type="button" class="btn sec sm" onclick="exportarCsvPacientes()">📥 Exportar CSV</button>
           <button type="button" class="btn sec sm" onclick="exportarJsonMms()">📦 Backup JSON</button>
+          <input type="file" id="mmsImportJsonInput" accept=".json" style="display:none;" onchange="importarJsonMms(event)" />
+          <button type="button" class="btn sec sm" onclick="document.getElementById('mmsImportJsonInput').click()">📂 Importar JSON</button>
           <a class="btn sec sm" href="../cobranca_fnw.html" target="_blank">💳 Cobrança Pix</a>
         </div>
       </div>
@@ -720,6 +722,36 @@
       a.href = URL.createObjectURL(new Blob([JSON.stringify({ dimensao: DIM_SLUG, exportado_em: new Date().toISOString(), resources, pacientes }, null, 2)], { type: "application/json" }));
       a.download = `painel_integra_mms_${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
+    }
+
+    function importarJsonMms(ev) {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(String(reader.result || "{}"));
+          let importedRes = 0, importedPat = 0;
+          if (Array.isArray(data.resources) && data.resources.length) {
+            resources = data.resources;
+            window.FNWDimensions.saveLocal(DIM_SLUG, "resources", resources);
+            importedRes = resources.length;
+          }
+          if (Array.isArray(data.pacientes) && data.pacientes.length) {
+            pacientes = data.pacientes;
+            window.FNWDimensions.saveLocal(DIM_SLUG, "pacientes", pacientes);
+            importedPat = pacientes.length;
+          }
+          renderResources();
+          renderQuickFavs();
+          renderPacientes();
+          alert(`✅ Backup importado com sucesso! (${importedRes} ferramentas/links • ${importedPat} pacientes)`);
+        } catch (err) {
+          alert("⚠️ Erro ao importar JSON: " + (err && err.message ? err.message : String(err)));
+        }
+        ev.target.value = "";
+      };
+      reader.readAsText(file);
     }
   </script>
 </body>
