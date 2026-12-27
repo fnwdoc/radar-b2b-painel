@@ -11480,9 +11480,10 @@ function fnwApplyImportedDeck(imported) {
       localStorage.setItem('studio_v3_logo_height', customLogoHeight);
     }
     // Fecha modal de Seletor de Modos se estiver aberto por cima da proposta
-    ['v3ModeSelectorModal', 'modeSelectorModal', 'whitelabelModeModal'].forEach(id => {
+    try { if (typeof closeV3Launcher === 'function') closeV3Launcher(); } catch (e) {}
+    ['v3ModeLauncher', 'v3ModeSelectorModal', 'modeSelectorModal', 'whitelabelModeModal'].forEach(id => {
       const el = document.getElementById(id);
-      if (el) el.style.display = 'none';
+      if (el) { el.classList.remove('open', 'active', 'show'); el.style.display = 'none'; }
     });
     if (typeof loadSlideByIndex === 'function') loadSlideByIndex(0, false);
     if (typeof renderSidebarList === 'function') renderSidebarList();
