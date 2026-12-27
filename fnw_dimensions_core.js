@@ -472,7 +472,7 @@
     document.head.appendChild(st);
   }
 
-  function playDimensionPortalIntro(slug, registry, forceMode) {
+  function playDimensionPortalIntro(slug, registry, forceMode, customLabel) {
     try {
       if (window.self !== window.top && !forceMode) return;
     } catch { return; }
@@ -507,7 +507,7 @@
     const durationMs = mode === "boot" ? 6000 : 2500;
     const dims = (registry && Array.isArray(registry.dimensions)) ? registry.dimensions : [];
     const dimObj = dims.find(d => d.slug === slug);
-    const dimLabel = dimObj ? `${dimObj.icon || "🌀"} ${dimObj.name}` : (slug || "FNW Dimensions OS");
+    const dimLabel = customLabel || (dimObj ? `${dimObj.icon || "🌀"} ${dimObj.name}` : (slug || "FNW Dimensions OS"));
 
     const veil = document.createElement("div");
     veil.id = "fnwPortalVeil";
@@ -609,7 +609,7 @@
     boot,
     loadRegistry,
     mountPortalSwitcher,
-    playPortalIntro: (slug, mode) => loadRegistry().then(reg => playDimensionPortalIntro(slug || _activeSlug, reg, mode || "boot")),
+    playPortalIntro: (slug, mode, customLabel) => loadRegistry().then(reg => playDimensionPortalIntro(slug || _activeSlug, reg, mode || "", customLabel || "")),
     hasAddon,
     hasDimensionAccess,
     callIA,
