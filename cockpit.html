@@ -613,11 +613,24 @@
           <span id="prospectLicTxt" style="color:var(--muted);">Selecione ou preencha um prospecto para verificar a licença e sincronizar com o Painel Web.</span>
           <div id="prospectLicBtns" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;"></div>
         </div>
-        <div style="margin-top:8px;padding:8px 12px;border-radius:9px;border:1px dashed var(--border);background:var(--card2);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;">
-          <span id="demoDeckHint" style="color:var(--muted);">🎯 <strong>Roteiro Dinâmico da Demo (SmartCloser):</strong> gera 4 slides base + 1 slide (3 min) para cada Addon escolhido pelo cliente.</span>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button type="button" class="pill primary" style="padding:4px 11px;font-size:11.5px;" onclick="abrirDemoNoSmartCloser()" title="Monta automaticamente o Deck com os addons selecionados pelo lead da Demo e abre no SmartCloser Studio">🎯 Abrir Deck da Demo (SmartCloser)</button>
-            <button type="button" class="pill" style="padding:4px 10px;font-size:11.5px;" onclick="baixarJsonDemoSmartCloser()" title="Baixa o arquivo .json do roteiro personalizado da Demo para importar no SmartCloser">⬇️ Baixar JSON da Demo</button>
+        <div style="margin-top:8px;padding:8px 12px;border-radius:9px;border:1px dashed var(--border);background:var(--card2);font-size:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span id="demoDeckHint" style="color:var(--muted);">🎯 <strong>Roteiro Dinâmico da Demo (SmartCloser):</strong> gera slides base + 1 slide (3 min) para cada Addon escolhido pelo cliente.</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="pill" style="padding:4px 10px;font-size:11.5px;" onclick="toggleColarMsgDemo()" title="Cole a mensagem de agendamento da Demo recebida no WhatsApp para preencher o prospecto e o roteiro automaticamente">📋 Colar Msg Demo (WhatsApp)</button>
+              <button type="button" class="pill primary" style="padding:4px 11px;font-size:11.5px;" onclick="abrirDemoNoSmartCloser()" title="Monta automaticamente o Deck com os addons selecionados pelo lead da Demo e abre no SmartCloser Studio">🎯 Abrir Deck da Demo (SmartCloser)</button>
+              <button type="button" class="pill" style="padding:4px 10px;font-size:11.5px;" onclick="baixarJsonDemoSmartCloser()" title="Baixa o arquivo .json do roteiro personalizado da Demo para importar no SmartCloser">⬇️ Baixar JSON da Demo</button>
+            </div>
+          </div>
+          <div id="colarMsgDemoBox" style="display:none;margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);">
+            <div style="font-size:11.5px;color:var(--muted);margin-bottom:6px;">Cole abaixo a mensagem de agendamento da Demo enviada pelo cliente no WhatsApp:</div>
+            <textarea id="txtMsgDemoWhats" rows="6" placeholder="* Nome: ...&#10;* Empresa: ... • CNPJ: ...&#10;* Site/Rede (ICP): ...&#10;* Dia & Horário: ...&#10;* Roteiro escolhido: ..." style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--input-bg);color:var(--text-strong);font-size:12px;font-family:inherit;resize:vertical;"></textarea>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center;">
+              <button type="button" class="pill primary" style="padding:5px 12px;font-size:11.5px;" onclick="importarMsgWhatsappDemo(false)">⚡ Ler &amp; Preencher Cockpit</button>
+              <button type="button" class="pill green" style="padding:5px 12px;font-size:11.5px;" onclick="importarMsgWhatsappDemo(true)">🎯 Ler &amp; Abrir Deck no SmartCloser</button>
+              <button type="button" class="pill" style="padding:5px 10px;font-size:11.5px;" onclick="toggleColarMsgDemo()">Fechar</button>
+              <span id="colarMsgDemoStatus" class="small"></span>
+            </div>
           </div>
         </div>
         <!-- MODAL ADMIN DE GESTÃO DE ADDONS -->
@@ -1698,6 +1711,98 @@
           notes: s.notes
         }))
       };
+    }
+
+    function toggleColarMsgDemo() {
+      const box = document.getElementById("colarMsgDemoBox");
+      if (!box) return;
+      const open = box.style.display === "none" || !box.style.display;
+      box.style.display = open ? "block" : "none";
+      if (open) {
+        const ta = document.getElementById("txtMsgDemoWhats");
+        if (ta) ta.focus();
+      }
+    }
+
+    function importarMsgWhatsappDemo(abrirDeckDepois) {
+      const ta = document.getElementById("txtMsgDemoWhats");
+      const st = document.getElementById("colarMsgDemoStatus");
+      const raw = (ta ? ta.value : "").trim();
+      if (!raw) {
+        if (st) st.textContent = "⚠️ Cole a mensagem de agendamento primeiro.";
+        return;
+      }
+
+      const pick = (rx) => {
+        const m = raw.match(rx);
+        return m && m[1] ? m[1].trim() : "";
+      };
+
+      const nomeFull = pick(/(?:^|\n)\s*[\*•\-▸]?\s*Nome\s*:\s*(.+)/i);
+      let nome = nomeFull, cargo = "";
+      const cargoMatch = nomeFull.match(/^(.+?)\s*\(([^)]+)\)\s*$/);
+      if (cargoMatch) { nome = cargoMatch[1].trim(); cargo = cargoMatch[2].trim(); }
+
+      const empLine = pick(/(?:^|\n)\s*[\*•\-▸]?\s*Empresa\s*:\s*(.+)/i);
+      let empresa = empLine, cnpj = "";
+      const cnpjMatch = empLine.match(/^(.*?)\s*[•|\-]\s*CNPJ\s*:\s*(.+)$/i);
+      if (cnpjMatch) { empresa = cnpjMatch[1].trim(); cnpj = cnpjMatch[2].trim(); }
+
+      const siteIcp = pick(/(?:^|\n)\s*[\*•\-▸]?\s*Site\/Rede\s*(?:\(ICP\))?\s*:\s*(.+)/i);
+      const modelo = pick(/(?:^|\n)\s*[\*•\-▸]?\s*Modelo\s*:\s*(.+)/i);
+      const janela = pick(/(?:^|\n)\s*[\*•\-▸]?\s*Dia\s*&?\s*Hor[áa]rio\s*:\s*(.+)/i);
+
+      const lower = raw.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      const detectedSlugs = [];
+      const matchers = [
+        { slug: "assistente-executivo", rx: /assistente executivo|auditoria|bi/i },
+        { slug: "smartcloser-deck", rx: /smartcloser|deck|apresentac/i },
+        { slug: "mapa-territorial", rx: /mapa territorial|territorial/i },
+        { slug: "video-studio", rx: /video pitch|video studio/i },
+        { slug: "cobranca-pix", rx: /cobranca|pix express|proposta,?\s*contrato\s*&?\s*pix/i },
+        { slug: "dim:geriah-fractal", rx: /geriah|fractal|bmc/i },
+        { slug: "radar-core", rx: /radar de oportunidades/i },
+        { slug: "mini-crm", rx: /mini-crm/i },
+        { slug: "termos-contrato", rx: /refinador|termos.*contrato|contratos \(lgpd\)/i }
+      ];
+      matchers.forEach(m => { if (m.rx.test(lower)) detectedSlugs.push(m.slug); });
+
+      const addonsStr = (detectedSlugs.join(", ") || "Visao Geral") + (siteIcp ? ` | ICP/Site: ${siteIcp}` : "");
+
+      _cockpitSelectedLead = Object.assign({}, _cockpitSelectedLead || {}, {
+        _source: "whatsapp_demo",
+        nome: nome || (_cockpitSelectedLead?.nome || ""),
+        cargo: cargo || (_cockpitSelectedLead?.cargo || ""),
+        empresa: empresa || (_cockpitSelectedLead?.empresa || ""),
+        cnpj: cnpj || (_cockpitSelectedLead?.cnpj || ""),
+        assentos: modelo || (_cockpitSelectedLead?.assentos || ""),
+        janela_demo: janela || (_cockpitSelectedLead?.janela_demo || ""),
+        addons_desejados: addonsStr
+      });
+
+      const elEmp = document.getElementById("pEmpresa");
+      const elIcp = document.getElementById("pIcp");
+      if (elEmp && empresa) elEmp.value = empresa;
+      if (elIcp && siteIcp) {
+        const curIcp = elIcp.value.trim();
+        if (!curIcp || curIcp.startsWith("ICP/Site:")) {
+          elIcp.value = `ICP/Site: ${siteIcp}${modelo ? " | Modelo: " + modelo : ""}`;
+        }
+      }
+      if (typeof saveCtx === "function") saveCtx();
+
+      const proCount = Object.keys(DEMO_ADDON_SLIDE_MAP).filter(k => addonsStr.toLowerCase().includes(k)).length;
+      const totalSlides = 3 + (proCount || 3);
+      const hint = document.getElementById("demoDeckHint");
+      if (hint) {
+        hint.innerHTML = `🎯 <strong>Demo pronta para ${empresa || nome || "Prospect"}:</strong> ${janela ? janela + " • " : ""}${detectedSlugs.length} item(ns) no roteiro → <strong>${totalSlides} slides</strong> prontos no SmartCloser.`;
+      }
+      if (st) {
+        st.textContent = `✅ Lido com sucesso (${empresa || nome} • ${detectedSlugs.length} itens • ${totalSlides} slides)!`;
+      }
+      if (abrirDeckDepois) {
+        abrirDemoNoSmartCloser();
+      }
     }
 
     function abrirDemoNoSmartCloser() {

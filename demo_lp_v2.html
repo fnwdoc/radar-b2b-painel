@@ -756,7 +756,7 @@ async function enviarLeadDemo(e) {
       `• Dia & Horário: ${payload.janela_demo}`,
       `• Duração estimada: ~${mins} min`,
       `• Roteiro escolhido (${itensRoteiro.length || 1} item(ns)):`,
-      itensRoteiro.length ? itensRoteiro.map(i => `  - ${i}`).join("\n") : "  - Visão Geral do Radar B2B + 7 Prospects ao vivo",
+      itensRoteiro.length ? itensRoteiro.map(i => `  ▸ ${i.replace(/[\u{1F000}-\u{1FFFF}\u2600-\u27BF\uFE0F]/gu, "").trim()}`).join("\n") : "  ▸ Visão Geral do Radar B2B + 7 Prospects ao vivo",
       ``,
       `Já estou pronto para sair com os 7 novos prospects (+ 2 bônus de ICPs) + Demo de 4 dias!`
     ].filter(Boolean).join("\n");
