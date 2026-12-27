@@ -583,10 +583,36 @@ function toggleFeatureFav(btn) {
   atualizarFavCountBar();
 }
 
+const LP_MODULE_LABELS = {
+  "radar-core": "📡 Radar de Oportunidades B2B",
+  "mini-crm": "📋 Mini-CRM + WhatsApp",
+  "termos-contrato": "✨ Refinador & Contratos (LGPD)",
+  "assistente-executivo": "🧠 Assistente Executivo & Auditoria",
+  "smartcloser-deck": "🎯 SmartCloser Deck",
+  "mapa-territorial": "🗺️ Mapa Territorial",
+  "video-studio": "🎬 Video Pitch Studio",
+  "cobranca-pix": "💳 Proposta, Contrato & Pix Express",
+  "dim:geriah-fractal": "🧬 GERIAH Fractal (Estratégia & BMC)"
+};
+
+function coletarSlugsRoteiro() {
+  const set = new Set();
+  document.querySelectorAll("#wizAddonsGrid .wiz-opt.selected").forEach(b => {
+    if (b.dataset.addon) set.add(b.dataset.addon);
+  });
+  document.querySelectorAll(".fav-btn.faved").forEach(b => {
+    if (b.dataset.fav) set.add(b.dataset.fav);
+  });
+  _favExtraSet.forEach(s => { if (s) set.add(s); });
+  return Array.from(set);
+}
+
+function coletarItensRoteiroNomes() {
+  return coletarSlugsRoteiro().map(slug => LP_MODULE_LABELS[slug] || slug);
+}
+
 function calcularMinutosDemo() {
-  const wizCount = document.querySelectorAll("#wizAddonsGrid .wiz-opt.selected").length;
-  const extraOnly = Array.from(_favExtraSet).filter(s => !document.querySelector(`#wizAddonsGrid .wiz-opt[data-addon="${s}"]`)).length;
-  const totalAddons = wizCount + extraOnly;
+  const totalAddons = coletarSlugsRoteiro().length;
   const mins = 15 + (totalAddons * 3);
   return { totalAddons, mins };
 }
@@ -639,8 +665,7 @@ function goWizStep(step) {
   });
   if (step === 3) {
     const perf = document.getElementById("fAssentos").value;
-    const mods = Array.from(document.querySelectorAll("#wizAddonsGrid .wiz-opt.selected .wiz-opt-hdr span:first-child"))
-      .map(s => s.textContent.trim());
+    const mods = coletarItensRoteiroNomes();
     const { totalAddons, mins } = calcularMinutosDemo();
     const sum = document.getElementById("wizSummaryBar");
     if (sum) {
@@ -678,8 +703,8 @@ async function enviarLeadDemo(e) {
 
   const slotVal = document.getElementById("fJanela").value;
   const chosenSlot = (slotVal !== "" && slotVal !== "combinar") ? liveSlots[Number(slotVal)] : null;
-  const wizAddons = Array.from(document.querySelectorAll("#wizAddonsGrid .wiz-opt.selected")).map(b => b.dataset.addon).filter(Boolean);
-  const allAddons = Array.from(new Set(wizAddons.concat(Array.from(_favExtraSet))));
+  const allAddons = coletarSlugsRoteiro();
+  const itensRoteiroSnapshot = coletarItensRoteiroNomes();
   const siteIcp = (document.getElementById("fSiteIcp")?.value || "").trim();
   const { mins } = calcularMinutosDemo();
   const addons = (allAddons.join(", ") || "Visao Geral") + (siteIcp ? ` | ICP/Site: ${siteIcp}` : "") + ` | Est: ${mins}min`;
@@ -716,12 +741,7 @@ async function enviarLeadDemo(e) {
     msg.style.border = "1.5px solid #059669";
     msg.style.color = "var(--fnw-text, var(--text))";
     const calOk = Boolean(data.calendar_booked || data.calendar_event_id);
-    const roteiroNomes = Array.from(document.querySelectorAll("#wizAddonsGrid .wiz-opt.selected .wiz-opt-hdr span:first-child"))
-      .map(s => s.textContent.trim());
-    const extrasNomes = Array.from(document.querySelectorAll(".fav-btn.faved"))
-      .map(b => b.closest(".card")?.querySelector("h3")?.textContent?.replace(/Incluso|Pro/gi, "").trim())
-      .filter(Boolean);
-    const itensRoteiro = Array.from(new Set(roteiroNomes.concat(extrasNomes)));
+    const itensRoteiro = itensRoteiroSnapshot;
     const whatsMsg = [
       `Olá Alex! Acabei de agendar minha Demo do FNW Dimensions OS / Radar B2B:`,
       ``,
@@ -734,7 +754,7 @@ async function enviarLeadDemo(e) {
       `• Roteiro escolhido (${itensRoteiro.length || 1} item(ns)):`,
       itensRoteiro.length ? itensRoteiro.map(i => `  - ${i}`).join("\n") : "  - Visão Geral do Radar B2B + 7 Prospects ao vivo",
       ``,
-      `Já estou pronto para sair com os 7 novos prospects (+ 2 bônus de ICPs)!`
+      `Já estou pronto para sair com os 7 novos prospects (+ 2 bônus de ICPs) + Demo de 4 dias!`
     ].filter(Boolean).join("\n");
     msg.innerHTML = `<div style="font-weight:700;margin-bottom:8px;">✅ Demo pré-agendada com sucesso${calOk ? " e reservada no Google Calendar" : ""}! Clique abaixo para confirmar seu roteiro agora no WhatsApp:</div><a href="https://wa.me/5511911595028?text=${encodeURIComponent(whatsMsg)}" target="_blank" style="display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;background:#059669;color:#ffffff;font-weight:800;text-decoration:none;">💬 Confirmar Roteiro no WhatsApp</a>`;
     document.getElementById("demoLeadForm").reset();
@@ -747,7 +767,7 @@ async function enviarLeadDemo(e) {
     msg.textContent = "Erro ao registrar: " + err.message;
   } finally {
     btn.disabled = false;
-    btn.textContent = "🚀 Confirmar & Agendar Demo Ao Vivo";
+    atualizarDuracaoDemoUI();
   }
 }
 
@@ -952,17 +972,21 @@ function importarPassaporteLpJson(ev) {
 function enviarOuSolicitarPassaporteWhats() {
   const d = buildPassaporteLpJson();
   const emp = d.formulario.empresa || "[Sua Empresa]";
+  const itens = coletarItensRoteiroNomes();
   const wRaw = (d.formulario.whatsapp || "").replace(/\D/g, "");
   const targetW = wRaw ? (wRaw.startsWith("55") ? wRaw : "55" + wRaw) : "5511911595028";
   const txt = [
     `Olá! Segue o link da Demo FNW Dimensions OS (${window.location.origin + window.location.pathname}):`,
     ``,
     `• Empresa: ${emp}`,
+    d.formulario.nome ? `• Contato: ${d.formulario.nome}${d.formulario.cargo ? " (" + d.formulario.cargo + ")" : ""}` : "",
+    d.formulario.site_icp ? `• Site/Rede (ICP): ${d.formulario.site_icp}` : "",
     `• Modelo: ${d.escolhas.modelo_operacao}`,
-    `• Duração estimada: ~${d.escolhas.duracao_estimada_min} min (${d.escolhas.total_addons} módulo(s))`,
+    `• Duração estimada: ~${d.escolhas.duracao_estimada_min} min (${itens.length} módulo(s)):`,
+    itens.length ? itens.map(i => `  - ${i}`).join("\n") : "  - Visão Geral do Radar B2B",
     ``,
     `💡 Dica: anexe aqui o arquivo "fnw_passaporte_demo_*.json" (botão ⬇️ Salvar JSON) para importarmos seu roteiro, aparência e ICP em 1 clique!`
-  ].join("\n");
+  ].filter(Boolean).join("\n");
   window.open(`https://wa.me/${targetW}?text=${encodeURIComponent(txt)}`, "_blank");
 }
 
