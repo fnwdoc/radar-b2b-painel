@@ -1008,7 +1008,7 @@
               <button type="button" class="theme-opt" style="width:100%; text-align:left; margin-bottom:4px;" onclick="closeDrawerAddons(); abrirNoDrawer('assistente_executivo.html?v=' + Date.now(), 'Assistente Executivo &amp; BI')">🧠 Assistente Executivo &amp; BI</button>
               <button type="button" class="theme-opt" style="width:100%; text-align:left; margin-bottom:6px;" onclick="closeDrawerAddons(); abrirNoDrawer('index.html?open=contrato&v=' + Date.now(), 'Termos &amp; Contrato')">📄 Termos &amp; Contrato</button>
               <div style="font-size:10px;font-weight:800;text-transform:uppercase;color:var(--muted);margin:4px 0 5px;">5. Dimensões OS</div>
-              <button type="button" class="theme-opt" style="width:100%; text-align:left;" onclick="closeDrawerAddons(); abrirNoDrawer('dimensions/geriah-fractal.html?v=' + Date.now(), 'Dimensão • GERIAH Fractal (BMC)')">🧬 GERIAH Fractal (BMC)</button>
+              <button type="button" class="theme-opt" style="width:100%; text-align:left;" onclick="closeDrawerAddons(); abrirNoDrawer('dimensions/geriah-fractal.html?v=' + Date.now(), 'Dimensão • GERIAH Fractal (Diagnóstico &amp; ICP)')">🧬 GERIAH Fractal (Diagnóstico &amp; ICP)</button>
             </div>
             <div id="drawerAddonsPipeline" style="display:none;">
               <div style="font-size:10px;font-weight:800;text-transform:uppercase;color:var(--muted);margin:2px 0 5px;">Ciclo Operacional (Passo a Passo)</div>
@@ -1024,7 +1024,7 @@
               <button type="button" class="theme-opt" style="width:100%; text-align:left; margin-bottom:4px;" onclick="closeDrawerAddons(); abrirNoDrawer('index.html?open=contrato&v=' + Date.now(), 'Termos &amp; Contrato')">9. 📄 Termos &amp; Contrato</button>
               <button type="button" class="theme-opt" style="width:100%; text-align:left; margin-bottom:6px;" onclick="closeDrawerAddons(); abrirNoDrawer('cobranca_fnw.html?v=' + Date.now(), 'Cobrança &amp; Pix Express')">10. 💳 Cobrança &amp; Pix Express</button>
               <div style="font-size:10px;font-weight:800;text-transform:uppercase;color:var(--muted);margin:4px 0 5px;">Dimensões OS</div>
-              <button type="button" class="theme-opt" style="width:100%; text-align:left;" onclick="closeDrawerAddons(); abrirNoDrawer('dimensions/geriah-fractal.html?v=' + Date.now(), 'Dimensão • GERIAH Fractal (BMC)')">🧬 GERIAH Fractal (BMC)</button>
+              <button type="button" class="theme-opt" style="width:100%; text-align:left;" onclick="closeDrawerAddons(); abrirNoDrawer('dimensions/geriah-fractal.html?v=' + Date.now(), 'Dimensão • GERIAH Fractal (Diagnóstico &amp; ICP)')">🧬 GERIAH Fractal (Diagnóstico &amp; ICP)</button>
             </div>
           </div>
         </div>
@@ -1553,6 +1553,19 @@
 
     const FNW_DEMO_BASE_URL = "https://fnwdoc.github.io/radar-b2b-painel/";
     const DEMO_ADDON_SLIDE_MAP = {
+      "dim:geriah-fractal": {
+        topic: "DIAGNOSTICO ESTRATEGICO & ICP • 03 MIN",
+        title: "GERIAH Fractal — Diagnóstico Empresarial & Refinamento de ICP",
+        subtitle: "Planejamento estratégico com IA para revelar novos públicos-alvo antes de prospectar",
+        leadText: "A partir dos dados do negócio, a plataforma gera análises e diagnósticos empresariais com IA para refinar o público-alvo e o perfil de cliente ideal (ICP) — alimentando o Radar B2B automaticamente.",
+        bullets: [
+          "Expande a visão de mercado revelando nichos adjacentes e clientes ideais pouco explorados",
+          "Diagnóstico estratégico estruturado com auxílio de IA a partir dos dados da empresa",
+          "Ponte direta de 1 clique: transfere o ICP refinado direto para o motor de busca do Radar B2B"
+        ],
+        embedUrl: FNW_DEMO_BASE_URL + "dimensions/geriah-fractal.html",
+        notes: { abertura: "Usar em 1º lugar quando o cliente precisa clarear/expandir seu público-alvo e ICP antes da busca.", prova: "Mostra posicionamento de consultoria estratégica + execução integrada.", tempo: "03 min" }
+      },
       "radar-core": {
         topic: "MODULO BASE • AO VIVO",
         title: "Radar de Oportunidades B2B",
@@ -1579,18 +1592,18 @@
         embedUrl: FNW_DEMO_BASE_URL + "index.html",
         notes: { abertura: "Mostrar os cards, filtros de status e o botão de abordagem pronta.", prova: "Mostra organização comercial imediata para SDR/Closer.", tempo: "03 min" }
       },
-      "termos-contrato": {
-        topic: "MODULO BASE • AO VIVO",
-        title: "Refinador de Texto & Contratos (LGPD)",
-        subtitle: "Lapidação de mensagens comerciais e minutas prontas para fechar",
-        leadText: "Transforme rascunhos ou áudios transcritos em mensagens de alta conversão e gere minutas de contrato LGPD em segundos.",
+      "mapa-territorial": {
+        topic: "MODULO ESCOLHIDO • 03 MIN",
+        title: "Mapa Territorial & Estratégia Regional IA",
+        subtitle: "Visão geográfica dos prospects por cidade, UF e status CRM",
+        leadText: "Enxergue onde estão os polos de maior concentração e dispare o ataque regional em 1 clique.",
         bullets: [
-          "Modo Micro-Prompt Rápido ou Loop de Lapidação em 4 Passos",
-          "Proposta WhatsApp + Minuta de Termos & Contrato pronta",
-          "Incluso na licença sem custo adicional"
+          "Pinos coloridos por status do funil em mapa interativo",
+          "Ranking de densidade por praça com zoom instantâneo",
+          "Análise Territorial IA com botões executáveis de ataque no WhatsApp"
         ],
-        embedUrl: FNW_DEMO_BASE_URL + "index.html?open=refinar",
-        notes: { abertura: "Mostrar o Refinador de Texto e o gerador de minuta LGPD.", prova: "Economiza tempo do comercial e evita perder timing de fechamento.", tempo: "03 min" }
+        embedUrl: FNW_DEMO_BASE_URL + "mapa_territorial.html",
+        notes: { abertura: "Interagir direto no Mapa Territorial ao vivo + mostrar os botões da IA.", prova: "Ideal para rotas regionais e modelo de distribuição (MDV).", tempo: "03 min" }
       },
       "assistente-executivo": {
         topic: "MODULO ESCOLHIDO • 03 MIN",
@@ -1609,27 +1622,14 @@
         topic: "MODULO ESCOLHIDO • 03 MIN",
         title: "SmartCloser Deck — Apresentações em Segundos",
         subtitle: "De cada lead qualificado para um deck comercial pronto",
-        leadText: "Em vez de perder horas montando slides, selecione o prospect e gere uma apresentação sob medida em segundos.",
+        leadText: "Em vez de perder horas montando slides, selecione o prospect e gere uma apresentação sob medida em segundos com a marca e o site do cliente.",
         bullets: [
           "Slides estruturados com contexto real da empresa-alvo",
-          "Suporta embeds interativos ao vivo, vídeo, PDF e áudio",
+          "Suporta embeds interativos ao vivo (site/catálogo), vídeo, PDF e áudio",
           "Eleva a percepção de valor da sua oferta na reunião"
         ],
         embedUrl: FNW_DEMO_BASE_URL + "index.html?open=deck",
-        notes: { abertura: "Mostrar que esta própria apresentação da Demo foi gerada no SmartCloser.", prova: "Abrir rapidamente 1 exemplo de geração por lead.", tempo: "03 min" }
-      },
-      "mapa-territorial": {
-        topic: "MODULO ESCOLHIDO • 03 MIN",
-        title: "Mapa Territorial & Estratégia Regional IA",
-        subtitle: "Visão geográfica dos prospects por cidade, UF e status CRM",
-        leadText: "Enxergue onde estão os polos de maior concentração e dispare o ataque regional em 1 clique.",
-        bullets: [
-          "Pinos coloridos por status do funil em mapa interativo",
-          "Ranking de densidade por praça com zoom instantâneo",
-          "Análise Territorial IA com botões executáveis de ataque no WhatsApp"
-        ],
-        embedUrl: FNW_DEMO_BASE_URL + "mapa_territorial.html",
-        notes: { abertura: "Interagir direto no Mapa Territorial ao vivo + mostrar os botões da IA.", prova: "Ideal para rotas regionais e modelo de distribuição (MDV).", tempo: "03 min" }
+        notes: { abertura: "Gerar ao vivo 1 Deck do produto do cliente para 1 dos 7 prospects buscados.", prova: "Momento xeque-mate: ele vê o próprio produto/site dentro da apresentação.", tempo: "03 min" }
       },
       "video-studio": {
         topic: "MODULO ESCOLHIDO • 03 MIN",
@@ -1644,6 +1644,19 @@
         embedUrl: FNW_DEMO_BASE_URL + "video_studio.html",
         notes: { abertura: "Mostrar a tela do Video Studio por cima (3 min).", prova: "Lembrar que na licença Demo ele pode testar na prática.", tempo: "03 min" }
       },
+      "termos-contrato": {
+        topic: "MODULO BASE • AO VIVO",
+        title: "Refinador de Texto & Contratos (LGPD)",
+        subtitle: "Lapidação de mensagens comerciais e minutas prontas para fechar",
+        leadText: "Transforme rascunhos ou áudios transcritos em mensagens de alta conversão e gere minutas de contrato LGPD em segundos.",
+        bullets: [
+          "Modo Micro-Prompt Rápido ou Loop de Lapidação em 4 Passos",
+          "Proposta WhatsApp + Minuta de Termos & Contrato pronta",
+          "Incluso na licença sem custo adicional"
+        ],
+        embedUrl: FNW_DEMO_BASE_URL + "index.html?open=refinar",
+        notes: { abertura: "Mostrar o Refinador de Texto e o gerador de minuta LGPD.", prova: "Economiza tempo do comercial e evita perder timing de fechamento.", tempo: "03 min" }
+      },
       "cobranca-pix": {
         topic: "MODULO ESCOLHIDO • 03 MIN",
         title: "Proposta, Contrato & Pix Express",
@@ -1656,19 +1669,6 @@
         ],
         embedUrl: FNW_DEMO_BASE_URL + "cobranca_fnw.html",
         notes: { abertura: "Mostrar o fluxo Proposta -> Contrato -> QR Code Pix ao vivo no slide.", prova: "Reduz o tempo entre o 'sim' e o dinheiro na conta.", tempo: "03 min" }
-      },
-      "dim:geriah-fractal": {
-        topic: "DIMENSAO ESTRATEGICA • 03 MIN",
-        title: "GERIAH Fractal — Canvas BMC conectado ao ICP",
-        subtitle: "Estratégia de negócio alimentando a prospecção automaticamente",
-        leadText: "Construa o Canvas BMC e diagnósticos estratégicos e sincronize direto no ICP do Radar B2B em 1 clique.",
-        bullets: [
-          "Alternância instantânea pelo Portal FNW Dimensions OS",
-          "Ponte direta BMC (Segmentos & Oferta) -> ICP na nuvem",
-          "Perfeito para consultorias e agências que entregam estratégia + execução"
-        ],
-        embedUrl: FNW_DEMO_BASE_URL + "dimensions/geriah-fractal.html",
-        notes: { abertura: "Mostrar o GERIAH ao vivo no slide e o botão Sincronizar GERIAH -> ICP.", prova: "Evidencia que é um Sistema Operacional, não uma lista.", tempo: "03 min" }
       }
     };
 

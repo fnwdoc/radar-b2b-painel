@@ -26,14 +26,14 @@
     },
     {
       "slug": "geriah-fractal",
-      "name": "GERIAH Fractal (Estratégia & BMC)",
+      "name": "GERIAH Fractal (Diagnóstico & ICP)",
       "icon": "🧬",
       "mode": "both",
       "status": "active",
       "vertical": "Estratégia & Consultoria",
       "addon": "dim:geriah-fractal",
       "url": "dimensions/geriah-fractal.html",
-      "desc": "Diagnóstico, Canvas BMC e Módulos Estratégicos sincronizados direto com o ICP do Radar B2B."
+      "desc": "Análise e diagnósticos empresariais com IA para planejamento estratégico e refinamento do público-alvo e perfil de cliente ideal (ICP), sincronizados direto com o Radar B2B."
     },
     {
       "slug": "mms-integra",
