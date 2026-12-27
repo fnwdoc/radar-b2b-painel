@@ -728,7 +728,19 @@
       const sel = document.getElementById("dbAutoSelect");
       if (!sel) return;
       dbRecordsCache = [];
-      sel.innerHTML = '<option value="">⚡ Puxar automaticamente (Painel Web / Cockpit / Banco)...</option>';
+      sel.innerHTML = '<option value="">⚡ Puxar automaticamente (Mapa / Radar B2B / Cockpit / Banco)...</option>';
+      // 0. Prospecto selecionado ao vivo no Mapa Territorial
+      try {
+        const mp = JSON.parse(localStorage.getItem("fnw_active_prospect_sync_v1") || "null");
+        if (mp && mp.empresa) {
+          const idx = dbRecordsCache.length;
+          dbRecordsCache.push({ empresa: mp.empresa || "", whats: mp.whats || "", email: mp.email || "", doc: mp.doc || "" });
+          const opt = document.createElement("option");
+          opt.value = String(idx);
+          opt.textContent = `📍 Mapa Ativo: ${mp.empresa}${mp.praca ? " (" + mp.praca + ")" : ""}`;
+          sel.appendChild(opt);
+        }
+      } catch {}
       // 1. Prospecto ativo do Cockpit
       try {
         const ctx = JSON.parse(localStorage.getItem("fnw_cockpit_prospecto_v1") || "null");
@@ -1622,10 +1634,16 @@
           <h2 class="wiz-q-title">Qual produto ou serviço você vai ofertar?</h2>
           <p class="wiz-q-sub">Puxe o prospecto direto do Radar B2B em 1 clique ou digite abaixo — sua proposta aparece ao vivo ao lado.</p>
           ${savedHtml}
-          <label style="margin-top:0;">🎯 Puxar Prospecto do Radar B2B / CRM (opcional)</label>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+            <label style="margin:0;">🎯 Puxar Prospecto do Radar B2B / CRM / Mapa</label>
+            <label style="margin:0;display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;cursor:pointer;color:var(--fnw-accent,#0284c7);" title="Quando marcado, clicar num pino do Mapa Territorial sincroniza o prospecto aqui automaticamente">
+              <input type="checkbox" ${isCompLiveSyncEnabled() ? "checked" : ""} onchange="toggleCompLiveSync(this.checked)" style="width:auto;margin:0;" />
+              <span>🔗 Sync Mapa / Radar</span>
+            </label>
+          </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
             <select style="flex:1;min-width:200px;" onchange="wizPickCoLead(this.value)">${radarOptsHtml}</select>
-            <button type="button" class="sec" style="padding:7px 10px;font-size:11.5px;white-space:nowrap;" onclick="carregarLocaisNoSelect();renderWizardStep(false);" title="Recarregar leads do Radar B2B">🔄 Atualizar Radar</button>
+            <button type="button" class="sec" style="padding:7px 10px;font-size:11.5px;white-space:nowrap;" onclick="carregarLocaisNoSelect();renderWizardStep(false);" title="Recarregar leads do Radar B2B e Mapa">🔄 Atualizar</button>
           </div>
           <label style="margin-top:0;">Sua Marca / Empresa (Apresentador)</label>
           <input type="text" value="${escA(o.marca)}" placeholder="Ex.: GSB Eventos ou Clínica MMS" oninput="wizSyncCoField('coMarca', this.value)" />
@@ -2149,6 +2167,51 @@
       renderWizardStep(false);
       renderWizardRightPreview();
     }
+    const COMP_SYNC_PREF_KEY = "fnw_compositor_sync_pref_v1";
+    function isCompLiveSyncEnabled() {
+      try { return localStorage.getItem(COMP_SYNC_PREF_KEY) !== "0"; } catch { return true; }
+    }
+    function toggleCompLiveSync(checked) {
+      try { localStorage.setItem(COMP_SYNC_PREF_KEY, checked ? "1" : "0"); } catch {}
+    }
+    function aplicarProspectoSincronizado(payload) {
+      if (!payload || !payload.empresa) return;
+      if (!payload.force && !isCompLiveSyncEnabled()) return;
+      if (typeof carregarLocaisNoSelect === "function") carregarLocaisNoSelect();
+      // Atualiza campos de Minha Oferta (White Label)
+      wizSyncCoField("coProspecto", payload.empresa);
+      if (payload.whats) wizSyncCoField("coWhats", payload.whats);
+      const inpP = document.getElementById("wizCoProspInput");
+      if (inpP) inpP.value = payload.empresa;
+      const inpW = document.getElementById("wizCoWhatsInput");
+      if (inpW && payload.whats) inpW.value = payload.whats;
+      // Também atualiza campos da Oferta FNW se estiver no fluxo FNW
+      if (!String(wizNode || "").startsWith("co_")) {
+        const eEl = document.getElementById("empresa");
+        const wEl = document.getElementById("whats");
+        if (eEl) eEl.value = payload.empresa;
+        if (wEl && payload.whats) wEl.value = payload.whats;
+        if (typeof recalcular === "function") recalcular(true);
+        if (wizNode === "q_cliente_dados" && typeof renderWizardStep === "function") renderWizardStep(false);
+      }
+      const toast = document.getElementById("wizCoSaveToast");
+      if (toast) {
+        toast.textContent = `🔗 Sincronizado do Mapa: ${payload.empresa}`;
+        setTimeout(() => { if (toast.textContent.includes(payload.empresa)) toast.textContent = ""; }, 3500);
+      }
+    }
+    window.addEventListener("storage", (e) => {
+      if (!e || !e.key) return;
+      if (e.key === "fnw_active_prospect_sync_v1" && e.newValue) {
+        try { aplicarProspectoSincronizado(JSON.parse(e.newValue)); } catch {}
+      }
+    });
+    window.addEventListener("message", (e) => {
+      if (e.data && e.data.type === "FNW_ACTIVE_PROSPECT_SYNC" && e.data.payload) {
+        aplicarProspectoSincronizado(e.data.payload);
+      }
+    });
+
     function wizPickCoLead(idxStr) {
       if (idxStr === "" || !Array.isArray(dbRecordsCache)) return;
       const rec = dbRecordsCache[Number(idxStr)];

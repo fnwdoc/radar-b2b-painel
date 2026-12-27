@@ -302,15 +302,26 @@
 
         const nome = l.nome_fantasia || l.razao_social || "Empresa";
         const whats = (l.whatsapp_num || l.whatsapp_display || "").replace(/\D/g, "");
+        const safeNome = String(nome || "").replace(/'/g, "\\'");
+        const safeWhats = String(whats || "").replace(/'/g, "\\'");
+        const safePraca = String(praca || "").replace(/'/g, "\\'");
+        const safeEmail = String(l.email || "").replace(/'/g, "\\'");
+        const safeDoc = String([l.cnpj, l.decisor_nome].filter(Boolean).join(" • ")).replace(/'/g, "\\'");
         const popHtml = `
           <div style="font-family:system-ui,sans-serif;min-width:210px;color:#0f172a;">
             <strong style="font-size:13.5px;">${nome}</strong>
             <div style="font-size:11.5px;color:#475569;margin:2px 0 6px;">📍 ${praca}${l.cnae ? " • " + l.cnae : ""}</div>
             ${l.decisor_nome ? `<div style="font-size:11.5px;">👤 <strong>${l.decisor_nome}</strong> ${l.decisor_cargo ? "(" + l.decisor_cargo + ")" : ""}</div>` : ""}
             <div style="font-size:11px;margin:4px 0 8px;">Status CRM: <strong>${l.crm_status || "Novo"}</strong></div>
-            ${whats ? `<button type="button" onclick="window.FNWDimensions.openWhatsApp('${whats}', 'Olá! Tudo bem?')" style="width:100%;padding:6px 8px;border:none;border-radius:6px;background:#10b981;color:#fff;font-weight:700;cursor:pointer;">💬 Abrir WhatsApp</button>` : ""}
+            <div style="display:flex;flex-direction:column;gap:5px;">
+              ${whats ? `<button type="button" onclick="window.FNWDimensions.openWhatsApp('${safeWhats}', 'Olá! Tudo bem?')" style="width:100%;padding:6px 8px;border:none;border-radius:6px;background:#10b981;color:#fff;font-weight:700;cursor:pointer;">💬 Abrir WhatsApp</button>` : ""}
+              <button type="button" onclick="broadcastActiveLeadFromMap('${safeNome}','${safeWhats}','${safeEmail}','${safeDoc}','${safePraca}',true)" style="width:100%;padding:6px 8px;border:none;border-radius:6px;background:#0284c7;color:#fff;font-weight:700;cursor:pointer;">📦 Enviar p/ Oferta / Deck</button>
+            </div>
           </div>`;
         marker.bindPopup(popHtml);
+        marker.on("popupopen", () => {
+          if (isMapSyncEnabled()) broadcastActiveLeadFromMap(nome, whats, l.email || "", [l.cnpj, l.decisor_nome].filter(Boolean).join(" • "), praca, false);
+        });
         marker.addTo(markersLayer);
         plottedMarkers.push({ marker, pt, praca });
       }
@@ -335,6 +346,17 @@
         map.fitBounds(group.getBounds().pad(0.22), { maxZoom: 11 });
       }
       document.getElementById("mapSubStatus").textContent = `${lista.length} prospect(s) plotado(s) em ${sorted.length} praça(s)`;
+    }
+
+    function broadcastActiveLeadFromMap(empresa, whats, email, doc, praca, force) {
+      const payload = { empresa: empresa || "", whats: (whats || "").replace(/\D/g, ""), email: email || "", doc: doc || "", praca: praca || "", source: "mapa", force: !!force, ts: Date.now() };
+      try { localStorage.setItem("fnw_active_prospect_sync_v1", JSON.stringify(payload)); } catch {}
+      try { if (window.opener && !window.opener.closed) window.opener.postMessage({ type: "FNW_ACTIVE_PROSPECT_SYNC", payload }, "*"); } catch {}
+      try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: "FNW_ACTIVE_PROSPECT_SYNC", payload }, "*"); } catch {}
+      if (force) {
+        const st = document.getElementById("mapSubStatus");
+        if (st) st.textContent = `📦 "${empresa}" enviado para o Compositor de Oferta / Deck!`;
+      }
     }
 
     function focarPraca(praca) {
