@@ -483,7 +483,7 @@
             <button type="button" class="fnw-ap-reset fnw-ia-save" style="background:#0284c7 !important;color:#fff !important;border-color:#0284c7 !important;">Salvar</button>
           </div>
           <div style="margin-top:8px;padding-top:7px;border-top:1px solid #e2e8f0;font-size:10.5px;color:#64748b;display:flex;justify-content:space-between;align-items:center;">
-            <span>OpenRouter / Antigravity:</span>
+            <span>OpenRouter / Modo Warp:</span>
             <button type="button" class="fnw-ia-adv-btn" style="background:none;border:none;color:#0284c7;font-size:10.5px;font-weight:700;cursor:pointer;padding:0;text-decoration:underline;">Abrir Ativação IA →</button>
           </div>
         </div>
