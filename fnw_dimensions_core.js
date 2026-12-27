@@ -371,113 +371,68 @@
     st.textContent = `
       @keyframes fnwPortalSpinCW { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
       @keyframes fnwPortalSpinCCW { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
-      @keyframes fnwCamOrbit {
-        0%   { transform: rotateX(24deg) rotateY(-16deg) scale(0.82) translateZ(-110px); }
-        35%  { transform: rotateX(10deg) rotateY(14deg)  scale(1.16) translateZ(45px); }
-        70%  { transform: rotateX(-7deg) rotateY(-8deg)  scale(1.36) translateZ(130px); }
-        100% { transform: rotateX(0deg)  rotateY(0deg)   scale(1.52) translateZ(190px); }
-      }
-      @keyframes fnwRingWarp {
-        0%   { transform: translateZ(-280px) scale(0.45) rotate(0deg); opacity: 0; }
-        20%  { opacity: .9; }
-        85%  { opacity: .6; }
-        100% { transform: translateZ(340px) scale(3.1) rotate(175deg); opacity: 0; }
-      }
-      @keyframes fnwPortalPulse {
-        0%,100% { transform: translateZ(40px) scale(1); opacity: .9; }
-        50%     { transform: translateZ(65px) scale(1.08); opacity: 1; }
+      @keyframes fnwRingDive {
+        0%   { transform: translate(-50%,-50%) scale(0.18) rotate(0deg); opacity: 0; }
+        14%  { opacity: .95; }
+        78%  { opacity: .65; }
+        100% { transform: translate(-50%,-50%) scale(4.2) rotate(140deg); opacity: 0; }
       }
       @keyframes fnwPortalFadeIn { from { opacity: 0; transform: translateY(12px) scale(.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
       @keyframes fnwPortalBar { from { width: 0%; } to { width: 100%; } }
       .fnw-portal-veil {
         position: fixed; inset: 0; z-index: 999999;
         display: flex; flex-direction: column; align-items: center; justify-content: center;
-        background: radial-gradient(circle at 50% 45%, #0e2547 0%, #050b18 55%, #02040a 100%);
-        color: #f8fafc; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-        overflow: hidden; perspective: 1000px;
+        background: radial-gradient(circle at 50% 42%, #0e284d 0%, #050b18 54%, #02040a 100%);
+        color: #f8fafc !important; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+        overflow: hidden;
         transition: opacity .6s cubic-bezier(.4,0,.2,1), transform .6s cubic-bezier(.4,0,.2,1), filter .6s ease;
       }
-      .fnw-portal-veil.closing { opacity: 0; transform: scale(1.65); filter: blur(5px); pointer-events: none; }
-      .fnw-portal-tunnel {
-        position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-        pointer-events: none; transform-style: preserve-3d;
-      }
-      .fnw-portal-warp {
-        position: absolute; width: 280px; height: 280px; border-radius: 50%;
-        border: 1.5px solid rgba(56,189,248,.45);
-        box-shadow: 0 0 28px rgba(56,189,248,.2), inset 0 0 24px rgba(16,185,129,.12);
-        animation: fnwRingWarp 3.4s cubic-bezier(.25,.1,.25,1) infinite;
-      }
-      .fnw-portal-warp.w2 { border-color: rgba(16,185,129,.45); animation-delay: -1.1s; }
-      .fnw-portal-warp.w3 { border-color: rgba(167,139,250,.45); animation-delay: -2.2s; }
-      .fnw-portal-stage-wrap {
-        position: relative; width: 270px; height: 270px;
-        display: flex; align-items: center; justify-content: center; margin-bottom: 22px;
-        transform-style: preserve-3d;
-      }
-      .fnw-portal-stage {
-        position: absolute; inset: 0;
+      .fnw-portal-veil.closing { opacity: 0; transform: scale(1.75); filter: blur(6px); pointer-events: none; }
+      .fnw-portal-center {
+        position: relative; width: 260px; height: 260px;
         display: flex; align-items: center; justify-content: center;
-        transform-style: preserve-3d;
-        animation: fnwCamOrbit 6s cubic-bezier(.22,.61,.36,1) forwards;
+        margin-bottom: 24px;
       }
-      .fnw-portal-ring {
-        position: absolute; inset: 0; border-radius: 50%; transform-style: preserve-3d;
+      .fnw-portal-dive {
+        position: absolute; top: 50%; left: 50%;
+        width: 240px; height: 240px; border-radius: 50%;
+        pointer-events: none;
+        animation: fnwRingDive 2.7s cubic-bezier(.22,.08,.35,1) infinite;
       }
-      .fnw-portal-ring.r0 {
-        inset: -24px; border: 1px solid rgba(56,189,248,.22);
-        border-left-color: #38bdf8; border-right-color: #10b981;
-        transform: translateZ(-50px) rotateX(55deg);
-        animation: fnwPortalSpinCCW 7s linear infinite;
-      }
-      .fnw-portal-ring.r1 {
-        border: 2.5px solid transparent;
-        border-top-color: #38bdf8; border-right-color: rgba(56,189,248,.45);
-        box-shadow: 0 0 36px rgba(56,189,248,.42);
-        transform: translateZ(-15px);
-        animation: fnwPortalSpinCW 3.2s linear infinite;
-      }
-      .fnw-portal-ring.r2 {
-        inset: 18px; border: 2px dashed rgba(16,185,129,.78);
-        box-shadow: 0 0 26px rgba(16,185,129,.3);
-        transform: translateZ(15px);
-        animation: fnwPortalSpinCCW 4.6s linear infinite;
-      }
-      .fnw-portal-ring.r3 {
-        inset: 38px; border: 1.5px solid transparent;
-        border-bottom-color: #a78bfa; border-left-color: rgba(167,139,250,.55);
-        box-shadow: 0 0 22px rgba(167,139,250,.35);
-        transform: translateZ(35px);
-        animation: fnwPortalSpinCW 2.2s linear infinite;
-      }
+      .fnw-portal-dive.d1 { border: 2.5px solid #38bdf8; box-shadow: 0 0 32px rgba(56,189,248,.55), inset 0 0 22px rgba(56,189,248,.22); animation-delay: 0s; }
+      .fnw-portal-dive.d2 { border: 2px dashed rgba(16,185,129,.88); box-shadow: 0 0 26px rgba(16,185,129,.42); animation-delay: -0.45s; }
+      .fnw-portal-dive.d3 { border: 2px solid rgba(167,139,250,.8); box-shadow: 0 0 28px rgba(167,139,250,.4); animation-delay: -0.9s; }
+      .fnw-portal-dive.d4 { border: 2px solid rgba(56,189,248,.75); box-shadow: 0 0 30px rgba(56,189,248,.45); animation-delay: -1.35s; }
+      .fnw-portal-dive.d5 { border: 2px dashed rgba(52,211,153,.82); box-shadow: 0 0 24px rgba(16,185,129,.35); animation-delay: -1.8s; }
+      .fnw-portal-dive.d6 { border: 1.5px solid rgba(125,211,252,.7); box-shadow: 0 0 24px rgba(56,189,248,.35); animation-delay: -2.25s; }
       .fnw-portal-core {
         position: relative; z-index: 5;
-        width: 158px; height: 158px; border-radius: 50%;
-        background: radial-gradient(circle, rgba(56,189,248,.28) 0%, rgba(15,23,42,.95) 72%);
-        border: 1px solid rgba(56,189,248,.55);
+        width: 164px; height: 164px; border-radius: 50%;
+        background: radial-gradient(circle, rgba(56,189,248,.3) 0%, rgba(10,18,34,.96) 72%);
+        border: 1.5px solid rgba(125,211,252,.65);
         display: flex; align-items: center; justify-content: center;
-        box-shadow: 0 0 58px rgba(14,165,233,.58), inset 0 0 28px rgba(56,189,248,.28);
+        box-shadow: 0 0 64px rgba(14,165,233,.65), inset 0 0 28px rgba(56,189,248,.3);
       }
-      .fnw-portal-core img { display: block; margin: 0 auto; height: 88px; width: auto; max-width: 128px; object-fit: contain; filter: drop-shadow(0 0 16px rgba(56,189,248,.7)); }
+      .fnw-portal-core img { display: block; margin: 0 auto; height: 92px; width: auto; max-width: 132px; object-fit: contain; filter: drop-shadow(0 0 18px rgba(56,189,248,.75)); }
       .fnw-portal-kicker {
-        position: relative; z-index: 4;
-        font-size: 12.5px; font-weight: 800; letter-spacing: .28em; text-transform: uppercase;
-        color: #ffffff; margin-bottom: 8px; animation: fnwPortalFadeIn .5s ease both;
+        position: relative; z-index: 6;
+        font-size: 13px; font-weight: 800; letter-spacing: .3em; text-transform: uppercase;
+        color: #ffffff !important; margin-bottom: 8px; animation: fnwPortalFadeIn .5s ease both;
         text-shadow: 0 2px 16px rgba(0,0,0,.98);
       }
       .fnw-portal-title {
-        position: relative; z-index: 4;
-        font-size: clamp(30px, 4.8vw, 48px); font-weight: 900; letter-spacing: .12em;
-        color: #7dd3fc;
-        text-shadow: 0 4px 24px rgba(0,0,0,.98), 0 0 32px rgba(56,189,248,.75), 0 0 52px rgba(14,165,233,.38);
-        padding: 4px 18px; border-radius: 12px;
-        background: rgba(2, 6, 23, .52); backdrop-filter: blur(4px);
+        position: relative; z-index: 6;
+        font-size: clamp(32px, 5vw, 50px); font-weight: 900; letter-spacing: .13em; line-height: 1.1;
+        color: #7dd3fc !important;
+        text-shadow: 0 4px 26px rgba(0,0,0,.98), 0 0 32px rgba(56,189,248,.85), 0 0 56px rgba(14,165,233,.45);
+        padding: 6px 22px; border-radius: 14px;
+        background: rgba(2, 6, 23, .62); border: 1px solid rgba(56,189,248,.28); backdrop-filter: blur(6px);
         margin: 0 0 10px; text-align: center; animation: fnwPortalFadeIn .65s ease both;
       }
       .fnw-portal-sub {
-        position: relative; z-index: 4;
-        font-size: 15px; font-weight: 600; color: #e2e8f0; margin-bottom: 18px;
-        text-shadow: 0 2px 14px rgba(0,0,0,.95);
+        position: relative; z-index: 6;
+        font-size: 15px; font-weight: 600; color: #f1f5f9 !important; margin-bottom: 18px;
+        text-shadow: 0 2px 14px rgba(0,0,0,.98);
         text-align: center; animation: fnwPortalFadeIn .8s ease both;
       }
       .fnw-portal-bar-wrap {
@@ -543,24 +498,19 @@
     veil.className = "fnw-portal-veil";
     veil.innerHTML = `
       <button type="button" class="fnw-portal-skip" id="fnwPortalSkipBtn">Pular ✕</button>
-      <div class="fnw-portal-tunnel">
-        <div class="fnw-portal-warp"></div>
-        <div class="fnw-portal-warp w2"></div>
-        <div class="fnw-portal-warp w3"></div>
-      </div>
-      <div class="fnw-portal-stage-wrap">
-        <div class="fnw-portal-stage" style="animation-duration:${durationMs}ms;">
-          <div class="fnw-portal-ring r0"></div>
-          <div class="fnw-portal-ring r1"></div>
-          <div class="fnw-portal-ring r2"></div>
-          <div class="fnw-portal-ring r3"></div>
-        </div>
+      <div class="fnw-portal-center">
+        <div class="fnw-portal-dive d1"></div>
+        <div class="fnw-portal-dive d2"></div>
+        <div class="fnw-portal-dive d3"></div>
+        <div class="fnw-portal-dive d4"></div>
+        <div class="fnw-portal-dive d5"></div>
+        <div class="fnw-portal-dive d6"></div>
         <div class="fnw-portal-core">
           <img src="${FNW_LOGO_URL}" alt="FNW" />
         </div>
       </div>
-      <div class="fnw-portal-kicker">${mode === "boot" ? "SUITE PROFISSIONAL" : "SUITE PROFISSIONAL"}</div>
-      <h1 class="fnw-portal-title">DIMENSIONS OS</h1>
+      <div class="fnw-portal-kicker">SUITE PROFISSIONAL</div>
+      <div class="fnw-portal-title">DIMENSIONS OS</div>
       <div class="fnw-portal-sub">Entrando em <strong>${dimLabel}</strong></div>
       <div class="fnw-portal-bar-wrap">
         <div class="fnw-portal-bar-fill" style="animation-duration:${durationMs}ms;"></div>
