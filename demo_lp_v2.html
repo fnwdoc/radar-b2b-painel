@@ -310,11 +310,11 @@
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <button type="button" class="btn" style="padding:6px 12px;font-size:12px;" onclick="destacarRecursosPorBeneficio('escala')">🔎 Veja como (3 recursos) →</button>
-        <button type="button" class="btn" style="padding:6px 12px;font-size:12px;" onclick="toggleTurboDrawer()" data-tip="Entenda a diferença entre começar 100% Web no navegador e ativar o nível Turbo Desktop (Conector PC + Agente Google Antigravity).">⚡ Modo Turbo (Desktop + Antigravity)</button>
+        <button type="button" class="btn" style="padding:6px 12px;font-size:12px;" onclick="toggleTurboDrawer()" data-tip="Entenda a diferença entre começar 100% Web no navegador e ativar o nível Modo Warp (Conector PC + Agente Google Antigravity).">⚡ Modo Warp (Desktop + Antigravity)</button>
       </div>
       <div id="turboInfoDrawer" style="display:none;margin-top:8px;padding:12px 14px;border-radius:11px;border:1.5px solid var(--fnw-accent,#0284c7);background:var(--card2);font-size:12.5px;line-height:1.5;text-align:left;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
-          <strong style="font-size:13px;color:var(--fnw-accent,#0284c7);">⚡ Turbo Desktop &amp; Agente Autônomo (Opcional Avançado)</strong>
+          <strong style="font-size:13px;color:var(--fnw-accent,#0284c7);">⚡ Modo Warp — Desktop &amp; Agente Autônomo (Opcional Avançado)</strong>
           <button type="button" class="btn" style="padding:2px 8px;font-size:11px;" onclick="toggleTurboDrawer(false)">✕</button>
         </div>
         <div style="margin-bottom:8px;">
@@ -326,7 +326,7 @@
         <div style="margin-bottom:10px;">
           <strong>3. 🚀 Operação Google Antigravity:</strong> para clientes e agências que querem um <strong>agente de IA dedicado no PC</strong> operando em alta escala, com cota própria, criando novas Dimensões sob medida, manipulando planilhas/arquivos locais e rodando automações avançadas.
         </div>
-        <button type="button" class="btn btn-primary" style="padding:6px 12px;font-size:12px;" id="btnFavTurboDemo" onclick="favoritarModoTurboDemo(this)">⭐ Incluir Modo Turbo no roteiro da Demo</button>
+        <button type="button" class="btn btn-primary" style="padding:6px 12px;font-size:12px;" id="btnFavTurboDemo" onclick="favoritarModoTurboDemo(this)">⭐ Incluir Modo Warp no roteiro da Demo</button>
       </div>
     </div>
   </div>
@@ -755,7 +755,7 @@ const LP_MODULE_LABELS = {
   "termos-contrato": "✨ Refinador & Contratos (LGPD)",
   "cobranca-pix": "💳 Proposta, Contrato & Pix Express",
   "assistente-executivo": "🧠 Assistente Executivo & Auditoria",
-  "operacao-antigravity": "⚡ Turbo Desktop & Google Antigravity"
+  "operacao-antigravity": "⚡ Modo Warp (Desktop & Antigravity)"
 };
 
 function coletarSlugsRoteiro() {
@@ -1452,10 +1452,10 @@ function favoritarModoTurboDemo(btn) {
   const slug = "operacao-antigravity";
   if (_favExtraSet.has(slug)) {
     _favExtraSet.delete(slug);
-    if (btn) btn.textContent = "⭐ Incluir Modo Turbo no roteiro da Demo";
+    if (btn) btn.textContent = "⭐ Incluir Modo Warp no roteiro da Demo";
   } else {
     _favExtraSet.add(slug);
-    if (btn) btn.textContent = "✓ Modo Turbo incluído na Demo!";
+    if (btn) btn.textContent = "✓ Modo Warp incluído na Demo!";
   }
   atualizarDuracaoDemoUI();
 }
