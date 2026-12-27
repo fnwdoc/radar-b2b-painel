@@ -378,6 +378,13 @@
         92%  { opacity: .45; }
         100% { transform: translate(-50%,-50%) scale(10.5) rotate(120deg); opacity: 0; }
       }
+      @keyframes fnwLogoApproach {
+        0%   { transform: scale(0.06); opacity: 0; filter: blur(6px); }
+        18%  { opacity: .55; filter: blur(2px); }
+        58%  { transform: scale(1.06); opacity: 1; filter: blur(0px); }
+        66%  { transform: scale(1); opacity: 1; box-shadow: 0 0 85px rgba(56,189,248,.92), inset 0 0 34px rgba(56,189,248,.45); }
+        100% { transform: scale(1); opacity: 1; box-shadow: 0 0 64px rgba(14,165,233,.65), inset 0 0 28px rgba(56,189,248,.3); }
+      }
       @keyframes fnwPortalFadeIn { from { opacity: 0; transform: translateY(12px) scale(.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
       @keyframes fnwPortalBar { from { width: 0%; } to { width: 100%; } }
       .fnw-portal-veil {
@@ -506,7 +513,7 @@
         <div class="fnw-portal-dive d4"></div>
         <div class="fnw-portal-dive d5"></div>
         <div class="fnw-portal-dive d6"></div>
-        <div class="fnw-portal-core">
+        <div class="fnw-portal-core" style="animation: fnwLogoApproach ${durationMs}ms cubic-bezier(.16,.84,.44,1) forwards;">
           <img src="${FNW_LOGO_URL}" alt="FNW" />
         </div>
       </div>
