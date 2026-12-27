@@ -374,11 +374,23 @@
 
     let _lastFilteredMapLeads = [];
 
-    function aplicarFiltrosMapa() {
-      const q = normTxt(document.getElementById("fltBusca").value);
+    let _syncingFromStorage = false;
+    function aplicarFiltrosMapa(skipBroadcast) {
+      const rawQ = document.getElementById("fltBusca").value || "";
+      const q = normTxt(rawQ);
       const icp = (document.getElementById("fltIcp")?.value || "ALL");
       const uf = document.getElementById("fltUf").value.toUpperCase();
       const st = normTxt(document.getElementById("fltStatus").value);
+      if (!skipBroadcast && !_syncingFromStorage) {
+        try {
+          const prev = JSON.parse(localStorage.getItem("fnw_radar_active_filter_v1") || "{}");
+          localStorage.setItem("fnw_radar_active_filter_v1", JSON.stringify({
+            icp,
+            query: rawQ,
+            status: prev.status || "Todos"
+          }));
+        } catch {}
+      }
       const filtrados = allLeads.filter(l => {
         const { cidade, uf: lUf } = parseCidadeUf(l);
         if (icp && icp !== "ALL" && getLeadCategory(l) !== icp) return false;
@@ -393,6 +405,37 @@
       _lastFilteredMapLeads = filtrados;
       plotarLeads(filtrados);
     }
+
+    // Sincronização em tempo real (2 vias) com o Painel Web
+    window.addEventListener("storage", (e) => {
+      if (!e || !e.key) return;
+      if (e.key === "fnw_radar_active_filter_v1" && e.newValue) {
+        try {
+          const f = JSON.parse(e.newValue);
+          _syncingFromStorage = true;
+          const icpSel = document.getElementById("fltIcp");
+          const qInp = document.getElementById("fltBusca");
+          if (icpSel && f.icp && Array.from(icpSel.options).some(o => o.value === f.icp)) {
+            icpSel.value = f.icp;
+          }
+          if (qInp && typeof f.query === "string" && qInp.value !== f.query) {
+            qInp.value = f.query;
+          }
+          aplicarFiltrosMapa(true);
+          _syncingFromStorage = false;
+        } catch { _syncingFromStorage = false; }
+      } else if (e.key.startsWith("fnw_radar_b2b_leads_v1_")) {
+        _syncingFromStorage = true;
+        allLeads = carregarLeadsStorage();
+        const prevIcp = document.getElementById("fltIcp")?.value || "ALL";
+        popularFiltroIcps();
+        popularFiltroUfs();
+        const icpSel = document.getElementById("fltIcp");
+        if (icpSel && Array.from(icpSel.options).some(o => o.value === prevIcp)) icpSel.value = prevIcp;
+        aplicarFiltrosMapa(true);
+        _syncingFromStorage = false;
+      }
+    });
 
     let _appliedInitialRadarFilter = false;
     function recarregarLeadsMapa() {

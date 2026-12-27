@@ -2344,6 +2344,28 @@ dz.addEventListener("drop", (e) => {
   }
 });
 
+// Sincronização em tempo real (2 vias) com o Mapa Territorial e outras abas do Dimensions OS
+window.addEventListener("storage", (e) => {
+  if (!e || !e.key) return;
+  if (e.key === "fnw_radar_active_filter_v1" && e.newValue) {
+    try {
+      const f = JSON.parse(e.newValue);
+      let changed = false;
+      if (f.icp && f.icp !== activeIcpFilter) { activeIcpFilter = f.icp; changed = true; }
+      if (typeof f.query === "string" && f.query !== activeSearchQuery) {
+        activeSearchQuery = f.query;
+        const inp = document.getElementById("leadSearchInput");
+        if (inp && inp.value !== f.query) inp.value = f.query;
+        changed = true;
+      }
+      if (changed) render();
+    } catch {}
+  } else if (e.key.startsWith("fnw_radar_b2b_leads_v1_")) {
+    loadLeads();
+    render();
+  }
+});
+
 // Gerador de Lotes Web (FNW IA Kit - Zero Download)
 const WEB_IA_KEYS_STORE = "fnw_radar_web_ia_keys_v1";
 
