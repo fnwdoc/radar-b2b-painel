@@ -101,8 +101,14 @@
       </div>
 
       <div class="card">
-        <h3>Filtros Territoriais</h3>
-        <label>ICP / Categoria (sincronizado com o Radar)</label>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px;">
+          <h3 style="margin:0;">Filtros Territoriais</h3>
+          <label style="display:inline-flex;align-items:center;gap:5px;margin:0;font-size:11px;font-weight:700;cursor:pointer;color:var(--fnw-accent,#0ea5e9);" title="Quando ligado, filtros de ICP e busca ficam sincronizados em tempo real entre o Mapa e o Painel Web">
+            <input type="checkbox" id="chkMapSync" checked onchange="toggleMapSync(this.checked)" style="width:auto;margin:0;" />
+            <span>🔗 Sync Painel</span>
+          </label>
+        </div>
+        <label>ICP / Categoria</label>
         <select id="fltIcp" onchange="aplicarFiltrosMapa()" style="margin-bottom:6px;"><option value="ALL">🎯 Todos os ICPs</option></select>
         <label>Buscar Empresa ou Cidade</label>
         <input id="fltBusca" type="text" placeholder="Ex.: São Paulo, Campinas, Indústria..." oninput="aplicarFiltrosMapa()" />
@@ -374,6 +380,17 @@
 
     let _lastFilteredMapLeads = [];
 
+    const SYNC_PREF_KEY = "fnw_radar_map_sync_enabled_v1";
+    function isMapSyncEnabled() {
+      const el = document.getElementById("chkMapSync");
+      if (el) return el.checked;
+      return localStorage.getItem(SYNC_PREF_KEY) !== "0";
+    }
+    function toggleMapSync(val) {
+      try { localStorage.setItem(SYNC_PREF_KEY, val ? "1" : "0"); } catch {}
+      if (val) aplicarFiltrosMapa(false);
+    }
+
     let _syncingFromStorage = false;
     function aplicarFiltrosMapa(skipBroadcast) {
       const rawQ = document.getElementById("fltBusca").value || "";
@@ -381,14 +398,17 @@
       const icp = (document.getElementById("fltIcp")?.value || "ALL");
       const uf = document.getElementById("fltUf").value.toUpperCase();
       const st = normTxt(document.getElementById("fltStatus").value);
-      if (!skipBroadcast && !_syncingFromStorage) {
+      if (!skipBroadcast && !_syncingFromStorage && isMapSyncEnabled()) {
+        const payload = { icp, query: rawQ, uf, ts: Date.now() };
         try {
           const prev = JSON.parse(localStorage.getItem("fnw_radar_active_filter_v1") || "{}");
-          localStorage.setItem("fnw_radar_active_filter_v1", JSON.stringify({
-            icp,
-            query: rawQ,
-            status: prev.status || "Todos"
-          }));
+          payload.status = prev.status || "Todos";
+          localStorage.setItem("fnw_radar_active_filter_v1", JSON.stringify(payload));
+        } catch {}
+        try {
+          if (window.opener && !window.opener.closed) {
+            window.opener.postMessage({ type: "FNW_MAP_FILTER_SYNC", filter: payload }, "*");
+          }
         } catch {}
       }
       const filtrados = allLeads.filter(l => {
@@ -406,9 +426,15 @@
       plotarLeads(filtrados);
     }
 
-    // Sincronização em tempo real (2 vias) com o Painel Web
+    // Sincronização em tempo real (2 vias, opcional via checkbox 🔗 Sync Painel)
     window.addEventListener("storage", (e) => {
       if (!e || !e.key) return;
+      if (e.key === SYNC_PREF_KEY) {
+        const el = document.getElementById("chkMapSync");
+        if (el) el.checked = e.newValue !== "0";
+        return;
+      }
+      if (!isMapSyncEnabled()) return;
       if (e.key === "fnw_radar_active_filter_v1" && e.newValue) {
         try {
           const f = JSON.parse(e.newValue);
