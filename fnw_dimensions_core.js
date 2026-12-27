@@ -254,7 +254,7 @@
     menu.innerHTML = `<div class="fnw-dim-menu-hdr">🌀 FNW Dimensions OS — Trocar Dimensão</div>`;
 
     list.forEach(d => {
-      const unlocked = d.status === "active" && (d.slug === "vendas" ? true : (lic ? hasDimensionAccess(lic, d.slug, d.addon) : false));
+      const unlocked = d.status === "active" && ((d.slug === "vendas" || d.slug === "fnw-vendas") ? true : (lic ? hasDimensionAccess(lic, d.slug, d.addon) : false));
       const isActive = d.slug === currentSlug;
       const item = document.createElement("button");
       item.type = "button";
@@ -364,6 +364,169 @@
     });
   }
 
+  function injectPortalIntroStyles() {
+    if (document.getElementById("fnwPortalIntroCss")) return;
+    const st = document.createElement("style");
+    st.id = "fnwPortalIntroCss";
+    st.textContent = `
+      @keyframes fnwPortalSpinCW { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+      @keyframes fnwPortalSpinCCW { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+      @keyframes fnwPortalPulse { 0%,100% { transform: scale(1); opacity: .88; } 50% { transform: scale(1.07); opacity: 1; } }
+      @keyframes fnwPortalFadeIn { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+      @keyframes fnwPortalBar { from { width: 0%; } to { width: 100%; } }
+      .fnw-portal-veil {
+        position: fixed; inset: 0; z-index: 999999;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        background: radial-gradient(circle at 50% 46%, #0c1f3a 0%, #050a14 58%, #02040a 100%);
+        color: #f8fafc; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+        overflow: hidden; transition: opacity .55s ease, transform .55s ease;
+      }
+      .fnw-portal-veil.closing { opacity: 0; transform: scale(1.06); pointer-events: none; }
+      .fnw-portal-stage {
+        position: relative; width: 210px; height: 210px;
+        display: flex; align-items: center; justify-content: center; margin-bottom: 22px;
+      }
+      .fnw-portal-ring {
+        position: absolute; inset: 0; border-radius: 50%;
+      }
+      .fnw-portal-ring.r1 {
+        border: 2px solid transparent;
+        border-top-color: #38bdf8; border-right-color: rgba(56,189,248,.35);
+        box-shadow: 0 0 32px rgba(56,189,248,.35);
+        animation: fnwPortalSpinCW 3.6s linear infinite;
+      }
+      .fnw-portal-ring.r2 {
+        inset: 16px; border: 2px dashed rgba(16,185,129,.7);
+        box-shadow: 0 0 24px rgba(16,185,129,.25);
+        animation: fnwPortalSpinCCW 5.2s linear infinite;
+      }
+      .fnw-portal-ring.r3 {
+        inset: 34px; border: 1.5px solid transparent;
+        border-bottom-color: #a78bfa; border-left-color: rgba(167,139,250,.4);
+        animation: fnwPortalSpinCW 2.4s linear infinite;
+      }
+      .fnw-portal-core {
+        width: 108px; height: 108px; border-radius: 50%;
+        background: radial-gradient(circle, rgba(56,189,248,.22) 0%, rgba(15,23,42,.92) 72%);
+        border: 1px solid rgba(56,189,248,.45);
+        display: flex; align-items: center; justify-content: center;
+        box-shadow: 0 0 42px rgba(14,165,233,.45), inset 0 0 22px rgba(56,189,248,.22);
+        animation: fnwPortalPulse 2.4s ease-in-out infinite;
+      }
+      .fnw-portal-core img { height: 42px; width: auto; object-fit: contain; filter: drop-shadow(0 0 12px rgba(56,189,248,.55)); }
+      .fnw-portal-kicker {
+        font-size: 11px; font-weight: 800; letter-spacing: .28em; text-transform: uppercase;
+        color: #38bdf8; margin-bottom: 6px; animation: fnwPortalFadeIn .5s ease both;
+      }
+      .fnw-portal-title {
+        font-size: clamp(22px, 3.6vw, 34px); font-weight: 900; letter-spacing: .08em;
+        background: linear-gradient(90deg, #f8fafc 0%, #38bdf8 50%, #34d399 100%);
+        -webkit-background-clip: text; background-clip: text; color: transparent;
+        margin: 0 0 8px; text-align: center; animation: fnwPortalFadeIn .65s ease both;
+      }
+      .fnw-portal-sub {
+        font-size: 14px; font-weight: 600; color: #cbd5e1; margin-bottom: 18px;
+        text-align: center; animation: fnwPortalFadeIn .8s ease both;
+      }
+      .fnw-portal-bar-wrap {
+        width: min(320px, 76vw); height: 4px; border-radius: 99px;
+        background: rgba(148,163,184,.2); overflow: hidden; margin-bottom: 10px;
+      }
+      .fnw-portal-bar-fill {
+        height: 100%; border-radius: 99px;
+        background: linear-gradient(90deg, #0ea5e9, #10b981, #a78bfa);
+        animation-name: fnwPortalBar; animation-timing-function: linear; animation-fill-mode: forwards;
+      }
+      .fnw-portal-phase { font-size: 11.5px; color: #94a3b8; letter-spacing: .03em; min-height: 16px; }
+      .fnw-portal-skip {
+        position: absolute; top: 18px; right: 20px;
+        padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(148,163,184,.35);
+        background: rgba(15,23,42,.6); color: #cbd5e1; font-size: 11.5px; font-weight: 700;
+        cursor: pointer; backdrop-filter: blur(6px);
+      }
+      .fnw-portal-skip:hover { border-color: #38bdf8; color: #fff; }
+    `;
+    document.head.appendChild(st);
+  }
+
+  function playDimensionPortalIntro(slug, registry, forceMode) {
+    try {
+      if (window.self !== window.top && !forceMode) return;
+    } catch { return; }
+
+    const params = new URLSearchParams(window.location.search || "");
+    const forceParam = params.get("vinheta");
+    let booted = false;
+    let lastSlug = "";
+    try {
+      booted = sessionStorage.getItem("fnw_dim_os_booted") === "1";
+      lastSlug = sessionStorage.getItem("fnw_dim_os_last_slug") || "";
+    } catch {}
+
+    let mode = forceMode || "";
+    if (!mode) {
+      if (forceParam === "1" || forceParam === "boot") mode = "boot";
+      else if (forceParam === "switch") mode = "switch";
+      else if (!booted) mode = "boot";
+      else if (lastSlug && lastSlug !== slug) mode = "switch";
+      else return; // Recarregou a mesma Dimensão na mesma sessão — sem atrasar
+    }
+
+    try {
+      sessionStorage.setItem("fnw_dim_os_booted", "1");
+      sessionStorage.setItem("fnw_dim_os_last_slug", slug || "vendas");
+    } catch {}
+
+    injectPortalIntroStyles();
+    const old = document.getElementById("fnwPortalVeil");
+    if (old) old.remove();
+
+    const durationMs = mode === "boot" ? 6000 : 2500;
+    const dims = (registry && Array.isArray(registry.dimensions)) ? registry.dimensions : [];
+    const dimObj = dims.find(d => d.slug === slug);
+    const dimLabel = dimObj ? `${dimObj.icon || "🌀"} ${dimObj.name}` : (slug || "FNW Dimensions OS");
+
+    const veil = document.createElement("div");
+    veil.id = "fnwPortalVeil";
+    veil.className = "fnw-portal-veil";
+    veil.innerHTML = `
+      <button type="button" class="fnw-portal-skip" id="fnwPortalSkipBtn">Pular ✕</button>
+      <div class="fnw-portal-stage">
+        <div class="fnw-portal-ring r1"></div>
+        <div class="fnw-portal-ring r2"></div>
+        <div class="fnw-portal-ring r3"></div>
+        <div class="fnw-portal-core">
+          <img src="${FNW_LOGO_URL}" alt="FNW" />
+        </div>
+      </div>
+      <div class="fnw-portal-kicker">${mode === "boot" ? "INICIALIZANDO PORTAL" : "SALTO DIMENSIONAL"}</div>
+      <h1 class="fnw-portal-title">FNW DIMENSIONS OS</h1>
+      <div class="fnw-portal-sub">Entrando em <strong>${dimLabel}</strong></div>
+      <div class="fnw-portal-bar-wrap">
+        <div class="fnw-portal-bar-fill" style="animation-duration:${durationMs}ms;"></div>
+      </div>
+      <div class="fnw-portal-phase" id="fnwPortalPhase">${mode === "boot" ? "Ativando núcleo dimensional..." : "Sincronizando ferramentas & contexto..."}</div>
+    `;
+    document.body.appendChild(veil);
+
+    const phaseEl = veil.querySelector("#fnwPortalPhase");
+    const timers = [];
+    if (mode === "boot" && phaseEl) {
+      timers.push(setTimeout(() => { phaseEl.textContent = "Conectando IA compartilhada & Radar B2B..."; }, 1700));
+      timers.push(setTimeout(() => { phaseEl.textContent = `Carregando ${dimLabel}...`; }, 3500));
+      timers.push(setTimeout(() => { phaseEl.textContent = "Portal estabilizado — Bem-vindo!"; }, 5000));
+    }
+
+    const closeVeil = () => {
+      timers.forEach(t => clearTimeout(t));
+      if (!veil.parentNode) return;
+      veil.classList.add("closing");
+      setTimeout(() => { if (veil.parentNode) veil.remove(); }, 550);
+    };
+    veil.querySelector("#fnwPortalSkipBtn").addEventListener("click", closeVeil);
+    timers.push(setTimeout(closeVeil, durationMs));
+  }
+
   async function boot(config) {
     const cfg = config || {};
     _activeSlug = cfg.slug || "vendas";
@@ -371,6 +534,7 @@
       window.FNWThemeKit.mount("#fnwThemeMount");
     }
     const registry = await loadRegistry();
+    playDimensionPortalIntro(_activeSlug, registry);
 
     let lic = null;
     if (cfg.requireLicense !== false) {
@@ -405,6 +569,7 @@
     boot,
     loadRegistry,
     mountPortalSwitcher,
+    playPortalIntro: (slug, mode) => loadRegistry().then(reg => playDimensionPortalIntro(slug || _activeSlug, reg, mode || "boot")),
     hasAddon,
     hasDimensionAccess,
     callIA,
