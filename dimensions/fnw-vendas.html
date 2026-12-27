@@ -1,0 +1,1321 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dimensão GSB — Eventos, Bandas & Igrejas • FNW Dimensions OS</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--fnw-bg, #0b1120);
+      color: var(--fnw-text, #f8fafc);
+      min-height: 100vh;
+    }
+    header.dim-hdr {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px 18px;
+      background: var(--fnw-card, #111827);
+      border-bottom: 1px solid var(--fnw-border, #263449);
+      position: sticky; top: 0; z-index: 40;
+    }
+    .dim-brand { display: flex; align-items: center; gap: 10px; }
+    .dim-brand img { height: 32px; object-fit: contain; }
+    .dim-title { font-size: 15.5px; font-weight: 800; color: var(--fnw-text, #f8fafc); }
+    .dim-sub { font-size: 11.5px; color: var(--fnw-muted, #94a3b8); }
+    .dim-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .dim-shell {
+      --col-left: 285px;
+      --col-right: 360px;
+      display: grid;
+      grid-template-columns: var(--col-left) 8px minmax(360px, 1fr) 8px var(--col-right);
+      gap: 0;
+      width: 100%;
+      max-width: 100%;
+      margin: 0;
+      padding: 10px 8px 28px;
+      align-items: start;
+    }
+    .dim-shell.left-collapsed aside.dim-drawer, .dim-shell.left-collapsed #splitLeft { display: none; }
+    .dim-shell.left-collapsed { grid-template-columns: minmax(360px, 1fr) 8px var(--col-right); }
+    .dim-shell.right-collapsed aside.dim-right, .dim-shell.right-collapsed #splitRight { display: none; }
+    .dim-shell.right-collapsed { grid-template-columns: var(--col-left) 8px minmax(360px, 1fr); }
+    .dim-shell.left-collapsed.right-collapsed { grid-template-columns: 1fr; }
+    .col-splitter {
+      width: 8px; min-height: calc(100vh - 82px); cursor: ew-resize;
+      display: flex; align-items: center; justify-content: center; user-select: none;
+    }
+    .col-splitter::after {
+      content: ""; width: 3px; height: 52px; border-radius: 99px;
+      background: var(--fnw-border, #334155); transition: background .15s, height .15s;
+    }
+    .col-splitter:hover::after { background: var(--fnw-accent, #0ea5e9); height: 84px; }
+    aside.dim-drawer, aside.dim-right {
+      position: sticky; top: 64px;
+      height: calc(100vh - 76px);
+      min-height: 460px;
+      display: flex; flex-direction: column;
+      background: var(--fnw-card, #111827);
+      border: 1px solid var(--fnw-border, #263449);
+      border-radius: 12px; padding: 10px;
+      overflow: hidden;
+    }
+    aside.dim-right { resize: vertical; }
+    .dim-right-frame { width: 100%; flex: 1; min-height: 0; border: none; border-radius: 9px; background: #fff; }
+    .right-resizer {
+      height: 13px; cursor: ns-resize; display: flex; align-items: center; justify-content: center;
+      color: var(--fnw-muted, #94a3b8); font-size: 10px; font-weight: 700; user-select: none; margin-top: 4px; flex-shrink: 0;
+    }
+    .right-resizer:hover { color: var(--fnw-accent, #0ea5e9); }
+    .dim-drawer-list {
+      overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 8px; padding-right: 3px;
+    }
+    @media (max-width: 1020px) {
+      .dim-shell, .dim-shell.left-collapsed, .dim-shell.right-collapsed { grid-template-columns: 1fr !important; gap: 12px; }
+      .col-splitter { display: none !important; }
+      aside.dim-drawer, aside.dim-right { position: static; max-height: 460px; }
+    }
+    section.dim-stage { min-width: 0; }
+    .dim-hero {
+      background: var(--fnw-card, #111827);
+      border: 1px solid var(--fnw-border, #263449);
+      border-radius: 14px; padding: 14px 16px; margin-bottom: 12px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .dim-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px;
+      font-size: 10.5px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase;
+      background: var(--fnw-card2, #0f172a); border: 1px solid var(--fnw-border, #334155);
+      color: var(--fnw-accent, #0ea5e9);
+    }
+    .radar-bridge {
+      background: var(--fnw-card, #111827);
+      border: 1px solid var(--fnw-border, #263449);
+      border-radius: 14px; padding: 12px 14px; margin-bottom: 12px;
+    }
+    .radar-bridge-row { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-top: 8px; }
+    .stage-tabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+    .dim-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 14px; align-items: start; }
+    @media (max-width: 1120px) { .dim-grid { grid-template-columns: 1fr; } }
+    .dim-card {
+      background: var(--fnw-card, #111827);
+      border: 1px solid var(--fnw-border, #263449);
+      border-radius: 14px; padding: 15px; margin-bottom: 14px;
+    }
+    .dim-card h2 { margin: 0 0 10px; font-size: 14.5px; display: flex; align-items: center; gap: 8px; }
+    .hub-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 10px; }
+    .hub-tile {
+      background: var(--fnw-card2, #0f172a);
+      border: 1px solid var(--fnw-border, #263449);
+      border-radius: 11px; padding: 10px; display: flex; flex-direction: column; gap: 5px;
+      transition: border-color .15s;
+    }
+    .hub-tile:hover { border-color: var(--fnw-accent, #0ea5e9); }
+    .hub-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .chip {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 6px; text-transform: uppercase;
+    }
+    .chip.web { background: rgba(3,105,161,.16); color: #0284c7; border: 1px solid rgba(2,132,199,.4); }
+    .chip.eco { background: rgba(124,58,237,.15); color: #7c3aed; border: 1px solid rgba(124,58,237,.38); }
+    .chip.local { background: rgba(180,83,9,.16); color: #b45309; border: 1px solid rgba(180,83,9,.4); }
+    .hub-title { font-weight: 800; font-size: 12.5px; color: var(--fnw-text, #f8fafc); line-height: 1.25; }
+    .hub-cat { font-size: 10.5px; color: var(--fnw-muted, #94a3b8); font-weight: 700; text-align: right; }
+    .hub-desc { font-size: 11px; color: var(--fnw-muted, #94a3b8); line-height: 1.35; }
+    .hub-url { font-family: ui-monospace, monospace; font-size: 10px; color: var(--fnw-muted, #94a3b8); word-break: break-all; opacity: .85; }
+    .hub-actions { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 3px; }
+    .visor-box {
+      border: 1px solid var(--fnw-border, #263449);
+      border-radius: 14px; overflow: hidden; background: var(--fnw-card, #111827);
+      margin-bottom: 14px;
+    }
+    .visor-head {
+      display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px 10px;
+      border-bottom: 1px solid var(--fnw-border, #263449); background: var(--fnw-card2, #0f172a);
+    }
+    .visor-tabs {
+      display: none; align-items: center; gap: 5px; padding: 6px 10px;
+      border-bottom: 1px solid var(--fnw-border, #263449); background: var(--fnw-card2, #0f172a);
+      overflow-x: auto; flex-wrap: nowrap;
+    }
+    .visor-tab {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 8px;
+      font-size: 11.5px; font-weight: 700; cursor: pointer; white-space: nowrap; max-width: 210px;
+      border: 1px solid var(--fnw-border, #334155); background: var(--fnw-card, #111827);
+      color: var(--fnw-muted, #94a3b8); transition: all .15s; flex-shrink: 0;
+    }
+    .visor-tab:hover { color: var(--fnw-text, #f8fafc); border-color: var(--fnw-accent, #0ea5e9); }
+    .visor-tab.active {
+      background: rgba(14,165,233,.18); color: var(--fnw-text, #f8fafc);
+      border-color: var(--fnw-accent, #0ea5e9); box-shadow: 0 0 0 1px rgba(14,165,233,.25);
+    }
+    .visor-tab-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 155px; }
+    .visor-tab-close {
+      background: none; border: none; color: inherit; opacity: .75; cursor: pointer;
+      padding: 0 3px; font-size: 13px; line-height: 1; border-radius: 4px;
+    }
+    .visor-tab-close:hover { opacity: 1; background: rgba(239,68,68,.22); color: #f87171; }
+    .visor-tab-add {
+      padding: 4px 9px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer;
+      border: 1px dashed var(--fnw-border, #334155); background: transparent;
+      color: var(--fnw-muted, #94a3b8); white-space: nowrap; flex-shrink: 0;
+    }
+    .visor-tab-add:hover { border-color: var(--fnw-accent, #0ea5e9); color: var(--fnw-text, #f8fafc); }
+    .visor-frame-wrap {
+      display: none; position: relative; height: 560px; min-height: 320px; max-height: none;
+      resize: vertical; overflow: hidden; background: #fff;
+    }
+    .visor-frame { width: 100%; height: 100%; border: none; background: #fff; display: block; }
+    .visor-resizer {
+      height: 14px; cursor: ns-resize; display: none; align-items: center; justify-content: center;
+      background: var(--fnw-card2, #0f172a); border-top: 1px solid var(--fnw-border, #263449);
+      color: var(--fnw-muted, #94a3b8); font-size: 10px; font-weight: 700; user-select: none;
+    }
+    .visor-resizer:hover { color: var(--fnw-accent, #0ea5e9); }
+    .visor-empty { padding: 28px 20px; text-align: center; color: var(--fnw-muted, #94a3b8); }
+    .quick-favs { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 14px; }
+    label { display: block; font-size: 12px; font-weight: 700; margin: 8px 0 4px; color: var(--fnw-text, #f8fafc); }
+    input, select, textarea, pre {
+      width: 100%; padding: 8px 10px; border-radius: 8px; font-family: inherit; font-size: 13px;
+      background: var(--fnw-input-bg, #070e1d); color: var(--fnw-input-text, #f8fafc);
+      border: 1px solid var(--fnw-input-border, #3b4f6e);
+    }
+    input::placeholder, textarea::placeholder { color: var(--fnw-placeholder, #64748b); }
+    option { background: var(--fnw-input-bg, #070e1d); color: var(--fnw-input-text, #f8fafc); }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 600px) { .grid2 { grid-template-columns: 1fr; } }
+    .btn {
+      display: inline-flex; align-items: center; gap: 5px; padding: 8px 12px; border-radius: 9px;
+      border: 1px solid transparent; background: var(--fnw-accent, #0ea5e9); color: #fff;
+      font-weight: 700; font-size: 12.5px; cursor: pointer; text-decoration: none;
+    }
+    .btn.sec {
+      background: var(--fnw-card2, #0f172a); color: var(--fnw-text, #f8fafc);
+      border-color: var(--fnw-border, #334155);
+    }
+    .addons-dd-wrap { position: relative; display: inline-block; }
+    .addons-dd-menu {
+      display: none; position: absolute; top: calc(100% + 6px); right: 0; width: 270px; max-height: 76vh;
+      overflow-y: auto; background: var(--fnw-card, #111827); border: 1px solid var(--fnw-border, #334155);
+      border-radius: 11px; padding: 8px; box-shadow: 0 14px 36px rgba(0,0,0,.45); z-index: 120;
+    }
+    .addons-dd-menu.open { display: block; }
+    .addons-dd-item {
+      width: 100%; text-align: left; padding: 6px 8px; margin-bottom: 3px; border-radius: 7px;
+      border: 1px solid var(--fnw-border, #263449); background: var(--fnw-card2, #0f172a);
+      color: var(--fnw-text, #f8fafc); font-size: 11.5px; font-weight: 700; cursor: pointer; display: block;
+    }
+    .addons-dd-item:hover { border-color: var(--fnw-accent, #0ea5e9); }
+    .btn.sm { padding: 4px 9px; font-size: 11.5px; }
+    .btn.active-f { background: var(--fnw-accent, #0ea5e9); color: #fff; border-color: transparent; }
+    .lead-row {
+      background: var(--fnw-card2, #0f172a);
+      border: 1px solid var(--fnw-border, #263449);
+      border-radius: 11px; padding: 11px 12px; margin-bottom: 8px;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap;
+    }
+    .lead-meta { font-size: 11.5px; color: var(--fnw-muted, #94a3b8); margin-top: 2px; }
+  </style>
+</head>
+<body>
+  <header class="dim-hdr">
+    <div class="dim-brand">
+      <img src="https://d1yei2z3i6k35z.cloudfront.net/3119789/69971d1031628_FNWNEWLogo_26.png" alt="FNW" />
+      <div>
+        <div class="dim-title">🚀 Dimensão FNW — Vendas &amp; Operação Comercial</div>
+        <div class="dim-sub" id="dimLicBadge">FNW Dimensions OS • Validando licença...</div>
+      </div>
+    </div>
+    <div class="dim-actions">
+      <button type="button" class="btn sec sm" id="btnToggleDimDrawer" onclick="toggleDimDrawer()">◀ Ferramentas</button>
+      <button type="button" class="btn sec sm" id="btnToggleDimRight" onclick="toggleDimRight()">◨ Painel Direito</button>
+      <div class="addons-dd-wrap" id="dimAddonsWrap">
+        <button type="button" id="btnDimAddonsTop" class="btn sec sm" onclick="toggleDimAddonsMenu(event)">🧩 Addons (Meio) ▾</button>
+        <div class="addons-dd-menu" id="dimAddonsMenu">
+          <div style="font-size:10px;font-weight:800;text-transform:uppercase;color:var(--fnw-muted,#94a3b8);margin:0 0 4px 2px;">Onde abrir o addon ao clicar:</div>
+          <div style="display:flex;gap:4px;margin-bottom:7px;padding:3px;border-radius:8px;border:1px solid var(--fnw-border,#334155);background:var(--fnw-card2,#0f172a);">
+            <button type="button" id="btnDestMeio" class="btn sm" style="flex:1;justify-content:center;font-size:10.5px;background:#0284c7;color:#fff;" onclick="setAddonOpenDest('meio', event)">✓ 🎯 Meio</button>
+            <button type="button" id="btnDestDir" class="btn sec sm" style="flex:1;justify-content:center;font-size:10.5px;" onclick="setAddonOpenDest('dir', event)">◨ Col. 3</button>
+          </div>
+          <div id="dimAddonsList"></div>
+        </div>
+      </div>
+      <span id="fnwDimensionMount"></span>
+      <span id="fnwThemeMount"></span>
+    </div>
+  </header>
+
+  <div class="dim-shell" id="dimShell">
+    <!-- DRAWER LATERAL ESQUERDO: HUB DE FERRAMENTAS & ACESSOS GSB -->
+    <aside class="dim-drawer" id="dimDrawer">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px;flex-shrink:0;">
+        <strong style="font-size:13px;">⚡ Ferramentas &amp; Acessos (<span id="resCount">0</span>)</strong>
+        <div style="display:flex;gap:4px;">
+          <a class="btn sec sm" href="../downloads/Instalar_Conector_FNW_PC.bat" download title="Baixar conector Windows (1 clique) para abrir softwares locais (.exe / pastas)">🔌 PC</a>
+          <button type="button" class="btn sm" onclick="toggleFormRecurso()" title="Adicionar novo link, catálogo, planilha ou app local">+ Novo</button>
+        </div>
+      </div>
+
+      <div class="hub-bar" style="flex-shrink:0;">
+        <input id="resSearch" type="text" placeholder="Buscar ferramenta, catálogo ou app..." style="width:100%;font-size:12px;padding:6px 8px;" oninput="renderResources()" />
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;width:100%;">
+          <button type="button" class="btn sec sm active-f" style="justify-content:center;padding:4px 4px;font-size:10.5px;" id="fResAll" onclick="setResFilter('ALL')">Todos</button>
+          <button type="button" class="btn sec sm" style="justify-content:center;padding:4px 4px;font-size:10.5px;" id="fResEco" onclick="setResFilter('ECO')">🎛️ FNW</button>
+          <button type="button" class="btn sec sm" style="justify-content:center;padding:4px 4px;font-size:10.5px;" id="fResWeb" onclick="setResFilter('WEB')">🌐 Web</button>
+          <button type="button" class="btn sec sm" style="justify-content:center;padding:4px 4px;font-size:10.5px;" id="fResLocal" onclick="setResFilter('LOCAL')">💻 PC</button>
+        </div>
+      </div>
+
+      <div id="resFormBox" style="display:none;padding:10px;border-radius:10px;border:1px solid var(--fnw-accent,#0ea5e9);background:var(--fnw-card2,#0f172a);margin-bottom:10px;flex-shrink:0;">
+        <div style="font-size:12px;font-weight:800;margin-bottom:4px;" id="resFormTitle">➕ Adicionar Link / Ferramenta</div>
+        <label>Nome</label>
+        <input id="resName" type="text" placeholder="Ex.: Rider Técnico, Planilha Shows ou REAPER" style="padding:6px 8px;font-size:12px;" />
+        <label>Tipo</label>
+        <select id="resType" style="padding:6px 8px;font-size:12px;">
+          <option value="WEB">🌐 WEB (Site / Planilha / Catálogo)</option>
+          <option value="ECO">🎛️ ECOSSISTEMA FNW (Módulo)</option>
+          <option value="LOCAL">💻 LOCAL (Software / Pasta no PC)</option>
+        </select>
+        <label>Categoria</label>
+        <input id="resCat" type="text" placeholder="Ex.: Comercial, Áudio, Riders, Agenda" style="padding:6px 8px;font-size:12px;" />
+        <label>URL ou Caminho</label>
+        <input id="resUrl" type="text" placeholder="https://... ou C:\..." style="padding:6px 8px;font-size:12px;" />
+        <label>Descrição</label>
+        <input id="resDesc" type="text" placeholder="Resumo rápido..." style="padding:6px 8px;font-size:12px;" />
+        <div style="display:flex;gap:6px;margin-top:8px;">
+          <button type="button" class="btn sm" onclick="salvarRecurso()">💾 Salvar</button>
+          <button type="button" class="btn sec sm" onclick="toggleFormRecurso(false)">Cancelar</button>
+        </div>
+      </div>
+
+      <div id="resGrid" class="dim-drawer-list"></div>
+    </aside>
+    <div class="col-splitter" id="splitLeft" title="Arraste para ajustar a largura do Drawer esquerdo"></div>
+
+    <!-- ÁREA PRINCIPAL DIREITA -->
+    <section class="dim-stage">
+      <div class="dim-hero">
+        <div>
+          <span class="dim-pill">Dimensão FNW • Central Unificada de Vendas &amp; Operação</span>
+          <h1 style="margin:5px 0 3px;font-size:18px;">Central FNW — Captação, Diagnóstico, Oferta, Deck &amp; Fechamento</h1>
+          <div style="font-size:12px;color:var(--fnw-muted,#94a3b8);">
+            Central operacional oficial da <strong>FNW</strong> no padrão 3 colunas + Multi-Abas: trabalhe com GERIAH, Radar B2B, Mapa, Compositor de Oferta, SmartCloser Deck e Video Pitch lado a lado sem perder contexto.
+          </div>
+        </div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap;">
+          <button type="button" class="btn sec sm" onclick="exportarCsvGsb()">📥 Exportar CSV</button>
+          <button type="button" class="btn sec sm" onclick="exportarJsonGsb()">📦 Backup JSON</button>
+          <input type="file" id="gsbImportJsonInput" accept=".json" style="display:none;" onchange="importarJsonGsb(event)" />
+          <button type="button" class="btn sec sm" onclick="document.getElementById('gsbImportJsonInput').click()">📂 Importar JSON</button>
+          <a class="btn sec sm" href="../cobranca_fnw.html" target="_blank">💳 Cobrança Pix</a>
+        </div>
+      </div>
+
+      <!-- PONTE DIRETA COM RADAR B2B (5 VERTICAIS GSB) -->
+      <div class="radar-bridge">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <strong style="font-size:13px;">📡 Captação no Radar B2B (1 clique calibra o ICP da vertical escolhida na nuvem):</strong>
+          <a class="btn sec sm" href="../index.html">🎯 Ir para Dimensão Vendas (Radar)</a>
+        </div>
+        <div class="radar-bridge-row">
+          <button type="button" class="btn sm" onclick="calibrarRadarGsb('igrejas')">⛪ Igrejas &amp; Ministérios</button>
+          <button type="button" class="btn sm" onclick="calibrarRadarGsb('locadoras')">🔊 Locadoras de Áudio p/ Eventos</button>
+          <button type="button" class="btn sec sm" onclick="calibrarRadarGsb('casas')">🏟️ Casas de Eventos &amp; Produtoras</button>
+          <button type="button" class="btn sec sm" onclick="calibrarRadarGsb('bandas')">🎸 Bandas &amp; Escritórios</button>
+          <button type="button" class="btn sec sm" onclick="calibrarRadarGsb('corporativo')">🏢 Eventos Corporativos</button>
+          <span id="gsbRadarStatus" style="font-size:11.5px;color:var(--fnw-muted,#94a3b8);"></span>
+        </div>
+      </div>
+
+      <!-- ABAS DA ÁREA PRINCIPAL -->
+      <div class="stage-tabs">
+        <button type="button" class="btn sm active-f" id="tabBtnVisor" onclick="setStageTab('visor')">🌐 Visor Integrado &amp; Arquivos</button>
+        <button type="button" class="btn sec sm" id="tabBtnOperacao" onclick="setStageTab('operacao')">🎯 Pipeline de Contratantes &amp; Abordagem IA</button>
+      </div>
+
+      <!-- ABA 1: VISOR INTEGRADO -->
+      <div id="stageTabVisor">
+        <div class="visor-box">
+          <div class="visor-head">
+            <span class="chip web">VISOR INTEGRADO</span>
+            <input id="dimVisorUrl" type="text" placeholder="Clique numa ferramenta à esquerda, cole uma URL (https://...) ou abra um PDF/Rider local..." style="flex:1;min-width:180px;padding:5px 8px;font-size:12px;" onkeydown="if(event.key==='Enter') abrirNoVisor(this.value)" />
+            <button type="button" class="btn sm" onclick="abrirNoVisor(document.getElementById('dimVisorUrl').value)">▶ Abrir</button>
+            <input type="file" id="dimLocalFile" accept=".pdf,image/*,.txt,.html" style="display:none;" onchange="abrirArquivoLocalNoVisor(event)" />
+            <button type="button" class="btn sec sm" onclick="document.getElementById('dimLocalFile').click()" title="Abrir PDF de rider, catálogo ou orçamento local direto no Visor">📂 PDF / Arquivo</button>
+            <button type="button" class="btn sec sm" id="btnExpandVisor" onclick="toggleExpandVisor()">⤢ Expandir</button>
+            <button type="button" class="btn sec sm" onclick="abrirPopupUrl(document.getElementById('dimVisorUrl').value)">⧉ Popup</button>
+            <button type="button" class="btn sec sm" onclick="window.open(document.getElementById('dimVisorUrl').value, '_blank')">↗ Aba</button>
+            <button type="button" class="btn sec sm" onclick="fecharVisor()">✕</button>
+          </div>
+          <div id="dimVisorTabs" class="visor-tabs"></div>
+          <div id="dimVisorEmpty" class="visor-empty">
+            <div style="font-size:15px;font-weight:800;color:var(--fnw-text,#f8fafc);margin-bottom:6px;">🚀 Central de Trabalho Unificada — Dimensão FNW</div>
+            <div style="font-size:12.5px;max-width:560px;margin:0 auto;line-height:1.45;">
+              Abra <strong>GERIAH Fractal</strong>, <strong>Radar B2B</strong>, <strong>Compositor de Oferta</strong>, <strong>SmartCloser Deck</strong> ou <strong>Video Pitch</strong> em abas paralelas — e salve suas sequências favoritas com 1 clique.
+            </div>
+            <div id="dimQuickFavs" class="quick-favs"></div>
+          </div>
+          <div id="dimVisorWrap" class="visor-frame-wrap">
+            <iframe id="dimVisorFrame" class="visor-frame" title="Visor Integrado Dimensão FNW"></iframe>
+          </div>
+          <div id="dimVisorResizer" class="visor-resizer" title="Arraste para cima ou para baixo para ajustar a altura do Visor">↕ Arraste para ajustar a altura do Visor</div>
+        </div>
+      </div>
+
+      <!-- ABA 2: PIPELINE & ABORDAGEM IA -->
+      <div id="stageTabOperacao" style="display:none;">
+        <div class="dim-grid">
+          <div>
+            <div class="dim-card">
+              <h2>🎯 Abordagem Cirúrgica por Vertical (IA)</h2>
+              <div class="grid2">
+                <div>
+                  <label>Contratante / Igreja / Locadora</label>
+                  <input id="gsbEmpresa" type="text" placeholder="Ex.: Igreja Comunidade Vida Nova" />
+                </div>
+                <div>
+                  <label>Responsável / Pastor / Produtor</label>
+                  <input id="gsbDecisor" type="text" placeholder="Ex.: Pr. Marcos / Dir. Técnico" />
+                </div>
+              </div>
+              <div class="grid2">
+                <div>
+                  <label>WhatsApp (com DDD)</label>
+                  <input id="gsbWhats" type="text" placeholder="11999998888" />
+                </div>
+                <div>
+                  <label>Vertical Alvo</label>
+                  <select id="gsbVertical">
+                    <option value="Igrejas, Templos & Ministérios">⛪ Igrejas, Templos &amp; Ministérios</option>
+                    <option value="Locadoras de Equipamentos de Áudio p/ Eventos">🔊 Locadoras de Equipamentos de Áudio p/ Eventos</option>
+                    <option value="Casas de Eventos & Produtoras">🏟️ Casas de Eventos &amp; Produtoras</option>
+                    <option value="Bandas, Artistas & Escritórios">🎸 Bandas, Artistas &amp; Escritórios</option>
+                    <option value="Eventos Corporativos & Convenções">🏢 Eventos Corporativos &amp; Convenções</option>
+                  </select>
+                </div>
+              </div>
+              <label>Contexto / Próximo Evento / Dor Identificada</label>
+              <textarea id="gsbContexto" rows="3" placeholder="Ex.: Congresso anual para 1.500 pessoas ou alta demanda de locação de PA/áudio..."></textarea>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
+                <button type="button" class="btn" onclick="gerarAbordagemGsb()">✨ Gerar Abordagem IA</button>
+                <button type="button" class="btn sec" onclick="salvarContratante()">💾 Salvar no Pipeline</button>
+                <button type="button" class="btn sec" onclick="dispararWhatsGsb()">💬 Enviar no WhatsApp</button>
+              </div>
+            </div>
+
+            <div class="dim-card">
+              <h2>💬 Mensagem de Abordagem Pronta</h2>
+              <pre id="gsbOut" style="white-space:pre-wrap;min-height:95px;margin:0;">Escolha uma vertical e clique em "✨ Gerar Abordagem IA"...</pre>
+            </div>
+          </div>
+
+          <div class="dim-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+              <h2 style="margin:0;">📋 Pipeline de Contratantes (<span id="gsbCount">0</span>)</h2>
+              <button type="button" class="btn sec sm" onclick="limparFormGsb()">+ Novo</button>
+            </div>
+            <div id="gsbList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <div class="col-splitter" id="splitRight" title="Arraste para ajustar a largura da Coluna 3 (Acesso Imediato)"></div>
+
+    <!-- COLUNA 3: PAINEL DIREITO DE ACESSO IMEDIATO (EMBED SIMULTÂNEO) -->
+    <aside class="dim-right" id="dimRight">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;flex-shrink:0;">
+        <strong style="font-size:12.5px;">◨ Acesso Imediato (Col. 3)</strong>
+        <div style="display:flex;gap:4px;">
+          <button type="button" class="btn sec sm" onclick="abrirPopupUrl(document.getElementById('dimRightUrl').value || document.getElementById('dimRightFrame').src)" title="Abrir conteúdo da Coluna 3 em janela Popup">⧉ Popup</button>
+          <button type="button" class="btn sec sm" onclick="window.open(document.getElementById('dimRightUrl').value || document.getElementById('dimRightFrame').src, '_blank')" title="Abrir em nova aba">↗</button>
+          <button type="button" class="btn sec sm" onclick="toggleDimRight()" title="Recolher Coluna 3">✕</button>
+        </div>
+      </div>
+      <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px;flex-shrink:0;">
+        <button type="button" class="btn sec sm" onclick="abrirNaColuna3('../index.html')">🎯 Radar</button>
+        <button type="button" class="btn sec sm" onclick="abrirNaColuna3('../mapa_territorial.html')">🗺️ Mapa</button>
+        <button type="button" class="btn sec sm" onclick="abrirNaColuna3('geriah-fractal.html')">🧬 GERIAH</button>
+        <button type="button" class="btn sec sm" onclick="abrirNaColuna3('../cobranca_fnw.html')">💳 Pix</button>
+      </div>
+      <div style="display:flex;gap:4px;margin-bottom:6px;flex-shrink:0;">
+        <input id="dimRightUrl" type="text" placeholder="URL p/ abrir na Coluna 3..." style="padding:5px 7px;font-size:11.5px;flex:1;" onkeydown="if(event.key==='Enter') abrirNaColuna3(this.value)" />
+        <button type="button" class="btn sm" onclick="abrirNaColuna3(document.getElementById('dimRightUrl').value)">▶</button>
+      </div>
+      <iframe id="dimRightFrame" class="dim-right-frame" src="../mapa_territorial.html" title="Acesso Imediato Coluna 3"></iframe>
+      <div id="dimRightResizer" class="right-resizer" title="Arraste para esticar a altura da Coluna 3">↕ Arraste para ajustar a altura</div>
+    </aside>
+  </div>
+
+  <script src="../fnw_theme_kit.js?v=20261226d"></script>
+  <script src="../fnw_dimensions_core.js?v=20261226a"></script>
+  <script>
+    const DIM_SLUG = "fnw-vendas";
+    let dimSession = null;
+    let contratantes = [];
+    let resources = [];
+    let resFilter = "ALL";
+    let editingResId = null;
+
+    const DEFAULT_RESOURCES = [
+      { id: "GSB-01", addonSlug: "dim:geriah-fractal", name: "GERIAH Fractal (Diagnóstico & ICP)", type: "ECO", fav: true, category: "FNW • Estratégia", url: "geriah-fractal.html", desc: "Diagnóstico estratégico com IA para mapear e expandir os públicos-alvo da GSB." },
+      { id: "GSB-02", addonSlug: "", name: "Radar B2B — Busca Lote 7", type: "ECO", fav: true, category: "FNW • Captação", url: "../index.html?open=gen", desc: "Busca empresas, igrejas, locadoras e produtoras com CNPJ ativo e WhatsApp do decisor." },
+      { id: "GSB-03", addonSlug: "mapa-territorial", name: "Mapa Territorial (Rotas de Eventos)", type: "ECO", fav: true, category: "FNW • Território", url: "../mapa_territorial.html", desc: "Visualize contratantes por cidade/região e dispare ataque regional em 1 clique." },
+      { id: "GSB-04", addonSlug: "assistente-executivo", name: "Assistente Executivo & BI", type: "ECO", fav: false, category: "FNW • Gestão", url: "../assistente_executivo.html", desc: "Briefing Matinal IA, auditoria da equipe e simulador de metas." },
+      { id: "GSB-05", addonSlug: "refinar-texto", name: "Refinador de Texto & Abordagens IA", type: "ECO", fav: false, category: "FNW • Comunicação", url: "../index.html?open=refinar", desc: "Lapida mensagens de WhatsApp e respostas comerciais em 1 clique." },
+      { id: "GSB-06", addonSlug: "smartcloser-deck", name: "SmartCloser Deck (Propostas GSB)", type: "ECO", fav: true, category: "FNW • Apresentação", url: "../index.html?open=deck", desc: "Gera em segundos uma apresentação personalizada com a marca e o site da GSB." },
+      { id: "GSB-07", addonSlug: "video-studio", name: "Video Pitch Studio", type: "ECO", fav: false, category: "FNW • Vídeo", url: "../video_studio.html", desc: "Vídeos curtos personalizados para WhatsApp com teleprompter e legendas." },
+      { id: "GSB-08", addonSlug: "termos-contrato", name: "Termos & Contrato (LGPD)", type: "ECO", fav: false, category: "FNW • Formalização", url: "../index.html?open=contrato", desc: "Proposta WhatsApp + Minuta contratual pronta para aceite." },
+      { id: "GSB-09", addonSlug: "cobranca-pix", name: "Cobrança & Pix Express", type: "ECO", fav: false, category: "FNW • Fechamento", url: "../cobranca_fnw.html", desc: "QR Code Pix oficial BACEN e envio rápido de cobrança no WhatsApp." },
+      { id: "GSB-10", name: "REAPER / Áudio (Software PC)", type: "LOCAL", fav: false, category: "Áudio Profissional (PC)", url: "C:\\Program Files\\REAPER (x64)", desc: "Abre a pasta/software de áudio no Windows em 1 clique com o Conector PC." },
+      { id: "GSB-11", name: "Pasta Riders & Orçamentos (PC)", type: "LOCAL", fav: false, category: "Documentos (PC)", url: "C:\\Users\\sobra\\Documents", desc: "Atalho rápido para Riders Técnicos, mapas de palco e planilhas locais." }
+    ];
+
+    function getFnvToolAccess(r) {
+      if (!r || r.type !== "ECO") return { status: "open" };
+      const slug = r.addonSlug !== undefined ? r.addonSlug : (DEFAULT_RESOURCES.find(x => x.id === r.id)?.addonSlug || "");
+      if (!slug) return { status: "open" };
+      const lic = dimSession && dimSession.license ? dimSession.license : null;
+      if (!lic) return { status: "open" };
+      const raw = lic.raw || lic;
+      const gMap = raw.addons_global_map || {};
+      const gRule = gMap[slug] || gMap[slug.toLowerCase()];
+      const keyUp = String(lic.key || "").toUpperCase();
+      const betas = gRule && Array.isArray(gRule.beta_keys) ? gRule.beta_keys.map(k => String(k).toUpperCase()) : [];
+      if (gRule && !betas.includes(keyUp)) {
+        if (gRule.status === "oculto") return { status: "hidden" };
+        if (gRule.status === "lista_espera") return { status: "waitlist" };
+      }
+      return { status: "open" };
+    }
+
+    const NICHE_MAP = {
+      igrejas: {
+        label: "Igrejas, Templos & Ministérios",
+        icp: "Igrejas evangélicas e templos de médio e grande porte (500+ membros) com agenda de congressos, conferências e cultos semanais — foco em decisor de ministério de louvor, áudio/vídeo ou administração."
+      },
+      locadoras: {
+        label: "Locadoras de Equipamentos de Áudio p/ Eventos",
+        icp: "Locadoras de equipamentos de áudio, sonorização profissional, PA, consoles, microfones e estrutura técnica para shows e eventos — foco em sócios-diretores e gestores técnicos/comerciais."
+      },
+      casas: {
+        label: "Casas de Eventos & Produtoras",
+        icp: "Casas de shows, espaços de eventos, buffets corporativos e produtoras culturais com calendário mensal recorrente."
+      },
+      bandas: {
+        label: "Bandas, Artistas & Escritórios",
+        icp: "Escritórios artísticos, produtores de shows e bandas em turnê regional/nacional com agenda ativa de apresentações."
+      },
+      corporativo: {
+        label: "Eventos Corporativos & Convenções",
+        icp: "Agências de live marketing, centros de convenções e médias/grandes empresas que realizam convenções anuais e lançamentos."
+      }
+    };
+
+    const DEMO_CONTRATANTES = [
+      { id: "gsb-1", empresa: "Comunidade Vida Plena (Exemplo)", decisor: "Pr. Ricardo / Coord. Eventos", whats: "11999991100", vertical: "Igrejas, Templos & Ministérios", status: "Prospecção", contexto: "Congresso anual com 1.800 participantes + cultos semanais." },
+      { id: "gsb-2", empresa: "AudioPro Locação & Som (Exemplo)", decisor: "Marcelo Souza (Sócio)", whats: "11999992200", vertical: "Locadoras de Equipamentos de Áudio p/ Eventos", status: "Qualificado", contexto: "Locadora de PA e consoles atendendo 15+ eventos/mês na Grande SP." }
+    ];
+
+    (async function startGsbDimension() {
+      dimSession = await window.FNWDimensions.boot({
+        slug: DIM_SLUG,
+        requireLicense: true,
+        brand: { name: "Dimensão GSB — Eventos, Bandas, Igrejas & Áudio" }
+      });
+      const lic = dimSession.license;
+      const badge = document.getElementById("dimLicBadge");
+      if (badge && lic) {
+        badge.textContent = `Licença ativa: ${lic.cliente || lic.email} (${lic.key}) • Storage isolado`;
+      }
+      const savedRes = window.FNWDimensions.loadLocal(DIM_SLUG, "resources", null);
+      resources = Array.isArray(savedRes) && savedRes.length ? savedRes : DEFAULT_RESOURCES.slice();
+      let changedGsbRes = false;
+      DEFAULT_RESOURCES.forEach(ft => {
+        if (ft.type === "ECO" && !resources.some(r => r.url === ft.url)) {
+          resources.push(Object.assign({}, ft));
+          changedGsbRes = true;
+        }
+      });
+      if (changedGsbRes) window.FNWDimensions.saveLocal(DIM_SLUG, "resources", resources);
+      const savedC = window.FNWDimensions.loadLocal(DIM_SLUG, "contratantes", null);
+      contratantes = Array.isArray(savedC) && savedC.length ? savedC : DEMO_CONTRATANTES.slice();
+      renderResources();
+      renderQuickFavs();
+      renderContratantes();
+      renderDimAddonsMenu();
+      restoreVisorState();
+    })();
+
+    let _addonOpenDest = "meio";
+    const ALL_PIPELINE_ADDONS = [
+      { lbl: "0. 🧬 GERIAH Fractal (Diagnóstico & ICP)", url: "geriah-fractal.html" },
+      { lbl: "1. 🔑 Ativação IA & Antigravity", url: "../index.html?open=ia" },
+      { lbl: "2. 🎯 Calibrador de ICP (Nuvem)", url: "../index.html?open=icp" },
+      { lbl: "3. ⚡ Busca de Oportunidades (Lote 7)", url: "../index.html?open=gen" },
+      { lbl: "3b. 📋 Painel Web & Mini-CRM", url: "../index.html" },
+      { lbl: "3c. 🗺️ Mapa Territorial B2B", url: "../mapa_territorial.html" },
+      { lbl: "4. 🧠 Assistente Executivo & BI", url: "../assistente_executivo.html" },
+      { lbl: "5. ✨ Refinar Texto / Abordagem", url: "../index.html?open=refinar" },
+      { lbl: "6. 🎯 SmartCloser Deck", url: "../index.html?open=deck" },
+      { lbl: "7. 🎬 Video Pitch Studio", url: "../video_studio.html" },
+      { lbl: "8. ✨ Compositor de Oferta", url: "../compositor_oferta_fnw.html" },
+      { lbl: "9. 📄 Termos & Contrato (LGPD)", url: "../index.html?open=contrato" },
+      { lbl: "10. 💳 Cobrança & Pix Express", url: "../cobranca_fnw.html" }
+    ];
+    function setAddonOpenDest(dest, ev) {
+      if (ev) ev.stopPropagation();
+      _addonOpenDest = dest === "dir" ? "dir" : "meio";
+      const bm = document.getElementById("btnDestMeio");
+      const bd = document.getElementById("btnDestDir");
+      const topBtn = document.getElementById("btnDimAddonsTop");
+      const onStyle = "flex:1;justify-content:center;font-size:10.5px;background:#0284c7;color:#ffffff;border-color:#0284c7;";
+      const offStyle = "flex:1;justify-content:center;font-size:10.5px;";
+      if (bm) {
+        bm.className = "btn sm " + (_addonOpenDest === "meio" ? "" : "sec");
+        bm.setAttribute("style", _addonOpenDest === "meio" ? onStyle : offStyle);
+        bm.textContent = _addonOpenDest === "meio" ? "✓ 🎯 Meio" : "🎯 Meio";
+      }
+      if (bd) {
+        bd.className = "btn sm " + (_addonOpenDest === "dir" ? "" : "sec");
+        bd.setAttribute("style", _addonOpenDest === "dir" ? onStyle : offStyle);
+        bd.textContent = _addonOpenDest === "dir" ? "✓ ◨ Col. 3" : "◨ Col. 3";
+      }
+      if (topBtn) {
+        topBtn.textContent = _addonOpenDest === "dir" ? "🧩 Addons (Col. 3) ▾" : "🧩 Addons (Meio) ▾";
+      }
+    }
+    function toggleDimAddonsMenu(ev) {
+      if (ev) ev.stopPropagation();
+      document.getElementById("dimAddonsMenu")?.classList.toggle("open");
+    }
+    document.addEventListener("click", (e) => {
+      const w = document.getElementById("dimAddonsWrap");
+      if (w && !w.contains(e.target)) document.getElementById("dimAddonsMenu")?.classList.remove("open");
+    });
+    function renderDimAddonsMenu() {
+      const box = document.getElementById("dimAddonsList");
+      if (!box) return;
+      box.innerHTML = ALL_PIPELINE_ADDONS.map((a, i) =>
+        `<button type="button" class="addons-dd-item" onclick="openPipelineAddon(${i})">${esc(a.lbl)}</button>`
+      ).join("");
+    }
+    function openPipelineAddon(i) {
+      const a = ALL_PIPELINE_ADDONS[i];
+      if (!a) return;
+      document.getElementById("dimAddonsMenu")?.classList.remove("open");
+      const url = a.url + (a.url.includes("?") ? "&v=" : "?v=") + Date.now();
+      if (_addonOpenDest === "dir") abrirNaColuna3(url);
+      else abrirNoVisor(url);
+    }
+
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    function toggleDimDrawer() {
+      const sh = document.getElementById("dimShell");
+      const btn = document.getElementById("btnToggleDimDrawer");
+      if (!sh) return;
+      const collapsed = sh.classList.toggle("left-collapsed");
+      if (btn) btn.textContent = collapsed ? "▶ Ferramentas" : "◀ Ferramentas";
+    }
+
+    function toggleDimRight() {
+      const sh = document.getElementById("dimShell");
+      const btn = document.getElementById("btnToggleDimRight");
+      if (!sh) return;
+      const collapsed = sh.classList.toggle("right-collapsed");
+      if (btn) btn.textContent = collapsed ? "◨ Abrir Col. 3" : "◨ Painel Direito";
+    }
+
+    function normalizeEmbedUrl(raw) {
+      const u = String(raw || "").trim();
+      if (!u) return "";
+      const yt = u.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+      if (yt) return "https://www.youtube.com/embed/" + yt[1];
+      const vm = u.match(/vimeo\.com\/(\d+)/);
+      if (vm && !u.includes("player.vimeo.com")) return "https://player.vimeo.com/video/" + vm[1];
+      return u;
+    }
+
+    function abrirNaColuna3(url) {
+      if (!url) return;
+      const sh = document.getElementById("dimShell");
+      if (sh && sh.classList.contains("right-collapsed")) toggleDimRight();
+      const fr = document.getElementById("dimRightFrame");
+      const inp = document.getElementById("dimRightUrl");
+      if (inp) inp.value = url;
+      if (fr) fr.src = normalizeEmbedUrl(url);
+    }
+
+    function abrirNaColuna3ById(id) { abrirNaColuna3(getResUrlById(id)); }
+
+    (function initColSplitters() {
+      const sh = document.getElementById("dimShell");
+      const sL = document.getElementById("splitLeft");
+      const sR = document.getElementById("splitRight");
+      const fC = document.getElementById("dimVisorFrame");
+      const fR = document.getElementById("dimRightFrame");
+      if (!sh) return;
+      let mode = null, startX = 0, startW = 0;
+      const setPtr = (v) => { if (fC) fC.style.pointerEvents = v; if (fR) fR.style.pointerEvents = v; };
+      if (sL) sL.addEventListener("mousedown", (e) => {
+        mode = "L"; startX = e.clientX;
+        startW = parseInt(getComputedStyle(sh).getPropertyValue("--col-left"), 10) || 285;
+        setPtr("none"); e.preventDefault();
+      });
+      if (sR) sR.addEventListener("mousedown", (e) => {
+        mode = "R"; startX = e.clientX;
+        startW = parseInt(getComputedStyle(sh).getPropertyValue("--col-right"), 10) || 360;
+        setPtr("none"); e.preventDefault();
+      });
+      window.addEventListener("mousemove", (e) => {
+        if (!mode) return;
+        if (mode === "L") {
+          const w = Math.max(210, Math.min(520, startW + (e.clientX - startX)));
+          sh.style.setProperty("--col-left", Math.round(w) + "px");
+        } else if (mode === "R") {
+          const w = Math.max(240, Math.min(680, startW - (e.clientX - startX)));
+          sh.style.setProperty("--col-right", Math.round(w) + "px");
+        }
+      });
+      window.addEventListener("mouseup", () => { if (mode) { mode = null; setPtr(""); } });
+
+      const rRes = document.getElementById("dimRightResizer");
+      const rBox = document.getElementById("dimRight");
+      if (rRes && rBox) {
+        let dragY = false, sy = 0, sh0 = 0;
+        rRes.addEventListener("mousedown", (e) => {
+          dragY = true; sy = e.clientY; sh0 = rBox.getBoundingClientRect().height;
+          setPtr("none"); e.preventDefault();
+        });
+        window.addEventListener("mousemove", (e) => {
+          if (!dragY) return;
+          rBox.style.height = Math.round(Math.max(360, Math.min(1800, sh0 + (e.clientY - sy)))) + "px";
+        });
+        window.addEventListener("mouseup", () => { if (dragY) { dragY = false; setPtr(""); } });
+      }
+    })();
+
+    function setStageTab(tab) {
+      const v = document.getElementById("stageTabVisor");
+      const o = document.getElementById("stageTabOperacao");
+      const bv = document.getElementById("tabBtnVisor");
+      const bo = document.getElementById("tabBtnOperacao");
+      const isV = tab === "visor";
+      if (v) v.style.display = isV ? "block" : "none";
+      if (o) o.style.display = isV ? "none" : "block";
+      if (bv) bv.className = "btn sm " + (isV ? "active-f" : "sec");
+      if (bo) bo.className = "btn sm " + (isV ? "sec" : "active-f");
+    }
+
+    function setResFilter(type) {
+      resFilter = type;
+      ["fResAll", "fResEco", "fResWeb", "fResLocal"].forEach(id => document.getElementById(id)?.classList.remove("active-f"));
+      const map = { ALL: "fResAll", ECO: "fResEco", WEB: "fResWeb", LOCAL: "fResLocal" };
+      document.getElementById(map[type])?.classList.add("active-f");
+      renderResources();
+    }
+
+    function toggleFavResource(id) {
+      const r = resources.find(x => x.id === id);
+      if (!r) return;
+      r.fav = !r.fav;
+      window.FNWDimensions.saveLocal(DIM_SLUG, "resources", resources);
+      renderResources();
+      renderQuickFavs();
+    }
+
+    function renderQuickFavs() {
+      const box = document.getElementById("dimQuickFavs");
+      if (!box) return;
+      const presets = getTabPresets();
+      const presetsHtml = presets.length
+        ? `<div style="width:100%;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:8px;padding-bottom:8px;border-bottom:1px dashed var(--fnw-border,#334155);">
+             <span style="font-size:11px;font-weight:800;color:var(--fnw-accent,#0ea5e9);align-self:center;">⭐ Sequências Salvas:</span>
+             ${presets.map(p => `<span style="display:inline-flex;align-items:center;gap:4px;">
+               <button type="button" class="btn sm" onclick="carregarSequenciaAbas('${esc(p.id)}')" title="Abrir todas as ${p.tabs.length} abas desta sequência">📑 ${esc(p.name)} (${p.tabs.length})</button>
+               <button type="button" class="btn sec sm" style="padding:3px 6px;" onclick="excluirSequenciaAbas('${esc(p.id)}', event)" title="Remover sequência">×</button>
+             </span>`).join("")}
+           </div>`
+        : "";
+      const favs = resources.filter(r => r.fav && r.type !== "LOCAL");
+      box.innerHTML = presetsHtml + favs.map(r => `
+        <button type="button" class="btn sec sm" onclick="abrirNoVisorById('${esc(r.id)}')">⭐ ${esc(r.name)}</button>
+      `).join("");
+    }
+
+    function renderResources() {
+      const grid = document.getElementById("resGrid");
+      const cnt = document.getElementById("resCount");
+      const q = (document.getElementById("resSearch")?.value || "").trim().toLowerCase();
+      const filtered = resources.filter(r => {
+        if (getFnvToolAccess(r).status === "hidden") return false;
+        if (resFilter !== "ALL" && r.type !== resFilter) return false;
+        if (q && !`${r.name} ${r.category} ${r.desc} ${r.url}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      if (cnt) cnt.textContent = String(filtered.length);
+      if (!grid) return;
+      if (!filtered.length) {
+        grid.innerHTML = `<div style="font-size:12.5px;color:var(--fnw-muted,#94a3b8);">Nenhuma ferramenta encontrada.</div>`;
+        return;
+      }
+      grid.innerHTML = filtered.map(r => {
+        const access = getFnvToolAccess(r).status;
+        const isLocal = r.type === "LOCAL";
+        const chipCls = r.type === "ECO" ? "eco" : (isLocal ? "local" : "web");
+        const chipLbl = r.type === "ECO"
+          ? `<img src="https://d1yei2z3i6k35z.cloudfront.net/3119789/69971d1031628_FNWNEWLogo_26.png" alt="FNW" style="height:12px;width:auto;vertical-align:-2px;margin-right:4px;border-radius:2px;" />FNW`
+          : (isLocal ? "💻 PC" : "🌐 WEB");
+        const lockedBadge = access === "waitlist"
+          ? `<button type="button" class="btn sec sm" onclick="alert('⏳ Recurso em Lista de Espera VIP! Solicite liberação antecipada no Painel Web.')">⏳ Lista de Espera</button>`
+          : (access === "locked"
+            ? `<button type="button" class="btn sec sm" onclick="alert('🔒 Addon Pro não contratado na sua licença atual. Solicite ativação à FNW!')">🔒 Addon Pro</button>`
+            : "");
+        return `
+          <div class="hub-tile" style="${access !== "open" ? "opacity:.72;" : ""}">
+            <div class="hub-top">
+              <span class="chip ${chipCls}">${chipLbl}</span>
+              <span class="hub-cat">${esc(r.category)}</span>
+            </div>
+            <div class="hub-title">${esc(r.name)}</div>
+            <div class="hub-desc">${esc(r.desc)}</div>
+            <div class="hub-url">${esc(r.url)}</div>
+            <div class="hub-actions">
+              ${lockedBadge || (!isLocal
+                ? `<button type="button" class="btn sm" onclick="abrirNoVisorById('${esc(r.id)}')">🌐 Visor</button>
+                   <button type="button" class="btn sec sm" onclick="abrirNaColuna3ById('${esc(r.id)}')" title="Abrir simultaneamente na Coluna 3 (Direita)">◨ Col. 3</button>
+                   <button type="button" class="btn sec sm" onclick="abrirPopupById('${esc(r.id)}')">⧉</button>
+                   <a class="btn sec sm" href="${esc(r.url)}" target="_blank" rel="noopener">↗</a>`
+                : `<button type="button" class="btn sm" onclick="abrirNoPcById('${esc(r.id)}')">🚀 Abrir no PC</button>
+                   <button type="button" class="btn sec sm" onclick="copiarCaminhoById('${esc(r.id)}', this)" title="Copiar caminho">📋</button>`)
+              }
+              <button type="button" class="btn sec sm" onclick="toggleFavResource('${esc(r.id)}')" title="Favoritar">${r.fav ? "⭐" : "☆"}</button>
+              <button type="button" class="btn sec sm" onclick="editarRecurso('${esc(r.id)}')" title="Editar">✏️</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function toggleFormRecurso(forceState) {
+      const box = document.getElementById("resFormBox");
+      if (!box) return;
+      const show = typeof forceState === "boolean" ? forceState : (box.style.display === "none" || !box.style.display);
+      box.style.display = show ? "block" : "none";
+      if (show) {
+        setTimeout(() => document.getElementById("resName")?.focus(), 40);
+      } else {
+        editingResId = null;
+        ["resName", "resCat", "resUrl", "resDesc"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
+        document.getElementById("resFormTitle").textContent = "➕ Adicionar Link / Ferramenta";
+      }
+    }
+
+    function editarRecurso(id) {
+      const r = resources.find(x => x.id === id);
+      if (!r) return;
+      editingResId = id;
+      document.getElementById("resFormTitle").textContent = "✏️ Editar: " + r.name;
+      document.getElementById("resName").value = r.name || "";
+      document.getElementById("resType").value = r.type || "WEB";
+      document.getElementById("resCat").value = r.category || "";
+      document.getElementById("resUrl").value = r.url || "";
+      document.getElementById("resDesc").value = r.desc || "";
+      toggleFormRecurso(true);
+    }
+
+    function salvarRecurso() {
+      const name = document.getElementById("resName").value.trim();
+      const type = document.getElementById("resType").value;
+      const category = document.getElementById("resCat").value.trim() || "Geral";
+      const url = document.getElementById("resUrl").value.trim();
+      const desc = document.getElementById("resDesc").value.trim();
+      if (!name || !url) { alert("Informe o nome e a URL ou caminho local."); return; }
+      if (editingResId) {
+        const idx = resources.findIndex(x => x.id === editingResId);
+        if (idx >= 0) resources[idx] = Object.assign({}, resources[idx], { name, type, category, url, desc });
+      } else {
+        resources.unshift({ id: "GSB-" + Date.now(), name, type, fav: true, category, url, desc });
+      }
+      window.FNWDimensions.saveLocal(DIM_SLUG, "resources", resources);
+      toggleFormRecurso(false);
+      renderResources();
+      renderQuickFavs();
+    }
+
+    function getResUrlById(id) {
+      const r = resources.find(x => x.id === id);
+      return r ? r.url : "";
+    }
+    function abrirNoVisorById(id) {
+      const r = resources.find(x => x.id === id);
+      if (r && r.url) abrirNoVisor(r.url, r.name);
+    }
+    function abrirPopupById(id) { abrirPopupUrl(getResUrlById(id)); }
+    function abrirNoPcById(id) { abrirNoPc(getResUrlById(id)); }
+    function copiarCaminhoById(id, btn) { copiarCaminho(getResUrlById(id), btn); }
+
+    let _visorExpanded = false;
+    let _visorTabs = [];
+    let _visorActiveId = null;
+
+    function inferVisorTabTitle(url, customTitle) {
+      if (customTitle) return customTitle;
+      const hit = resources.find(r => r.url === url);
+      if (hit && hit.name) return hit.name;
+      const u = String(url || "");
+      if (/compositor_oferta/i.test(u)) return "Compositor de Oferta";
+      if (/geriah-fractal/i.test(u)) return "GERIAH Fractal";
+      if (/mapa_territorial/i.test(u)) return "Mapa Territorial";
+      if (/video_studio/i.test(u)) return "Video Pitch Studio";
+      if (/(^|\/)studio\.html/i.test(u)) return "SmartCloser Deck";
+      if (/assistente_executivo/i.test(u)) return "Assistente Executivo";
+      if (/cobranca_fnw/i.test(u)) return "Cobrança & Pix";
+      if (/index\.html/i.test(u)) return "Radar B2B";
+      if (/youtube\.com|youtu\.be/i.test(u)) return "YouTube";
+      try {
+        const parsed = new URL(u, window.location.href);
+        return parsed.hostname.replace(/^www\./, "") || "Aba";
+      } catch { return "Aba"; }
+    }
+
+    function getTabPresets() {
+      const arr = window.FNWDimensions.loadLocal(DIM_SLUG, "tabPresets", []);
+      return Array.isArray(arr) ? arr : [];
+    }
+    function saveTabPresets(arr) {
+      window.FNWDimensions.saveLocal(DIM_SLUG, "tabPresets", arr || []);
+      renderQuickFavs();
+      renderVisorTabs();
+    }
+    function getVisorStateSnapshot() {
+      const persistable = _visorTabs
+        .filter(t => t.url && !String(t.url).startsWith("blob:"))
+        .map(t => ({ url: t.url, title: t.title }));
+      const activeIdx = persistable.findIndex((_, i) => _visorTabs[i] && _visorTabs[i].id === _visorActiveId);
+      const col3Url = document.getElementById("dimRightUrl")?.value?.trim() || "";
+      return { tabs: persistable, activeIdx: activeIdx >= 0 ? activeIdx : (persistable.length ? 0 : -1), col3Url };
+    }
+    function persistVisorState() {
+      try { window.FNWDimensions.saveLocal(DIM_SLUG, "visorState", getVisorStateSnapshot()); } catch {}
+    }
+    function restoreVisorState(customState) {
+      const st = customState || window.FNWDimensions.loadLocal(DIM_SLUG, "visorState", null);
+      if (!st || !Array.isArray(st.tabs) || !st.tabs.length) return 0;
+      const wrap = document.getElementById("dimVisorWrap");
+      if (wrap) wrap.querySelectorAll("iframe.visor-frame").forEach(f => { f.src = "about:blank"; f.remove(); });
+      _visorTabs = [];
+      _visorActiveId = null;
+      st.tabs.forEach(t => { if (t && t.url) abrirNoVisor(t.url, t.title || "", true); });
+      if (_visorTabs.length) {
+        const idx = (typeof st.activeIdx === "number" && st.activeIdx >= 0 && st.activeIdx < _visorTabs.length) ? st.activeIdx : 0;
+        ativarAbaVisor(_visorTabs[idx].id);
+      }
+      if (st.col3Url && typeof abrirNaColuna3 === "function") {
+        abrirNaColuna3(st.col3Url);
+      }
+      persistVisorState();
+      return _visorTabs.length;
+    }
+    function renomearAbaVisor(tabId, ev) {
+      if (ev) ev.stopPropagation();
+      const tab = _visorTabs.find(t => t.id === tabId);
+      if (!tab) return;
+      const novo = prompt("Nome personalizado desta aba:", tab.title);
+      if (!novo || !novo.trim()) return;
+      tab.title = novo.trim();
+      renderVisorTabs();
+      persistVisorState();
+    }
+    function salvarSequenciaAbas() {
+      const snap = getVisorStateSnapshot();
+      if (!snap.tabs.length) { alert("Abra pelo menos 1 aba web no Visor antes de salvar a sequência."); return; }
+      const nome = prompt("Nome para esta sequência de abas favoritas:", `Sequência (${snap.tabs.length} abas)`);
+      if (!nome || !nome.trim()) return;
+      const presets = getTabPresets();
+      presets.unshift({ id: "tp_" + Date.now(), name: nome.trim(), tabs: snap.tabs, col3Url: snap.col3Url || "" });
+      saveTabPresets(presets);
+      alert(`⭐ Sequência "${nome.trim()}" salva com ${snap.tabs.length} aba(s)!`);
+    }
+    function carregarSequenciaAbas(presetId) {
+      const found = getTabPresets().find(p => p.id === presetId);
+      if (!found || !Array.isArray(found.tabs)) return;
+      restoreVisorState({ tabs: found.tabs, activeIdx: 0, col3Url: found.col3Url || "" });
+    }
+    function excluirSequenciaAbas(presetId, ev) {
+      if (ev) ev.stopPropagation();
+      const next = getTabPresets().filter(p => p.id !== presetId);
+      saveTabPresets(next);
+    }
+
+    function renderVisorTabs() {
+      const bar = document.getElementById("dimVisorTabs");
+      if (!bar) return;
+      const presets = getTabPresets();
+      if (!_visorTabs.length && !presets.length) {
+        bar.style.display = "none";
+        bar.innerHTML = "";
+        return;
+      }
+      bar.style.display = "flex";
+      const tabsHtml = _visorTabs.map(t => {
+        const isActive = t.id === _visorActiveId;
+        return `<div class="visor-tab ${isActive ? "active" : ""}" onclick="ativarAbaVisor('${t.id}')" ondblclick="renomearAbaVisor('${t.id}', event)" title="${esc(t.title)} — duplo clique para renomear">
+          <span class="visor-tab-label">${esc(t.title)}</span>
+          <button type="button" class="visor-tab-close" onclick="renomearAbaVisor('${t.id}', event)" title="Renomear aba" style="font-size:10.5px;">✏️</button>
+          <button type="button" class="visor-tab-close" onclick="fecharAbaVisor('${t.id}', event)" title="Fechar aba">×</button>
+        </div>`;
+      }).join("");
+      const presetsSelect = presets.length
+        ? `<select onchange="if(this.value){carregarSequenciaAbas(this.value);this.value='';}" style="width:auto;max-width:165px;padding:3px 6px;font-size:11px;border-radius:7px;flex-shrink:0;" title="Abrir sequência de abas salva">
+             <option value="">⭐ Sequências (${presets.length})</option>
+             ${presets.map(p => `<option value="${esc(p.id)}">📑 ${esc(p.name)} (${p.tabs.length})</option>`).join("")}
+           </select>`
+        : "";
+      bar.innerHTML = tabsHtml
+        + `<button type="button" class="visor-tab-add" onclick="novaAbaVisor()" title="Abrir nova aba mantendo as atuais abertas">+ Nova Aba</button>`
+        + (_visorTabs.length ? `<button type="button" class="visor-tab-add" onclick="salvarSequenciaAbas()" title="Salvar todas as abas abertas (com nomes) como favorito">⭐ Salvar Abas</button>` : "")
+        + presetsSelect;
+    }
+
+    function ativarAbaVisor(tabId, skipPersist) {
+      const tab = _visorTabs.find(t => t.id === tabId);
+      if (!tab) return;
+      _visorActiveId = tabId;
+      const wrap = document.getElementById("dimVisorWrap");
+      const resizer = document.getElementById("dimVisorResizer");
+      const empty = document.getElementById("dimVisorEmpty");
+      const inp = document.getElementById("dimVisorUrl");
+      if (inp) inp.value = tab.displayUrl || tab.url;
+      if (empty) empty.style.display = "none";
+      if (wrap) {
+        wrap.style.display = "block";
+        wrap.querySelectorAll("iframe.visor-frame").forEach(fr => {
+          fr.style.display = fr.dataset.tabId === tabId ? "block" : "none";
+        });
+      }
+      if (resizer) resizer.style.display = "flex";
+      renderVisorTabs();
+      if (!skipPersist) persistVisorState();
+    }
+
+    function novaAbaVisor() {
+      _visorActiveId = null;
+      const wrap = document.getElementById("dimVisorWrap");
+      const resizer = document.getElementById("dimVisorResizer");
+      const empty = document.getElementById("dimVisorEmpty");
+      const inp = document.getElementById("dimVisorUrl");
+      if (wrap) wrap.style.display = "none";
+      if (resizer) resizer.style.display = "none";
+      if (empty) empty.style.display = "block";
+      if (inp) { inp.value = ""; inp.focus(); }
+      renderVisorTabs();
+    }
+
+    function fecharAbaVisor(tabId, ev) {
+      if (ev) ev.stopPropagation();
+      const idx = _visorTabs.findIndex(t => t.id === tabId);
+      if (idx < 0) return;
+      _visorTabs.splice(idx, 1);
+      const wrap = document.getElementById("dimVisorWrap");
+      const fr = wrap ? wrap.querySelector(`iframe.visor-frame[data-tab-id="${tabId}"]`) : null;
+      if (fr) { fr.src = "about:blank"; fr.remove(); }
+      if (!_visorTabs.length) {
+        _visorActiveId = null;
+        if (wrap) wrap.style.display = "none";
+        const resizer = document.getElementById("dimVisorResizer");
+        if (resizer) resizer.style.display = "none";
+        const empty = document.getElementById("dimVisorEmpty");
+        if (empty) empty.style.display = "block";
+        const inp = document.getElementById("dimVisorUrl");
+        if (inp) inp.value = "";
+        renderVisorTabs();
+        persistVisorState();
+        return;
+      }
+      if (_visorActiveId === tabId) {
+        const next = _visorTabs[Math.max(0, idx - 1)] || _visorTabs[0];
+        ativarAbaVisor(next.id);
+      } else {
+        renderVisorTabs();
+        persistVisorState();
+      }
+    }
+
+    function abrirNoVisor(url, customTitle, skipPersist) {
+      if (!url) return;
+      setStageTab("visor");
+      const normUrl = normalizeEmbedUrl(url);
+      if (!skipPersist) {
+        const existing = _visorTabs.find(t => t.normUrl === normUrl);
+        if (existing) {
+          ativarAbaVisor(existing.id);
+          return;
+        }
+      }
+      const wrap = document.getElementById("dimVisorWrap");
+      if (!wrap) return;
+      const legacy = document.getElementById("dimVisorFrame");
+      if (legacy && !legacy.dataset.tabId) legacy.remove();
+      const tabId = "vt_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+      const title = inferVisorTabTitle(url, customTitle);
+      const fr = document.createElement("iframe");
+      fr.className = "visor-frame";
+      fr.dataset.tabId = tabId;
+      fr.title = title;
+      fr.src = normUrl;
+      wrap.appendChild(fr);
+      _visorTabs.push({ id: tabId, url, normUrl, title, displayUrl: customTitle && url.startsWith("blob:") ? customTitle : url });
+      ativarAbaVisor(tabId, skipPersist);
+    }
+
+    function toggleExpandVisor() {
+      const wrap = document.getElementById("dimVisorWrap");
+      const btn = document.getElementById("btnExpandVisor");
+      if (!wrap) return;
+      _visorExpanded = !_visorExpanded;
+      wrap.style.height = _visorExpanded ? "84vh" : "560px";
+      if (btn) btn.textContent = _visorExpanded ? "⤡ Normal" : "⤢ Expandir";
+    }
+
+    (function initVisorDragResizer() {
+      const handle = document.getElementById("dimVisorResizer");
+      const wrap = document.getElementById("dimVisorWrap");
+      if (!handle || !wrap) return;
+      let dragging = false, startY = 0, startH = 560;
+      handle.addEventListener("mousedown", (e) => {
+        dragging = true; startY = e.clientY; startH = wrap.getBoundingClientRect().height;
+        wrap.querySelectorAll("iframe.visor-frame").forEach(f => f.style.pointerEvents = "none");
+        e.preventDefault();
+      });
+      window.addEventListener("mousemove", (e) => {
+        if (!dragging) return;
+        wrap.style.height = Math.round(Math.max(320, Math.min(window.innerHeight * 0.92, startH + (e.clientY - startY)))) + "px";
+      });
+      window.addEventListener("mouseup", () => {
+        if (!dragging) return;
+        dragging = false;
+        wrap.querySelectorAll("iframe.visor-frame").forEach(f => f.style.pointerEvents = "");
+      });
+    })();
+
+    function abrirArquivoLocalNoVisor(ev) {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      abrirNoVisor(URL.createObjectURL(file), "📂 " + file.name);
+      ev.target.value = "";
+    }
+
+    function fecharVisor() {
+      if (_visorActiveId) {
+        fecharAbaVisor(_visorActiveId);
+        return;
+      }
+      const wrap = document.getElementById("dimVisorWrap");
+      const resizer = document.getElementById("dimVisorResizer");
+      const empty = document.getElementById("dimVisorEmpty");
+      if (wrap) wrap.style.display = "none";
+      if (resizer) resizer.style.display = "none";
+      if (empty) empty.style.display = "block";
+    }
+
+    function abrirPopupUrl(url) {
+      if (!url || url.startsWith("📂")) return;
+      window.open(url, "gsb_tool_popup", "width=1100,height=760,resizable=yes,scrollbars=yes");
+    }
+
+    function abrirNoPc(path) {
+      if (!path) return;
+      const a = document.createElement("a");
+      a.href = "fnwlaunch://open?path=" + encodeURIComponent(path);
+      a.style.display = "none";
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => a.remove(), 200);
+      const st = document.getElementById("gsbRadarStatus");
+      if (st) st.innerHTML = `🚀 Solicitado ao Windows: <code>${esc(path)}</code>. Se ainda não instalou, clique em <strong>🔌 PC</strong> no Drawer esquerdo.`;
+    }
+
+    function copiarCaminho(path, btn) {
+      navigator.clipboard?.writeText(path).then(() => {
+        const old = btn.textContent; btn.textContent = "✅";
+        setTimeout(() => { btn.textContent = old; }, 1400);
+      }).catch(() => prompt("Copie o caminho local:", path));
+    }
+
+    async function calibrarRadarGsb(key) {
+      const info = NICHE_MAP[key];
+      const st = document.getElementById("gsbRadarStatus");
+      if (!info || !dimSession || !dimSession.license) return;
+      const sel = document.getElementById("gsbVertical");
+      if (sel) sel.value = info.label;
+      if (st) st.textContent = "⏳ Salvando ICP na nuvem do Radar B2B...";
+      try {
+        const res = await fetch(window.FNWDimensions.LICENSE_API, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "atualizar_icp_licenca",
+            email: dimSession.license.email,
+            key: dimSession.license.key,
+            icp: JSON.stringify({
+              cliente: "FNW — " + info.label,
+              vertical_foco: info.label,
+              incluir: [info.icp],
+              nichos_expansao: Object.values(NICHE_MAP).map(n => n.label),
+              origem: "Dimensão FNW (FNW Dimensions OS)"
+            })
+          })
+        });
+        const data = await res.json();
+        if (data && data.ok) {
+          if (st) st.innerHTML = `✅ ICP <strong>${esc(info.label)}</strong> gravado! Clique em <strong>🎯 Ir para Dimensão Vendas (Radar)</strong> para puxar o lote de 7.`;
+        } else {
+          if (st) st.textContent = "⚠️ " + (data.error || "Não foi possível gravar o ICP.");
+        }
+      } catch {
+        if (st) st.textContent = "⚠️ Erro de conexão ao gravar ICP.";
+      }
+    }
+
+    function renderContratantes() {
+      const box = document.getElementById("gsbList");
+      const cnt = document.getElementById("gsbCount");
+      if (cnt) cnt.textContent = String(contratantes.length);
+      if (!box) return;
+      box.innerHTML = contratantes.map((c, idx) => `
+        <div class="lead-row">
+          <div style="flex:1;min-width:180px;">
+            <div style="font-weight:800;font-size:13.5px;">${esc(c.empresa)}</div>
+            <div class="lead-meta">${esc(c.decisor || "Decisor")} • ${esc(c.vertical)}</div>
+            <div class="lead-meta" style="margin-top:4px;">${esc((c.contexto || "").slice(0, 120))}</div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn sec sm" onclick="carregarContratante(${idx})">Abrir</button>
+            <button type="button" class="btn sm" onclick="whatsContratante(${idx})">💬</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function carregarContratante(idx) {
+      const c = contratantes[idx];
+      if (!c) return;
+      document.getElementById("gsbEmpresa").value = c.empresa || "";
+      document.getElementById("gsbDecisor").value = c.decisor || "";
+      document.getElementById("gsbWhats").value = c.whats || "";
+      document.getElementById("gsbVertical").value = c.vertical || "Igrejas, Templos & Ministérios";
+      document.getElementById("gsbContexto").value = c.contexto || "";
+    }
+
+    function limparFormGsb() {
+      ["gsbEmpresa", "gsbDecisor", "gsbWhats", "gsbContexto"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
+      document.getElementById("gsbEmpresa")?.focus();
+    }
+
+    function salvarContratante() {
+      const empresa = document.getElementById("gsbEmpresa").value.trim();
+      const decisor = document.getElementById("gsbDecisor").value.trim();
+      const whats = document.getElementById("gsbWhats").value.trim();
+      const vertical = document.getElementById("gsbVertical").value;
+      const contexto = document.getElementById("gsbContexto").value.trim();
+      if (!empresa) { alert("Informe o nome do contratante/igreja/locadora."); return; }
+      contratantes.unshift({ id: "gsb-" + Date.now(), empresa, decisor, whats, vertical, status: "Prospecção", contexto });
+      window.FNWDimensions.saveLocal(DIM_SLUG, "contratantes", contratantes);
+      renderContratantes();
+    }
+
+    async function gerarAbordagemGsb() {
+      const empresa = document.getElementById("gsbEmpresa").value.trim() || "Contratante";
+      const decisor = document.getElementById("gsbDecisor").value.trim() || "Responsável";
+      const vertical = document.getElementById("gsbVertical").value;
+      const contexto = document.getElementById("gsbContexto").value.trim() || "Próximos eventos e calendário recorrente";
+      const out = document.getElementById("gsbOut");
+      out.textContent = "Gerando abordagem personalizada com IA...";
+      try {
+        const prompt = `Escreva uma mensagem curta, natural e consultiva de WhatsApp (máx. 4 linhas) da equipe GSB para iniciar conversa com ${decisor} (${empresa}), do segmento "${vertical}". Contexto: ${contexto}. Objetivo: abrir diálogo rápido sobre a estrutura/parceria para os próximos eventos sem parecer spam.`;
+        out.textContent = await window.FNWDimensions.callIA(prompt, { maxOutputTokens: 500 });
+      } catch (err) {
+        out.textContent = "Erro ao chamar IA: " + (err && err.message ? err.message : String(err));
+      }
+    }
+
+    function dispararWhatsGsb() {
+      const raw = document.getElementById("gsbWhats").value.replace(/\D/g, "");
+      if (!raw) { alert("Informe o WhatsApp."); return; }
+      const num = raw.startsWith("55") ? raw : "55" + raw;
+      window.open(`https://wa.me/${num}?text=${encodeURIComponent(document.getElementById("gsbOut").textContent.trim())}`, "_blank");
+    }
+
+    function whatsContratante(idx) {
+      const c = contratantes[idx];
+      if (!c) return;
+      const raw = String(c.whats || "").replace(/\D/g, "");
+      if (!raw) { alert("Sem WhatsApp cadastrado."); return; }
+      const num = raw.startsWith("55") ? raw : "55" + raw;
+      const msg = `Olá, ${c.decisor || "tudo bem"}! Aqui é da equipe GSB. Vimos o trabalho da ${c.empresa.replace(/\s*\(Exemplo\)/i, "")} e gostaríamos de saber com quem falamos sobre parcerias para os próximos eventos.`;
+      window.open(`https://wa.me/${num}?text=${encodeURIComponent(msg)}`, "_blank");
+    }
+
+    function exportarCsvGsb() {
+      const headers = ["Empresa", "Decisor", "WhatsApp", "Vertical", "Status", "Contexto"];
+      const rows = contratantes.map(c => [c.empresa, c.decisor, c.whats, c.vertical, c.status, (c.contexto || "").replace(/\n/g, " ")]);
+      const csv = "\uFEFF" + [headers, ...rows].map(r => r.map(v => `"${String(v || "").replace(/"/g, '""')}"`).join(";")).join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+      a.download = `dimensao_gsb_pipeline_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+    }
+
+    function exportarJsonGsb() {
+      const a = document.createElement("a");
+      const visorState = getVisorStateSnapshot();
+      const tabPresets = getTabPresets();
+      a.href = URL.createObjectURL(new Blob([JSON.stringify({ dimensao: DIM_SLUG, exportado_em: new Date().toISOString(), resources, contratantes, visorState, tabPresets }, null, 2)], { type: "application/json" }));
+      a.download = `dimensao_fnw_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+    }
+
+    function importarJsonGsb(ev) {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(String(reader.result || "{}"));
+          let rCnt = 0, cCnt = 0, tCnt = 0, pCnt = 0;
+          if (Array.isArray(data.resources) && data.resources.length) {
+            resources = data.resources;
+            window.FNWDimensions.saveLocal(DIM_SLUG, "resources", resources);
+            rCnt = resources.length;
+          }
+          if (Array.isArray(data.contratantes) && data.contratantes.length) {
+            contratantes = data.contratantes;
+            window.FNWDimensions.saveLocal(DIM_SLUG, "contratantes", contratantes);
+            cCnt = contratantes.length;
+          }
+          if (Array.isArray(data.tabPresets) && data.tabPresets.length) {
+            window.FNWDimensions.saveLocal(DIM_SLUG, "tabPresets", data.tabPresets);
+            pCnt = data.tabPresets.length;
+          }
+          if (data.visorState && Array.isArray(data.visorState.tabs) && data.visorState.tabs.length) {
+            tCnt = restoreVisorState(data.visorState);
+          }
+          renderResources();
+          renderQuickFavs();
+          renderContratantes();
+          renderVisorTabs();
+          alert(`✅ Backup importado! (${rCnt} ferramentas • ${tCnt} abas restauradas • ${pCnt} sequências • ${cCnt} contratantes)`);
+        } catch (err) {
+          alert("⚠️ Erro ao importar JSON: " + (err && err.message ? err.message : String(err)));
+        }
+        ev.target.value = "";
+      };
+      reader.readAsText(file);
+    }
+  </script>
+</body>
+</html>

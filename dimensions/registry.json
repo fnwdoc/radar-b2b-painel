@@ -3,8 +3,19 @@
   "updated_at": "2026-12-26",
   "dimensions": [
     {
+      "slug": "fnw-vendas",
+      "name": "Dimensão FNW (Vendas & Operação)",
+      "icon": "🚀",
+      "mode": "both",
+      "status": "active",
+      "vertical": "Core FNW Studio",
+      "addon": "",
+      "url": "dimensions/fnw-vendas.html",
+      "desc": "Central 3 colunas + Multi-Abas da FNW: GERIAH, Radar B2B, Mapa Territorial, Compositor de Oferta, SmartCloser Deck, Video Pitch, Demo LP e Cockpit."
+    },
+    {
       "slug": "vendas",
-      "name": "Vendas (Radar B2B)",
+      "name": "Radar B2B Core (Lista Direta)",
       "icon": "🎯",
       "mode": "portal",
       "status": "active",
