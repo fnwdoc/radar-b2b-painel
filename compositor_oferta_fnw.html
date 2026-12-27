@@ -136,32 +136,105 @@
       </div>
     </div>
 
-    <!-- SELETOR DE MODO DO COMPOSITOR (OFERTA FNW | MINHAS OFERTAS EM BREVE | PARCEIRO/AFILIADO EM BREVE) -->
+    <!-- SELETOR DE MODO DO COMPOSITOR (OFERTA FNW | MINHAS OFERTAS ATIVO | PARCEIRO/AFILIADO EM BREVE) -->
     <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;padding:6px;border-radius:11px;border:1px solid var(--fnw-border,#334155);background:var(--fnw-card2,#0f172a);">
-      <button type="button" id="tabCompFnw" class="pri" style="flex:1;min-width:170px;padding:8px 12px;font-size:12px;" onclick="setCompositorTopTab('fnw')">⚙️ Oferta FNW (Ativo)</button>
-      <button type="button" id="tabCompCliente" class="sec" style="flex:1;min-width:190px;padding:8px 12px;font-size:12px;" onclick="setCompositorTopTab('cliente')">📦 Minhas Ofertas · Wizard <span style="font-size:10px;padding:1px 6px;border-radius:99px;background:rgba(245,158,11,.2);color:#d97706;border:1px solid rgba(245,158,11,.45);margin-left:4px;">Em breve</span></button>
+      <button type="button" id="tabCompFnw" class="pri" style="flex:1;min-width:170px;padding:8px 12px;font-size:12px;" onclick="setCompositorTopTab('fnw')">⚙️ Oferta FNW</button>
+      <button type="button" id="tabCompCliente" class="sec" style="flex:1;min-width:200px;padding:8px 12px;font-size:12px;" onclick="setCompositorTopTab('cliente')">📦 Minhas Ofertas (Produto / Serviço)</button>
       <button type="button" id="tabCompParceiro" class="sec" style="flex:1;min-width:210px;padding:8px 12px;font-size:12px;" onclick="setCompositorTopTab('parceiro')">🤝 Indicar / Revender FNW <span style="font-size:10px;padding:1px 6px;border-radius:99px;background:rgba(16,185,129,.18);color:#059669;border:1px solid rgba(16,185,129,.45);margin-left:4px;">Em breve</span></button>
     </div>
 
-    <!-- PREVIEW EM BREVE: WIZARD MULTI-OFERTAS DO CLIENTE -->
-    <div id="soonMinhasOfertasBox" style="display:none;padding:18px;border-radius:12px;border:1px solid var(--fnw-border,#334155);background:var(--fnw-card2,#0f172a);margin-bottom:14px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-        <strong style="font-size:15px;">📦 Wizard Multi-Ofertas do Seu Negócio <span style="font-size:11px;padding:2px 8px;border-radius:99px;background:rgba(245,158,11,.18);color:#d97706;border:1px solid rgba(245,158,11,.45);margin-left:6px;">EM BREVE</span></strong>
-        <button type="button" class="sec" style="padding:5px 10px;font-size:11.5px;" onclick="setCompositorTopTab('fnw')">← Voltar para Oferta FNW</button>
+    <!-- WIZARD / CONSTRUTOR MULTI-OFERTAS DO PRÓPRIO PRODUTO OU SERVIÇO DO CLIENTE (HABILITADO) -->
+    <div id="soonMinhasOfertasBox" style="display:none;padding:16px;border-radius:12px;border:1px solid var(--fnw-border,#334155);background:var(--fnw-card2,#0f172a);margin-bottom:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+        <div>
+          <strong style="font-size:15px;">📦 Minhas Ofertas — Produto, Preço &amp; Serviço (Multi-Ofertas)</strong>
+          <div style="font-size:12px;color:var(--fnw-muted,#94a3b8);margin-top:2px;">Crie, salve e dispare quantas ofertas quiser do seu próprio negócio com WhatsApp, Contrato LGPD e SmartCloser Deck White Label.</div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="sec" style="padding:5px 10px;font-size:11.5px;" onclick="coNovaOferta()">+ Nova Oferta</button>
+          <button type="button" class="sec" style="padding:5px 10px;font-size:11.5px;" onclick="coExportarJson()">📦 Backup JSON</button>
+          <input type="file" id="coImportJsonInput" accept=".json" style="display:none;" onchange="coImportarJson(event)" />
+          <button type="button" class="sec" style="padding:5px 10px;font-size:11.5px;" onclick="document.getElementById('coImportJsonInput').click()">📂 Importar</button>
+          <button type="button" class="sec" style="padding:5px 10px;font-size:11.5px;" onclick="setUiMode('wizard')">← Voltar ao Assistente</button>
+        </div>
       </div>
-      <p style="margin:0 0 12px;font-size:13px;color:var(--fnw-muted,#94a3b8);line-height:1.5;">
-        Crie, salve e gerencie <strong>quantas ofertas quiser dos seus próprios produtos ou serviços</strong> através de um Wizard guiado em 4 passos — pronto para disparar no WhatsApp, gerar Minuta LGPD, SmartCloser Deck e Pix com a sua marca.
-      </p>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin-bottom:14px;font-size:12px;">
-        <div style="padding:10px;border-radius:9px;border:1px solid var(--fnw-border,#334155);background:var(--fnw-card,#111827);"><strong>1. Produto &amp; Público</strong><div style="color:var(--fnw-muted,#94a3b8);margin-top:3px;">Defina nome, segmento e proposta de valor de cada oferta.</div></div>
-        <div style="padding:10px;border-radius:9px;border:1px solid var(--fnw-border,#334155);background:var(--fnw-card,#111827);"><strong>2. Entregáveis &amp; Bônus</strong><div style="color:var(--fnw-muted,#94a3b8);margin-top:3px;">Liste módulos, prazos e diferenciais ganha-ganha.</div></div>
-        <div style="padding:10px;border-radius:9px;border:1px solid var(--fnw-border,#334155);background:var(--fnw-card,#111827);"><strong>3. Preço &amp; Pix Próprio</strong><div style="color:var(--fnw-muted,#94a3b8);margin-top:3px;">Setup, mensalidade ou valor único + sua chave Pix.</div></div>
-        <div style="padding:10px;border-radius:9px;border:1px solid var(--fnw-border,#334155);background:var(--fnw-card,#111827);"><strong>4. Biblioteca JSON</strong><div style="color:var(--fnw-muted,#94a3b8);margin-top:3px;">Salve N ofertas, duplique e dispare em 1 clique.</div></div>
+
+      <!-- BIBLIOTECA DE OFERTAS SALVAS -->
+      <div id="coSavedBar" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:12px;padding:8px 10px;border-radius:9px;border:1px solid var(--fnw-border,#334155);background:var(--fnw-card,#111827);">
+        <span style="font-size:11.5px;font-weight:700;color:var(--fnw-muted,#94a3b8);">📚 Minhas Ofertas Salvas:</span>
+        <div id="coSavedList" style="display:flex;flex-wrap:wrap;gap:6px;flex:1;"></div>
       </div>
-      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-        <button type="button" class="pri" style="padding:9px 16px;font-size:12.5px;" onclick="registrarInteresseEmBreve('wizard-minhas-ofertas', 'statusSoonCliente')">🔔 Quero Acesso Antecipado (Lista VIP)</button>
-        <span id="statusSoonCliente" style="font-size:12px;color:var(--fnw-muted,#94a3b8);"></span>
+
+      <div class="grid2">
+        <div>
+          <label>Sua Marca / Empresa (Apresentador)</label>
+          <input id="coMarca" type="text" placeholder="Ex.: GSB Eventos ou Clínica MMS" oninput="coRenderPreview()" />
+        </div>
+        <div>
+          <label>Nome da Oferta / Produto / Serviço</label>
+          <input id="coNomeOferta" type="text" placeholder="Ex.: Pacote Congresso Igreja / Programa 90 Dias" oninput="coRenderPreview()" />
+        </div>
       </div>
+
+      <div class="grid2">
+        <div>
+          <label>Cliente / Prospecto Destino</label>
+          <input id="coProspecto" type="text" placeholder="Ex.: Igreja Vida Nova / Empresa Alpha" oninput="coRenderPreview()" />
+        </div>
+        <div>
+          <label>WhatsApp do Prospecto (com DDD)</label>
+          <input id="coWhats" type="text" placeholder="11999998888" />
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div>
+          <label>Modelo de Cobrança</label>
+          <select id="coModelo" onchange="coRenderPreview()">
+            <option value="Mensalidade">Mensalidade (Recorrente)</option>
+            <option value="Valor Único">Valor Único / Projeto Fechado</option>
+            <option value="Setup + Mensalidade">Setup Inicial + Mensalidade</option>
+          </select>
+        </div>
+        <div>
+          <label>Site / Catálogo / Portfólio (opcional — abre no Deck)</label>
+          <input id="coSiteUrl" type="text" placeholder="https://suaempresa.com.br" />
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:8px;">
+        <div>
+          <label>Valor Principal (R$)</label>
+          <input id="coValor" type="number" step="0.01" placeholder="2500" oninput="coRenderPreview()" />
+        </div>
+        <div>
+          <label>Setup / Entrada (R$ opcional)</label>
+          <input id="coSetup" type="number" step="0.01" placeholder="0" oninput="coRenderPreview()" />
+        </div>
+        <div>
+          <label>Desconto à Vista (%)</label>
+          <input id="coDescVista" type="number" step="1" placeholder="10" oninput="coRenderPreview()" />
+        </div>
+        <div>
+          <label>Chave Pix ou Link Pagamento</label>
+          <input id="coPix" type="text" placeholder="CNPJ / E-mail / Link" oninput="coRenderPreview()" />
+        </div>
+      </div>
+
+      <label style="margin-top:10px;">Entregáveis, Escopo &amp; Bônus (1 item por linha)</label>
+      <textarea id="coEntregaveis" rows="4" placeholder="- Diagnóstico inicial completo&#10;- Entrega / Execução principal&#10;- Acompanhamento e suporte prioritário&#10;- Bônus exclusivo de fechamento" oninput="coRenderPreview()"></textarea>
+
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
+        <button type="button" class="pri" style="padding:8px 14px;font-size:12.5px;" onclick="coSalvarOferta()">💾 Salvar na Biblioteca</button>
+        <button type="button" class="sec" style="padding:8px 12px;font-size:12px;" onclick="coCopiarWhats()">📋 Copiar Proposta WhatsApp</button>
+        <button type="button" class="sec" style="padding:8px 12px;font-size:12px;" onclick="coEnviarWhats()">💬 Enviar no WhatsApp</button>
+        <button type="button" class="sec" style="padding:8px 12px;font-size:12px;" onclick="coGerarContrato()">📄 Gerar Minuta LGPD</button>
+        <button type="button" class="pri" style="padding:8px 14px;font-size:12px;" onclick="coAbrirSmartCloser()">🎯 Gerar SmartCloser Deck (White Label)</button>
+      </div>
+      <div id="coStatus" style="font-size:12px;color:var(--fnw-muted,#94a3b8);margin-top:8px;"></div>
+
+      <label style="margin-top:10px;">Prévia Pronta (WhatsApp / Minuta)</label>
+      <pre id="coPreviewOut" style="white-space:pre-wrap;min-height:110px;padding:12px;border-radius:9px;border:1px solid var(--fnw-border,#334155);background:var(--fnw-card,#111827);font-size:12.5px;margin:0;"></pre>
     </div>
 
     <!-- PREVIEW EM BREVE: PROGRAMA PARCEIRO (AFILIADO / REPRESENTANTE DEDICADO) -->
@@ -323,6 +396,8 @@
     </div><!-- /formShell -->
   </div>
 
+  <!-- BLOCOS DE SAÍDA DA OFERTA FNW -->
+  <div id="fnwOutputBlocks">
   <!-- BLOCO 1: RESUMO DA OFERTA -->
   <div class="card no-print">
     <h2>1. Resumo da Oferta (WhatsApp)</h2>
@@ -353,6 +428,7 @@
       <button class="sec" onclick="copiar('outPagto', this)">Copiar Mensagem</button>
     </div>
   </div>
+  </div><!-- /fnwOutputBlocks -->
 
   <script>
     const TABELA_GTM   = { "0": 0, "1": 1990, "3": 2400, "5": 2990, "wl": 6600 };
@@ -1412,32 +1488,36 @@
       const isGtm = cond === "gtm";
       const empNome = empVal || "este cliente";
 
+      const wizSplit = document.querySelector(".wiz-split");
+      const wizRight = document.getElementById("wizLivePreview");
       if (wizNode === "q_origem") {
+        if (wizRight) wizRight.style.display = "none";
+        if (wizSplit) wizSplit.style.gridTemplateColumns = "1fr";
         body.innerHTML = `
           <div class="wiz-q-eyebrow">Início</div>
-          <h2 class="wiz-q-title">Esta oferta é para a sua conta ou para um cliente?</h2>
-          <p class="wiz-q-sub">Escolha uma opção — vamos montando a proposta ao lado juntos.</p>
+          <h2 class="wiz-q-title">O que você deseja montar agora?</h2>
+          <p class="wiz-q-sub">Escolha o tipo de oferta — a formulação e os valores só aparecem após sua escolha.</p>
           <div class="wiz-list">
+            <button type="button" class="wiz-choice" onclick="abrirPreviewEmBreveDoWizard('cliente')">
+              <div>
+                <span class="wiz-choice-title">📦 Criar oferta do meu próprio produto / serviço</span>
+                <span class="wiz-choice-sub">Crie quantas ofertas quiser do seu negócio (WhatsApp, Contrato LGPD, SmartCloser Deck e Pix).</span>
+              </div>
+              <span class="wiz-choice-price">→</span>
+            </button>
             <button type="button" class="wiz-choice" onclick="wizPickOrigem('conta_atual')">
               <div>
-                <span class="wiz-choice-title">🏢 Para minha conta atual</span>
-                <span class="wiz-choice-sub">Upgrade ou módulos na licença ${contaAtualCache.empresa || "ativa"}.</span>
+                <span class="wiz-choice-title">🏢 Upgrade na minha conta atual FNW</span>
+                <span class="wiz-choice-sub">Módulos, nichos ou plano na licença ${contaAtualCache.empresa || "ativa"}.</span>
               </div>
               <span class="wiz-choice-price">→</span>
             </button>
             <button type="button" class="wiz-choice" onclick="wizPickOrigem('conta_cliente')">
               <div>
-                <span class="wiz-choice-title">🔎 Para um cliente / prospecto</span>
+                <span class="wiz-choice-title">🔎 Oferta FNW para um cliente / prospecto</span>
                 <span class="wiz-choice-sub">Selecionar do CRM / Banco ou informar o nome.</span>
               </div>
               <span class="wiz-choice-price">→</span>
-            </button>
-            <button type="button" class="wiz-choice" onclick="abrirPreviewEmBreveDoWizard('cliente')" style="border-style:dashed;">
-              <div>
-                <span class="wiz-choice-title">📦 Criar oferta do meu próprio produto / serviço <span style="font-size:10px;padding:2px 7px;border-radius:99px;background:rgba(245,158,11,.18);color:#d97706;border:1px solid rgba(245,158,11,.45);margin-left:4px;">Em breve</span></span>
-                <span class="wiz-choice-sub">Wizard Multi-Ofertas para criar quantas ofertas quiser do seu negócio (WhatsApp, Contrato LGPD, Deck e Pix).</span>
-              </div>
-              <span class="wiz-choice-price">🔔</span>
             </button>
             <button type="button" class="wiz-choice" onclick="abrirPreviewEmBreveDoWizard('parceiro')" style="border-style:dashed;">
               <div>
@@ -1448,6 +1528,12 @@
             </button>
           </div>
         `;
+      } else {
+        if (wizRight) wizRight.style.display = "flex";
+        if (wizSplit) wizSplit.style.gridTemplateColumns = "";
+      }
+      if (wizNode === "q_origem") {
+        // já renderizado acima sem exibir formulação de preço antes da escolha
       } else if (wizNode === "q_cliente_dados") {
         const optsHtml = Array.from(document.getElementById("dbAutoSelect")?.options || [])
           .map(o => `<option value="${o.value}" ${o.selected ? "selected" : ""}>${o.textContent}</option>`).join("");
@@ -1832,23 +1918,443 @@
 <script>if (window.FNWThemeKit) window.FNWThemeKit.mount("#fnwThemeMount");</script>
   <script>
     function abrirPreviewEmBreveDoWizard(tab) {
-      if (typeof setUiMode === "function") setUiMode("form");
+      if (typeof setOfertaUiMode === "function") setOfertaUiMode("form");
       setCompositorTopTab(tab);
     }
 
     function setCompositorTopTab(tab) {
       const f = document.getElementById("formShell");
+      const outB = document.getElementById("fnwOutputBlocks");
       const c = document.getElementById("soonMinhasOfertasBox");
       const p = document.getElementById("soonParceiroBox");
       const bf = document.getElementById("tabCompFnw");
       const bc = document.getElementById("tabCompCliente");
       const bp = document.getElementById("tabCompParceiro");
       if (f) f.style.display = tab === "fnw" ? "block" : "none";
+      if (outB) outB.style.display = tab === "fnw" ? "block" : "none";
       if (c) c.style.display = tab === "cliente" ? "block" : "none";
       if (p) p.style.display = tab === "parceiro" ? "block" : "none";
       if (bf) bf.className = tab === "fnw" ? "pri" : "sec";
       if (bc) bc.className = tab === "cliente" ? "pri" : "sec";
       if (bp) bp.className = tab === "parceiro" ? "pri" : "sec";
+      if (tab === "cliente") {
+        coEnsureDefaults();
+        coRenderSavedList();
+        coRenderPreview();
+      }
+    }
+
+    // ===== COMPOSITOR MULTI-OFERTAS DO CLIENTE (PRODUTO / SERVIÇO PRÓPRIO) =====
+    const CO_STORE_KEY = "fnw_minhas_ofertas_cliente_v1";
+    let coCurrentId = null;
+
+    function coLoadList() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(CO_STORE_KEY) || "[]");
+        return Array.isArray(arr) ? arr : [];
+      } catch { return []; }
+    }
+    function coSaveList(arr) {
+      try { localStorage.setItem(CO_STORE_KEY, JSON.stringify(arr || [])); } catch {}
+    }
+    function coFmtBrl(v) {
+      const n = Number(v) || 0;
+      return "R$ " + n.toLocaleString("pt-BR", { minimumFractionDigits: n % 1 === 0 ? 0 : 2, maximumFractionDigits: 2 });
+    }
+    function coSetStatus(msg) {
+      const el = document.getElementById("coStatus");
+      if (el) el.textContent = msg || "";
+    }
+    function coEnsureDefaults() {
+      const marcaEl = document.getElementById("coMarca");
+      if (marcaEl && !marcaEl.value.trim()) {
+        try {
+          const cred = JSON.parse(localStorage.getItem("fnw_radar_b2b_license_cred_v1") || "{}");
+          if (cred.cliente && !/fnw interno/i.test(cred.cliente)) marcaEl.value = cred.cliente;
+        } catch {}
+      }
+    }
+    function coGetFormObj() {
+      const entregaveisRaw = (document.getElementById("coEntregaveis")?.value || "").trim();
+      const entregaveis = entregaveisRaw
+        ? entregaveisRaw.split(/\r?\n/).map(s => s.replace(/^[-•*▸\s]+/, "").trim()).filter(Boolean)
+        : [];
+      return {
+        id: coCurrentId || ("co_" + Date.now()),
+        marca: (document.getElementById("coMarca")?.value || "").trim(),
+        nomeOferta: (document.getElementById("coNomeOferta")?.value || "").trim(),
+        prospecto: (document.getElementById("coProspecto")?.value || "").trim(),
+        whats: (document.getElementById("coWhats")?.value || "").trim(),
+        modelo: document.getElementById("coModelo")?.value || "Mensalidade",
+        siteUrl: (document.getElementById("coSiteUrl")?.value || "").trim(),
+        valor: Number(document.getElementById("coValor")?.value || 0),
+        setup: Number(document.getElementById("coSetup")?.value || 0),
+        descVista: Number(document.getElementById("coDescVista")?.value || 0),
+        pix: (document.getElementById("coPix")?.value || "").trim(),
+        entregaveisRaw,
+        entregaveis,
+        updatedAt: new Date().toISOString()
+      };
+    }
+    function coSetFormObj(o) {
+      coCurrentId = o?.id || null;
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v != null ? v : ""; };
+      setVal("coMarca", o?.marca || "");
+      setVal("coNomeOferta", o?.nomeOferta || "");
+      setVal("coProspecto", o?.prospecto || "");
+      setVal("coWhats", o?.whats || "");
+      setVal("coModelo", o?.modelo || "Mensalidade");
+      setVal("coSiteUrl", o?.siteUrl || "");
+      setVal("coValor", o?.valor || "");
+      setVal("coSetup", o?.setup || "");
+      setVal("coDescVista", o?.descVista || "");
+      setVal("coPix", o?.pix || "");
+      setVal("coEntregaveis", o?.entregaveisRaw || (Array.isArray(o?.entregaveis) ? o.entregaveis.map(x => "- " + x).join("\n") : ""));
+      coRenderPreview();
+      coRenderSavedList();
+    }
+    function coNovaOferta() {
+      const marcaAtual = (document.getElementById("coMarca")?.value || "").trim();
+      const pixAtual = (document.getElementById("coPix")?.value || "").trim();
+      const siteAtual = (document.getElementById("coSiteUrl")?.value || "").trim();
+      coSetFormObj({ id: null, marca: marcaAtual, pix: pixAtual, siteUrl: siteAtual, modelo: "Mensalidade" });
+      coSetStatus("✨ Nova oferta em branco pronta para preencher (sua marca e Pix foram mantidos).");
+    }
+    function coSalvarOferta() {
+      const obj = coGetFormObj();
+      if (!obj.nomeOferta) {
+        coSetStatus("⚠️ Informe pelo menos o Nome da Oferta / Produto / Serviço para salvar.");
+        return;
+      }
+      const list = coLoadList();
+      const idx = list.findIndex(x => x.id === obj.id);
+      if (idx >= 0) list[idx] = obj;
+      else list.unshift(obj);
+      coCurrentId = obj.id;
+      coSaveList(list);
+      coRenderSavedList();
+      coSetStatus(`✅ Oferta "${obj.nomeOferta}" salva na sua biblioteca (${list.length} oferta(s) no total).`);
+    }
+    function coCarregarOferta(id) {
+      const found = coLoadList().find(x => x.id === id);
+      if (!found) return;
+      coSetFormObj(found);
+      coSetStatus(`📂 Oferta "${found.nomeOferta}" carregada para edição e envio.`);
+    }
+    function coExcluirOferta(id, ev) {
+      if (ev) ev.stopPropagation();
+      const list = coLoadList();
+      const target = list.find(x => x.id === id);
+      if (!target) return;
+      if (!confirm(`Remover a oferta "${target.nomeOferta}" da biblioteca?`)) return;
+      const next = list.filter(x => x.id !== id);
+      coSaveList(next);
+      if (coCurrentId === id) coCurrentId = null;
+      coRenderSavedList();
+      coSetStatus(`🗑️ Oferta "${target.nomeOferta}" removida.`);
+    }
+    function coRenderSavedList() {
+      const wrap = document.getElementById("coSavedList");
+      if (!wrap) return;
+      const list = coLoadList();
+      if (!list.length) {
+        wrap.innerHTML = `<span style="font-size:11.5px;color:var(--fnw-muted,#94a3b8);">Nenhuma oferta salva ainda — preencha abaixo e clique em 💾 Salvar na Biblioteca.</span>`;
+        return;
+      }
+      wrap.innerHTML = list.map(item => {
+        const active = item.id === coCurrentId;
+        const safeName = String(item.nomeOferta || "Oferta").replace(/[<>&"]/g, s => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[s]));
+        const valTxt = item.valor ? ` • ${coFmtBrl(item.valor)}` : "";
+        return `<span onclick="coCarregarOferta('${item.id}')" style="display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:99px;font-size:11.5px;font-weight:700;cursor:pointer;border:1px solid ${active ? "#38bdf8" : "var(--fnw-border,#334155)"};background:${active ? "rgba(56,189,248,.18)" : "var(--fnw-card2,#0f172a)"};color:var(--fnw-text,#f8fafc);">
+          <span>📦 ${safeName}${valTxt}</span>
+          <button type="button" title="Excluir oferta" onclick="coExcluirOferta('${item.id}', event)" style="background:none;border:none;color:var(--fnw-muted,#94a3b8);cursor:pointer;padding:0 2px;font-size:13px;line-height:1;">×</button>
+        </span>`;
+      }).join("");
+    }
+    function coBuildWhatsText() {
+      const o = coGetFormObj();
+      const marca = o.marca || "Nossa Empresa";
+      const oferta = o.nomeOferta || "Proposta Personalizada";
+      const prosp = o.prospecto || "Parceiro(a)";
+      const bullets = o.entregaveis.length
+        ? o.entregaveis.map(b => `▸ ${b}`).join("\n")
+        : "▸ Diagnóstico e escopo sob medida\n▸ Execução completa com acompanhamento";
+      const linhasValor = [];
+      if (o.modelo === "Mensalidade") {
+        linhasValor.push(`* Investimento: ${o.valor ? coFmtBrl(o.valor) + "/mês" : "A combinar"}`);
+      } else if (o.modelo === "Valor Único") {
+        linhasValor.push(`* Investimento Único: ${o.valor ? coFmtBrl(o.valor) : "A combinar"}`);
+      } else {
+        linhasValor.push(`* Entrada / Setup: ${o.setup ? coFmtBrl(o.setup) : "Isento"}`);
+        linhasValor.push(`* Mensalidade: ${o.valor ? coFmtBrl(o.valor) + "/mês" : "A combinar"}`);
+      }
+      if (o.modelo !== "Setup + Mensalidade" && o.setup > 0) {
+        linhasValor.push(`* Entrada / Setup: ${coFmtBrl(o.setup)}`);
+      }
+      if (o.descVista > 0 && o.valor > 0) {
+        const avista = o.valor * (1 - o.descVista / 100);
+        linhasValor.push(`* Condição à Vista (${o.descVista}% OFF): ${coFmtBrl(avista)}`);
+      }
+      if (o.pix) linhasValor.push(`* Pix / Link de Pagamento: ${o.pix}`);
+      if (o.siteUrl) linhasValor.push(`* Portfólio / Detalhes: ${o.siteUrl}`);
+      return [
+        `Olá ${prosp}! Tudo bem?`,
+        ``,
+        `Segue o resumo da proposta *${oferta}* preparada por *${marca}*:`,
+        ``,
+        `*O QUE ESTÁ INCLUSO:*`,
+        bullets,
+        ``,
+        `*INVESTIMENTO & CONDIÇÕES:*`,
+        ...linhasValor,
+        ``,
+        `Para confirmarmos e iniciarmos, basta responder *"DE ACORDO — ${prosp}"* aqui mesmo. Qualquer ajuste que quiser fazer, estou por aqui!`
+      ].join("\n");
+    }
+    function coRenderPreview() {
+      const pre = document.getElementById("coPreviewOut");
+      if (pre) pre.textContent = coBuildWhatsText();
+    }
+    function coCopiarWhats() {
+      const txt = coBuildWhatsText();
+      const pre = document.getElementById("coPreviewOut");
+      if (pre) pre.textContent = txt;
+      navigator.clipboard.writeText(txt).then(() => {
+        coSetStatus("✅ Proposta copiada! Agora é só colar no WhatsApp do seu cliente.");
+      }).catch(() => coSetStatus("⚠️ Copie o texto diretamente da prévia abaixo."));
+    }
+    function coEnviarWhats() {
+      const o = coGetFormObj();
+      const txt = coBuildWhatsText();
+      const digits = (o.whats || "").replace(/\D/g, "");
+      const phone = digits ? (digits.startsWith("55") ? digits : "55" + digits) : "";
+      const url = phone
+        ? `https://wa.me/${phone}?text=${encodeURIComponent(txt)}`
+        : `https://wa.me/?text=${encodeURIComponent(txt)}`;
+      window.open(url, "_blank", "noopener,noreferrer");
+      coSetStatus("💬 WhatsApp aberto com a proposta pronta para envio.");
+    }
+    function coGerarContrato() {
+      const o = coGetFormObj();
+      const marca = o.marca || "[SUA EMPRESA / CONTRATADA]";
+      const prosp = o.prospecto || "[NOME DO CLIENTE / CONTRATANTE]";
+      const oferta = o.nomeOferta || "[PRODUTO / SERVIÇO CONTRATADO]";
+      const hoje = new Date().toLocaleDateString("pt-BR");
+      const escopo = o.entregaveis.length
+        ? o.entregaveis.map((b, i) => `  ${i + 1}. ${b}`).join("\n")
+        : "  1. Conforme escopo alinhado em proposta comercial.";
+      const valorDesc = o.modelo === "Mensalidade"
+        ? `${coFmtBrl(o.valor)}/mês${o.setup > 0 ? " + Setup inicial de " + coFmtBrl(o.setup) : ""}`
+        : o.modelo === "Valor Único"
+          ? `${coFmtBrl(o.valor)} (valor único)`
+          : `Entrada/Setup de ${coFmtBrl(o.setup)} + ${coFmtBrl(o.valor)}/mês`;
+      const minuta = [
+        `TERMO DE CONTRATAÇÃO & PRESTAÇÃO DE SERVIÇOS (COM CLÁUSULA LGPD)`,
+        `Data: ${hoje}`,
+        ``,
+        `1. PARTES`,
+        `CONTRATADA: ${marca}`,
+        `CONTRATANTE: ${prosp}`,
+        ``,
+        `2. OBJETO & ENTREGÁVEIS — ${oferta}`,
+        escopo,
+        ``,
+        `3. INVESTIMENTO & FORMA DE PAGAMENTO`,
+        `Modelo: ${o.modelo} • Valor: ${valorDesc}`,
+        o.descVista > 0 && o.valor > 0 ? `Desconto à vista (${o.descVista}%): ${coFmtBrl(o.valor * (1 - o.descVista / 100))}` : null,
+        o.pix ? `Chave Pix / Link Oficial: ${o.pix}` : null,
+        ``,
+        `4. PROTEÇÃO DE DADOS (LGPD — Lei nº 13.709/2018)`,
+        `As partes comprometem-se a tratar dados pessoais e comerciais compartilhados exclusivamente para a execução do objeto deste termo, mantendo sigilo e segurança da informação.`,
+        ``,
+        `5. ACEITE ELETRÔNICO`,
+        `A confirmação expressa via WhatsApp ("DE ACORDO — ${prosp}") ou confirmação do pagamento inicial valida integralmente este termo.`,
+        ``,
+        `Assinatura Eletrônica: ${marca}  |  ${prosp}`
+      ].filter(Boolean).join("\n");
+      const pre = document.getElementById("coPreviewOut");
+      if (pre) pre.textContent = minuta;
+      try { navigator.clipboard.writeText(minuta); } catch {}
+      coSetStatus("📄 Minuta LGPD gerada na prévia abaixo (e copiada para a área de transferência)!");
+    }
+    function coAbrirSmartCloser() {
+      const o = coGetFormObj();
+      const marca = o.marca || "Sua Empresa";
+      const oferta = o.nomeOferta || "Proposta Comercial";
+      const prosp = o.prospecto || "Cliente";
+      const bullets = o.entregaveis.length
+        ? o.entregaveis.slice(0, 6)
+        : ["Diagnóstico personalizado do cenário atual", "Plano de entrega estruturado", "Acompanhamento próximo e suporte"];
+      const invLine = o.modelo === "Mensalidade"
+        ? `${coFmtBrl(o.valor)}/mês`
+        : o.modelo === "Valor Único"
+          ? `${coFmtBrl(o.valor)} (Projeto Fechado)`
+          : `Entrada ${coFmtBrl(o.setup)} + ${coFmtBrl(o.valor)}/mês`;
+      const makeCardSvg = (tag, title, lines, accent) => {
+        const esc = s => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").slice(0, 62);
+        const body = lines.slice(0, 5).map((ln, idx) =>
+          `<rect x="56" y="${210 + idx * 66}" width="848" height="52" rx="10" fill="#162033" stroke="#263449"/>
+           <text x="80" y="${242 + idx * 66}" fill="#e2e8f0" font-size="16" font-weight="700">▸ ${esc(ln)}</text>`
+        ).join("");
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600"><rect width="960" height="600" fill="#0b1120"/>
+          <rect x="24" y="24" width="912" height="552" rx="18" fill="#0f172a" stroke="${accent}" stroke-width="2"/>
+          <text x="56" y="78" fill="${accent}" font-size="14" font-weight="800" letter-spacing="1.5">${esc(tag.toUpperCase())}</text>
+          <text x="56" y="132" fill="#f8fafc" font-size="30" font-weight="900">${esc(title)}</text>
+          <text x="56" y="168" fill="#94a3b8" font-size="16">${esc(marca + "  •  Preparado para " + prosp)}</text>
+          ${body}
+        </svg>`;
+        return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+      };
+      const cleanSite = o.siteUrl ? (/^https?:\/\//i.test(o.siteUrl) ? o.siteUrl : "https://" + o.siteUrl) : "";
+      const slides = [
+        {
+          id: "co-s1", num: 1, topic: "APRESENTAÇÃO EXECUTIVA",
+          title: `${oferta} para ${prosp}`,
+          subtitle: `Proposta personalizada por ${marca}`,
+          leadText: `Estruturamos este plano sob medida para acelerar resultados com clareza de escopo, prazo e retorno.`,
+          bullets: bullets.slice(0, 3),
+          media: { type: "image", url: makeCardSvg("Proposta Oficial", oferta, bullets.slice(0, 4), "#38bdf8"), size: 48, height: 95, posX: 0, posY: 0, container: "boxed" },
+          layoutAlign: "media-right",
+          notes: { fala: `Obrigado pelo tempo! Montei esta proposta de ${oferta} especialmente para ${prosp}.`, acao: "Confirmar o principal objetivo do cliente antes de avançar.", pergunta: "Qual resultado faria este projeto ser um sucesso absoluto para vocês?", tempo: "02 min" }
+        },
+        {
+          id: "co-s2", num: 2, topic: "ESCOPO & ENTREGÁVEIS",
+          title: `O que está incluso em ${oferta}`,
+          subtitle: "Tudo o que vamos entregar na prática",
+          leadText: "Cada etapa foi desenhada para eliminar gargalos e gerar valor perceptível desde o início.",
+          bullets: bullets,
+          media: { type: "image", url: makeCardSvg("Entregáveis & Bônus", "Plano de Entrega Completo", bullets, "#10b981"), size: 48, height: 95, posX: 0, posY: 0, container: "boxed" },
+          layoutAlign: "media-left",
+          notes: { fala: "Aqui está o detalhamento exato de cada entregável incluso no pacote.", acao: "Destacar o item que mais resolve a dor citada pelo cliente.", pergunta: "Faltou algum ponto específico ou esse escopo cobre 100% da necessidade?", tempo: "04 min" }
+        },
+        {
+          id: "co-s3", num: 3, topic: cleanSite ? "PORTFÓLIO & DEMO AO VIVO" : "DIFERENCIAL & EXECUÇÃO",
+          title: cleanSite ? `${marca} na Prática` : `Por que escolher ${marca}`,
+          subtitle: cleanSite ? cleanSite : "Método validado, acompanhamento próximo e foco em resultado",
+          leadText: cleanSite ? "Navegue diretamente pelo nosso site/catálogo ao vivo durante a apresentação." : "Combinamos execução ágil, transparência total e suporte dedicado.",
+          bullets: [
+            `Marca responsável: ${marca}`,
+            "Acompanhamento direto e comunicação sem ruído",
+            "Entrega orientada ao resultado de " + prosp
+          ],
+          media: cleanSite
+            ? { type: "embed", url: cleanSite, size: 54, height: 95, posX: 0, posY: 0, container: "boxed" }
+            : { type: "image", url: makeCardSvg("Diferenciais", marca, ["Atendimento consultivo direto", "Escopo claro e mensurável", "Foco em resultado para " + prosp], "#a78bfa"), size: 48, height: 95, posX: 0, posY: 0, container: "boxed" },
+          layoutAlign: "media-right",
+          notes: { fala: cleanSite ? "Vou mostrar aqui ao vivo nosso portfólio/site para vocês verem o padrão de entrega." : "Nosso foco é simplificar a execução para vocês colherem resultado rápido.", acao: "Mostrar exemplos reais ou casos similares.", pergunta: "Isso está alinhado com o padrão de qualidade que vocês procuram?", tempo: "03 min" }
+        },
+        {
+          id: "co-s4", num: 4, topic: "INVESTIMENTO & CONDIÇÕES",
+          title: `Investimento: ${invLine}`,
+          subtitle: `Modelo: ${o.modelo}`,
+          leadText: o.descVista > 0 && o.valor > 0
+            ? `Condição especial à vista com ${o.descVista}% OFF: ${coFmtBrl(o.valor * (1 - o.descVista / 100))}.`
+            : "Condições transparentes e sem surpresas para começarmos imediatamente.",
+          bullets: [
+            `Valor principal: ${invLine}`,
+            o.setup > 0 && o.modelo !== "Setup + Mensalidade" ? `Entrada / Setup: ${coFmtBrl(o.setup)}` : "Setup / Entrada conforme combinado",
+            o.pix ? `Pagamento facilitado via: ${o.pix}` : "Pagamento facilitado via Pix ou link"
+          ],
+          media: { type: "image", url: makeCardSvg("Investimento", invLine, [
+            `Modelo: ${o.modelo}`,
+            o.descVista > 0 && o.valor > 0 ? `À vista (${o.descVista}% OFF): ${coFmtBrl(o.valor * (1 - o.descVista / 100))}` : "Condição comercial válida para fechamento",
+            o.pix ? `Pix / Link: ${o.pix}` : "Ativação imediata após aceite"
+          ], "#f59e0b"), size: 48, height: 95, posX: 0, posY: 0, container: "boxed" },
+          layoutAlign: "media-left",
+          notes: { fala: `O investimento completo para ${oferta} é de ${invLine}.`, acao: "Fazer silêncio por 3 segundos após falar o valor.", pergunta: "Dentro desse formato, qual condição fica mais confortável para vocês?", tempo: "03 min" }
+        },
+        {
+          id: "co-s5", num: 5, topic: "PRÓXIMOS PASSOS & ATIVAÇÃO",
+          title: `Vamos Iniciar com ${prosp}?`,
+          subtitle: "Aceite simples → Confirmação → Início imediato",
+          leadText: "Assim que confirmarmos, já liberamos o cronograma e iniciamos a primeira etapa.",
+          bullets: [
+            `1. Aceite no WhatsApp: "DE ACORDO — ${prosp}"`,
+            `2. Confirmação via ${o.pix || "Pix / Link de Pagamento"}`,
+            `3. Alinhamento inicial e início imediato com ${marca}`
+          ],
+          media: { type: "image", url: makeCardSvg("Fechamento", "Próximos Passos", [
+            `1. Aceite: "DE ACORDO — ${prosp}"`,
+            `2. Pagamento: ${o.pix || "Pix / Link"}`,
+            `3. Kickoff imediato com ${marca}`
+          ], "#10b981"), size: 48, height: 95, posX: 0, posY: 0, container: "boxed" },
+          layoutAlign: "media-right",
+          notes: { fala: `Se estiver tudo alinhado, te mando o resumo agora no WhatsApp para darmos o start.`, acao: "Enviar a proposta no WhatsApp ao finalizar.", pergunta: "Podemos já reservar a data de início esta semana?", tempo: "02 min" }
+        }
+      ];
+      const deck = {
+        schema: "fnw-smartcloser-oferta-v1",
+        generatedAt: new Date().toISOString(),
+        deckSettings: {
+          mode: "dark", brightness: 100, contrast: 100, backgroundDim: 40, spotlightDim: 80, vignette: false,
+          aspectRatio: "16/9", borderRadius: 14, transition: "fade", slideTransition: "fade", slideTransitionDuration: 0.45,
+          fontPairing: "playfair_jakarta", deckTitle: `${oferta} · ${prosp}`,
+          presenterName: marca, footerEvent: `${marca} • ${oferta}`,
+          logoPosition: "top-right", topbarBrandLogo: "", topbarLogoHeight: 30,
+          topbarWordmark: marca.toUpperCase().slice(0, 22), topbarShowWordmark: true
+        },
+        activeThemeId: "deepnavy",
+        slides
+      };
+      _fnwLastCompositorDeck = deck;
+      try {
+        localStorage.setItem("whitelabel_studio_v3_slides", JSON.stringify(deck.slides));
+        localStorage.setItem("whitelabel_studio_v3_deck_settings", JSON.stringify(deck.deckSettings));
+        localStorage.setItem("studio_v3_active_theme", "deepnavy");
+        localStorage.setItem("fnw_smartcloser_pending_deck", JSON.stringify(deck));
+      } catch {}
+      const w = window.open(`studio.html?autoload=1&v=${Date.now()}`, "fnwSmartCloserStudio", "width=1280,height=820,resizable=yes,scrollbars=yes");
+      if (w) {
+        [600, 1400, 2600].forEach(ms => setTimeout(() => {
+          try { if (w && !w.closed) w.postMessage({ type: "FNW_IMPORT_DECK", deck }, "*"); } catch {}
+        }, ms));
+      }
+      coSetStatus(`🎯 SmartCloser Deck White-Label aberto para "${oferta}" (${marca})!`);
+    }
+    function coExportarJson() {
+      const list = coLoadList();
+      const payload = {
+        schema: "fnw-minhas-ofertas-v1",
+        exportedAt: new Date().toISOString(),
+        ofertas: list
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `minhas_ofertas_fnw_${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 400);
+      coSetStatus(`⬇️ Backup JSON exportado com ${list.length} oferta(s).`);
+    }
+    function coImportarJson(ev) {
+      const file = ev?.target?.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(String(reader.result || "{}"));
+          const incoming = Array.isArray(data) ? data : (Array.isArray(data.ofertas) ? data.ofertas : []);
+          if (!incoming.length) {
+            coSetStatus("⚠️ Nenhuma oferta encontrada neste arquivo JSON.");
+            return;
+          }
+          const cur = coLoadList();
+          const map = new Map(cur.map(x => [x.id, x]));
+          incoming.forEach(item => {
+            const id = item.id || ("co_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6));
+            map.set(id, { ...item, id });
+          });
+          const merged = Array.from(map.values());
+          coSaveList(merged);
+          coRenderSavedList();
+          coSetStatus(`✅ ${incoming.length} oferta(s) importada(s)! Total na biblioteca: ${merged.length}.`);
+        } catch {
+          coSetStatus("❌ Arquivo JSON inválido.");
+        }
+        ev.target.value = "";
+      };
+      reader.readAsText(file, "utf-8");
     }
 
     async function registrarInteresseEmBreve(slug, statusId) {
