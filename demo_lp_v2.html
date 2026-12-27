@@ -17,13 +17,13 @@
     --green: #10b981;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
-  body { background: var(--bg); color: var(--text); line-height: 1.55; }
+  body { background: var(--fnw-bg, var(--bg)); color: var(--fnw-text, var(--text)); line-height: 1.55; }
   a { color: inherit; }
 
   .nav {
     position: sticky; top: 0; z-index: 100;
-    background: rgba(7,13,25,.92); backdrop-filter: blur(10px);
-    border-bottom: 1px solid var(--border); padding: 12px 20px;
+    background: var(--fnw-card, rgba(7,13,25,.92)); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--fnw-border, var(--border)); padding: 12px 20px;
   }
   .nav-inner {
     max-width: 1140px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
@@ -35,11 +35,15 @@
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 7px;
     padding: 10px 18px; border-radius: 10px; font-weight: 700; font-size: 13.5px; cursor: pointer;
-    border: 1px solid var(--border); background: #1e293b; color: #f8fafc; text-decoration: none; transition: .15s;
+    border: 1px solid var(--fnw-border, var(--border)); background: var(--fnw-card2, #1e293b); color: var(--fnw-text, #f8fafc); text-decoration: none; transition: .15s;
   }
-  .btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
-  .btn-primary { background: linear-gradient(135deg, #0284c7, #6366f1) !important; border: none !important; color: #ffffff !important; }
-  .btn-cta { background: linear-gradient(135deg, #059669, #10b981) !important; border: none !important; color: #ffffff !important; padding: 13px 24px; font-size: 15px; }
+  .btn:hover { filter: brightness(1.06); transform: translateY(-1px); }
+  .btn-primary, a.btn-primary, button.btn-primary {
+    background: var(--fnw-accent, #0284c7) !important; border: 1px solid var(--fnw-accent, #0284c7) !important; color: #ffffff !important;
+  }
+  .btn-cta, a.btn-cta, button.btn-cta {
+    background: #059669 !important; border: 1px solid #047857 !important; color: #ffffff !important; padding: 13px 24px; font-size: 15px;
+  }
   .wiz-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 18px; }
   .wiz-step {
     padding: 8px 10px; border-radius: 10px; border: 1px solid var(--fnw-border, var(--border));
@@ -101,10 +105,10 @@
   @media (max-width: 680px) { .grid3, .grid4, .grid2 { grid-template-columns: 1fr; } }
 
   .card {
-    background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px;
+    background: var(--fnw-card, var(--card)); border: 1px solid var(--fnw-border, var(--border)); border-radius: 16px; padding: 20px;
   }
-  .card h3 { font-size: 16px; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
-  .card p { font-size: 13.5px; color: var(--muted); }
+  .card h3 { font-size: 16px; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; color: var(--fnw-text, var(--text)); }
+  .card p { font-size: 13.5px; color: var(--fnw-muted, var(--muted)); }
   .tag-free { font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 99px; background: rgba(5,150,105,.14); color: #047857; border: 1px solid rgba(5,150,105,.45); }
   .tag-pro { font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 99px; background: rgba(217,119,6,.14); color: #b45309; border: 1px solid rgba(217,119,6,.45); }
   .fav-btn {
@@ -1095,7 +1099,7 @@ window.addEventListener("DOMContentLoaded", () => {
   initOperadorAutoBarLp();
 });
 </script>
-<script src="fnw_theme_kit.js?v=20261226a"></script>
+<script src="fnw_theme_kit.js?v=20261226d"></script>
 <script>if (window.FNWThemeKit) window.FNWThemeKit.mount("#fnwThemeMount", { showIa: false });</script>
 </body>
 </html>
