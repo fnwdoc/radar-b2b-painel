@@ -287,7 +287,10 @@
           return;
         }
         const target = resolveUrl(d.url);
-        window.location.href = target;
+        try { sessionStorage.setItem("fnw_dim_os_last_slug", d.slug); } catch {}
+        playDimensionPortalIntro(d.slug, reg, "switch", `${d.icon || "🌀"} ${d.name}`, 1000, () => {
+          window.location.href = target;
+        });
       });
       menu.appendChild(item);
     });
@@ -338,17 +341,17 @@
       `;
       document.body.appendChild(backdrop);
 
-      const backLink = backdrop.querySelector("#fnwDimBackLink");
-      if (backLink) {
-        backLink.addEventListener("click", (ev) => {
-          ev.preventDefault();
-          if (document.referrer && document.referrer !== window.location.href) {
-            window.history.back();
-          } else {
-            window.location.href = resolveUrl("demo_lp_v2.html");
-          }
+      const goBackWithPortal = (ev) => {
+        ev.preventDefault();
+        backdrop.remove();
+        const dest = (document.referrer && document.referrer !== window.location.href) ? null : resolveUrl("demo_lp_v2.html");
+        playDimensionPortalIntro("lp-demo", null, "switch", "↩️ Retornando...", 1000, () => {
+          if (dest) window.location.href = dest;
+          else window.history.back();
         });
-      }
+      };
+      const backLink = backdrop.querySelector("#fnwDimBackLink");
+      if (backLink) backLink.addEventListener("click", goBackWithPortal);
 
       const btn = backdrop.querySelector("#fnwDimGateBtn");
       const err = backdrop.querySelector("#fnwDimGateErr");
@@ -395,26 +398,30 @@
                   <a href="#" id="fnwDimHubBack" style="font-size:12px;color:var(--fnw-accent,#0ea5e9);text-decoration:none;font-weight:700;">← Voltar para a página anterior</a>
                 </div>
               `;
-              hubStep.querySelector("#fnwDimHubBack")?.addEventListener("click", (ev) => {
-                ev.preventDefault();
-                if (document.referrer && document.referrer !== window.location.href) window.history.back();
-                else window.location.href = resolveUrl("demo_lp_v2.html");
-              });
+              hubStep.querySelector("#fnwDimHubBack")?.addEventListener("click", goBackWithPortal);
               hubStep.querySelectorAll(".fnw-dim-hub-pick").forEach(b => {
                 b.addEventListener("click", () => {
                   const chosenSlug = b.getAttribute("data-slug");
                   const chosenUrl = b.getAttribute("data-url");
-                  try { localStorage.setItem(ACTIVE_DIM_KEY, chosenSlug); } catch {}
+                  const chosenObj = avail.find(x => x.slug === chosenSlug);
+                  const chosenLabel = chosenObj ? `${chosenObj.icon || "🌀"} ${chosenObj.name}` : chosenSlug;
+                  try {
+                    localStorage.setItem(ACTIVE_DIM_KEY, chosenSlug);
+                    sessionStorage.setItem("fnw_dim_os_last_slug", chosenSlug);
+                  } catch {}
+                  backdrop.remove();
                   if (chosenSlug === opts.slug) {
-                    backdrop.remove();
                     try {
                       const u = new URL(window.location.href);
                       u.searchParams.delete("login");
                       window.history.replaceState(null, "", u.pathname + (u.searchParams.toString() ? "?" + u.searchParams.toString() : ""));
                     } catch {}
+                    playDimensionPortalIntro(chosenSlug, reg, "switch", chosenLabel, 1000);
                     resolve(lic);
                   } else {
-                    window.location.href = resolveUrl(chosenUrl);
+                    playDimensionPortalIntro(chosenSlug, reg, "switch", chosenLabel, 1000, () => {
+                      window.location.href = resolveUrl(chosenUrl);
+                    });
                   }
                 });
               });
