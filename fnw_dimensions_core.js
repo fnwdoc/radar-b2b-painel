@@ -3,6 +3,7 @@
  * à Matriz FNW (Licenciamento em Nuvem, FNWThemeKit, FNWIAKit, WhatsApp, Cobrança & Pix).
  */
 (function () {
+  const DIMENSIONS_OS_VERSION = "2.0";
   const LICENSE_API = "https://script.google.com/macros/s/AKfycby2_Ac3uSksuJCybRcX1djvKyD2c86oX44hwrG2kNYdYNcP5giT-grBu5u8tvpz6_nU/exec";
   const CRED_STORAGE_KEY = "fnw_radar_b2b_license_cred_v1";
   const ACTIVE_DIM_KEY = "fnw_dimensions_active_slug_v1";
@@ -251,7 +252,7 @@
 
     const menu = document.createElement("div");
     menu.className = "fnw-dim-menu";
-    menu.innerHTML = `<div class="fnw-dim-menu-hdr">🌀 FNW Dimensions OS — Trocar Dimensão</div>`;
+    menu.innerHTML = `<div class="fnw-dim-menu-hdr" style="display:flex;justify-content:space-between;align-items:center;"><span>🌀 DIMENSIONS OS — Trocar Dimensão</span><span style="font-size:10px;opacity:.75;padding:1px 6px;border-radius:99px;border:1px solid var(--fnw-border,#334155);">v${DIMENSIONS_OS_VERSION}</span></div>`;
 
     list.forEach(d => {
       const unlocked = d.status === "active" && ((d.slug === "vendas" || d.slug === "fnw-vendas") ? true : (lic ? hasDimensionAccess(lic, d.slug, d.addon) : false));
@@ -286,8 +287,7 @@
           return;
         }
         const target = resolveUrl(d.url);
-        const sep = target.includes("?") ? "&" : "?";
-        window.location.href = `${target}${sep}v=${Date.now()}`;
+        window.location.href = target;
       });
       menu.appendChild(item);
     });
@@ -525,13 +525,14 @@
           <img src="${FNW_LOGO_URL}" alt="FNW" />
         </div>
       </div>
-      <div class="fnw-portal-kicker">SUITE PROFISSIONAL</div>
+      <div class="fnw-portal-kicker">SUITE PROFISSIONAL • v${DIMENSIONS_OS_VERSION}</div>
       <div class="fnw-portal-title" style="animation: fnwTitleRackFocus ${durationMs}ms cubic-bezier(.16,.84,.44,1) forwards;">DIMENSIONS OS</div>
       <div class="fnw-portal-sub">Entrando em <strong>${dimLabel}</strong></div>
       <div class="fnw-portal-bar-wrap">
         <div class="fnw-portal-bar-fill" style="animation-duration:${durationMs}ms;"></div>
       </div>
       <div class="fnw-portal-phase" id="fnwPortalPhase">${mode === "boot" ? "Ativando núcleo dimensional..." : "Sincronizando ferramentas & contexto..."}</div>
+      <div style="position:absolute;bottom:16px;font-size:10.5px;letter-spacing:.18em;color:rgba(148,163,184,.55);text-transform:uppercase;">FNW DIMENSIONS OS • v${DIMENSIONS_OS_VERSION}</div>
     `;
     document.body.appendChild(veil);
 
@@ -553,7 +554,19 @@
     timers.push(setTimeout(closeVeil, durationMs));
   }
 
+  function cleanUrlNoise() {
+    try {
+      const u = new URL(window.location.href);
+      if (u.searchParams.has("v") && /^\d{10,}$/.test(u.searchParams.get("v") || "")) {
+        u.searchParams.delete("v");
+        const nextUrl = u.pathname + (u.searchParams.toString() ? "?" + u.searchParams.toString() : "") + (u.hash || "");
+        window.history.replaceState(null, "", nextUrl);
+      }
+    } catch {}
+  }
+
   async function boot(config) {
+    cleanUrlNoise();
     const cfg = config || {};
     _activeSlug = cfg.slug || "vendas";
     if (window.FNWThemeKit && document.querySelector("#fnwThemeMount")) {
@@ -589,6 +602,7 @@
   }
 
   window.FNWDimensions = {
+    VERSION: DIMENSIONS_OS_VERSION,
     LICENSE_API,
     CRED_STORAGE_KEY,
     FNW_LOGO_URL,
