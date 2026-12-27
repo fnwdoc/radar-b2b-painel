@@ -308,8 +308,25 @@
         <h3>🛡️ Comece no Navegador — Escale no Google Antigravity</h3>
         <p>Comece hoje mesmo 100% web com IA inclusa e transparência total dos números antes de ofertar ao seu cliente — e, quando quiser máxima escala, ative o Addon integrado ao ecossistema oficial <strong>Google Antigravity</strong>.</p>
       </div>
-      <div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <button type="button" class="btn" style="padding:6px 12px;font-size:12px;" onclick="destacarRecursosPorBeneficio('escala')">🔎 Veja como (3 recursos) →</button>
+        <button type="button" class="btn" style="padding:6px 12px;font-size:12px;" onclick="toggleTurboDrawer()" data-tip="Entenda a diferença entre começar 100% Web no navegador e ativar o nível Turbo Desktop (Conector PC + Agente Google Antigravity).">⚡ Modo Turbo (Desktop + Antigravity)</button>
+      </div>
+      <div id="turboInfoDrawer" style="display:none;margin-top:8px;padding:12px 14px;border-radius:11px;border:1.5px solid var(--fnw-accent,#0284c7);background:var(--card2);font-size:12.5px;line-height:1.5;text-align:left;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+          <strong style="font-size:13px;color:var(--fnw-accent,#0284c7);">⚡ Turbo Desktop &amp; Agente Autônomo (Opcional Avançado)</strong>
+          <button type="button" class="btn" style="padding:2px 8px;font-size:11px;" onclick="toggleTurboDrawer(false)">✕</button>
+        </div>
+        <div style="margin-bottom:8px;">
+          <strong>1. Comece 100% Web (Zero Instalação):</strong> todos os módulos Core e Pro (Radar, Mapa, SmartCloser Deck, Vídeo Pitch, Oferta/Pix, BI e GERIAH) rodam direto no navegador — sem instalar nada.
+        </div>
+        <div style="margin-bottom:8px;">
+          <strong>2. 🔌 Conector PC (<code>.bat</code> 1 clique):</strong> para quem quer abrir softwares locais (<code>.exe</code>) e pastas do computador direto da sua Dimensão sem sair do painel.
+        </div>
+        <div style="margin-bottom:10px;">
+          <strong>3. 🚀 Operação Google Antigravity:</strong> para clientes e agências que querem um <strong>agente de IA dedicado no PC</strong> operando em alta escala, com cota própria, criando novas Dimensões sob medida, manipulando planilhas/arquivos locais e rodando automações avançadas.
+        </div>
+        <button type="button" class="btn btn-primary" style="padding:6px 12px;font-size:12px;" id="btnFavTurboDemo" onclick="favoritarModoTurboDemo(this)">⭐ Incluir Modo Turbo no roteiro da Demo</button>
       </div>
     </div>
   </div>
@@ -724,7 +741,8 @@ const LP_PIPELINE_ORDER = [
   "video-studio",
   "termos-contrato",
   "cobranca-pix",
-  "assistente-executivo"
+  "assistente-executivo",
+  "operacao-antigravity"
 ];
 
 const LP_MODULE_LABELS = {
@@ -736,7 +754,8 @@ const LP_MODULE_LABELS = {
   "video-studio": "🎬 Video Pitch Studio",
   "termos-contrato": "✨ Refinador & Contratos (LGPD)",
   "cobranca-pix": "💳 Proposta, Contrato & Pix Express",
-  "assistente-executivo": "🧠 Assistente Executivo & Auditoria"
+  "assistente-executivo": "🧠 Assistente Executivo & Auditoria",
+  "operacao-antigravity": "⚡ Turbo Desktop & Google Antigravity"
 };
 
 function coletarSlugsRoteiro() {
@@ -1420,6 +1439,25 @@ function favoritarDestacadosBeneficio() {
     const btn = document.querySelector(`.fav-btn[data-fav="${slug}"]`);
     if (btn && !btn.classList.contains("faved")) toggleFeatureFav(btn);
   });
+}
+
+function toggleTurboDrawer(force) {
+  const el = document.getElementById("turboInfoDrawer");
+  if (!el) return;
+  const show = typeof force === "boolean" ? force : (el.style.display === "none" || !el.style.display);
+  el.style.display = show ? "block" : "none";
+}
+
+function favoritarModoTurboDemo(btn) {
+  const slug = "operacao-antigravity";
+  if (_favExtraSet.has(slug)) {
+    _favExtraSet.delete(slug);
+    if (btn) btn.textContent = "⭐ Incluir Modo Turbo no roteiro da Demo";
+  } else {
+    _favExtraSet.add(slug);
+    if (btn) btn.textContent = "✓ Modo Turbo incluído na Demo!";
+  }
+  atualizarDuracaoDemoUI();
 }
 
 function atravessarPortalAcesso() {
