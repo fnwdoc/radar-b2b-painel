@@ -110,7 +110,31 @@
       display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px 10px;
       border-bottom: 1px solid var(--fnw-border, #263449); background: var(--fnw-card2, #0f172a);
     }
-    .visor-frame { width: 100%; height: 520px; border: none; background: #fff; display: none; }
+    .visor-frame-wrap {
+      display: none;
+      position: relative;
+      height: 560px;
+      min-height: 320px;
+      max-height: 90vh;
+      resize: vertical;
+      overflow: hidden;
+      background: #fff;
+    }
+    .visor-frame { width: 100%; height: 100%; border: none; background: #fff; display: block; }
+    .visor-resizer {
+      height: 14px;
+      cursor: ns-resize;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--fnw-card2, #0f172a);
+      border-top: 1px solid var(--fnw-border, #263449);
+      color: var(--fnw-muted, #94a3b8);
+      font-size: 10px;
+      font-weight: 700;
+      user-select: none;
+    }
+    .visor-resizer:hover { color: var(--fnw-accent, #10b981); }
     .visor-empty {
       padding: 28px 20px; text-align: center; color: var(--fnw-muted, #94a3b8);
     }
@@ -259,6 +283,7 @@
             <button type="button" class="btn sm" onclick="abrirNoVisor(document.getElementById('mmsVisorUrl').value)">▶ Abrir</button>
             <input type="file" id="mmsLocalFile" accept=".pdf,image/*,.txt,.html" style="display:none;" onchange="abrirArquivoLocalNoVisor(event)" />
             <button type="button" class="btn sec sm" onclick="document.getElementById('mmsLocalFile').click()" title="Abrir PDF de aula, exame ou foto de lâmina direto no Visor">📂 PDF / Lâmina</button>
+            <button type="button" class="btn sec sm" id="btnExpandVisor" onclick="toggleExpandVisor()" title="Alternar entre altura normal e tela expandida">⤢ Expandir</button>
             <button type="button" class="btn sec sm" onclick="abrirPopupUrl(document.getElementById('mmsVisorUrl').value)">⧉ Popup</button>
             <button type="button" class="btn sec sm" onclick="window.open(document.getElementById('mmsVisorUrl').value, '_blank')">↗ Aba</button>
             <button type="button" class="btn sec sm" onclick="fecharVisor()">✕</button>
@@ -270,7 +295,10 @@
             </div>
             <div id="mmsQuickFavs" class="quick-favs"></div>
           </div>
-          <iframe id="mmsVisorFrame" class="visor-frame" title="Visor Integrado MMS"></iframe>
+          <div id="mmsVisorWrap" class="visor-frame-wrap">
+            <iframe id="mmsVisorFrame" class="visor-frame" title="Visor Integrado MMS"></iframe>
+          </div>
+          <div id="mmsVisorResizer" class="visor-resizer" style="display:none;" title="Arraste para cima ou para baixo para ajustar a altura do Visor">↕ Arraste para ajustar a altura do Visor</div>
         </div>
       </div>
 
@@ -567,16 +595,55 @@
       renderQuickFavs();
     }
 
+    let _visorExpanded = false;
     function abrirNoVisor(url) {
       if (!url) return;
       setStageTab("visor");
+      const wrap = document.getElementById("mmsVisorWrap");
+      const resizer = document.getElementById("mmsVisorResizer");
       const frame = document.getElementById("mmsVisorFrame");
       const empty = document.getElementById("mmsVisorEmpty");
       const inp = document.getElementById("mmsVisorUrl");
       if (inp) inp.value = url;
       if (empty) empty.style.display = "none";
-      if (frame) { frame.style.display = "block"; frame.src = url; }
+      if (wrap) wrap.style.display = "block";
+      if (resizer) resizer.style.display = "flex";
+      if (frame) frame.src = url;
     }
+
+    function toggleExpandVisor() {
+      const wrap = document.getElementById("mmsVisorWrap");
+      const btn = document.getElementById("btnExpandVisor");
+      if (!wrap) return;
+      _visorExpanded = !_visorExpanded;
+      wrap.style.height = _visorExpanded ? "84vh" : "560px";
+      if (btn) btn.textContent = _visorExpanded ? "⤡ Normal" : "⤢ Expandir";
+    }
+
+    (function initVisorDragResizer() {
+      const handle = document.getElementById("mmsVisorResizer");
+      const wrap = document.getElementById("mmsVisorWrap");
+      const frame = document.getElementById("mmsVisorFrame");
+      if (!handle || !wrap) return;
+      let dragging = false, startY = 0, startH = 560;
+      handle.addEventListener("mousedown", (e) => {
+        dragging = true;
+        startY = e.clientY;
+        startH = wrap.getBoundingClientRect().height;
+        if (frame) frame.style.pointerEvents = "none";
+        e.preventDefault();
+      });
+      window.addEventListener("mousemove", (e) => {
+        if (!dragging) return;
+        const nextH = Math.max(320, Math.min(window.innerHeight * 0.92, startH + (e.clientY - startY)));
+        wrap.style.height = Math.round(nextH) + "px";
+      });
+      window.addEventListener("mouseup", () => {
+        if (!dragging) return;
+        dragging = false;
+        if (frame) frame.style.pointerEvents = "";
+      });
+    })();
 
     function abrirArquivoLocalNoVisor(ev) {
       const file = ev.target.files && ev.target.files[0];
@@ -589,9 +656,13 @@
     }
 
     function fecharVisor() {
+      const wrap = document.getElementById("mmsVisorWrap");
+      const resizer = document.getElementById("mmsVisorResizer");
       const frame = document.getElementById("mmsVisorFrame");
       const empty = document.getElementById("mmsVisorEmpty");
-      if (frame) { frame.src = "about:blank"; frame.style.display = "none"; }
+      if (frame) frame.src = "about:blank";
+      if (wrap) wrap.style.display = "none";
+      if (resizer) resizer.style.display = "none";
       if (empty) empty.style.display = "block";
     }
 
