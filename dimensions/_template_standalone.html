@@ -123,13 +123,29 @@
     const DIM_SLUG = "{{DIM_SLUG}}";
     let dimSession = null;
     const FNW_CORE_TOOLS = [
-      { id: "FNW-GERIAH", name: "GERIAH Fractal (Diagnóstico & ICP)", type: "ECO", url: "geriah-fractal.html", desc: "Diagnóstico estratégico com IA para refinar o ICP." },
-      { id: "FNW-RADAR", name: "Radar B2B — Busca Lote 7", type: "ECO", url: "../index.html?open=gen", desc: "Busca de oportunidades B2B com CNPJ e WhatsApp." },
-      { id: "FNW-MAPA", name: "Mapa Territorial B2B", type: "ECO", url: "../mapa_territorial.html", desc: "Visão geográfica e ataque regional IA." },
-      { id: "FNW-EXEC", name: "Assistente Executivo & BI", type: "ECO", url: "../assistente_executivo.html", desc: "Auditoria de produtividade, briefing IA e metas." },
-      { id: "FNW-DECK", name: "SmartCloser Deck", type: "ECO", url: "../index.html?open=deck", desc: "Apresentações comerciais em segundos." },
-      { id: "FNW-PIX", name: "Cobrança & Pix Express", type: "ECO", url: "../cobranca_fnw.html", desc: "QR Code Pix oficial BACEN." }
+      { id: "FNW-GERIAH", addonSlug: "dim:geriah-fractal", name: "GERIAH Fractal (Diagnóstico & ICP)", type: "ECO", url: "geriah-fractal.html", desc: "Diagnóstico estratégico com IA para refinar o ICP." },
+      { id: "FNW-RADAR", addonSlug: "", name: "Radar B2B — Busca Lote 7", type: "ECO", url: "../index.html?open=gen", desc: "Busca de oportunidades B2B com CNPJ e WhatsApp." },
+      { id: "FNW-MAPA", addonSlug: "mapa-territorial", name: "Mapa Territorial B2B", type: "ECO", url: "../mapa_territorial.html", desc: "Visão geográfica e ataque regional IA." },
+      { id: "FNW-EXEC", addonSlug: "assistente-executivo", name: "Assistente Executivo & BI", type: "ECO", url: "../assistente_executivo.html", desc: "Auditoria de produtividade, briefing IA e metas." },
+      { id: "FNW-DECK", addonSlug: "smartcloser-deck", name: "SmartCloser Deck", type: "ECO", url: "../index.html?open=deck", desc: "Apresentações comerciais em segundos." },
+      { id: "FNW-PIX", addonSlug: "cobranca-pix", name: "Cobrança & Pix Express", type: "ECO", url: "../cobranca_fnw.html", desc: "QR Code Pix oficial BACEN." }
     ];
+
+    function getFnvToolAccess(lic, slug) {
+      if (!slug) return "open";
+      if (!lic) return "locked";
+      const raw = lic.raw || lic;
+      const gMap = raw.addons_global_map || {};
+      const gRule = gMap[slug] || gMap[slug.toLowerCase()];
+      const keyUp = String(lic.key || "").toUpperCase();
+      const betas = gRule && Array.isArray(gRule.beta_keys) ? gRule.beta_keys.map(k => String(k).toUpperCase()) : [];
+      if (gRule && !betas.includes(keyUp)) {
+        if (gRule.status === "oculto") return "hidden";
+        if (gRule.status === "lista_espera") return "waitlist";
+      }
+      const list = [].concat(raw.addons || [], raw.addons_free || [], raw.addons_paid || []).map(s => String(s || "").trim().toLowerCase());
+      return (list.includes("*") || list.includes("whitelabel") || list.includes("whitelabel-enterprise") || list.includes(slug.toLowerCase())) ? "open" : "locked";
+    }
 
     (async function startDimension() {
       dimSession = await window.FNWDimensions.boot({
@@ -142,14 +158,21 @@
       if (badge && lic) badge.textContent = `Licença ativa: ${lic.cliente || lic.email} (${lic.key})`;
       const grid = document.getElementById("resGrid");
       if (grid) {
-        grid.innerHTML = FNW_CORE_TOOLS.map(t => `
-          <div class="hub-tile">
+        grid.innerHTML = FNW_CORE_TOOLS.filter(t => getFnvToolAccess(lic, t.addonSlug) !== "hidden").map(t => {
+          const st = getFnvToolAccess(lic, t.addonSlug);
+          const actionBtn = st === "open"
+            ? `<button type="button" class="btn sm" onclick="abrirNoVisor('${t.url}')">🌐 Visor</button>`
+            : (st === "waitlist"
+              ? `<button type="button" class="btn sec sm" onclick="alert('⏳ Em Lista de Espera VIP!')">⏳ Lista de Espera</button>`
+              : `<button type="button" class="btn sec sm" onclick="alert('🔒 Addon Pro não contratado na licença atual.')">🔒 Addon Pro</button>`);
+          return `
+          <div class="hub-tile" style="${st !== "open" ? "opacity:.72;" : ""}">
             <div style="display:flex;justify-content:space-between;align-items:center;"><span class="chip web">🎛️ FNW</span></div>
             <strong style="font-size:12.5px;">${t.name}</strong>
             <div style="font-size:11px;color:var(--fnw-muted,#94a3b8);">${t.desc}</div>
-            <div><button type="button" class="btn sm" onclick="abrirNoVisor('${t.url}')">🌐 Visor</button></div>
-          </div>
-        `).join("");
+            <div>${actionBtn}</div>
+          </div>`;
+        }).join("");
       }
     })();
 

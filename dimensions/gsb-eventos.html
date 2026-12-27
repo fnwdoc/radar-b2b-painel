@@ -354,14 +354,37 @@
     let editingResId = null;
 
     const DEFAULT_RESOURCES = [
-      { id: "GSB-01", name: "GERIAH Fractal (Diagnóstico & ICP)", type: "ECO", fav: true, category: "Estratégia & ICP", url: "geriah-fractal.html", desc: "Diagnóstico estratégico com IA para mapear e expandir os públicos-alvo da GSB." },
-      { id: "GSB-02", name: "Radar B2B — Busca Lote 7", type: "ECO", fav: true, category: "Captação B2B", url: "../index.html?open=gen", desc: "Busca empresas, igrejas, locadoras e produtoras com CNPJ ativo e WhatsApp do decisor." },
-      { id: "GSB-03", name: "Mapa Territorial (Rotas de Eventos)", type: "ECO", fav: true, category: "Inteligência Geográfica", url: "../mapa_territorial.html", desc: "Visualize contratantes por cidade/região e dispare ataque regional em 1 clique." },
-      { id: "GSB-04", name: "SmartCloser Deck (Propostas GSB)", type: "ECO", fav: true, category: "Apresentação Ao Vivo", url: "../index.html?open=deck", desc: "Gera em segundos uma apresentação personalizada com a marca e o site da GSB." },
-      { id: "GSB-05", name: "Cobrança & Pix Express", type: "ECO", fav: false, category: "Fechamento", url: "../cobranca_fnw.html", desc: "QR Code Pix oficial BACEN e envio rápido de cobrança no WhatsApp." },
+      { id: "GSB-01", addonSlug: "dim:geriah-fractal", name: "GERIAH Fractal (Diagnóstico & ICP)", type: "ECO", fav: true, category: "Estratégia & ICP", url: "geriah-fractal.html", desc: "Diagnóstico estratégico com IA para mapear e expandir os públicos-alvo da GSB." },
+      { id: "GSB-02", addonSlug: "", name: "Radar B2B — Busca Lote 7", type: "ECO", fav: true, category: "Captação B2B", url: "../index.html?open=gen", desc: "Busca empresas, igrejas, locadoras e produtoras com CNPJ ativo e WhatsApp do decisor." },
+      { id: "GSB-03", addonSlug: "mapa-territorial", name: "Mapa Territorial (Rotas de Eventos)", type: "ECO", fav: true, category: "Inteligência Geográfica", url: "../mapa_territorial.html", desc: "Visualize contratantes por cidade/região e dispare ataque regional em 1 clique." },
+      { id: "GSB-04", addonSlug: "smartcloser-deck", name: "SmartCloser Deck (Propostas GSB)", type: "ECO", fav: true, category: "Apresentação Ao Vivo", url: "../index.html?open=deck", desc: "Gera em segundos uma apresentação personalizada com a marca e o site da GSB." },
+      { id: "GSB-05", addonSlug: "cobranca-pix", name: "Cobrança & Pix Express", type: "ECO", fav: false, category: "Fechamento", url: "../cobranca_fnw.html", desc: "QR Code Pix oficial BACEN e envio rápido de cobrança no WhatsApp." },
       { id: "GSB-06", name: "REAPER / Áudio (Software PC)", type: "LOCAL", fav: false, category: "Áudio Profissional (PC)", url: "C:\\Program Files\\REAPER (x64)", desc: "Abre a pasta/software de áudio no Windows em 1 clique com o Conector PC." },
       { id: "GSB-07", name: "Pasta Riders & Orçamentos (PC)", type: "LOCAL", fav: false, category: "Documentos (PC)", url: "C:\\Users\\sobra\\Documents", desc: "Atalho rápido para Riders Técnicos, mapas de palco e planilhas locais." }
     ];
+
+    function getFnvToolAccess(r) {
+      if (!r || r.type !== "ECO") return { status: "open" };
+      const slug = r.addonSlug !== undefined ? r.addonSlug : (DEFAULT_RESOURCES.find(x => x.id === r.id)?.addonSlug || "");
+      if (!slug) return { status: "open" };
+      const lic = dimSession && dimSession.license ? dimSession.license : null;
+      if (!lic) return { status: "locked" };
+      const raw = lic.raw || lic;
+      const gMap = raw.addons_global_map || {};
+      const gRule = gMap[slug] || gMap[slug.toLowerCase()];
+      const keyUp = String(lic.key || "").toUpperCase();
+      const betas = gRule && Array.isArray(gRule.beta_keys) ? gRule.beta_keys.map(k => String(k).toUpperCase()) : [];
+      if (gRule && !betas.includes(keyUp)) {
+        if (gRule.status === "oculto") return { status: "hidden" };
+        if (gRule.status === "lista_espera") return { status: "waitlist" };
+      }
+      const list = [].concat(raw.addons || [], raw.addons_free || [], raw.addons_paid || [])
+        .map(s => String(s || "").trim().toLowerCase());
+      if (list.includes("*") || list.includes("whitelabel") || list.includes("whitelabel-enterprise") || list.includes(slug.toLowerCase())) {
+        return { status: "open" };
+      }
+      return { status: "locked" };
+    }
 
     const NICHE_MAP = {
       igrejas: {
@@ -466,6 +489,7 @@
       const cnt = document.getElementById("resCount");
       const q = (document.getElementById("resSearch")?.value || "").trim().toLowerCase();
       const filtered = resources.filter(r => {
+        if (getFnvToolAccess(r).status === "hidden") return false;
         if (resFilter !== "ALL" && r.type !== resFilter) return false;
         if (q && !`${r.name} ${r.category} ${r.desc} ${r.url}`.toLowerCase().includes(q)) return false;
         return true;
@@ -477,11 +501,17 @@
         return;
       }
       grid.innerHTML = filtered.map(r => {
+        const access = getFnvToolAccess(r).status;
         const isLocal = r.type === "LOCAL";
         const chipCls = r.type === "ECO" ? "eco" : (isLocal ? "local" : "web");
         const chipLbl = r.type === "ECO" ? "🎛️ FNW" : (isLocal ? "💻 PC" : "🌐 WEB");
+        const lockedBadge = access === "waitlist"
+          ? `<button type="button" class="btn sec sm" onclick="alert('⏳ Recurso em Lista de Espera VIP! Solicite liberação antecipada no Painel Web.')">⏳ Lista de Espera</button>`
+          : (access === "locked"
+            ? `<button type="button" class="btn sec sm" onclick="alert('🔒 Addon Pro não contratado na sua licença atual. Solicite ativação à FNW!')">🔒 Addon Pro</button>`
+            : "");
         return `
-          <div class="hub-tile">
+          <div class="hub-tile" style="${access !== "open" ? "opacity:.72;" : ""}">
             <div class="hub-top">
               <span class="chip ${chipCls}">${chipLbl}</span>
               <span class="hub-cat">${esc(r.category)}</span>
@@ -490,12 +520,12 @@
             <div class="hub-desc">${esc(r.desc)}</div>
             <div class="hub-url">${esc(r.url)}</div>
             <div class="hub-actions">
-              ${!isLocal
+              ${lockedBadge || (!isLocal
                 ? `<button type="button" class="btn sm" onclick="abrirNoVisorById('${esc(r.id)}')">🌐 Visor</button>
                    <button type="button" class="btn sec sm" onclick="abrirPopupById('${esc(r.id)}')">⧉</button>
                    <a class="btn sec sm" href="${esc(r.url)}" target="_blank" rel="noopener">↗</a>`
                 : `<button type="button" class="btn sm" onclick="abrirNoPcById('${esc(r.id)}')">🚀 Abrir no PC</button>
-                   <button type="button" class="btn sec sm" onclick="copiarCaminhoById('${esc(r.id)}', this)" title="Copiar caminho">📋</button>`
+                   <button type="button" class="btn sec sm" onclick="copiarCaminhoById('${esc(r.id)}', this)" title="Copiar caminho">📋</button>`)
               }
               <button type="button" class="btn sec sm" onclick="toggleFavResource('${esc(r.id)}')" title="Favoritar">${r.fav ? "⭐" : "☆"}</button>
               <button type="button" class="btn sec sm" onclick="editarRecurso('${esc(r.id)}')" title="Editar">✏️</button>

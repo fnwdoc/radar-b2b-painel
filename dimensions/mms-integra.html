@@ -382,13 +382,36 @@
     let editingResId = null;
 
     const FNW_CORE_TOOLS = [
-      { id: "FNW-GERIAH", name: "GERIAH Fractal (Diagnóstico & ICP)", type: "ECO", fav: false, category: "FNW • Estratégia", url: "geriah-fractal.html", desc: "Diagnóstico estratégico com IA para refinar o público-alvo e ICP da clínica." },
-      { id: "FNW-RADAR", name: "Radar B2B — Busca Lote 7", type: "ECO", fav: false, category: "FNW • Captação", url: "../index.html?open=gen", desc: "Busca empresas (NR-01), clínicas parceiras e colegas com CNPJ e WhatsApp." },
-      { id: "FNW-MAPA", name: "Mapa Territorial B2B", type: "ECO", fav: false, category: "FNW • Território", url: "../mapa_territorial.html", desc: "Visão geográfica das oportunidades e estratégia regional com IA." },
-      { id: "FNW-EXEC", name: "Assistente Executivo & BI", type: "ECO", fav: false, category: "FNW • Gestão", url: "../assistente_executivo.html", desc: "Briefing Matinal IA, auditoria de produtividade e simulador de metas." },
-      { id: "FNW-DECK", name: "SmartCloser Deck (Propostas)", type: "ECO", fav: false, category: "FNW • Apresentação", url: "../index.html?open=deck", desc: "Gera apresentações comerciais sob medida para empresas NR-01 e parcerias." },
-      { id: "FNW-PIX", name: "Cobrança & Pix Express", type: "ECO", fav: false, category: "FNW • Fechamento", url: "../cobranca_fnw.html", desc: "QR Code Pix oficial BACEN para consultas, programas e pacotes." }
+      { id: "FNW-GERIAH", addonSlug: "dim:geriah-fractal", name: "GERIAH Fractal (Diagnóstico & ICP)", type: "ECO", fav: false, category: "FNW • Estratégia", url: "geriah-fractal.html", desc: "Diagnóstico estratégico com IA para refinar o público-alvo e ICP da clínica." },
+      { id: "FNW-RADAR", addonSlug: "", name: "Radar B2B — Busca Lote 7", type: "ECO", fav: false, category: "FNW • Captação", url: "../index.html?open=gen", desc: "Busca empresas (NR-01), clínicas parceiras e colegas com CNPJ e WhatsApp." },
+      { id: "FNW-MAPA", addonSlug: "mapa-territorial", name: "Mapa Territorial B2B", type: "ECO", fav: false, category: "FNW • Território", url: "../mapa_territorial.html", desc: "Visão geográfica das oportunidades e estratégia regional com IA." },
+      { id: "FNW-EXEC", addonSlug: "assistente-executivo", name: "Assistente Executivo & BI", type: "ECO", fav: false, category: "FNW • Gestão", url: "../assistente_executivo.html", desc: "Briefing Matinal IA, auditoria de produtividade e simulador de metas." },
+      { id: "FNW-DECK", addonSlug: "smartcloser-deck", name: "SmartCloser Deck (Propostas)", type: "ECO", fav: false, category: "FNW • Apresentação", url: "../index.html?open=deck", desc: "Gera apresentações comerciais sob medida para empresas NR-01 e parcerias." },
+      { id: "FNW-PIX", addonSlug: "cobranca-pix", name: "Cobrança & Pix Express", type: "ECO", fav: false, category: "FNW • Fechamento", url: "../cobranca_fnw.html", desc: "QR Code Pix oficial BACEN para consultas, programas e pacotes." }
     ];
+
+    function getFnvToolAccess(r) {
+      if (!r || r.type !== "ECO") return { status: "open" };
+      const slug = r.addonSlug || (FNW_CORE_TOOLS.find(x => x.id === r.id)?.addonSlug || "");
+      if (!slug) return { status: "open" };
+      const lic = dimSession && dimSession.license ? dimSession.license : null;
+      if (!lic) return { status: "locked" };
+      const raw = lic.raw || lic;
+      const gMap = raw.addons_global_map || {};
+      const gRule = gMap[slug] || gMap[slug.toLowerCase()];
+      const keyUp = String(lic.key || "").toUpperCase();
+      const betas = gRule && Array.isArray(gRule.beta_keys) ? gRule.beta_keys.map(k => String(k).toUpperCase()) : [];
+      if (gRule && !betas.includes(keyUp)) {
+        if (gRule.status === "oculto") return { status: "hidden" };
+        if (gRule.status === "lista_espera") return { status: "waitlist" };
+      }
+      const list = [].concat(raw.addons || [], raw.addons_free || [], raw.addons_paid || [])
+        .map(s => String(s || "").trim().toLowerCase());
+      if (list.includes("*") || list.includes("whitelabel") || list.includes("whitelabel-enterprise") || list.includes(slug.toLowerCase())) {
+        return { status: "open" };
+      }
+      return { status: "locked" };
+    }
 
     const DEFAULT_RESOURCES = [
       { id: "RES-00", name: "LST BioCLEAN (Triagem & Filtro de Clientes)", type: "WEB", fav: true, category: "Triagem & Captação", url: "https://fnwdoc.github.io/radar-b2b-painel/dimensions/apps/lst_mms_bionova_bioclean.html", desc: "Página interativa de qualificação, triagem e pré-aquecimento de clientes/pacientes para Saúde Integrativa." },
@@ -535,6 +558,7 @@
       const cnt = document.getElementById("resCount");
       const q = (document.getElementById("resSearch")?.value || "").trim().toLowerCase();
       const filtered = resources.filter(r => {
+        if (getFnvToolAccess(r).status === "hidden") return false;
         if (resFilter !== "ALL" && r.type !== resFilter) return false;
         if (q && !`${r.name} ${r.category} ${r.desc} ${r.url}`.toLowerCase().includes(q)) return false;
         return true;
@@ -546,11 +570,17 @@
         return;
       }
       grid.innerHTML = filtered.map(r => {
+        const access = getFnvToolAccess(r).status;
         const isLocal = r.type === "LOCAL";
         const chipCls = r.type === "ECO" ? "eco" : (r.type === "POS" ? "pos" : (isLocal ? "local" : "web"));
         const chipLbl = r.type === "ECO" ? "🎛️ FNW" : (r.type === "POS" ? "🎓 PÓS" : (isLocal ? "💻 PC" : "🌐 WEB"));
+        const lockedBadge = access === "waitlist"
+          ? `<button type="button" class="btn sec sm" onclick="alert('⏳ Recurso em Lista de Espera VIP! Solicite liberação antecipada no Painel Web.')">⏳ Lista de Espera</button>`
+          : (access === "locked"
+            ? `<button type="button" class="btn sec sm" onclick="alert('🔒 Addon Pro não contratado na sua licença atual. Solicite ativação à FNW!')">🔒 Addon Pro</button>`
+            : "");
         return `
-          <div class="hub-tile">
+          <div class="hub-tile" style="${access !== "open" ? "opacity:.72;" : ""}">
             <div class="hub-top">
               <span class="chip ${chipCls}">${chipLbl}</span>
               <span class="hub-cat">${esc(r.category)}</span>
@@ -559,12 +589,12 @@
             <div class="hub-desc">${esc(r.desc)}</div>
             <div class="hub-url">${esc(r.url)}</div>
             <div class="hub-actions">
-              ${!isLocal
+              ${lockedBadge || (!isLocal
                 ? `<button type="button" class="btn sm" onclick="abrirNoVisorById('${esc(r.id)}')">🌐 Visor</button>
                    <button type="button" class="btn sec sm" onclick="abrirPopupById('${esc(r.id)}')">⧉</button>
                    <a class="btn sec sm" href="${esc(r.url)}" target="_blank" rel="noopener">↗</a>`
                 : `<button type="button" class="btn sm" onclick="abrirNoPcById('${esc(r.id)}')">🚀 Abrir no PC</button>
-                   <button type="button" class="btn sec sm" onclick="copiarCaminhoById('${esc(r.id)}', this)" title="Copiar caminho local">📋</button>`
+                   <button type="button" class="btn sec sm" onclick="copiarCaminhoById('${esc(r.id)}', this)" title="Copiar caminho local">📋</button>`)
               }
               <button type="button" class="btn sec sm" onclick="toggleFavResource('${esc(r.id)}')" title="Fixar nos atalhos rápidos">${r.fav ? "⭐" : "☆"}</button>
               <button type="button" class="btn sec sm" onclick="editarRecurso('${esc(r.id)}')" title="Editar URL ou descrição">✏️</button>
