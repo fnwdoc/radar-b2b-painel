@@ -132,8 +132,7 @@
     ];
 
     function getFnvToolAccess(lic, slug) {
-      if (!slug) return "open";
-      if (!lic) return "locked";
+      if (!slug || !lic) return "open";
       const raw = lic.raw || lic;
       const gMap = raw.addons_global_map || {};
       const gRule = gMap[slug] || gMap[slug.toLowerCase()];
@@ -143,8 +142,7 @@
         if (gRule.status === "oculto") return "hidden";
         if (gRule.status === "lista_espera") return "waitlist";
       }
-      const list = [].concat(raw.addons || [], raw.addons_free || [], raw.addons_paid || []).map(s => String(s || "").trim().toLowerCase());
-      return (list.includes("*") || list.includes("whitelabel") || list.includes("whitelabel-enterprise") || list.includes(slug.toLowerCase())) ? "open" : "locked";
+      return "open";
     }
 
     (async function startDimension() {
