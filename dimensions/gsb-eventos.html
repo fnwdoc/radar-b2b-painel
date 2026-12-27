@@ -504,7 +504,9 @@
         const access = getFnvToolAccess(r).status;
         const isLocal = r.type === "LOCAL";
         const chipCls = r.type === "ECO" ? "eco" : (isLocal ? "local" : "web");
-        const chipLbl = r.type === "ECO" ? "🎛️ FNW" : (isLocal ? "💻 PC" : "🌐 WEB");
+        const chipLbl = r.type === "ECO"
+          ? `<img src="https://d1yei2z3i6k35z.cloudfront.net/3119789/69971d1031628_FNWNEWLogo_26.png" alt="FNW" style="height:12px;width:auto;vertical-align:-2px;margin-right:4px;border-radius:2px;" />FNW`
+          : (isLocal ? "💻 PC" : "🌐 WEB");
         const lockedBadge = access === "waitlist"
           ? `<button type="button" class="btn sec sm" onclick="alert('⏳ Recurso em Lista de Espera VIP! Solicite liberação antecipada no Painel Web.')">⏳ Lista de Espera</button>`
           : (access === "locked"
