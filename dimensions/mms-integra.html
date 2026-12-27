@@ -27,9 +27,9 @@
     .dim-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .mms-shell {
       display: grid;
-      grid-template-columns: 330px 1fr;
+      grid-template-columns: 335px 1fr;
       gap: 14px;
-      max-width: 1560px;
+      max-width: 1580px;
       margin: 0 auto;
       padding: 14px 16px 40px;
       align-items: start;
@@ -56,15 +56,22 @@
     .dim-hero {
       background: var(--fnw-card, #111827);
       border: 1px solid var(--fnw-border, #263449);
-      border-radius: 14px; padding: 14px 16px; margin-bottom: 14px;
+      border-radius: 14px; padding: 14px 16px; margin-bottom: 12px;
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
     }
     .dim-pill {
-      display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
-      font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase;
+      display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px;
+      font-size: 10.5px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase;
       background: var(--fnw-card2, #0f172a); border: 1px solid var(--fnw-border, #334155);
       color: var(--fnw-accent, #10b981);
     }
+    .radar-bridge {
+      background: var(--fnw-card, #111827);
+      border: 1px solid var(--fnw-border, #263449);
+      border-radius: 14px; padding: 12px 14px; margin-bottom: 12px;
+    }
+    .radar-bridge-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+    .stage-tabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
     .dim-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 14px; align-items: start; }
     @media (max-width: 1120px) { .dim-grid { grid-template-columns: 1fr; } }
     .dim-card {
@@ -87,6 +94,7 @@
       font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 6px; text-transform: uppercase;
     }
     .chip.web { background: rgba(3,105,161,.16); color: #0284c7; border: 1px solid rgba(2,132,199,.4); }
+    .chip.pos { background: rgba(124,58,237,.15); color: #7c3aed; border: 1px solid rgba(124,58,237,.38); }
     .chip.local { background: rgba(180,83,9,.16); color: #b45309; border: 1px solid rgba(180,83,9,.4); }
     .hub-title { font-weight: 800; font-size: 12.5px; color: var(--fnw-text, #f8fafc); line-height: 1.25; }
     .hub-cat { font-size: 10.5px; color: var(--fnw-muted, #94a3b8); font-weight: 700; text-align: right; }
@@ -94,14 +102,21 @@
     .hub-url { font-family: ui-monospace, monospace; font-size: 10px; color: var(--fnw-muted, #94a3b8); word-break: break-all; opacity: .85; }
     .hub-actions { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 3px; }
     .visor-box {
-      display: none; margin-bottom: 14px; border: 1px solid var(--fnw-accent, #10b981);
-      border-radius: 14px; overflow: hidden; background: var(--fnw-card2, #0f172a);
+      border: 1px solid var(--fnw-border, #263449);
+      border-radius: 14px; overflow: hidden; background: var(--fnw-card, #111827);
+      margin-bottom: 14px;
     }
     .visor-head {
       display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px 10px;
-      border-bottom: 1px solid var(--fnw-border, #263449); background: var(--fnw-card, #111827);
+      border-bottom: 1px solid var(--fnw-border, #263449); background: var(--fnw-card2, #0f172a);
     }
-    .visor-frame { width: 100%; height: 480px; border: none; background: #fff; display: block; }
+    .visor-frame { width: 100%; height: 520px; border: none; background: #fff; display: none; }
+    .visor-empty {
+      padding: 28px 20px; text-align: center; color: var(--fnw-muted, #94a3b8);
+    }
+    .quick-favs {
+      display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 14px;
+    }
     label { display: block; font-size: 12px; font-weight: 700; margin: 8px 0 4px; color: var(--fnw-text, #f8fafc); }
     input, select, textarea, pre {
       width: 100%; padding: 8px 10px; border-radius: 8px; font-family: inherit; font-size: 13px;
@@ -153,34 +168,36 @@
   </header>
 
   <div class="mms-shell" id="mmsShell">
-    <!-- DRAWER LATERAL ESQUERDO: HUB DE LINKS, FERRAMENTAS & ACESSOS -->
+    <!-- DRAWER LATERAL ESQUERDO: CENTRAL DE LINKS, PÓS, MENTORIAS & SOFTWARES -->
     <aside class="mms-drawer" id="mmsDrawer">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px;flex-shrink:0;">
-        <strong style="font-size:13px;">⚡ Ferramentas &amp; Links (<span id="resCount">0</span>)</strong>
-        <button type="button" class="btn sm" onclick="toggleFormRecurso()" title="Adicionar novo link ou app local">+ Novo</button>
+        <strong style="font-size:13px;">⚡ Ferramentas &amp; Acessos (<span id="resCount">0</span>)</strong>
+        <button type="button" class="btn sm" onclick="toggleFormRecurso()" title="Adicionar novo link, curso, mentoria ou app local">+ Novo</button>
       </div>
 
       <div class="hub-bar" style="flex-shrink:0;">
-        <input id="resSearch" type="text" placeholder="Buscar ferramenta ou link..." style="width:100%;font-size:12px;padding:6px 8px;" oninput="renderResources()" />
-        <div style="display:flex;gap:4px;width:100%;">
-          <button type="button" class="btn sec sm active-f" style="flex:1;justify-content:center;" id="fResAll" onclick="setResFilter('ALL')">Todos</button>
-          <button type="button" class="btn sec sm" style="flex:1;justify-content:center;" id="fResWeb" onclick="setResFilter('WEB')">🌐 WEB</button>
-          <button type="button" class="btn sec sm" style="flex:1;justify-content:center;" id="fResLocal" onclick="setResFilter('LOCAL')">💻 PC</button>
+        <input id="resSearch" type="text" placeholder="Buscar ferramenta, Pós, mentoria..." style="width:100%;font-size:12px;padding:6px 8px;" oninput="renderResources()" />
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;width:100%;">
+          <button type="button" class="btn sec sm active-f" style="justify-content:center;padding:4px 4px;font-size:10.5px;" id="fResAll" onclick="setResFilter('ALL')">Todos</button>
+          <button type="button" class="btn sec sm" style="justify-content:center;padding:4px 4px;font-size:10.5px;" id="fResWeb" onclick="setResFilter('WEB')">🌐 Web</button>
+          <button type="button" class="btn sec sm" style="justify-content:center;padding:4px 4px;font-size:10.5px;" id="fResPos" onclick="setResFilter('POS')">🎓 Pós</button>
+          <button type="button" class="btn sec sm" style="justify-content:center;padding:4px 4px;font-size:10.5px;" id="fResLocal" onclick="setResFilter('LOCAL')">💻 PC</button>
         </div>
       </div>
 
       <!-- FORMULÁRIO INLINE PARA ADICIONAR / EDITAR LINK OU ACESSO -->
-      <div id="resFormBox" style="display:none;padding:10px;border-radius:10px;border:1px dashed var(--fnw-border,#334155);background:var(--fnw-card2,#0f172a);margin-bottom:10px;flex-shrink:0;overflow-y:auto;max-height:260px;">
+      <div id="resFormBox" style="display:none;padding:10px;border-radius:10px;border:1px dashed var(--fnw-border,#334155);background:var(--fnw-card2,#0f172a);margin-bottom:10px;flex-shrink:0;overflow-y:auto;max-height:270px;">
         <div style="font-size:12px;font-weight:800;margin-bottom:4px;" id="resFormTitle">➕ Adicionar Link / Ferramenta</div>
         <label>Nome</label>
-        <input id="resName" type="text" placeholder="Ex.: LiveBlood AI" style="padding:6px 8px;font-size:12px;" />
+        <input id="resName" type="text" placeholder="Ex.: LiveBlood AI ou Mentoria MMS" style="padding:6px 8px;font-size:12px;" />
         <label>Tipo</label>
         <select id="resType" style="padding:6px 8px;font-size:12px;">
-          <option value="WEB">🌐 WEB (URL https://...)</option>
-          <option value="LOCAL">💻 LOCAL (Caminho PC)</option>
+          <option value="WEB">🌐 WEB (Plataforma / Site)</option>
+          <option value="POS">🎓 PÓS / MENTORIA / CURSO</option>
+          <option value="LOCAL">💻 LOCAL (Software / Pasta no PC)</option>
         </select>
         <label>Categoria</label>
-        <input id="resCat" type="text" placeholder="Ex.: Microscopia, Biofísica" style="padding:6px 8px;font-size:12px;" />
+        <input id="resCat" type="text" placeholder="Ex.: Microscopia, Pós-Graduação, Biofísica" style="padding:6px 8px;font-size:12px;" />
         <label>URL ou Caminho</label>
         <input id="resUrl" type="text" placeholder="https://... ou C:\..." style="padding:6px 8px;font-size:12px;" />
         <label>Descrição</label>
@@ -194,14 +211,14 @@
       <div id="resGrid" class="mms-drawer-list"></div>
     </aside>
 
-    <!-- ÁREA PRINCIPAL DIREITA: HERO + VISOR INTEGRADO + JORNADA DO PACIENTE -->
+    <!-- ÁREA PRINCIPAL DIREITA -->
     <section class="mms-stage">
       <div class="dim-hero">
         <div>
-          <span class="dim-pill">Dimensão Clínica MMS • Central de Acessos &amp; Jornada</span>
-          <h1 style="margin:5px 0 3px;font-size:18px;">Painel Integra — Atendimento &amp; Visor Integrado</h1>
+          <span class="dim-pill">Painel Integra MMS • Hub Unificado do Terapeuta &amp; Aluno</span>
+          <h1 style="margin:5px 0 3px;font-size:18px;">Todas as Ferramentas, Cursos, Mentorias &amp; Captação no Mesmo Lugar</h1>
           <div style="font-size:12px;color:var(--fnw-muted,#94a3b8);">
-            Clique em qualquer ferramenta no Drawer esquerdo para abrir no Visor Integrado ou acompanhar o paciente abaixo.
+            Elimina links espalhados no dia a dia do terapeuta e conecta direto ao <strong>Radar B2B</strong> para encontrar clínicas, colegas e empresas buscando <strong>Bem-Estar &amp; NR-01</strong>.
           </div>
         </div>
         <div style="display:flex;gap:7px;flex-wrap:wrap;">
@@ -211,77 +228,110 @@
         </div>
       </div>
 
-      <!-- VISOR INTEGRADO PARA ABRIR FERRAMENTAS WEB SEM SAIR DO PAINEL -->
-      <div id="mmsVisorBox" class="visor-box">
-        <div class="visor-head">
-          <span class="chip web">VISOR INTEGRADO</span>
-          <input id="mmsVisorUrl" type="text" style="flex:1;min-width:180px;padding:5px 8px;font-size:12px;" onkeydown="if(event.key==='Enter') abrirNoVisor(this.value, 'Link Manual')" />
-          <button type="button" class="btn sm" onclick="abrirNoVisor(document.getElementById('mmsVisorUrl').value, 'Link Manual')">▶ Ir</button>
-          <button type="button" class="btn sec sm" onclick="abrirPopupUrl(document.getElementById('mmsVisorUrl').value)">⧉ Popup</button>
-          <button type="button" class="btn sec sm" onclick="window.open(document.getElementById('mmsVisorUrl').value, '_blank')">↗ Aba</button>
-          <button type="button" class="btn sec sm" onclick="fecharVisor()">✕</button>
+      <!-- PONTE DIRETA COM RADAR B2B (CAPTAÇÃO NR-01 / CLÍNICAS / COLEGAS) -->
+      <div class="radar-bridge">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <strong style="font-size:13px;">📡 Captação Integrada no Radar B2B (1 clique calibra o ICP na nuvem):</strong>
+          <a class="btn sec sm" href="../index.html">🎯 Ir para Dimensão Vendas (Radar)</a>
         </div>
-        <iframe id="mmsVisorFrame" class="visor-frame" title="Visor Integrado MMS"></iframe>
-      </div>
-
-    <!-- JORNADA DO PACIENTE & IA INTEGRATIVA -->
-    <div class="dim-grid">
-      <div>
-        <div class="dim-card">
-          <h2>🩺 Registro de Paciente &amp; Apoio IA</h2>
-          <div class="grid2">
-            <div>
-              <label>Nome do Paciente</label>
-              <input id="mmsNome" type="text" placeholder="Ex.: Ana Paula Ferreira" />
-            </div>
-            <div>
-              <label>WhatsApp (com DDD)</label>
-              <input id="mmsWhats" type="text" placeholder="11999998888" />
-            </div>
-          </div>
-          <div class="grid2">
-            <div>
-              <label>Etapa da Jornada</label>
-              <select id="mmsEtapa">
-                <option value="Acolhimento Inicial">Acolhimento Inicial</option>
-                <option value="Anamnese Integrativa">Anamnese Integrativa</option>
-                <option value="Protocolo Ativo">Protocolo Ativo</option>
-                <option value="Retorno 30 dias">Retorno 30 dias</option>
-              </select>
-            </div>
-            <div>
-              <label>Modo de Apoio IA</label>
-              <select id="mmsModoIa">
-                <option value="anamnese">📋 Síntese de Anamnese Integrativa</option>
-                <option value="protocolo">🌿 Roteiro de Hábitos &amp; Cuidado</option>
-                <option value="acolhimento">💬 Mensagem de Acolhimento WhatsApp</option>
-                <option value="encaminhamento">🤝 Resumo p/ Equipe Multidisciplinar</option>
-              </select>
-            </div>
-          </div>
-          <label>Notas Clínicas / Queixas / Contexto da Sessão</label>
-          <textarea id="mmsNotas" rows="3" placeholder="Ex.: Queixa de fadiga crônica, sono fragmentado, alta carga de estresse executivo..."></textarea>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
-            <button type="button" class="btn" onclick="gerarApoioClinicoIA()">✨ Gerar com IA Integrativa</button>
-            <button type="button" class="btn sec" onclick="salvarPaciente()">💾 Salvar na Jornada</button>
-            <button type="button" class="btn sec" onclick="enviarWhatsMms()">💬 Enviar no WhatsApp</button>
-          </div>
-        </div>
-
-        <div class="dim-card">
-          <h2>📝 Resultado / Orientação Pronta</h2>
-          <pre id="mmsOut" style="white-space:pre-wrap;min-height:95px;margin:0;">Clique em "✨ Gerar com IA Integrativa" para gerar síntese, protocolo ou acolhimento...</pre>
+        <div class="radar-bridge-row">
+          <button type="button" class="btn sm" onclick="calibrarRadarMms('nr01')">🏢 Empresas (Bem-Estar &amp; NR-01)</button>
+          <button type="button" class="btn sec sm" onclick="calibrarRadarMms('clinicas')">🏥 Clínicas Integrativas Parceiras</button>
+          <button type="button" class="btn sec sm" onclick="calibrarRadarMms('colegas')">👩‍⚕️ Colegas &amp; Rede Multidisciplinar</button>
+          <span id="mmsRadarStatus" style="font-size:11.5px;color:var(--fnw-muted,#94a3b8);"></span>
         </div>
       </div>
 
-      <div class="dim-card">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
-          <h2 style="margin:0;">👥 Pacientes na Jornada (<span id="mmsCount">0</span>)</h2>
-          <button type="button" class="btn sec sm" onclick="limparFormularioMms()">+ Novo</button>
-        </div>
-        <div id="mmsList"></div>
+      <!-- ABAS DA ÁREA PRINCIPAL -->
+      <div class="stage-tabs">
+        <button type="button" class="btn sm active-f" id="tabBtnVisor" onclick="setStageTab('visor')">🌐 Visor Integrado &amp; Arquivos</button>
+        <button type="button" class="btn sec sm" id="tabBtnJornada" onclick="setStageTab('jornada')">🩺 Jornada do Paciente &amp; Apoio IA</button>
       </div>
-    </div>
+
+      <!-- ABA 1: VISOR INTEGRADO (SEMPRE PRONTO PARA ABRIR LINKS WEB OU PDF/IMAGENS LOCAIS) -->
+      <div id="stageTabVisor">
+        <div id="mmsVisorBox" class="visor-box">
+          <div class="visor-head">
+            <span class="chip web">VISOR INTEGRADO</span>
+            <input id="mmsVisorUrl" type="text" placeholder="Clique numa ferramenta à esquerda, cole uma URL (https://...) ou abra um PDF/Imagem local..." style="flex:1;min-width:200px;padding:5px 8px;font-size:12px;" onkeydown="if(event.key==='Enter') abrirNoVisor(this.value)" />
+            <button type="button" class="btn sm" onclick="abrirNoVisor(document.getElementById('mmsVisorUrl').value)">▶ Abrir</button>
+            <input type="file" id="mmsLocalFile" accept=".pdf,image/*,.txt,.html" style="display:none;" onchange="abrirArquivoLocalNoVisor(event)" />
+            <button type="button" class="btn sec sm" onclick="document.getElementById('mmsLocalFile').click()" title="Abrir PDF de aula, exame ou foto de lâmina direto no Visor">📂 PDF / Lâmina</button>
+            <button type="button" class="btn sec sm" onclick="abrirPopupUrl(document.getElementById('mmsVisorUrl').value)">⧉ Popup</button>
+            <button type="button" class="btn sec sm" onclick="window.open(document.getElementById('mmsVisorUrl').value, '_blank')">↗ Aba</button>
+            <button type="button" class="btn sec sm" onclick="fecharVisor()">✕</button>
+          </div>
+          <div id="mmsVisorEmpty" class="visor-empty">
+            <div style="font-size:15px;font-weight:800;color:var(--fnw-text,#f8fafc);margin-bottom:6px;">🌐 Central de Trabalho Unificada do Terapeuta</div>
+            <div style="font-size:12.5px;max-width:560px;margin:0 auto;line-height:1.45;">
+              Escolha qualquer plataforma, aula da Pós ou mentoria no <strong>Drawer à esquerda</strong> para abrir aqui dentro — ou clique em <strong>📂 PDF / Lâmina</strong> para consultar exames, lâminas de microscopia ou apostilas sem sair do painel.
+            </div>
+            <div id="mmsQuickFavs" class="quick-favs"></div>
+          </div>
+          <iframe id="mmsVisorFrame" class="visor-frame" title="Visor Integrado MMS"></iframe>
+        </div>
+      </div>
+
+      <!-- ABA 2: JORNADA DO PACIENTE & IA INTEGRATIVA -->
+      <div id="stageTabJornada" style="display:none;">
+        <div class="dim-grid">
+          <div>
+            <div class="dim-card">
+              <h2>🩺 Registro de Paciente &amp; Apoio IA</h2>
+              <div class="grid2">
+                <div>
+                  <label>Nome do Paciente</label>
+                  <input id="mmsNome" type="text" placeholder="Ex.: Ana Paula Ferreira" />
+                </div>
+                <div>
+                  <label>WhatsApp (com DDD)</label>
+                  <input id="mmsWhats" type="text" placeholder="11999998888" />
+                </div>
+              </div>
+              <div class="grid2">
+                <div>
+                  <label>Etapa da Jornada</label>
+                  <select id="mmsEtapa">
+                    <option value="Acolhimento Inicial">Acolhimento Inicial</option>
+                    <option value="Anamnese Integrativa">Anamnese Integrativa</option>
+                    <option value="Protocolo Ativo">Protocolo Ativo</option>
+                    <option value="Retorno 30 dias">Retorno 30 dias</option>
+                  </select>
+                </div>
+                <div>
+                  <label>Modo de Apoio IA</label>
+                  <select id="mmsModoIa">
+                    <option value="anamnese">📋 Síntese de Anamnese Integrativa</option>
+                    <option value="protocolo">🌿 Roteiro de Hábitos &amp; Cuidado</option>
+                    <option value="acolhimento">💬 Mensagem de Acolhimento WhatsApp</option>
+                    <option value="encaminhamento">🤝 Resumo p/ Equipe Multidisciplinar</option>
+                  </select>
+                </div>
+              </div>
+              <label>Notas Clínicas / Queixas / Contexto da Sessão</label>
+              <textarea id="mmsNotas" rows="3" placeholder="Ex.: Queixa de fadiga crônica, sono fragmentado, alta carga de estresse executivo..."></textarea>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
+                <button type="button" class="btn" onclick="gerarApoioClinicoIA()">✨ Gerar com IA Integrativa</button>
+                <button type="button" class="btn sec" onclick="salvarPaciente()">💾 Salvar na Jornada</button>
+                <button type="button" class="btn sec" onclick="enviarWhatsMms()">💬 Enviar no WhatsApp</button>
+              </div>
+            </div>
+
+            <div class="dim-card">
+              <h2>📝 Resultado / Orientação Pronta</h2>
+              <pre id="mmsOut" style="white-space:pre-wrap;min-height:95px;margin:0;">Clique em "✨ Gerar com IA Integrativa" para gerar síntese, protocolo ou acolhimento...</pre>
+            </div>
+          </div>
+
+          <div class="dim-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+              <h2 style="margin:0;">👥 Pacientes na Jornada (<span id="mmsCount">0</span>)</h2>
+              <button type="button" class="btn sec sm" onclick="limparFormularioMms()">+ Novo</button>
+            </div>
+            <div id="mmsList"></div>
+          </div>
+        </div>
+      </div>
     </section>
   </div>
 
@@ -296,17 +346,45 @@
     let editingResId = null;
 
     const DEFAULT_RESOURCES = [
-      { id: "RES-01", name: "LiveBlood AI (Microscopia Sangue Vivo)", type: "WEB", category: "Microscopia & Campo Escuro", url: "https://liveblood-ai.online", desc: "Análise assistida por IA para lâminas de campo escuro (40x/100x), contraste de fase e sangue seco." },
-      { id: "RES-02", name: "LiveBlood Labs (Exames Funcionais)", type: "WEB", category: "Exames Laboratoriais", url: "https://liveblood-ai.com", desc: "Leitura de biomarcadores sanguíneos frente às faixas laboratoriais e metas funcionais ótimas." },
-      { id: "RES-03", name: "Rede Ayla (Acesso Próprio)", type: "WEB", category: "Comunidade Biofísica", url: "https://lojanovaciencia.com", desc: "Acesso rápido aos recursos e comunidade biofísica — ajuste para o link exato da sua conta." },
-      { id: "RES-04", name: "Plataforma Pós-Graduação (Aulas)", type: "WEB", category: "Formação & Referência", url: "https://hotmart.com", desc: "Acesso centralizado às aulas gravadas, programas de estudo e materiais técnicos da pós." },
-      { id: "RES-05", name: "Al Simplifica (Programas)", type: "WEB", category: "Organização Clínica", url: "https://google.com", desc: "Organizador rápido de informações e roteiros — personalize com o link da sua conta." },
-      { id: "RES-06", name: "Farmácia Quântica & Nutracêuticos", type: "WEB", category: "Nutracêuticos & Suplementação", url: "https://alfaquantica.com", desc: "Consulta de catálogos, formulações frequenciais e lista de nutracêuticos para programas." },
-      { id: "RES-07", name: "Spooky2 (Frequências & Plasma)", type: "LOCAL", category: "Equipamento Biofísico (PC)", url: "C:\\Spooky2\\Spooky2.exe", desc: "Software local de geradores de frequência e plasma. Copie o caminho salvo para abrir na sessão." },
-      { id: "RES-08", name: "Potentizer II (Dinamização Frequencial)", type: "LOCAL", category: "Equipamento Biofísico (PC)", url: "C:\\Biofisica\\Potentizer\\Potentizer.exe", desc: "Software local de homeografia e dinamização eletrônica (CH7, CH30, LM)." },
-      { id: "RES-09", name: "Software Câmera Microscópio", type: "LOCAL", category: "Captura Óptica (PC)", url: "C:\\Microscopio\\CameraCapture.exe", desc: "Aplicativo da câmera acoplada ao microscópio de campo escuro para captura de fotos e vídeos." },
-      { id: "RES-10", name: "Pasta de Programas (Prata / Hidrovitalis)", type: "LOCAL", category: "Guias & Programas", url: "C:\\Clinica\\Programas_Integrativos\\", desc: "Atalho de referência para guias clínicos, tabelas de prata coloidal, hidrovitalis e PDFs." }
+      { id: "RES-01", name: "LiveBlood AI (Microscopia Sangue Vivo)", type: "WEB", fav: true, category: "Microscopia & Campo Escuro", url: "https://liveblood-ai.online", desc: "Análise assistida por IA para lâminas de campo escuro (40x/100x), contraste de fase e sangue seco." },
+      { id: "RES-02", name: "LiveBlood Labs (Exames Funcionais)", type: "WEB", fav: true, category: "Exames Laboratoriais", url: "https://liveblood-ai.com", desc: "Leitura de biomarcadores sanguíneos frente às faixas laboratoriais e metas funcionais ótimas." },
+      { id: "RES-03", name: "Plataforma Pós-Graduação (Aulas)", type: "POS", fav: true, category: "Pós & Formação", url: "https://hotmart.com", desc: "Acesso centralizado às aulas gravadas, módulos M1–M14 e materiais técnicos da pós-graduação." },
+      { id: "RES-04", name: "Rede Ayla & Comunidade Biofísica", type: "POS", fav: true, category: "Mentoria & Comunidade", url: "https://lojanovaciencia.com", desc: "Recursos, encontros de mentoria e comunidade biofísica — ajuste para o link da sua conta." },
+      { id: "RES-05", name: "Al Simplifica (Programas & Roteiros)", type: "WEB", fav: false, category: "Organização Clínica", url: "https://google.com", desc: "Organizador rápido de informações e roteiros — substitua pelo link exato da sua conta." },
+      { id: "RES-06", name: "Farmácia Quântica & Nutracêuticos", type: "WEB", fav: false, category: "Nutracêuticos", url: "https://alfaquantica.com", desc: "Consulta de catálogos, formulações frequenciais e lista de nutracêuticos para programas." },
+      { id: "RES-07", name: "Spooky2 (Frequências & Plasma)", type: "LOCAL", fav: false, category: "Equipamento (PC)", url: "C:\\Spooky2\\Spooky2.exe", desc: "Software local de geradores de frequência e plasma. Copie o caminho salvo para abrir na sessão." },
+      { id: "RES-08", name: "Potentizer II (Dinamização Frequencial)", type: "LOCAL", fav: false, category: "Equipamento (PC)", url: "C:\\Biofisica\\Potentizer\\Potentizer.exe", desc: "Software local de homeografia e dinamização eletrônica (CH7, CH30, LM)." },
+      { id: "RES-09", name: "Software Câmera Microscópio", type: "LOCAL", fav: false, category: "Captura Óptica (PC)", url: "C:\\Microscopio\\CameraCapture.exe", desc: "Aplicativo da câmera acoplada ao microscópio de campo escuro para captura de fotos e vídeos." },
+      { id: "RES-10", name: "Pasta de Programas (Prata / Hidrovitalis)", type: "LOCAL", fav: false, category: "Guias & PDFs (PC)", url: "C:\\Clinica\\Programas_Integrativos\\", desc: "Atalho de referência para guias clínicos, tabelas de prata coloidal, hidrovitalis e apostilas." }
     ];
+
+    const MMS_RADAR_ICPS = {
+      nr01: {
+        label: "Empresas — Bem-Estar Corporativo & NR-01",
+        icp: {
+          cliente: "Painel Integra (MMS) — Bem-Estar Corporativo & NR-01",
+          foco: "Empresas com 30+ colaboradores buscando adequação à NR-01 (riscos psicossociais), programas de saúde integrativa, redução de absenteísmo e qualidade de vida no trabalho.",
+          decisores: ["Diretor de RH", "Gerente de Gente & Gestão", "SESMT / Medicina do Trabalho", "Sócio-Diretor"],
+          excluir: ["Empresas sem estrutura de RH ou MEI individual"]
+        }
+      },
+      clinicas: {
+        label: "Clínicas & Espaços de Saúde Integrativa",
+        icp: {
+          cliente: "Painel Integra (MMS) — Clínicas Parceiras",
+          foco: "Clínicas multidisciplinares, institutos de medicina integrativa, espaços de bem-estar e saúde funcional com potencial de parceria, sublocação ou adoção do Painel Integra.",
+          decisores: ["Diretor Clínico", "Sócio-Proprietário", "Gestor Administrativo"]
+        }
+      },
+      colegas: {
+        label: "Colegas & Rede Multidisciplinar (Terapeutas / Nutris / Médicos)",
+        icp: {
+          cliente: "Painel Integra (MMS) — Rede de Colegas",
+          foco: "Profissionais autônomos e consultórios de saúde integrativa, nutrição funcional, psicologia e biofísica para rede de encaminhamento, mentorias e troca clínica.",
+          decisores: ["Profissional Titular / Fundador"]
+        }
+      }
+    };
 
     const DEMO_PACIENTES = [
       { id: "demo-1", nome: "Ana Paula Ferreira (Exemplo)", whats: "11999990001", etapa: "Protocolo Ativo", notas: "Sono fragmentado, fadiga vespertina e rotina de alta pressão. Foco em higiene do sono e acompanhamento quinzenal.", atualizado_em: new Date().toISOString().slice(0, 10) },
@@ -329,6 +407,7 @@
       const savedPat = window.FNWDimensions.loadLocal(DIM_SLUG, "pacientes", null);
       pacientes = Array.isArray(savedPat) && savedPat.length ? savedPat : DEMO_PACIENTES.slice();
       renderResources();
+      renderQuickFavs();
       renderPacientes();
     })();
 
@@ -344,12 +423,42 @@
       if (btn) btn.textContent = collapsed ? "▶ Mostrar Ferramentas" : "◀ Ocultar Ferramentas";
     }
 
+    function setStageTab(tab) {
+      const v = document.getElementById("stageTabVisor");
+      const j = document.getElementById("stageTabJornada");
+      const bv = document.getElementById("tabBtnVisor");
+      const bj = document.getElementById("tabBtnJornada");
+      const isVisor = tab === "visor";
+      if (v) v.style.display = isVisor ? "block" : "none";
+      if (j) j.style.display = isVisor ? "none" : "block";
+      if (bv) bv.className = "btn sm " + (isVisor ? "active-f" : "sec");
+      if (bj) bj.className = "btn sm " + (isVisor ? "sec" : "active-f");
+    }
+
     function setResFilter(type) {
       resFilter = type;
-      ["fResAll", "fResWeb", "fResLocal"].forEach(id => document.getElementById(id)?.classList.remove("active-f"));
-      const map = { ALL: "fResAll", WEB: "fResWeb", LOCAL: "fResLocal" };
+      ["fResAll", "fResWeb", "fResPos", "fResLocal"].forEach(id => document.getElementById(id)?.classList.remove("active-f"));
+      const map = { ALL: "fResAll", WEB: "fResWeb", POS: "fResPos", LOCAL: "fResLocal" };
       document.getElementById(map[type])?.classList.add("active-f");
       renderResources();
+    }
+
+    function toggleFavResource(id) {
+      const r = resources.find(x => x.id === id);
+      if (!r) return;
+      r.fav = !r.fav;
+      window.FNWDimensions.saveLocal(DIM_SLUG, "resources", resources);
+      renderResources();
+      renderQuickFavs();
+    }
+
+    function renderQuickFavs() {
+      const box = document.getElementById("mmsQuickFavs");
+      if (!box) return;
+      const favs = resources.filter(r => r.fav && r.type !== "LOCAL");
+      box.innerHTML = favs.map(r => `
+        <button type="button" class="btn sec sm" onclick="abrirNoVisor('${esc(r.url)}')">⭐ ${esc(r.name)}</button>
+      `).join("");
     }
 
     function renderResources() {
@@ -364,27 +473,30 @@
       if (cnt) cnt.textContent = String(filtered.length);
       if (!grid) return;
       if (!filtered.length) {
-        grid.innerHTML = `<div style="font-size:12.5px;color:var(--fnw-muted,#94a3b8);">Nenhuma ferramenta encontrada para este filtro.</div>`;
+        grid.innerHTML = `<div style="font-size:12.5px;color:var(--fnw-muted,#94a3b8);">Nenhuma ferramenta encontrada.</div>`;
         return;
       }
       grid.innerHTML = filtered.map(r => {
-        const isWeb = r.type === "WEB";
+        const isLocal = r.type === "LOCAL";
+        const chipCls = r.type === "POS" ? "pos" : (isLocal ? "local" : "web");
+        const chipLbl = r.type === "POS" ? "🎓 PÓS" : (isLocal ? "💻 PC" : "🌐 WEB");
         return `
           <div class="hub-tile">
             <div class="hub-top">
-              <span class="chip ${isWeb ? "web" : "local"}">${isWeb ? "🌐 WEB" : "💻 LOCAL"}</span>
+              <span class="chip ${chipCls}">${chipLbl}</span>
               <span class="hub-cat">${esc(r.category)}</span>
             </div>
             <div class="hub-title">${esc(r.name)}</div>
             <div class="hub-desc">${esc(r.desc)}</div>
             <div class="hub-url">${esc(r.url)}</div>
             <div class="hub-actions">
-              ${isWeb
-                ? `<button type="button" class="btn sm" onclick="abrirNoVisor('${esc(r.url)}', '${esc(r.name)}')">🌐 Visor</button>
-                   <button type="button" class="btn sec sm" onclick="abrirPopupUrl('${esc(r.url)}')">⧉ Popup</button>
-                   <a class="btn sec sm" href="${esc(r.url)}" target="_blank" rel="noopener">↗ Aba</a>`
+              ${!isLocal
+                ? `<button type="button" class="btn sm" onclick="abrirNoVisor('${esc(r.url)}')">🌐 Visor</button>
+                   <button type="button" class="btn sec sm" onclick="abrirPopupUrl('${esc(r.url)}')">⧉</button>
+                   <a class="btn sec sm" href="${esc(r.url)}" target="_blank" rel="noopener">↗</a>`
                 : `<button type="button" class="btn sm" onclick="copiarCaminho('${esc(r.url)}', this)">📋 Copiar Caminho</button>`
               }
+              <button type="button" class="btn sec sm" onclick="toggleFavResource('${esc(r.id)}')" title="Fixar nos atalhos rápidos">${r.fav ? "⭐" : "☆"}</button>
               <button type="button" class="btn sec sm" onclick="editarRecurso('${esc(r.id)}')" title="Editar URL ou descrição">✏️</button>
             </div>
           </div>
@@ -426,34 +538,46 @@
       if (!name || !url) { alert("Informe o nome e a URL ou caminho local."); return; }
       if (editingResId) {
         const idx = resources.findIndex(x => x.id === editingResId);
-        if (idx >= 0) resources[idx] = { id: editingResId, name, type, category, url, desc };
+        if (idx >= 0) resources[idx] = Object.assign({}, resources[idx], { name, type, category, url, desc });
       } else {
-        resources.unshift({ id: "RES-" + Date.now(), name, type, category, url, desc });
+        resources.unshift({ id: "RES-" + Date.now(), name, type, fav: true, category, url, desc });
       }
       window.FNWDimensions.saveLocal(DIM_SLUG, "resources", resources);
       toggleFormRecurso(false);
       renderResources();
+      renderQuickFavs();
     }
 
     function abrirNoVisor(url) {
       if (!url) return;
-      const box = document.getElementById("mmsVisorBox");
+      setStageTab("visor");
       const frame = document.getElementById("mmsVisorFrame");
+      const empty = document.getElementById("mmsVisorEmpty");
       const inp = document.getElementById("mmsVisorUrl");
       if (inp) inp.value = url;
-      if (frame) frame.src = url;
-      if (box) { box.style.display = "block"; box.scrollIntoView({ behavior: "smooth", block: "nearest" }); }
+      if (empty) empty.style.display = "none";
+      if (frame) { frame.style.display = "block"; frame.src = url; }
+    }
+
+    function abrirArquivoLocalNoVisor(ev) {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      abrirNoVisor(url);
+      const inp = document.getElementById("mmsVisorUrl");
+      if (inp) inp.value = "📂 " + file.name;
+      ev.target.value = "";
     }
 
     function fecharVisor() {
-      const box = document.getElementById("mmsVisorBox");
       const frame = document.getElementById("mmsVisorFrame");
-      if (frame) frame.src = "about:blank";
-      if (box) box.style.display = "none";
+      const empty = document.getElementById("mmsVisorEmpty");
+      if (frame) { frame.src = "about:blank"; frame.style.display = "none"; }
+      if (empty) empty.style.display = "block";
     }
 
     function abrirPopupUrl(url) {
-      if (!url) return;
+      if (!url || url.startsWith("📂")) return;
       window.open(url, "mms_tool_popup", "width=1100,height=760,resizable=yes,scrollbars=yes");
     }
 
@@ -463,6 +587,33 @@
         btn.textContent = "✅ Copiado!";
         setTimeout(() => { btn.textContent = old; }, 1600);
       }).catch(() => prompt("Copie o caminho local:", path));
+    }
+
+    async function calibrarRadarMms(targetKey) {
+      const cfg = MMS_RADAR_ICPS[targetKey];
+      const st = document.getElementById("mmsRadarStatus");
+      if (!cfg || !dimSession || !dimSession.license) return;
+      if (st) st.textContent = "⏳ Salvando ICP na nuvem do Radar B2B...";
+      try {
+        const res = await fetch(window.FNWDimensions.LICENSE_API, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "atualizar_icp_licenca",
+            email: dimSession.license.email,
+            key: dimSession.license.key,
+            icp: JSON.stringify(cfg.icp)
+          })
+        });
+        const data = await res.json();
+        if (data && data.ok) {
+          if (st) st.innerHTML = `✅ ICP <strong>${esc(cfg.label)}</strong> gravado! Clique em <strong>🎯 Ir para Dimensão Vendas (Radar)</strong> para puxar o lote de 7.`;
+        } else {
+          if (st) st.textContent = "⚠️ " + (data.error || "Não foi possível atualizar o ICP.");
+        }
+      } catch {
+        if (st) st.textContent = "⚠️ Erro de conexão ao gravar ICP.";
+      }
     }
 
     function renderPacientes() {
