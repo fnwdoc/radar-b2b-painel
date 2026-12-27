@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dimensão GSB — Eventos, Bandas & Igrejas • FNW Dimensions OS</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--fnw-bg, #0b1120);
+      color: var(--fnw-text, #f8fafc);
+      min-height: 100vh;
+    }
+    header.dim-hdr {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px 18px;
+      background: var(--fnw-card, #111827);
+      border-bottom: 1px solid var(--fnw-border, #263449);
+      position: sticky; top: 0; z-index: 40;
+    }
+    .dim-brand { display: flex; align-items: center; gap: 10px; }
+    .dim-brand img { height: 32px; object-fit: contain; }
+    .dim-title { font-size: 15.5px; font-weight: 800; color: var(--fnw-text, #f8fafc); }
+    .dim-sub { font-size: 11.5px; color: var(--fnw-muted, #94a3b8); }
+    .dim-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    main.dim-main { max-width: 1180px; margin: 18px auto; padding: 0 16px 48px; }
+    .dim-hero {
+      background: var(--fnw-card, #111827);
+      border: 1px solid var(--fnw-border, #263449);
+      border-radius: 14px; padding: 16px 18px; margin-bottom: 16px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .dim-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase;
+      background: var(--fnw-card2, #0f172a); border: 1px solid var(--fnw-border, #334155);
+      color: var(--fnw-accent, #0ea5e9);
+    }
+    .niche-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .niche-card {
+      background: var(--fnw-card, #111827);
+      border: 1px solid var(--fnw-border, #263449);
+      border-radius: 12px; padding: 13px; cursor: pointer; text-align: left;
+      color: var(--fnw-text, #f8fafc); transition: transform .12s, border-color .15s;
+    }
+    .niche-card:hover, .niche-card.selected { border-color: var(--fnw-accent, #0ea5e9); transform: translateY(-2px); }
+    .niche-tag {
+      display: inline-block; font-size: 10px; font-weight: 800; text-transform: uppercase;
+      padding: 2px 7px; border-radius: 999px; margin-bottom: 6px;
+      background: rgba(16,185,129,.16); color: #10b981; border: 1px solid rgba(16,185,129,.35);
+    }
+    .dim-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; align-items: start; }
+    @media (max-width: 900px) { .dim-grid { grid-template-columns: 1fr; } }
+    .dim-card {
+      background: var(--fnw-card, #111827);
+      border: 1px solid var(--fnw-border, #263449);
+      border-radius: 14px; padding: 16px; margin-bottom: 14px;
+    }
+    .dim-card h2 { margin: 0 0 10px; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+    label { display: block; font-size: 12px; font-weight: 700; margin: 8px 0 4px; color: var(--fnw-text, #f8fafc); }
+    input, select, textarea, pre {
+      width: 100%; padding: 9px 11px; border-radius: 8px; font-family: inherit; font-size: 13px;
+      background: var(--fnw-input-bg, #070e1d); color: var(--fnw-input-text, #f8fafc);
+      border: 1px solid var(--fnw-input-border, #3b4f6e);
+    }
+    input::placeholder, textarea::placeholder { color: var(--fnw-placeholder, #64748b); }
+    option { background: var(--fnw-input-bg, #070e1d); color: var(--fnw-input-text, #f8fafc); }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 600px) { .grid2 { grid-template-columns: 1fr; } }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 8px 13px; border-radius: 9px;
+      border: 1px solid transparent; background: var(--fnw-accent, #0ea5e9); color: #fff;
+      font-weight: 700; font-size: 12.5px; cursor: pointer; text-decoration: none;
+    }
+    .btn.sec {
+      background: var(--fnw-card2, #0f172a); color: var(--fnw-text, #f8fafc);
+      border-color: var(--fnw-border, #334155);
+    }
+    .btn.sm { padding: 5px 10px; font-size: 11.5px; }
+    .lead-row {
+      background: var(--fnw-card2, #0f172a);
+      border: 1px solid var(--fnw-border, #263449);
+      border-radius: 11px; padding: 11px 12px; margin-bottom: 8px;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap;
+    }
+    .lead-meta { font-size: 11.5px; color: var(--fnw-muted, #94a3b8); margin-top: 2px; }
+  </style>
+</head>
+<body>
+  <header class="dim-hdr">
+    <div class="dim-brand">
+      <img src="https://d1yei2z3i6k35z.cloudfront.net/3119789/69971d1031628_FNWNEWLogo_26.png" alt="FNW" />
+      <div>
+        <div class="dim-title">🎤 Dimensão GSB — Eventos, Bandas &amp; Igrejas</div>
+        <div class="dim-sub" id="dimLicBadge">FNW Dimensions OS • Validando licença...</div>
+      </div>
+    </div>
+    <div class="dim-actions">
+      <span id="fnwDimensionMount"></span>
+      <span id="fnwThemeMount"></span>
+    </div>
+  </header>
+
+  <main class="dim-main">
+    <div class="dim-hero">
+      <div>
+        <span class="dim-pill">Showcase de Dimensão Comercial sob Medida • Expansão de ICP</span>
+        <h1 style="margin:6px 0 4px;font-size:19px;">Central Comercial GSB — Do Nicho Atual aos Novos Mercados</h1>
+        <div style="font-size:12.5px;color:var(--fnw-muted,#94a3b8);">
+          Exemplo real de como o Dimensions OS veste a linguagem do cliente: expande além de Bandas &amp; Escritórios para <strong>Igrejas, Templos, Produtoras e Eventos Corporativos</strong>, com exportação CSV para qualquer CRM.
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn" onclick="enviarIcpParaRadar()">⚡ Jogar ICP da GSB no Radar B2B</button>
+        <button type="button" class="btn sec" onclick="exportarCsvGsb()">📥 Exportar CSV (Qualquer CRM)</button>
+        <a class="btn sec" href="../index.html?open=deck">🎯 SmartCloser Deck</a>
+      </div>
+    </div>
+
+    <!-- EXPANSÃO DE NICHOS / ICP -->
+    <div class="niche-grid" id="nicheGrid">
+      <button type="button" class="niche-card selected" data-niche="igrejas" onclick="selecionarNicho('igrejas', this)">
+        <span class="niche-tag">🌊 Novo Oceano Azul</span>
+        <div style="font-weight:800;font-size:13.5px;margin-bottom:4px;">⛪ Igrejas, Templos &amp; Ministérios</div>
+        <div style="font-size:11.5px;color:var(--fnw-muted,#94a3b8);">Alta recorrência de cultos, congressos e eventos com demanda constante de estrutura e som/palco.</div>
+      </button>
+      <button type="button" class="niche-card" data-niche="bandas" onclick="selecionarNicho('bandas', this)">
+        <span class="niche-tag" style="background:rgba(14,165,233,.16);color:#38bdf8;border-color:rgba(14,165,233,.35);">Nicho Atual</span>
+        <div style="font-weight:800;font-size:13.5px;margin-bottom:4px;">🎸 Bandas, Artistas &amp; Escritórios</div>
+        <div style="font-size:11.5px;color:var(--fnw-muted,#94a3b8);">Produtores artísticos, escritórios de shows e turnês regionais com agenda ativa.</div>
+      </button>
+      <button type="button" class="niche-card" data-niche="casas" onclick="selecionarNicho('casas', this)">
+        <span class="niche-tag">🌊 Expansão Direta</span>
+        <div style="font-weight:800;font-size:13.5px;margin-bottom:4px;">🏟️ Casas de Eventos &amp; Produtoras</div>
+        <div style="font-size:11.5px;color:var(--fnw-muted,#94a3b8);">Espaços de médio/grande porte, festivais e produtoras culturais com calendário mensal.</div>
+      </button>
+      <button type="button" class="niche-card" data-niche="corporativo" onclick="selecionarNicho('corporativo', this)">
+        <span class="niche-tag">💎 Ticket Alto</span>
+        <div style="font-weight:800;font-size:13.5px;margin-bottom:4px;">🏢 Eventos Corporativos &amp; Convenções</div>
+        <div style="font-size:11.5px;color:var(--fnw-muted,#94a3b8);">Empresas e agências de live marketing que contratam estrutura recorrente para convenções.</div>
+      </button>
+    </div>
+
+    <div class="dim-grid">
+      <!-- ESQUERDA: ABORDAGEM PERSONALIZADA POR VERTICAL -->
+      <div>
+        <div class="dim-card">
+          <h2>🎯 Abordagem Cirúrgica por Vertical (IA)</h2>
+          <div class="grid2">
+            <div>
+              <label>Contratante / Igreja / Produtora</label>
+              <input id="gsbEmpresa" type="text" placeholder="Ex.: Igreja Comunidade Vida Nova" />
+            </div>
+            <div>
+              <label>Responsável / Pastor / Produtor</label>
+              <input id="gsbDecisor" type="text" placeholder="Ex.: Pr. Marcos / Dir. de Eventos" />
+            </div>
+          </div>
+          <div class="grid2">
+            <div>
+              <label>WhatsApp (com DDD)</label>
+              <input id="gsbWhats" type="text" placeholder="11999998888" />
+            </div>
+            <div>
+              <label>Vertical Selecionada</label>
+              <select id="gsbVertical">
+                <option value="Igrejas, Templos & Ministérios">⛪ Igrejas, Templos &amp; Ministérios</option>
+                <option value="Bandas, Artistas & Escritórios">🎸 Bandas, Artistas &amp; Escritórios</option>
+                <option value="Casas de Eventos & Produtoras">🏟️ Casas de Eventos &amp; Produtoras</option>
+                <option value="Eventos Corporativos & Convenções">🏢 Eventos Corporativos &amp; Convenções</option>
+              </select>
+            </div>
+          </div>
+          <label>Contexto / Próximo Evento / Dor Identificada</label>
+          <textarea id="gsbContexto" rows="3" placeholder="Ex.: Realizarão congresso anual para 1.500 pessoas e precisam de confiabilidade técnica e entrega sem atrasos..."></textarea>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
+            <button type="button" class="btn" onclick="gerarAbordagemGsb()">✨ Gerar Abordagem IA</button>
+            <button type="button" class="btn sec" onclick="salvarContratante()">💾 Salvar no Pipeline</button>
+            <button type="button" class="btn sec" onclick="dispararWhatsGsb()">💬 Enviar no WhatsApp</button>
+          </div>
+        </div>
+
+        <div class="dim-card">
+          <h2>💬 Mensagem de Abordagem Pronta</h2>
+          <pre id="gsbOut" style="white-space:pre-wrap;min-height:95px;margin:0;">Escolha uma vertical acima e clique em "✨ Gerar Abordagem IA"...</pre>
+          <div id="gsbIcpStatus" style="margin-top:8px;font-size:12px;color:var(--fnw-muted,#94a3b8);"></div>
+        </div>
+      </div>
+
+      <!-- DIREITA: PIPELINE DE CONTRATANTES + CSV -->
+      <div class="dim-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+          <h2 style="margin:0;">📋 Pipeline de Contratantes (<span id="gsbCount">0</span>)</h2>
+          <a class="btn sec sm" href="geriah-fractal.html">🧬 Abrir GERIAH</a>
+        </div>
+        <div id="gsbList"></div>
+      </div>
+    </div>
+  </main>
+
+  <script src="../fnw_theme_kit.js?v=20261226d"></script>
+  <script src="../fnw_dimensions_core.js?v=20261226a"></script>
+  <script>
+    const DIM_SLUG = "gsb-eventos";
+    let dimSession = null;
+    let contratantes = [];
+
+    const NICHE_MAP = {
+      igrejas: {
+        label: "Igrejas, Templos & Ministérios",
+        icp: "Igrejas evangélicas e templos de médio e grande porte (500+ membros) com agenda de congressos, conferências e cultos semanais — foco em decisor de ministério de louvor, áudio/vídeo ou administração."
+      },
+      bandas: {
+        label: "Bandas, Artistas & Escritórios",
+        icp: "Escritórios artísticos, produtores de shows e bandas em turnê regional/nacional com agenda ativa de apresentações."
+      },
+      casas: {
+        label: "Casas de Eventos & Produtoras",
+        icp: "Casas de shows, espaços de eventos, buffets corporativos e produtoras culturais com calendário mensal recorrente."
+      },
+      corporativo: {
+        label: "Eventos Corporativos & Convenções",
+        icp: "Agências de live marketing, centros de convenções e médias/grandes empresas que realizam convenções anuais e lançamentos."
+      }
+    };
+
+    let activeNiche = "igrejas";
+
+    const DEMO_CONTRATANTES = [
+      {
+        id: "gsb-1",
+        empresa: "Comunidade Vida Plena (Exemplo)",
+        decisor: "Pr. Ricardo / Coord. Eventos",
+        whats: "11999991100",
+        vertical: "Igrejas, Templos & Ministérios",
+        status: "Prospecção",
+        contexto: "Congresso anual com 1.800 participantes + cultos semanais."
+      },
+      {
+        id: "gsb-2",
+        empresa: "Arena Cultural Paulista (Exemplo)",
+        decisor: "Fernanda Lima (Produção)",
+        whats: "11999992200",
+        vertical: "Casas de Eventos & Produtoras",
+        status: "Qualificado",
+        contexto: "Agenda de 12 eventos/mês buscando fornecedor técnico de alta confiabilidade."
+      }
+    ];
+
+    (async function startGsbDimension() {
+      dimSession = await window.FNWDimensions.boot({
+        slug: DIM_SLUG,
+        requireLicense: true,
+        brand: { name: "Dimensão GSB — Eventos, Bandas & Igrejas" }
+      });
+      const lic = dimSession.license;
+      const badge = document.getElementById("dimLicBadge");
+      if (badge && lic) {
+        badge.textContent = `Licença ativa: ${lic.cliente || lic.email} (${lic.key}) • Showcase Vertical`;
+      }
+      const saved = window.FNWDimensions.loadLocal(DIM_SLUG, "contratantes", null);
+      contratantes = Array.isArray(saved) && saved.length ? saved : DEMO_CONTRATANTES.slice();
+      renderContratantes();
+    })();
+
+    function selecionarNicho(key, btn) {
+      activeNiche = key;
+      document.querySelectorAll("#nicheGrid .niche-card").forEach(c => c.classList.remove("selected"));
+      if (btn) btn.classList.add("selected");
+      const info = NICHE_MAP[key];
+      if (info) {
+        const sel = document.getElementById("gsbVertical");
+        if (sel) sel.value = info.label;
+      }
+    }
+
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    function renderContratantes() {
+      const box = document.getElementById("gsbList");
+      const cnt = document.getElementById("gsbCount");
+      if (cnt) cnt.textContent = String(contratantes.length);
+      if (!box) return;
+      box.innerHTML = contratantes.map((c, idx) => `
+        <div class="lead-row">
+          <div style="flex:1;min-width:180px;">
+            <div style="font-weight:800;font-size:13.5px;">${esc(c.empresa)}</div>
+            <div class="lead-meta">${esc(c.decisor || "Decisor")} • ${esc(c.vertical)}</div>
+            <div class="lead-meta" style="margin-top:4px;">${esc((c.contexto || "").slice(0, 120))}</div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn sec sm" onclick="carregarContratante(${idx})">Abrir</button>
+            <button type="button" class="btn sm" onclick="whatsContratante(${idx})">💬</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function carregarContratante(idx) {
+      const c = contratantes[idx];
+      if (!c) return;
+      document.getElementById("gsbEmpresa").value = c.empresa || "";
+      document.getElementById("gsbDecisor").value = c.decisor || "";
+      document.getElementById("gsbWhats").value = c.whats || "";
+      document.getElementById("gsbVertical").value = c.vertical || "Igrejas, Templos & Ministérios";
+      document.getElementById("gsbContexto").value = c.contexto || "";
+    }
+
+    function salvarContratante() {
+      const empresa = document.getElementById("gsbEmpresa").value.trim();
+      const decisor = document.getElementById("gsbDecisor").value.trim();
+      const whats = document.getElementById("gsbWhats").value.trim();
+      const vertical = document.getElementById("gsbVertical").value;
+      const contexto = document.getElementById("gsbContexto").value.trim();
+      if (!empresa) { alert("Informe o nome do contratante/igreja/produtora."); return; }
+      const obj = { id: "gsb-" + Date.now(), empresa, decisor, whats, vertical, status: "Prospecção", contexto };
+      contratantes.unshift(obj);
+      window.FNWDimensions.saveLocal(DIM_SLUG, "contratantes", contratantes);
+      renderContratantes();
+    }
+
+    async function gerarAbordagemGsb() {
+      const empresa = document.getElementById("gsbEmpresa").value.trim() || "Contratante";
+      const decisor = document.getElementById("gsbDecisor").value.trim() || "Responsável";
+      const vertical = document.getElementById("gsbVertical").value;
+      const contexto = document.getElementById("gsbContexto").value.trim() || "Próximos eventos e calendário recorrente";
+      const out = document.getElementById("gsbOut");
+      out.textContent = "Gerando abordagem personalizada com IA...";
+      try {
+        const prompt = `Escreva uma mensagem curta, natural e consultiva de WhatsApp (máx. 4 linhas) da equipe GSB para iniciar conversa com ${decisor} (${empresa}), do segmento "${vertical}". Contexto: ${contexto}. Objetivo: abrir diálogo rápido sobre a estrutura/parceria para os próximos eventos sem parecer spam.`;
+        const txt = await window.FNWDimensions.callIA(prompt, { maxOutputTokens: 500 });
+        out.textContent = txt;
+      } catch (err) {
+        out.textContent = "Erro ao chamar IA: " + (err && err.message ? err.message : String(err));
+      }
+    }
+
+    function dispararWhatsGsb() {
+      const raw = document.getElementById("gsbWhats").value.replace(/\D/g, "");
+      if (!raw) { alert("Informe o WhatsApp."); return; }
+      const num = raw.startsWith("55") ? raw : "55" + raw;
+      const txt = document.getElementById("gsbOut").textContent.trim();
+      window.open(`https://wa.me/${num}?text=${encodeURIComponent(txt)}`, "_blank");
+    }
+
+    function whatsContratante(idx) {
+      const c = contratantes[idx];
+      if (!c) return;
+      const raw = String(c.whats || "").replace(/\D/g, "");
+      if (!raw) { alert("Sem WhatsApp cadastrado."); return; }
+      const num = raw.startsWith("55") ? raw : "55" + raw;
+      const msg = `Olá, ${c.decisor || "tudo bem"}! Aqui é da equipe GSB. Vimos a programação da ${c.empresa.replace(/\s*\(Exemplo\)/i, "")} e gostaríamos de saber com quem falamos sobre parcerias para os próximos eventos.`;
+      window.open(`https://wa.me/${num}?text=${encodeURIComponent(msg)}`, "_blank");
+    }
+
+    async function enviarIcpParaRadar() {
+      const st = document.getElementById("gsbIcpStatus");
+      const info = NICHE_MAP[activeNiche] || NICHE_MAP.igrejas;
+      const icpJson = JSON.stringify({
+        cliente: "GSB — " + info.label,
+        vertical_foco: info.label,
+        incluir: [info.icp],
+        nichos_expansao: Object.values(NICHE_MAP).map(n => n.label),
+        origem: "Dimensão GSB (FNW Dimensions OS)"
+      });
+      if (!dimSession || !dimSession.license) return;
+      if (st) st.textContent = "⏳ Sincronizando ICP da GSB na nuvem do Radar B2B...";
+      try {
+        const res = await fetch(window.FNWDimensions.LICENSE_API, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "atualizar_icp_licenca",
+            email: dimSession.license.email,
+            key: dimSession.license.key,
+            icp: icpJson
+          })
+        });
+        const data = await res.json();
+        if (data && data.ok) {
+          if (st) st.textContent = `✅ ICP "${info.label}" salvo na nuvem! Clique no Portal Dimensions OS → 🎯 Vendas (Radar B2B) para buscar o lote de 7.`;
+        } else {
+          if (st) st.textContent = "⚠️ " + (data.error || "Não foi possível gravar o ICP.");
+        }
+      } catch (err) {
+        if (st) st.textContent = "⚠️ Erro de conexão ao sincronizar ICP.";
+      }
+    }
+
+    function exportarCsvGsb() {
+      const headers = ["Empresa", "Decisor", "WhatsApp", "Vertical", "Status", "Contexto"];
+      const rows = contratantes.map(c => [c.empresa, c.decisor, c.whats, c.vertical, c.status, (c.contexto || "").replace(/\n/g, " ")]);
+      const csv = "\uFEFF" + [headers, ...rows].map(r => r.map(v => `"${String(v || "").replace(/"/g, '""')}"`).join(";")).join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+      a.download = `dimensao_gsb_pipeline_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+    }
+  </script>
+</body>
+</html>

@@ -40,11 +40,22 @@
       "name": "Painel Integra (MMS)",
       "icon": "🩺",
       "mode": "both",
-      "status": "blueprint",
+      "status": "active",
       "vertical": "Saúde Integrada",
       "addon": "dim:mms-integra",
       "url": "dimensions/mms-integra.html",
-      "desc": "Dimensão de Atendimento & Evolução Clínica Integrada (Dra. Marcela / MMS)."
+      "desc": "Central de Saúde Integrativa (MMS): anamnese IA, protocolos, jornada do paciente, WhatsApp e exportação CSV."
+    },
+    {
+      "slug": "gsb-eventos",
+      "name": "GSB — Eventos, Bandas & Igrejas",
+      "icon": "🎤",
+      "mode": "both",
+      "status": "active",
+      "vertical": "Eventos & Entretenimento",
+      "addon": "dim:gsb-eventos",
+      "url": "dimensions/gsb-eventos.html",
+      "desc": "Dimensão Comercial sob medida: expansão de Bandas para Igrejas, Casas de Eventos e Corporativo + ICP no Radar + CSV."
     },
     {
       "slug": "acores-artesaos",

@@ -1012,7 +1012,9 @@
               <button type="button" class="theme-opt" style="width:100%; text-align:left; margin-bottom:4px;" onclick="closeDrawerAddons(); abrirNoDrawer('assistente_executivo.html?v=' + Date.now(), 'Assistente Executivo &amp; BI')">🧠 Assistente Executivo &amp; BI</button>
               <button type="button" class="theme-opt" style="width:100%; text-align:left; margin-bottom:6px;" onclick="closeDrawerAddons(); abrirNoDrawer('index.html?open=contrato&v=' + Date.now(), 'Termos &amp; Contrato')">📄 Termos &amp; Contrato</button>
               <div style="font-size:10px;font-weight:800;text-transform:uppercase;color:var(--muted);margin:4px 0 5px;">5. Dimensões OS</div>
-              <button type="button" class="theme-opt" style="width:100%; text-align:left;" onclick="closeDrawerAddons(); abrirNoDrawer('dimensions/geriah-fractal.html?v=' + Date.now(), 'Dimensão • GERIAH Fractal (Diagnóstico &amp; ICP)')">🧬 GERIAH Fractal (Diagnóstico &amp; ICP)</button>
+              <button type="button" class="theme-opt" style="width:100%; text-align:left; margin-bottom:4px;" onclick="closeDrawerAddons(); abrirNoDrawer('dimensions/geriah-fractal.html?v=' + Date.now(), 'Dimensão • GERIAH Fractal (Diagnóstico &amp; ICP)')">🧬 GERIAH Fractal (Diagnóstico &amp; ICP)</button>
+              <button type="button" class="theme-opt" style="width:100%; text-align:left; margin-bottom:4px;" onclick="closeDrawerAddons(); abrirNoDrawer('dimensions/mms-integra.html?v=' + Date.now(), 'Dimensão • Painel Integra (MMS)')">🩺 Painel Integra (MMS — Saúde)</button>
+              <button type="button" class="theme-opt" style="width:100%; text-align:left;" onclick="closeDrawerAddons(); abrirNoDrawer('dimensions/gsb-eventos.html?v=' + Date.now(), 'Dimensão • GSB (Eventos &amp; Igrejas)')">🎤 GSB (Eventos, Bandas &amp; Igrejas)</button>
             </div>
             <div id="drawerAddonsPipeline" style="display:none;">
               <div style="font-size:10px;font-weight:800;text-transform:uppercase;color:var(--muted);margin:2px 0 5px;">Ciclo Operacional (Passo a Passo)</div>
@@ -2059,6 +2061,7 @@
       { id: "dimensions",            label: "🌀 Portal Dimensions OS (Multi-Foco)",         machine: "dimensions", cat: "paid", checked: false },
       { id: "dim:geriah-fractal",    label: "🧬 Dimensão: GERIAH Fractal (BMC → ICP)",      machine: "dimensions", cat: "paid", checked: false },
       { id: "dim:mms-integra",       label: "🩺 Dimensão: Painel Integra (MMS)",            machine: "dimensions", cat: "paid", checked: false },
+      { id: "dim:gsb-eventos",       label: "🎤 Dimensão: GSB (Eventos, Bandas & Igrejas)", machine: "dimensions", cat: "paid", checked: false },
       { id: "dim:acores-artesaos",   label: "🧶 Dimensão: Artesãos & WhatsApp",             machine: "dimensions", cat: "paid", checked: false }
     ];
     let admAddonsState = [];

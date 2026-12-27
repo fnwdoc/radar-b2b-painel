@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Painel Integra (MMS) — FNW Dimensions OS</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--fnw-bg, #0b1120);
+      color: var(--fnw-text, #f8fafc);
+      min-height: 100vh;
+    }
+    header.dim-hdr {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px 18px;
+      background: var(--fnw-card, #111827);
+      border-bottom: 1px solid var(--fnw-border, #263449);
+      position: sticky; top: 0; z-index: 40;
+    }
+    .dim-brand { display: flex; align-items: center; gap: 10px; }
+    .dim-brand img { height: 32px; object-fit: contain; }
+    .dim-title { font-size: 15.5px; font-weight: 800; color: var(--fnw-text, #f8fafc); }
+    .dim-sub { font-size: 11.5px; color: var(--fnw-muted, #94a3b8); }
+    .dim-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    main.dim-main { max-width: 1180px; margin: 18px auto; padding: 0 16px 48px; }
+    .dim-hero {
+      background: var(--fnw-card, #111827);
+      border: 1px solid var(--fnw-border, #263449);
+      border-radius: 14px; padding: 16px 18px; margin-bottom: 16px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .dim-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase;
+      background: var(--fnw-card2, #0f172a); border: 1px solid var(--fnw-border, #334155);
+      color: var(--fnw-accent, #10b981);
+    }
+    .dim-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; align-items: start; }
+    @media (max-width: 900px) { .dim-grid { grid-template-columns: 1fr; } }
+    .dim-card {
+      background: var(--fnw-card, #111827);
+      border: 1px solid var(--fnw-border, #263449);
+      border-radius: 14px; padding: 16px; margin-bottom: 14px;
+    }
+    .dim-card h2 { margin: 0 0 10px; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+    .tools-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .tool-tile {
+      background: var(--fnw-card2, #0f172a);
+      border: 1px solid var(--fnw-border, #263449);
+      border-radius: 12px; padding: 12px; cursor: pointer; text-align: left;
+      color: var(--fnw-text, #f8fafc); transition: transform .12s, border-color .15s;
+    }
+    .tool-tile:hover { transform: translateY(-2px); border-color: var(--fnw-accent, #10b981); }
+    .tool-tile strong { display: block; font-size: 13px; margin-bottom: 4px; }
+    .tool-tile span { display: block; font-size: 11.5px; color: var(--fnw-muted, #94a3b8); line-height: 1.35; }
+    label { display: block; font-size: 12px; font-weight: 700; margin: 8px 0 4px; color: var(--fnw-text, #f8fafc); }
+    input, select, textarea, pre {
+      width: 100%; padding: 9px 11px; border-radius: 8px; font-family: inherit; font-size: 13px;
+      background: var(--fnw-input-bg, #070e1d); color: var(--fnw-input-text, #f8fafc);
+      border: 1px solid var(--fnw-input-border, #3b4f6e);
+    }
+    input::placeholder, textarea::placeholder { color: var(--fnw-placeholder, #64748b); }
+    option { background: var(--fnw-input-bg, #070e1d); color: var(--fnw-input-text, #f8fafc); }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 600px) { .grid2 { grid-template-columns: 1fr; } }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 8px 13px; border-radius: 9px;
+      border: 1px solid transparent; background: var(--fnw-accent, #10b981); color: #fff;
+      font-weight: 700; font-size: 12.5px; cursor: pointer; text-decoration: none;
+    }
+    .btn.sec {
+      background: var(--fnw-card2, #0f172a); color: var(--fnw-text, #f8fafc);
+      border-color: var(--fnw-border, #334155);
+    }
+    .btn.sm { padding: 5px 10px; font-size: 11.5px; }
+    .pat-item {
+      background: var(--fnw-card2, #0f172a);
+      border: 1px solid var(--fnw-border, #263449);
+      border-radius: 11px; padding: 11px 12px; margin-bottom: 8px;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap;
+    }
+    .pat-meta { font-size: 11.5px; color: var(--fnw-muted, #94a3b8); margin-top: 2px; }
+    .badge-st {
+      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 800;
+      background: rgba(16,185,129,.16); color: #10b981; border: 1px solid rgba(16,185,129,.35);
+    }
+  </style>
+</head>
+<body>
+  <header class="dim-hdr">
+    <div class="dim-brand">
+      <img src="https://d1yei2z3i6k35z.cloudfront.net/3119789/69971d1031628_FNWNEWLogo_26.png" alt="FNW" />
+      <div>
+        <div class="dim-title">🩺 Painel Integra (MMS) — Saúde Integrativa</div>
+        <div class="dim-sub" id="dimLicBadge">FNW Dimensions OS • Validando licença...</div>
+      </div>
+    </div>
+    <div class="dim-actions">
+      <span id="fnwDimensionMount"></span>
+      <span id="fnwThemeMount"></span>
+    </div>
+  </header>
+
+  <main class="dim-main">
+    <div class="dim-hero">
+      <div>
+        <span class="dim-pill">Dimensão Clínica &amp; Atendimento • Foco 100% Saúde Integrativa</span>
+        <h1 style="margin:6px 0 4px;font-size:19px;">Central de Ferramentas &amp; Jornada do Paciente</h1>
+        <div style="font-size:12.5px;color:var(--fnw-muted,#94a3b8);">
+          Mesma matriz de licenças, IA e segurança do Dimensions OS — reconfigurada para acolhimento, anamnese integrativa, protocolos e acompanhamento.
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn sec" onclick="exportarCsvPacientes()">📥 Exportar CSV (Prontuário/CRM)</button>
+        <button type="button" class="btn sec" onclick="exportarJsonMms()">📦 Backup JSON</button>
+        <a class="btn sec" href="../cobranca_fnw.html" target="_blank">💳 Cobrança Consulta Pix</a>
+      </div>
+    </div>
+
+    <!-- CENTRAL DE FERRAMENTAS INTEGRADAS DA CLÍNICA -->
+    <div class="tools-grid">
+      <button type="button" class="tool-tile" onclick="aplicarModoIa('anamnese')">
+        <strong>📋 Síntese de Anamnese IA</strong>
+        <span>Organiza queixas, sono, intestino, estresse e metas em visão integrativa.</span>
+      </button>
+      <button type="button" class="tool-tile" onclick="aplicarModoIa('protocolo')">
+        <strong>🌿 Roteiro de Cuidado &amp; Hábitos</strong>
+        <span>Gera orientações claras de rotina e acompanhamento para enviar ao paciente.</span>
+      </button>
+      <button type="button" class="tool-tile" onclick="aplicarModoIa('acolhimento')">
+        <strong>💬 Acolhimento WhatsApp</strong>
+        <span>Mensagem humanizada pré-consulta, retorno ou check-in de 7 dias.</span>
+      </button>
+      <button type="button" class="tool-tile" onclick="aplicarModoIa('encaminhamento')">
+        <strong>🤝 Rede Multidisciplinar</strong>
+        <span>Resumo estruturado para troca entre médico, nutricionista e terapeuta.</span>
+      </button>
+    </div>
+
+    <div class="dim-grid">
+      <!-- ESQUERDA: ATENDIMENTO & IA INTEGRATIVA -->
+      <div>
+        <div class="dim-card">
+          <h2>🩺 Registro de Paciente &amp; Apoio IA</h2>
+          <div class="grid2">
+            <div>
+              <label>Nome do Paciente</label>
+              <input id="mmsNome" type="text" placeholder="Ex.: Ana Paula Ferreira" />
+            </div>
+            <div>
+              <label>WhatsApp (com DDD)</label>
+              <input id="mmsWhats" type="text" placeholder="11999998888" />
+            </div>
+          </div>
+          <div class="grid2">
+            <div>
+              <label>Etapa da Jornada</label>
+              <select id="mmsEtapa">
+                <option value="Acolhimento Inicial">Acolhimento Inicial</option>
+                <option value="Anamnese Integrativa">Anamnese Integrativa</option>
+                <option value="Protocolo Ativo">Protocolo Ativo</option>
+                <option value="Retorno 30 dias">Retorno 30 dias</option>
+              </select>
+            </div>
+            <div>
+              <label>Modo de Apoio IA</label>
+              <select id="mmsModoIa">
+                <option value="anamnese">📋 Síntese de Anamnese Integrativa</option>
+                <option value="protocolo">🌿 Roteiro de Hábitos &amp; Cuidado</option>
+                <option value="acolhimento">💬 Mensagem de Acolhimento WhatsApp</option>
+                <option value="encaminhamento">🤝 Resumo p/ Equipe Multidisciplinar</option>
+              </select>
+            </div>
+          </div>
+          <label>Notas Clínicas / Queixas / Contexto da Sessão</label>
+          <textarea id="mmsNotas" rows="4" placeholder="Ex.: Queixa de fadiga crônica, sono fragmentado, alta carga de estresse executivo; busca melhora de energia e foco..."></textarea>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
+            <button type="button" class="btn" onclick="gerarApoioClinicoIA()">✨ Gerar com IA Integrativa</button>
+            <button type="button" class="btn sec" onclick="salvarPaciente()">💾 Salvar na Jornada</button>
+            <button type="button" class="btn sec" onclick="enviarWhatsMms()">💬 Enviar no WhatsApp</button>
+          </div>
+        </div>
+
+        <div class="dim-card">
+          <h2>📝 Resultado / Orientação Pronta</h2>
+          <pre id="mmsOut" style="white-space:pre-wrap;min-height:110px;margin:0;">Selecione uma ferramenta acima ou clique em "✨ Gerar com IA Integrativa"...</pre>
+        </div>
+      </div>
+
+      <!-- DIREITA: JORNADA ATIVA DE PACIENTES -->
+      <div class="dim-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+          <h2 style="margin:0;">👥 Pacientes na Jornada (<span id="mmsCount">0</span>)</h2>
+          <button type="button" class="btn sec sm" onclick="limparFormularioMms()">+ Novo</button>
+        </div>
+        <div id="mmsList"></div>
+      </div>
+    </div>
+  </main>
+
+  <script src="../fnw_theme_kit.js?v=20261226d"></script>
+  <script src="../fnw_dimensions_core.js?v=20261226a"></script>
+  <script>
+    const DIM_SLUG = "mms-integra";
+    let dimSession = null;
+    let pacientes = [];
+
+    const DEMO_PACIENTES = [
+      {
+        id: "demo-1",
+        nome: "Ana Paula Ferreira (Exemplo)",
+        whats: "11999990001",
+        etapa: "Protocolo Ativo",
+        notas: "Sono fragmentado, fadiga vespertina e rotina de alta pressão. Foco em higiene do sono, manejo de estresse e acompanhamento quinzenal.",
+        atualizado_em: new Date().toISOString().slice(0, 10)
+      },
+      {
+        id: "demo-2",
+        nome: "Carlos Eduardo Mendes (Exemplo)",
+        whats: "11999990002",
+        etapa: "Retorno 30 dias",
+        notas: "Evolução positiva em energia e foco após ajustes nutricionais e rotina de movimento. Revisar exames e consolidar fase 2.",
+        atualizado_em: new Date().toISOString().slice(0, 10)
+      }
+    ];
+
+    (async function startMmsDimension() {
+      dimSession = await window.FNWDimensions.boot({
+        slug: DIM_SLUG,
+        requireLicense: true,
+        brand: { name: "Painel Integra (MMS)" }
+      });
+      const lic = dimSession.license;
+      const badge = document.getElementById("dimLicBadge");
+      if (badge && lic) {
+        badge.textContent = `Licença ativa: ${lic.cliente || lic.email} (${lic.key}) • Storage isolado`;
+      }
+      const saved = window.FNWDimensions.loadLocal(DIM_SLUG, "pacientes", null);
+      pacientes = Array.isArray(saved) && saved.length ? saved : DEMO_PACIENTES.slice();
+      renderPacientes();
+    })();
+
+    function aplicarModoIa(modo) {
+      const sel = document.getElementById("mmsModoIa");
+      if (sel) sel.value = modo;
+      document.getElementById("mmsNotas")?.focus();
+    }
+
+    function renderPacientes() {
+      const box = document.getElementById("mmsList");
+      const cnt = document.getElementById("mmsCount");
+      if (cnt) cnt.textContent = String(pacientes.length);
+      if (!box) return;
+      if (!pacientes.length) {
+        box.innerHTML = `<div style="font-size:12.5px;color:var(--fnw-muted,#94a3b8);">Nenhum paciente registrado ainda.</div>`;
+        return;
+      }
+      box.innerHTML = pacientes.map((p, idx) => `
+        <div class="pat-item">
+          <div style="flex:1;min-width:180px;">
+            <div style="font-weight:800;font-size:13.5px;">${esc(p.nome)}</div>
+            <div class="pat-meta"><span class="badge-st">${esc(p.etapa)}</span> • ${esc(p.whats || "Sem WhatsApp")}</div>
+            <div class="pat-meta" style="margin-top:5px;">${esc((p.notas || "").slice(0, 130))}${(p.notas || "").length > 130 ? "…" : ""}</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn sec sm" onclick="carregarPaciente(${idx})">Abrir</button>
+            <button type="button" class="btn sm" onclick="whatsDireto(${idx})">💬</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    function carregarPaciente(idx) {
+      const p = pacientes[idx];
+      if (!p) return;
+      document.getElementById("mmsNome").value = p.nome || "";
+      document.getElementById("mmsWhats").value = p.whats || "";
+      document.getElementById("mmsEtapa").value = p.etapa || "Acolhimento Inicial";
+      document.getElementById("mmsNotas").value = p.notas || "";
+    }
+
+    function limparFormularioMms() {
+      ["mmsNome", "mmsWhats", "mmsNotas"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
+      document.getElementById("mmsNome")?.focus();
+    }
+
+    function salvarPaciente() {
+      const nome = document.getElementById("mmsNome").value.trim();
+      const whats = document.getElementById("mmsWhats").value.trim();
+      const etapa = document.getElementById("mmsEtapa").value;
+      const notas = document.getElementById("mmsNotas").value.trim();
+      if (!nome) { alert("Informe o nome do paciente."); return; }
+      const existIdx = pacientes.findIndex(p => p.nome.toLowerCase() === nome.toLowerCase());
+      const obj = { id: "pat-" + Date.now(), nome, whats, etapa, notas, atualizado_em: new Date().toISOString().slice(0, 10) };
+      if (existIdx >= 0) pacientes[existIdx] = obj;
+      else pacientes.unshift(obj);
+      window.FNWDimensions.saveLocal(DIM_SLUG, "pacientes", pacientes);
+      renderPacientes();
+    }
+
+    async function gerarApoioClinicoIA() {
+      const nome = document.getElementById("mmsNome").value.trim() || "Paciente";
+      const etapa = document.getElementById("mmsEtapa").value;
+      const modo = document.getElementById("mmsModoIa").value;
+      const notas = document.getElementById("mmsNotas").value.trim();
+      const out = document.getElementById("mmsOut");
+      if (!notas) { out.textContent = "Preencha as Notas Clínicas / Contexto primeiro."; return; }
+
+      const instrucoes = {
+        anamnese: "Estruture uma síntese organizada de anamnese integrativa (Eixos: Sono, Energia, Estresse, Rotina e Pontos de Atenção) para apoio ao profissional — sem prescrever medicamentos.",
+        protocolo: "Monte um roteiro acolhedor de hábitos saudáveis e próximos passos de acompanhamento para enviar ao paciente (linguagem clara, empática e prática).",
+        acolhimento: "Escreva uma mensagem curta, calorosa e profissional de WhatsApp para acolhimento/check-in do paciente nesta etapa da jornada.",
+        encaminhamento: "Redija um resumo técnico objetivo para alinhamento com a equipe multidisciplinar (nutrição, psicologia, fisioterapia ou medicina)."
+      };
+      out.textContent = "Gerando com FNW IA Kit...";
+      try {
+        const prompt = `Você atua como assistente operacional do Painel Integra (Saúde Integrativa MMS).\nPaciente: ${nome}\nEtapa: ${etapa}\nContexto: ${notas}\nTarefa: ${instrucoes[modo] || instrucoes.acolhimento}`;
+        const txt = await window.FNWDimensions.callIA(prompt, { maxOutputTokens: 1200 });
+        out.textContent = txt;
+      } catch (err) {
+        out.textContent = "Erro ao chamar IA: " + (err && err.message ? err.message : String(err));
+      }
+    }
+
+    function enviarWhatsMms() {
+      const raw = document.getElementById("mmsWhats").value.replace(/\D/g, "");
+      if (!raw) { alert("Informe o WhatsApp do paciente."); return; }
+      const num = raw.startsWith("55") ? raw : "55" + raw;
+      const txt = document.getElementById("mmsOut").textContent.trim();
+      window.open(`https://wa.me/${num}?text=${encodeURIComponent(txt)}`, "_blank");
+    }
+
+    function whatsDireto(idx) {
+      const p = pacientes[idx];
+      if (!p) return;
+      const raw = String(p.whats || "").replace(/\D/g, "");
+      if (!raw) { alert("Paciente sem WhatsApp cadastrado."); return; }
+      const num = raw.startsWith("55") ? raw : "55" + raw;
+      const msg = `Olá, ${p.nome.replace(/\s*\(Exemplo\)/i, "")}! Aqui é da equipe Painel Integra (MMS). Passando para saber como você está nesta etapa (${p.etapa}) e confirmar seu próximo passo.`;
+      window.open(`https://wa.me/${num}?text=${encodeURIComponent(msg)}`, "_blank");
+    }
+
+    function exportarCsvPacientes() {
+      const headers = ["Nome", "WhatsApp", "Etapa", "Notas", "Atualizado_Em"];
+      const rows = pacientes.map(p => [p.nome, p.whats, p.etapa, (p.notas || "").replace(/\n/g, " "), p.atualizado_em]);
+      const csv = "\uFEFF" + [headers, ...rows].map(r => r.map(v => `"${String(v || "").replace(/"/g, '""')}"`).join(";")).join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+      a.download = `painel_integra_mms_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+    }
+
+    function exportarJsonMms() {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify({ dimensao: DIM_SLUG, exportado_em: new Date().toISOString(), pacientes }, null, 2)], { type: "application/json" }));
+      a.download = `painel_integra_mms_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+    }
+  </script>
+</body>
+</html>
