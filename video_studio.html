@@ -633,6 +633,7 @@ async function fetchGeminiTtsBuffer(text, audioCtx) {
     const parts = j?.candidates?.[0]?.content?.parts || [];
     const audioPart = parts.find(p => p.inlineData && p.inlineData.data);
     if (audioPart && audioPart.inlineData) {
+      reportVideoIaTokens(mdl, j?.usageMetadata?.totalTokenCount || 0, "consumo_ia_video_tts");
       ttsRawCache.set(cacheKey, audioPart.inlineData);
       return await decodeGeminiInlineAudio(audioPart.inlineData, audioCtx);
     }
@@ -885,12 +886,36 @@ function closeFreeScriptModal() {
   if (m) m.style.display = "none";
 }
 
+function reportVideoIaTokens(mdl, totalTok, acao = "consumo_ia_video") {
+  const tok = Number(totalTok) || 0;
+  if (tok <= 0) return;
+  try {
+    const creds = JSON.parse(localStorage.getItem("fnw_radar_b2b_creds_v1") || "null");
+    if (!creds || !creds.key) return;
+    fetch("https://script.google.com/macros/s/AKfycby2_Ac3uSksuJCybRcX1djvKyD2c86oX44hwrG2kNYdYNcP5giT-grBu5u8tvpz6_nU/exec", {
+      method: "POST",
+      keepalive: true,
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        action: "registrar_evento_uso",
+        key: creds.key,
+        email: creds.email || "",
+        cliente: project.brand || "",
+        acao,
+        empresa_alvo: project.empresa || "",
+        detalhes: `${mdl} | ${tok} tokens`,
+        tokens: tok
+      })
+    }).catch(() => {});
+  } catch {}
+}
+
 async function callVideoStudioGeminiJson(promptText) {
   const apiKey = getGeminiApiKey();
   if (!apiKey) {
     throw new Error("Configure sua chave Gemini no botão 🔑 IA no topo antes de usar a IA.");
   }
-  let models = ["gemini-2.5-flash"];
+  let models = ["gemini-2.5-flash-lite", "gemini-2.5-flash"];
   try {
     const lm = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
     const data = await lm.json();
@@ -899,7 +924,15 @@ async function callVideoStudioGeminiJson(promptText) {
         .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
         .map(m => m.name.replace(/^models\//, ""))
         .filter(n => n.includes("gemini") && n.includes("flash") && !/gemini-(1\.|2\.0)/i.test(n) && !/(tts|image|audio|omni)/i.test(n));
-      if (valid.length) models = valid.reverse().slice(0, 3);
+      const score = (name) => {
+        const m = name.match(/gemini-(\d+(?:\.\d+)?)/i);
+        const v = m ? parseFloat(m[1]) : 0;
+        const isLite = name.includes("flash-lite");
+        const isStable = !/(exp|preview|carbon|ultra)/i.test(name);
+        return (isLite ? 10 : 5) + (isStable ? 2 : 0) + (v * 0.1);
+      };
+      valid.sort((a, b) => score(b) - score(a));
+      if (valid.length) models = valid.slice(0, 3);
     }
   } catch {}
 
@@ -916,6 +949,7 @@ async function callVideoStudioGeminiJson(promptText) {
       });
       const j = await r.json();
       if (!r.ok || j.error) throw new Error(j.error?.message || ("HTTP " + r.status));
+      reportVideoIaTokens(model, j?.usageMetadata?.totalTokenCount || 0, "consumo_ia_video_roteiro");
       const txt = (j.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("\n").trim();
       const cleaned = txt.replace(/```json|```/gi, "").trim();
       return JSON.parse(cleaned);

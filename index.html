@@ -1472,7 +1472,7 @@ function getWaUrl(lead) {
   return `https://wa.me/${full}?text=${encodeURIComponent(buildMessage(lead, getAbordagem()))}`;
 }
 
-function trackUsageEvent(acao, empresaAlvo = "", cnpj = "", detalhes = "") {
+function trackUsageEvent(acao, empresaAlvo = "", cnpj = "", detalhes = "", tokens = 0) {
   if (!activeLicense || !activeLicense.key) return;
   try {
     fetch(LICENSE_API, {
@@ -1487,7 +1487,8 @@ function trackUsageEvent(acao, empresaAlvo = "", cnpj = "", detalhes = "") {
         acao,
         empresa_alvo: empresaAlvo || "",
         cnpj: cnpj || "",
-        detalhes: detalhes || ""
+        detalhes: detalhes || "",
+        tokens: Number(tokens) || 0
       })
     }).catch(() => {});
   } catch {}
@@ -2345,9 +2346,11 @@ async function runWebBatchGeneration() {
           const verScore = (name) => {
             const m = name.match(/gemini-(\d+(?:\.\d+)?)/i);
             const v = m ? parseFloat(m[1]) : 0;
-            const bonus = name.includes("flash-lite") ? 0.04 : (name.includes("flash") ? 0.06 : 0.01);
-            const stableBonus = /(exp|preview)/i.test(name) ? 0 : 0.02;
-            return v + bonus + stableBonus;
+            // Prioriza linha Flash econômica (flash-lite / flash estável) antes de modelos Pro/experimentais caros
+            const isLite = name.includes("flash-lite");
+            const isFlash = name.includes("flash");
+            const isStable = !/(exp|preview|carbon|ultra)/i.test(name);
+            return (isFlash ? 10 : 0) + (isLite ? 1.5 : 0) + (isStable ? 2 : 0) + (v * 0.1);
           };
           validModels.sort((a, b) => verScore(b) - verScore(a));
           const selModel = document.getElementById("webGeminiModel")?.value || "auto";
@@ -2379,6 +2382,8 @@ async function runWebBatchGeneration() {
           rawText = j?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("\n") || "";
           const chunks = j?.candidates?.[0]?.groundingMetadata?.groundingChunks || [];
           groundingUrls = chunks.map(c => c?.web?.uri).filter(Boolean);
+          const tok = Number(j?.usageMetadata?.totalTokenCount || 0);
+          if (tok > 0) trackUsageEvent("consumo_ia_lote", "", "", `${mdl} (Search) | ${tok} tokens`, tok);
           if (rawText) break;
         } else {
           lastErr = `${mdl} (Google Search): ${j.error.message || lastErr}`;
@@ -2823,7 +2828,11 @@ async function callSharedWebIa(prompt, expectJson = false) {
           .filter(n => n.includes("gemini") && n.includes("flash") && !/gemini-(1\.|2\.0)/i.test(n) && !/(omni|image|tts|audio)/i.test(n));
         const verScore = (name) => {
           const m = name.match(/gemini-(\d+(?:\.\d+)?)/i);
-          return (m ? parseFloat(m[1]) : 0) + (name.includes("lite") ? 0.04 : 0.06) + (/(exp|preview)/i.test(name) ? 0 : 0.02);
+          const v = m ? parseFloat(m[1]) : 0;
+          // Tarefas de texto (Refinar, Deck): prioriza flash-lite mais econômico primeiro, depois flash estável
+          const isLite = name.includes("flash-lite");
+          const isStable = !/(exp|preview|carbon|ultra)/i.test(name);
+          return (isLite ? 10 : 5) + (isStable ? 2 : 0) + (v * 0.1);
         };
         allValid.sort((a, b) => verScore(b) - verScore(a));
         const sel = document.getElementById("webGeminiModel")?.value || "auto";
@@ -2832,7 +2841,7 @@ async function callSharedWebIa(prompt, expectJson = false) {
         candidates = candidates.slice(0, 4);
       }
     } catch {}
-    if (!candidates.length) candidates = ["gemini-2.5-flash", "gemini-2.5-flash-lite"];
+    if (!candidates.length) candidates = ["gemini-2.5-flash-lite", "gemini-2.5-flash"];
     let lastErr = "Erro na API Gemini.";
     for (const mdl of candidates) {
       const bodyObj = { contents: [{ parts: [{ text: prompt }] }] };
@@ -2843,6 +2852,8 @@ async function callSharedWebIa(prompt, expectJson = false) {
       });
       const j = await res.json();
       if (!j.error) {
+        const tok = Number(j?.usageMetadata?.totalTokenCount || 0);
+        if (tok > 0) trackUsageEvent("consumo_ia_texto", "", "", `${mdl} | ${tok} tokens`, tok);
         const txt = j?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("\n") || "";
         if (txt) return txt.trim();
       } else lastErr = `${mdl}: ${j.error.message || lastErr}`;
