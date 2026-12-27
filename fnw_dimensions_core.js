@@ -386,10 +386,10 @@
         100% { transform: scale(1); opacity: 1; box-shadow: 0 0 64px rgba(14,165,233,.65), inset 0 0 28px rgba(56,189,248,.3); }
       }
       @keyframes fnwTitleRackFocus {
-        0%   { filter: blur(24px); opacity: 0; transform: scale(0.92); letter-spacing: .32em; }
-        25%  { filter: blur(14px); opacity: .55; }
-        62%  { filter: blur(1.5px); opacity: .96; transform: scale(1.01); }
-        68%  { filter: blur(0px); opacity: 1; transform: scale(1); letter-spacing: .13em; }
+        0%   { filter: blur(26px); opacity: 0; transform: scale(0.12); letter-spacing: .34em; }
+        22%  { filter: blur(16px); opacity: .55; transform: scale(0.45); }
+        60%  { filter: blur(2px); opacity: .96; transform: scale(1.04); }
+        67%  { filter: blur(0px); opacity: 1; transform: scale(1); letter-spacing: .13em; }
         100% { filter: blur(0px); opacity: 1; transform: scale(1); letter-spacing: .13em; }
       }
       @keyframes fnwPortalFadeIn { from { opacity: 0; transform: translateY(12px) scale(.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
