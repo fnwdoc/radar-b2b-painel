@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
@@ -145,7 +145,9 @@
       border: 1px solid var(--fnw-border, #334155); background: var(--fnw-card, #111827);
       color: var(--fnw-muted, #94a3b8); transition: all .15s; flex-shrink: 0;
     }
-    .visor-tab:hover { color: var(--fnw-text, #f8fafc); border-color: var(--fnw-accent, #0ea5e9); }
+        .visor-tab:hover { color: var(--fnw-text, #f8fafc); border-color: var(--fnw-accent, #0ea5e9); }
+    .visor-tab.dragging { opacity: .45; }
+    .visor-tab.drag-over { border-left: 3px solid var(--fnw-accent, #0ea5e9) !important; transform: translateX(2px); }
     .visor-tab.active {
       background: rgba(14,165,233,.18); color: var(--fnw-text, #f8fafc);
       border-color: var(--fnw-accent, #0ea5e9); box-shadow: 0 0 0 1px rgba(14,165,233,.25);
@@ -432,11 +434,17 @@
           <button type="button" class="btn sec sm" onclick="toggleDimRight()" title="Recolher Coluna 3">✕</button>
         </div>
       </div>
-      <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px;flex-shrink:0;">
-        <button type="button" class="btn sec sm" onclick="abrirNaColuna3('../index.html')">🎯 Radar</button>
-        <button type="button" class="btn sec sm" onclick="abrirNaColuna3('../mapa_territorial.html')">🗺️ Mapa</button>
-        <button type="button" class="btn sec sm" onclick="abrirNaColuna3('geriah-fractal.html')">🧬 GERIAH</button>
-        <button type="button" class="btn sec sm" onclick="abrirNaColuna3('../cobranca_fnw.html')">💳 Pix</button>
+      <div id="col3QuickBar" style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px;flex-shrink:0;align-items:center;"></div>
+      <div id="col3QuickConfig" style="display:none;padding:8px;margin-bottom:6px;border-radius:9px;border:1px solid var(--fnw-border,#334155);background:var(--fnw-card2,#0f172a);flex-shrink:0;max-height:210px;overflow-y:auto;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <strong style="font-size:11px;">⚙️ Escolher atalhos imediatos (Col. 3):</strong>
+          <button type="button" class="btn sec sm" style="padding:2px 6px;font-size:10px;" onclick="toggleCol3QuickConfig(false)">Fechar</button>
+        </div>
+        <div id="col3QuickPickerList" style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px;"></div>
+        <div style="display:flex;gap:4px;border-top:1px dashed var(--fnw-border,#334155);padding-top:6px;">
+          <button type="button" class="btn sm" style="font-size:10.5px;padding:4px 8px;" onclick="fixarUrlAtualCol3()">+ Fixar URL Atual</button>
+          <button type="button" class="btn sec sm" style="font-size:10.5px;padding:4px 8px;" onclick="resetarAtalhosCol3()">↺ Padrão</button>
+        </div>
       </div>
       <div style="display:flex;gap:4px;margin-bottom:6px;flex-shrink:0;">
         <input id="dimRightUrl" type="text" placeholder="URL p/ abrir na Coluna 3..." style="padding:5px 7px;font-size:11.5px;flex:1;" onkeydown="if(event.key==='Enter') abrirNaColuna3(this.value)" />
@@ -544,6 +552,7 @@
       renderQuickFavs();
       renderContratantes();
       renderDimAddonsMenu();
+      renderCol3QuickBar();
       restoreVisorState();
     })();
 
@@ -963,7 +972,7 @@
       bar.style.display = "flex";
       const tabsHtml = _visorTabs.map(t => {
         const isActive = t.id === _visorActiveId;
-        return `<div class="visor-tab ${isActive ? "active" : ""}" onclick="ativarAbaVisor('${t.id}')" ondblclick="renomearAbaVisor('${t.id}', event)" title="${esc(t.title)} — duplo clique para renomear">
+        return `<div class="visor-tab ${isActive ? "active" : ""}" draggable="true" ondragstart="onVisorTabDragStart(event,'${t.id}')" ondragover="onVisorTabDragOver(event)" ondragleave="onVisorTabDragLeave(event)" ondrop="onVisorTabDrop(event,'${t.id}')" ondragend="onVisorTabDragEnd(event)" onclick="ativarAbaVisor('${t.id}')" ondblclick="renomearAbaVisor('${t.id}', event)" title="${esc(t.title)} — arraste para reordenar • duplo clique para renomear">
           <span class="visor-tab-label">${esc(t.title)}</span>
           <button type="button" class="visor-tab-close" onclick="renomearAbaVisor('${t.id}', event)" title="Renomear aba" style="font-size:10.5px;">✏️</button>
           <button type="button" class="visor-tab-close" onclick="fecharAbaVisor('${t.id}', event)" title="Fechar aba">×</button>
