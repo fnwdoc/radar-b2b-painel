@@ -236,11 +236,12 @@
       <button type="button" class="btn sec sm" id="btnToggleMmsDrawer" onclick="toggleMmsDrawer()">◀ Ferramentas</button>
       <button type="button" class="btn sec sm" id="btnToggleMmsRight" onclick="toggleMmsRight()">◨ Painel Direito</button>
       <div class="addons-dd-wrap" id="dimAddonsWrap">
-        <button type="button" class="btn sec sm" onclick="toggleDimAddonsMenu(event)">🧩 Addons ▾</button>
+        <button type="button" id="btnDimAddonsTop" class="btn sec sm" onclick="toggleDimAddonsMenu(event)">🧩 Addons (Meio) ▾</button>
         <div class="addons-dd-menu" id="dimAddonsMenu">
+          <div style="font-size:10px;font-weight:800;text-transform:uppercase;color:var(--fnw-muted,#94a3b8);margin:0 0 4px 2px;">Onde abrir o addon ao clicar:</div>
           <div style="display:flex;gap:4px;margin-bottom:7px;padding:3px;border-radius:8px;border:1px solid var(--fnw-border,#334155);background:var(--fnw-card2,#0f172a);">
-            <button type="button" id="btnDestMeio" class="btn sm active-f" style="flex:1;justify-content:center;font-size:10.5px;" onclick="setAddonOpenDest('meio', event)">🎯 Meio (Visor)</button>
-            <button type="button" id="btnDestDir" class="btn sec sm" style="flex:1;justify-content:center;font-size:10.5px;" onclick="setAddonOpenDest('dir', event)">◨ Direita (Col. 3)</button>
+            <button type="button" id="btnDestMeio" class="btn sm" style="flex:1;justify-content:center;font-size:10.5px;background:#0284c7;color:#fff;" onclick="setAddonOpenDest('meio', event)">✓ 🎯 Meio</button>
+            <button type="button" id="btnDestDir" class="btn sec sm" style="flex:1;justify-content:center;font-size:10.5px;" onclick="setAddonOpenDest('dir', event)">◨ Col. 3</button>
           </div>
           <div id="dimAddonsList"></div>
         </div>
@@ -608,8 +609,22 @@
       _addonOpenDest = dest === "dir" ? "dir" : "meio";
       const bm = document.getElementById("btnDestMeio");
       const bd = document.getElementById("btnDestDir");
-      if (bm) bm.className = "btn sm " + (_addonOpenDest === "meio" ? "active-f" : "sec");
-      if (bd) bd.className = "btn sm " + (_addonOpenDest === "dir" ? "active-f" : "sec");
+      const topBtn = document.getElementById("btnDimAddonsTop");
+      const onStyle = "flex:1;justify-content:center;font-size:10.5px;background:#0284c7;color:#ffffff;border-color:#0284c7;";
+      const offStyle = "flex:1;justify-content:center;font-size:10.5px;";
+      if (bm) {
+        bm.className = "btn sm " + (_addonOpenDest === "meio" ? "" : "sec");
+        bm.setAttribute("style", _addonOpenDest === "meio" ? onStyle : offStyle);
+        bm.textContent = _addonOpenDest === "meio" ? "✓ 🎯 Meio" : "🎯 Meio";
+      }
+      if (bd) {
+        bd.className = "btn sm " + (_addonOpenDest === "dir" ? "" : "sec");
+        bd.setAttribute("style", _addonOpenDest === "dir" ? onStyle : offStyle);
+        bd.textContent = _addonOpenDest === "dir" ? "✓ ◨ Col. 3" : "◨ Col. 3";
+      }
+      if (topBtn) {
+        topBtn.textContent = _addonOpenDest === "dir" ? "🧩 Addons (Col. 3) ▾" : "🧩 Addons (Meio) ▾";
+      }
     }
     function toggleDimAddonsMenu(ev) {
       if (ev) ev.stopPropagation();
