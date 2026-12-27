@@ -1948,7 +1948,9 @@ function render() {
         <select class="crm-select ${statusClass(l.crm_status)}" title="Status CRM">${stOpts}</select>
         <input type="date" class="crm-date" value="${escHtml(l.crm_followup || "")}" title="Data do próximo follow-up" />
         <button type="button" class="btn-paste-chat btn-cal-lead" title="Agendar follow-up no Google Calendar">📅 Agenda</button>
-        <button type="button" class="btn-paste-chat">📋 Colar Conversa</button>
+        <button type="button" class="btn-paste-chat btn-chat-lead">📋 Colar Conversa</button>
+        <button type="button" class="btn-paste-chat btn-archive-lead" title="${l.crm_status === "Descartado" ? "Restaurar para Novos" : "Arquivar / Descartar prospect"}">${l.crm_status === "Descartado" ? "↩️" : "📦"}</button>
+        <button type="button" class="btn-paste-chat btn-delete-lead" title="Excluir prospect permanentemente" style="color:#ef4444;border-color:rgba(239,68,68,.4);">🗑️</button>
       </div>
 
       ${l.crm_notes ? `<div class="crm-note-preview">${escHtml(l.crm_notes)}</div>` : ""}
@@ -2033,7 +2035,24 @@ function render() {
       e.stopPropagation();
       openLeadGoogleCalendar(leads[idx]);
     });
-    card.querySelector(".btn-paste-chat:not(.btn-cal-lead)").addEventListener("click", (e) => openChatModal(idx, e));
+    card.querySelector(".btn-chat-lead").addEventListener("click", (e) => openChatModal(idx, e));
+    card.querySelector(".btn-archive-lead").addEventListener("click", (e) => {
+      e.stopPropagation();
+      const wasArchived = leads[idx].crm_status === "Descartado";
+      leads[idx].crm_status = wasArchived ? "Novo" : "Descartado";
+      saveLeads();
+      render();
+      showToast(wasArchived ? `↩️ Prospect restaurado para Novos.` : `📦 Prospect arquivado em Descartados.`);
+    });
+    card.querySelector(".btn-delete-lead").addEventListener("click", (e) => {
+      e.stopPropagation();
+      const nome = leads[idx].nome_fantasia || leads[idx].razao_social || "este prospect";
+      if (!confirm(`Excluir permanentemente "${nome}" da sua lista?`)) return;
+      leads.splice(idx, 1);
+      saveLeads();
+      render();
+      showToast(`🗑️ "${nome}" excluído.`);
+    });
     card.querySelector(".cnpj-copy:not(.btn-fato-source)").addEventListener("click", (e) => copyText(l.cnpj, e));
     const fatoBtn = card.querySelector(".btn-fato-source");
     if (fatoBtn) {
