@@ -94,6 +94,7 @@
       font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 6px; text-transform: uppercase;
     }
     .chip.web { background: rgba(3,105,161,.16); color: #0284c7; border: 1px solid rgba(2,132,199,.4); }
+    .chip.eco { background: rgba(16,185,129,.15); color: #059669; border: 1px solid rgba(16,185,129,.4); }
     .chip.pos { background: rgba(124,58,237,.15); color: #7c3aed; border: 1px solid rgba(124,58,237,.38); }
     .chip.local { background: rgba(180,83,9,.16); color: #b45309; border: 1px solid rgba(180,83,9,.4); }
     .hub-title { font-weight: 800; font-size: 12.5px; color: var(--fnw-text, #f8fafc); line-height: 1.25; }
@@ -204,11 +205,12 @@
 
       <div class="hub-bar" style="flex-shrink:0;">
         <input id="resSearch" type="text" placeholder="Buscar ferramenta, Pós, mentoria..." style="width:100%;font-size:12px;padding:6px 8px;" oninput="renderResources()" />
-        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;width:100%;">
-          <button type="button" class="btn sec sm active-f" style="justify-content:center;padding:4px 4px;font-size:10.5px;" id="fResAll" onclick="setResFilter('ALL')">Todos</button>
-          <button type="button" class="btn sec sm" style="justify-content:center;padding:4px 4px;font-size:10.5px;" id="fResWeb" onclick="setResFilter('WEB')">🌐 Web</button>
-          <button type="button" class="btn sec sm" style="justify-content:center;padding:4px 4px;font-size:10.5px;" id="fResPos" onclick="setResFilter('POS')">🎓 Pós</button>
-          <button type="button" class="btn sec sm" style="justify-content:center;padding:4px 4px;font-size:10.5px;" id="fResLocal" onclick="setResFilter('LOCAL')">💻 PC</button>
+        <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:3px;width:100%;">
+          <button type="button" class="btn sec sm active-f" style="justify-content:center;padding:4px 2px;font-size:10px;" id="fResAll" onclick="setResFilter('ALL')">Todos</button>
+          <button type="button" class="btn sec sm" style="justify-content:center;padding:4px 2px;font-size:10px;" id="fResEco" onclick="setResFilter('ECO')">🎛️ FNW</button>
+          <button type="button" class="btn sec sm" style="justify-content:center;padding:4px 2px;font-size:10px;" id="fResWeb" onclick="setResFilter('WEB')">🌐 Web</button>
+          <button type="button" class="btn sec sm" style="justify-content:center;padding:4px 2px;font-size:10px;" id="fResPos" onclick="setResFilter('POS')">🎓 Pós</button>
+          <button type="button" class="btn sec sm" style="justify-content:center;padding:4px 2px;font-size:10px;" id="fResLocal" onclick="setResFilter('LOCAL')">💻 PC</button>
         </div>
       </div>
 
@@ -220,6 +222,7 @@
         <label>Tipo</label>
         <select id="resType" style="padding:6px 8px;font-size:12px;">
           <option value="WEB">🌐 WEB (Plataforma / Site)</option>
+          <option value="ECO">🎛️ ECOSSISTEMA FNW (Módulo)</option>
           <option value="POS">🎓 PÓS / MENTORIA / CURSO</option>
           <option value="LOCAL">💻 LOCAL (Software / Pasta no PC)</option>
         </select>
@@ -378,6 +381,15 @@
     let resFilter = "ALL";
     let editingResId = null;
 
+    const FNW_CORE_TOOLS = [
+      { id: "FNW-GERIAH", name: "GERIAH Fractal (Diagnóstico & ICP)", type: "ECO", fav: false, category: "FNW • Estratégia", url: "geriah-fractal.html", desc: "Diagnóstico estratégico com IA para refinar o público-alvo e ICP da clínica." },
+      { id: "FNW-RADAR", name: "Radar B2B — Busca Lote 7", type: "ECO", fav: false, category: "FNW • Captação", url: "../index.html?open=gen", desc: "Busca empresas (NR-01), clínicas parceiras e colegas com CNPJ e WhatsApp." },
+      { id: "FNW-MAPA", name: "Mapa Territorial B2B", type: "ECO", fav: false, category: "FNW • Território", url: "../mapa_territorial.html", desc: "Visão geográfica das oportunidades e estratégia regional com IA." },
+      { id: "FNW-EXEC", name: "Assistente Executivo & BI", type: "ECO", fav: false, category: "FNW • Gestão", url: "../assistente_executivo.html", desc: "Briefing Matinal IA, auditoria de produtividade e simulador de metas." },
+      { id: "FNW-DECK", name: "SmartCloser Deck (Propostas)", type: "ECO", fav: false, category: "FNW • Apresentação", url: "../index.html?open=deck", desc: "Gera apresentações comerciais sob medida para empresas NR-01 e parcerias." },
+      { id: "FNW-PIX", name: "Cobrança & Pix Express", type: "ECO", fav: false, category: "FNW • Fechamento", url: "../cobranca_fnw.html", desc: "QR Code Pix oficial BACEN para consultas, programas e pacotes." }
+    ];
+
     const DEFAULT_RESOURCES = [
       { id: "RES-00", name: "LST BioCLEAN (Triagem & Filtro de Clientes)", type: "WEB", fav: true, category: "Triagem & Captação", url: "https://fnwdoc.github.io/radar-b2b-painel/dimensions/apps/lst_mms_bionova_bioclean.html", desc: "Página interativa de qualificação, triagem e pré-aquecimento de clientes/pacientes para Saúde Integrativa." },
       { id: "RES-01", name: "LiveBlood AI (Microscopia Sangue Vivo)", type: "WEB", fav: true, category: "Microscopia & Campo Escuro", url: "https://liveblood-ai.online", desc: "Análise assistida por IA para lâminas de campo escuro (40x/100x), contraste de fase e sangue seco." },
@@ -453,6 +465,13 @@
         resources.unshift(Object.assign({}, DEFAULT_RESOURCES[0]));
         changedRes = true;
       }
+      // Garante ferramentas do Ecossistema FNW disponíveis no Drawer esquerdo
+      FNW_CORE_TOOLS.forEach(ft => {
+        if (!resources.some(r => r.id === ft.id)) {
+          resources.push(Object.assign({}, ft));
+          changedRes = true;
+        }
+      });
       if (changedRes) window.FNWDimensions.saveLocal(DIM_SLUG, "resources", resources);
       const savedPat = window.FNWDimensions.loadLocal(DIM_SLUG, "pacientes", null);
       pacientes = Array.isArray(savedPat) && savedPat.length ? savedPat : DEMO_PACIENTES.slice();
@@ -487,8 +506,8 @@
 
     function setResFilter(type) {
       resFilter = type;
-      ["fResAll", "fResWeb", "fResPos", "fResLocal"].forEach(id => document.getElementById(id)?.classList.remove("active-f"));
-      const map = { ALL: "fResAll", WEB: "fResWeb", POS: "fResPos", LOCAL: "fResLocal" };
+      ["fResAll", "fResEco", "fResWeb", "fResPos", "fResLocal"].forEach(id => document.getElementById(id)?.classList.remove("active-f"));
+      const map = { ALL: "fResAll", ECO: "fResEco", WEB: "fResWeb", POS: "fResPos", LOCAL: "fResLocal" };
       document.getElementById(map[type])?.classList.add("active-f");
       renderResources();
     }
@@ -528,8 +547,8 @@
       }
       grid.innerHTML = filtered.map(r => {
         const isLocal = r.type === "LOCAL";
-        const chipCls = r.type === "POS" ? "pos" : (isLocal ? "local" : "web");
-        const chipLbl = r.type === "POS" ? "🎓 PÓS" : (isLocal ? "💻 PC" : "🌐 WEB");
+        const chipCls = r.type === "ECO" ? "eco" : (r.type === "POS" ? "pos" : (isLocal ? "local" : "web"));
+        const chipLbl = r.type === "ECO" ? "🎛️ FNW" : (r.type === "POS" ? "🎓 PÓS" : (isLocal ? "💻 PC" : "🌐 WEB"));
         return `
           <div class="hub-tile">
             <div class="hub-top">

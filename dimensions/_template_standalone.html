@@ -122,6 +122,14 @@
   <script>
     const DIM_SLUG = "{{DIM_SLUG}}";
     let dimSession = null;
+    const FNW_CORE_TOOLS = [
+      { id: "FNW-GERIAH", name: "GERIAH Fractal (Diagnóstico & ICP)", type: "ECO", url: "geriah-fractal.html", desc: "Diagnóstico estratégico com IA para refinar o ICP." },
+      { id: "FNW-RADAR", name: "Radar B2B — Busca Lote 7", type: "ECO", url: "../index.html?open=gen", desc: "Busca de oportunidades B2B com CNPJ e WhatsApp." },
+      { id: "FNW-MAPA", name: "Mapa Territorial B2B", type: "ECO", url: "../mapa_territorial.html", desc: "Visão geográfica e ataque regional IA." },
+      { id: "FNW-EXEC", name: "Assistente Executivo & BI", type: "ECO", url: "../assistente_executivo.html", desc: "Auditoria de produtividade, briefing IA e metas." },
+      { id: "FNW-DECK", name: "SmartCloser Deck", type: "ECO", url: "../index.html?open=deck", desc: "Apresentações comerciais em segundos." },
+      { id: "FNW-PIX", name: "Cobrança & Pix Express", type: "ECO", url: "../cobranca_fnw.html", desc: "QR Code Pix oficial BACEN." }
+    ];
 
     (async function startDimension() {
       dimSession = await window.FNWDimensions.boot({
@@ -132,6 +140,17 @@
       const lic = dimSession.license;
       const badge = document.getElementById("dimLicBadge");
       if (badge && lic) badge.textContent = `Licença ativa: ${lic.cliente || lic.email} (${lic.key})`;
+      const grid = document.getElementById("resGrid");
+      if (grid) {
+        grid.innerHTML = FNW_CORE_TOOLS.map(t => `
+          <div class="hub-tile">
+            <div style="display:flex;justify-content:space-between;align-items:center;"><span class="chip web">🎛️ FNW</span></div>
+            <strong style="font-size:12.5px;">${t.name}</strong>
+            <div style="font-size:11px;color:var(--fnw-muted,#94a3b8);">${t.desc}</div>
+            <div><button type="button" class="btn sm" onclick="abrirNoVisor('${t.url}')">🌐 Visor</button></div>
+          </div>
+        `).join("");
+      }
     })();
 
     function toggleDimDrawer() {
