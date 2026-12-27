@@ -725,18 +725,18 @@ async function enviarLeadDemo(e) {
       throw new Error(data?.error || "A planilha não confirmou o salvamento.");
     }
     msg.style.display = "block";
-    msg.style.background = "rgba(16,185,129,.15)";
-    msg.style.border = "1px solid #10b981";
-    msg.style.color = "#6ee7b7";
+    msg.style.background = "rgba(16,185,129,.14)";
+    msg.style.border = "1.5px solid #059669";
+    msg.style.color = "var(--fnw-text, var(--text))";
     const calOk = Boolean(data.calendar_booked || data.calendar_event_id);
-    msg.innerHTML = `✅ Demo pré-agendada com sucesso${calOk ? " e reservada no Google Calendar" : ""}! Clique abaixo para confirmar agora no WhatsApp:<br><a href="https://wa.me/5511911595028?text=${encodeURIComponent(`Olá Alex! Acabei de agendar minha Demo (~${mins} min) do FNW Dimensions OS / Radar B2B (${payload.empresa} • ${payload.janela_demo}${siteIcp ? " • Site/IG: " + siteIcp : ""}).`)}" target="_blank" style="color:#38bdf8;font-weight:700;">💬 Confirmar agora no WhatsApp</a>`;
+    msg.innerHTML = `<div style="font-weight:700;margin-bottom:8px;">✅ Demo pré-agendada com sucesso${calOk ? " e reservada no Google Calendar" : ""}! Clique abaixo para confirmar agora no WhatsApp:</div><a href="https://wa.me/5511911595028?text=${encodeURIComponent(`Olá Alex! Acabei de agendar minha Demo (~${mins} min) do FNW Dimensions OS / Radar B2B (${payload.empresa} • ${payload.janela_demo}${siteIcp ? " • Site/IG: " + siteIcp : ""}).`)}" target="_blank" style="display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;background:#059669;color:#ffffff;font-weight:800;text-decoration:none;">💬 Confirmar agora no WhatsApp</a>`;
     document.getElementById("demoLeadForm").reset();
     carregarSlotsDemo();
   } catch (err) {
     msg.style.display = "block";
-    msg.style.background = "rgba(239,68,68,.15)";
-    msg.style.border = "1px solid #ef4444";
-    msg.style.color = "#fca5a5";
+    msg.style.background = "rgba(220,38,38,.12)";
+    msg.style.border = "1.5px solid #dc2626";
+    msg.style.color = "var(--fnw-text, var(--text))";
     msg.textContent = "Erro ao registrar: " + err.message;
   } finally {
     btn.disabled = false;
