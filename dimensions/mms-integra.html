@@ -615,6 +615,7 @@
       renderQuickFavs();
       renderPacientes();
       renderDimAddonsMenu();
+      restoreVisorState();
     })();
 
     let _addonOpenDest = "meio";
@@ -800,9 +801,19 @@
     function renderQuickFavs() {
       const box = document.getElementById("mmsQuickFavs");
       if (!box) return;
+      const presets = getTabPresets();
+      const presetsHtml = presets.length
+        ? `<div style="width:100%;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:8px;padding-bottom:8px;border-bottom:1px dashed var(--fnw-border,#334155);">
+             <span style="font-size:11px;font-weight:800;color:var(--fnw-accent,#10b981);align-self:center;">⭐ Sequências Salvas:</span>
+             ${presets.map(p => `<span style="display:inline-flex;align-items:center;gap:4px;">
+               <button type="button" class="btn sm" onclick="carregarSequenciaAbas('${esc(p.id)}')" title="Abrir todas as ${p.tabs.length} abas desta sequência">📑 ${esc(p.name)} (${p.tabs.length})</button>
+               <button type="button" class="btn sec sm" style="padding:3px 6px;" onclick="excluirSequenciaAbas('${esc(p.id)}', event)" title="Remover sequência">×</button>
+             </span>`).join("")}
+           </div>`
+        : "";
       const favs = resources.filter(r => r.fav && r.type !== "LOCAL");
-      box.innerHTML = favs.map(r => `
-        <button type="button" class="btn sec sm" onclick="abrirNoVisor('${esc(r.url)}')">⭐ ${esc(r.name)}</button>
+      box.innerHTML = presetsHtml + favs.map(r => `
+        <button type="button" class="btn sec sm" onclick="abrirNoVisorById('${esc(r.id)}')">⭐ ${esc(r.name)}</button>
       `).join("");
     }
 
@@ -930,25 +941,107 @@
       } catch { return "Aba"; }
     }
 
+    function getTabPresets() {
+      const arr = window.FNWDimensions.loadLocal(DIM_SLUG, "tabPresets", []);
+      return Array.isArray(arr) ? arr : [];
+    }
+    function saveTabPresets(arr) {
+      window.FNWDimensions.saveLocal(DIM_SLUG, "tabPresets", arr || []);
+      renderQuickFavs();
+      renderVisorTabs();
+    }
+    function getVisorStateSnapshot() {
+      const persistable = _visorTabs
+        .filter(t => t.url && !String(t.url).startsWith("blob:"))
+        .map(t => ({ url: t.url, title: t.title }));
+      const activeIdx = persistable.findIndex((_, i) => _visorTabs[i] && _visorTabs[i].id === _visorActiveId);
+      const col3Url = document.getElementById("mmsRightUrl")?.value?.trim() || "";
+      return { tabs: persistable, activeIdx: activeIdx >= 0 ? activeIdx : (persistable.length ? 0 : -1), col3Url };
+    }
+    function persistVisorState() {
+      try { window.FNWDimensions.saveLocal(DIM_SLUG, "visorState", getVisorStateSnapshot()); } catch {}
+    }
+    function restoreVisorState(customState) {
+      const st = customState || window.FNWDimensions.loadLocal(DIM_SLUG, "visorState", null);
+      if (!st || !Array.isArray(st.tabs) || !st.tabs.length) return 0;
+      // Limpa abas anteriores
+      const wrap = document.getElementById("mmsVisorWrap");
+      if (wrap) wrap.querySelectorAll("iframe.visor-frame").forEach(f => { f.src = "about:blank"; f.remove(); });
+      _visorTabs = [];
+      _visorActiveId = null;
+      st.tabs.forEach(t => { if (t && t.url) abrirNoVisor(t.url, t.title || "", true); });
+      if (_visorTabs.length) {
+        const idx = (typeof st.activeIdx === "number" && st.activeIdx >= 0 && st.activeIdx < _visorTabs.length) ? st.activeIdx : 0;
+        ativarAbaVisor(_visorTabs[idx].id);
+      }
+      if (st.col3Url && typeof abrirNaColuna3 === "function") {
+        abrirNaColuna3(st.col3Url);
+      }
+      persistVisorState();
+      return _visorTabs.length;
+    }
+    function renomearAbaVisor(tabId, ev) {
+      if (ev) ev.stopPropagation();
+      const tab = _visorTabs.find(t => t.id === tabId);
+      if (!tab) return;
+      const novo = prompt("Nome personalizado desta aba:", tab.title);
+      if (!novo || !novo.trim()) return;
+      tab.title = novo.trim();
+      renderVisorTabs();
+      persistVisorState();
+    }
+    function salvarSequenciaAbas() {
+      const snap = getVisorStateSnapshot();
+      if (!snap.tabs.length) { alert("Abra pelo menos 1 aba web no Visor antes de salvar a sequência."); return; }
+      const nome = prompt("Nome para esta sequência de abas favoritas:", `Sequência (${snap.tabs.length} abas)`);
+      if (!nome || !nome.trim()) return;
+      const presets = getTabPresets();
+      presets.unshift({ id: "tp_" + Date.now(), name: nome.trim(), tabs: snap.tabs, col3Url: snap.col3Url || "" });
+      saveTabPresets(presets);
+      alert(`⭐ Sequência "${nome.trim()}" salva com ${snap.tabs.length} aba(s)!`);
+    }
+    function carregarSequenciaAbas(presetId) {
+      const found = getTabPresets().find(p => p.id === presetId);
+      if (!found || !Array.isArray(found.tabs)) return;
+      restoreVisorState({ tabs: found.tabs, activeIdx: 0, col3Url: found.col3Url || "" });
+    }
+    function excluirSequenciaAbas(presetId, ev) {
+      if (ev) ev.stopPropagation();
+      const next = getTabPresets().filter(p => p.id !== presetId);
+      saveTabPresets(next);
+    }
+
     function renderVisorTabs() {
       const bar = document.getElementById("mmsVisorTabs");
       if (!bar) return;
-      if (!_visorTabs.length) {
+      const presets = getTabPresets();
+      if (!_visorTabs.length && !presets.length) {
         bar.style.display = "none";
         bar.innerHTML = "";
         return;
       }
       bar.style.display = "flex";
-      bar.innerHTML = _visorTabs.map(t => {
+      const tabsHtml = _visorTabs.map(t => {
         const isActive = t.id === _visorActiveId;
-        return `<div class="visor-tab ${isActive ? "active" : ""}" onclick="ativarAbaVisor('${t.id}')" title="${esc(t.title)} — ${esc(t.url)}">
+        return `<div class="visor-tab ${isActive ? "active" : ""}" onclick="ativarAbaVisor('${t.id}')" ondblclick="renomearAbaVisor('${t.id}', event)" title="${esc(t.title)} — duplo clique para renomear">
           <span class="visor-tab-label">${esc(t.title)}</span>
+          <button type="button" class="visor-tab-close" onclick="renomearAbaVisor('${t.id}', event)" title="Renomear aba" style="font-size:10.5px;">✏️</button>
           <button type="button" class="visor-tab-close" onclick="fecharAbaVisor('${t.id}', event)" title="Fechar aba">×</button>
         </div>`;
-      }).join("") + `<button type="button" class="visor-tab-add" onclick="novaAbaVisor()" title="Abrir nova aba mantendo as atuais abertas">+ Nova Aba</button>`;
+      }).join("");
+      const presetsSelect = presets.length
+        ? `<select onchange="if(this.value){carregarSequenciaAbas(this.value);this.value='';}" style="width:auto;max-width:165px;padding:3px 6px;font-size:11px;border-radius:7px;flex-shrink:0;" title="Abrir sequência de abas salva">
+             <option value="">⭐ Sequências (${presets.length})</option>
+             ${presets.map(p => `<option value="${esc(p.id)}">📑 ${esc(p.name)} (${p.tabs.length})</option>`).join("")}
+           </select>`
+        : "";
+      bar.innerHTML = tabsHtml
+        + `<button type="button" class="visor-tab-add" onclick="novaAbaVisor()" title="Abrir nova aba mantendo as atuais abertas">+ Nova Aba</button>`
+        + (_visorTabs.length ? `<button type="button" class="visor-tab-add" onclick="salvarSequenciaAbas()" title="Salvar todas as abas abertas (com nomes) como favorito">⭐ Salvar Abas</button>` : "")
+        + presetsSelect;
     }
 
-    function ativarAbaVisor(tabId) {
+    function ativarAbaVisor(tabId, skipPersist) {
       const tab = _visorTabs.find(t => t.id === tabId);
       if (!tab) return;
       _visorActiveId = tabId;
@@ -966,6 +1059,7 @@
       }
       if (resizer) resizer.style.display = "flex";
       renderVisorTabs();
+      if (!skipPersist) persistVisorState();
     }
 
     function novaAbaVisor() {
@@ -999,6 +1093,7 @@
         const inp = document.getElementById("mmsVisorUrl");
         if (inp) inp.value = "";
         renderVisorTabs();
+        persistVisorState();
         return;
       }
       if (_visorActiveId === tabId) {
@@ -1006,17 +1101,20 @@
         ativarAbaVisor(next.id);
       } else {
         renderVisorTabs();
+        persistVisorState();
       }
     }
 
-    function abrirNoVisor(url, customTitle) {
+    function abrirNoVisor(url, customTitle, skipPersist) {
       if (!url) return;
       setStageTab("visor");
       const normUrl = normalizeEmbedUrl(url);
-      const existing = _visorTabs.find(t => t.normUrl === normUrl);
-      if (existing) {
-        ativarAbaVisor(existing.id);
-        return;
+      if (!skipPersist) {
+        const existing = _visorTabs.find(t => t.normUrl === normUrl);
+        if (existing) {
+          ativarAbaVisor(existing.id);
+          return;
+        }
       }
       const wrap = document.getElementById("mmsVisorWrap");
       if (!wrap) return;
@@ -1031,7 +1129,7 @@
       fr.src = normUrl;
       wrap.appendChild(fr);
       _visorTabs.push({ id: tabId, url, normUrl, title, displayUrl: customTitle && url.startsWith("blob:") ? customTitle : url });
-      ativarAbaVisor(tabId);
+      ativarAbaVisor(tabId, skipPersist);
     }
 
     function toggleExpandVisor() {
@@ -1289,7 +1387,9 @@
 
     function exportarJsonMms() {
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([JSON.stringify({ dimensao: DIM_SLUG, exportado_em: new Date().toISOString(), resources, pacientes }, null, 2)], { type: "application/json" }));
+      const visorState = getVisorStateSnapshot();
+      const tabPresets = getTabPresets();
+      a.href = URL.createObjectURL(new Blob([JSON.stringify({ dimensao: DIM_SLUG, exportado_em: new Date().toISOString(), resources, pacientes, visorState, tabPresets }, null, 2)], { type: "application/json" }));
       a.download = `painel_integra_mms_${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
     }
@@ -1301,7 +1401,7 @@
       reader.onload = () => {
         try {
           const data = JSON.parse(String(reader.result || "{}"));
-          let importedRes = 0, importedPat = 0;
+          let importedRes = 0, importedPat = 0, importedTabs = 0, importedPresets = 0;
           if (Array.isArray(data.resources) && data.resources.length) {
             resources = data.resources;
             window.FNWDimensions.saveLocal(DIM_SLUG, "resources", resources);
@@ -1312,10 +1412,18 @@
             window.FNWDimensions.saveLocal(DIM_SLUG, "pacientes", pacientes);
             importedPat = pacientes.length;
           }
+          if (Array.isArray(data.tabPresets) && data.tabPresets.length) {
+            window.FNWDimensions.saveLocal(DIM_SLUG, "tabPresets", data.tabPresets);
+            importedPresets = data.tabPresets.length;
+          }
+          if (data.visorState && Array.isArray(data.visorState.tabs) && data.visorState.tabs.length) {
+            importedTabs = restoreVisorState(data.visorState);
+          }
           renderResources();
           renderQuickFavs();
           renderPacientes();
-          alert(`✅ Backup importado com sucesso! (${importedRes} ferramentas/links • ${importedPat} pacientes)`);
+          renderVisorTabs();
+          alert(`✅ Backup importado! (${importedRes} ferramentas • ${importedTabs} abas restauradas • ${importedPresets} sequências • ${importedPat} pacientes)`);
         } catch (err) {
           alert("⚠️ Erro ao importar JSON: " + (err && err.message ? err.message : String(err)));
         }
