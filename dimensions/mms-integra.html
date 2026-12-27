@@ -25,12 +25,39 @@
     .dim-title { font-size: 15.5px; font-weight: 800; color: var(--fnw-text, #f8fafc); }
     .dim-sub { font-size: 11.5px; color: var(--fnw-muted, #94a3b8); }
     .dim-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-    main.dim-main { max-width: 1240px; margin: 18px auto; padding: 0 16px 48px; }
+    .mms-shell {
+      display: grid;
+      grid-template-columns: 330px 1fr;
+      gap: 14px;
+      max-width: 1560px;
+      margin: 0 auto;
+      padding: 14px 16px 40px;
+      align-items: start;
+    }
+    .mms-shell.drawer-collapsed { grid-template-columns: 1fr; }
+    .mms-shell.drawer-collapsed aside.mms-drawer { display: none; }
+    aside.mms-drawer {
+      position: sticky; top: 68px;
+      max-height: calc(100vh - 82px);
+      display: flex; flex-direction: column;
+      background: var(--fnw-card, #111827);
+      border: 1px solid var(--fnw-border, #263449);
+      border-radius: 14px; padding: 12px;
+      overflow: hidden;
+    }
+    .mms-drawer-list {
+      overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 8px; padding-right: 3px;
+    }
+    @media (max-width: 980px) {
+      .mms-shell { grid-template-columns: 1fr; }
+      aside.mms-drawer { position: static; max-height: 440px; }
+    }
+    section.mms-stage { min-width: 0; }
     .dim-hero {
       background: var(--fnw-card, #111827);
       border: 1px solid var(--fnw-border, #263449);
-      border-radius: 14px; padding: 16px 18px; margin-bottom: 16px;
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      border-radius: 14px; padding: 14px 16px; margin-bottom: 14px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
     }
     .dim-pill {
       display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
@@ -38,38 +65,37 @@
       background: var(--fnw-card2, #0f172a); border: 1px solid var(--fnw-border, #334155);
       color: var(--fnw-accent, #10b981);
     }
-    .dim-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; align-items: start; }
-    @media (max-width: 960px) { .dim-grid { grid-template-columns: 1fr; } }
+    .dim-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 14px; align-items: start; }
+    @media (max-width: 1120px) { .dim-grid { grid-template-columns: 1fr; } }
     .dim-card {
       background: var(--fnw-card, #111827);
       border: 1px solid var(--fnw-border, #263449);
-      border-radius: 14px; padding: 16px; margin-bottom: 14px;
+      border-radius: 14px; padding: 15px; margin-bottom: 14px;
     }
-    .dim-card h2 { margin: 0 0 10px; font-size: 15px; display: flex; align-items: center; gap: 8px; }
-    .hub-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
-    .hub-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); gap: 10px; }
+    .dim-card h2 { margin: 0 0 10px; font-size: 14.5px; display: flex; align-items: center; gap: 8px; }
+    .hub-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 10px; }
     .hub-tile {
       background: var(--fnw-card2, #0f172a);
       border: 1px solid var(--fnw-border, #263449);
-      border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 6px;
-      transition: transform .12s, border-color .15s;
+      border-radius: 11px; padding: 10px; display: flex; flex-direction: column; gap: 5px;
+      transition: border-color .15s;
     }
-    .hub-tile:hover { transform: translateY(-2px); border-color: var(--fnw-accent, #10b981); }
+    .hub-tile:hover { border-color: var(--fnw-accent, #10b981); }
     .hub-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
     .chip {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 6px; text-transform: uppercase;
     }
-    .chip.web { background: rgba(14,165,233,.16); color: #38bdf8; border: 1px solid rgba(14,165,233,.35); }
-    .chip.local { background: rgba(245,158,11,.16); color: #f59e0b; border: 1px solid rgba(245,158,11,.35); }
-    .hub-title { font-weight: 800; font-size: 13px; color: var(--fnw-text, #f8fafc); line-height: 1.25; }
-    .hub-cat { font-size: 11px; color: var(--fnw-accent, #10b981); font-weight: 700; }
-    .hub-desc { font-size: 11.5px; color: var(--fnw-muted, #94a3b8); line-height: 1.38; flex: 1; }
-    .hub-url { font-family: ui-monospace, monospace; font-size: 10.5px; color: var(--fnw-muted, #94a3b8); word-break: break-all; opacity: .85; }
-    .hub-actions { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 4px; }
+    .chip.web { background: rgba(3,105,161,.16); color: #0284c7; border: 1px solid rgba(2,132,199,.4); }
+    .chip.local { background: rgba(180,83,9,.16); color: #b45309; border: 1px solid rgba(180,83,9,.4); }
+    .hub-title { font-weight: 800; font-size: 12.5px; color: var(--fnw-text, #f8fafc); line-height: 1.25; }
+    .hub-cat { font-size: 10.5px; color: var(--fnw-muted, #94a3b8); font-weight: 700; text-align: right; }
+    .hub-desc { font-size: 11px; color: var(--fnw-muted, #94a3b8); line-height: 1.35; }
+    .hub-url { font-family: ui-monospace, monospace; font-size: 10px; color: var(--fnw-muted, #94a3b8); word-break: break-all; opacity: .85; }
+    .hub-actions { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 3px; }
     .visor-box {
-      display: none; margin-top: 12px; border: 1px solid var(--fnw-accent, #10b981);
-      border-radius: 12px; overflow: hidden; background: var(--fnw-card2, #0f172a);
+      display: none; margin-bottom: 14px; border: 1px solid var(--fnw-accent, #10b981);
+      border-radius: 14px; overflow: hidden; background: var(--fnw-card2, #0f172a);
     }
     .visor-head {
       display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px 10px;
@@ -120,82 +146,76 @@
       </div>
     </div>
     <div class="dim-actions">
+      <button type="button" class="btn sec sm" id="btnToggleMmsDrawer" onclick="toggleMmsDrawer()">◀ Ocultar Ferramentas</button>
       <span id="fnwDimensionMount"></span>
       <span id="fnwThemeMount"></span>
     </div>
   </header>
 
-  <main class="dim-main">
-    <div class="dim-hero">
-      <div>
-        <span class="dim-pill">Dimensão Clínica MMS • Central de Links, Equipamentos &amp; Jornada</span>
-        <h1 style="margin:6px 0 4px;font-size:19px;">Painel Integra — Acessos, Ferramentas Clínicas &amp; Pacientes</h1>
-        <div style="font-size:12.5px;color:var(--fnw-muted,#94a3b8);">
-          Centraliza todos os sistemas WEB (LiveBlood AI, Labs, Pós, Farmácia Quântica) e softwares LOCAL (Spooky2, Potentizer II, Microscópio) sob a mesma licença e IA do Dimensions OS.
+  <div class="mms-shell" id="mmsShell">
+    <!-- DRAWER LATERAL ESQUERDO: HUB DE LINKS, FERRAMENTAS & ACESSOS -->
+    <aside class="mms-drawer" id="mmsDrawer">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px;flex-shrink:0;">
+        <strong style="font-size:13px;">⚡ Ferramentas &amp; Links (<span id="resCount">0</span>)</strong>
+        <button type="button" class="btn sm" onclick="toggleFormRecurso()" title="Adicionar novo link ou app local">+ Novo</button>
+      </div>
+
+      <div class="hub-bar" style="flex-shrink:0;">
+        <input id="resSearch" type="text" placeholder="Buscar ferramenta ou link..." style="width:100%;font-size:12px;padding:6px 8px;" oninput="renderResources()" />
+        <div style="display:flex;gap:4px;width:100%;">
+          <button type="button" class="btn sec sm active-f" style="flex:1;justify-content:center;" id="fResAll" onclick="setResFilter('ALL')">Todos</button>
+          <button type="button" class="btn sec sm" style="flex:1;justify-content:center;" id="fResWeb" onclick="setResFilter('WEB')">🌐 WEB</button>
+          <button type="button" class="btn sec sm" style="flex:1;justify-content:center;" id="fResLocal" onclick="setResFilter('LOCAL')">💻 PC</button>
         </div>
-      </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button type="button" class="btn sec" onclick="exportarCsvPacientes()">📥 Exportar CSV</button>
-        <button type="button" class="btn sec" onclick="exportarJsonMms()">📦 Backup JSON</button>
-        <a class="btn sec" href="../cobranca_fnw.html" target="_blank">💳 Cobrança Pix</a>
-      </div>
-    </div>
-
-    <!-- CENTRAL DE LINKS, FERRAMENTAS & ACESSOS (ESTILO INTEGRA STUDIO) -->
-    <div class="dim-card">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-        <h2 style="margin:0;">⚡ Hub de Links, Ferramentas &amp; Acessos (<span id="resCount">0</span>)</h2>
-        <button type="button" class="btn sm" onclick="toggleFormRecurso()">+ Novo Link / Acesso</button>
-      </div>
-
-      <div class="hub-bar">
-        <input id="resSearch" type="text" placeholder="Buscar ferramenta, equipamento ou link (ex: LiveBlood, Spooky2, Potentizer)..." style="flex:1;min-width:220px;" oninput="renderResources()" />
-        <button type="button" class="btn sec sm active-f" id="fResAll" onclick="setResFilter('ALL')">Todos</button>
-        <button type="button" class="btn sec sm" id="fResWeb" onclick="setResFilter('WEB')">🌐 WEB</button>
-        <button type="button" class="btn sec sm" id="fResLocal" onclick="setResFilter('LOCAL')">💻 LOCAL (PC)</button>
       </div>
 
       <!-- FORMULÁRIO INLINE PARA ADICIONAR / EDITAR LINK OU ACESSO -->
-      <div id="resFormBox" style="display:none;padding:12px;border-radius:10px;border:1px dashed var(--fnw-border,#334155);background:var(--fnw-card2,#0f172a);margin-bottom:12px;">
-        <div style="font-size:12.5px;font-weight:800;margin-bottom:6px;" id="resFormTitle">➕ Adicionar Link / Ferramenta</div>
-        <div class="grid2">
-          <div>
-            <label>Nome da Ferramenta / Link</label>
-            <input id="resName" type="text" placeholder="Ex.: LiveBlood AI ou Planilha da Clínica" />
-          </div>
-          <div>
-            <label>Tipo de Acesso</label>
-            <select id="resType">
-              <option value="WEB">🌐 WEB (URL https://...)</option>
-              <option value="LOCAL">💻 LOCAL (Caminho de app/pasta no PC)</option>
-            </select>
-          </div>
-        </div>
-        <div class="grid2">
-          <div>
-            <label>Categoria</label>
-            <input id="resCat" type="text" placeholder="Ex.: Microscopia, Exames, Biofísica, Gestão" />
-          </div>
-          <div>
-            <label>URL ou Caminho Local</label>
-            <input id="resUrl" type="text" placeholder="https://... ou C:\Spooky2\Spooky2.exe" />
-          </div>
-        </div>
-        <label>Descrição rápida</label>
-        <input id="resDesc" type="text" placeholder="Para que serve este acesso no dia a dia da clínica..." />
-        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
-          <button type="button" class="btn sm" onclick="salvarRecurso()">💾 Salvar Acesso</button>
+      <div id="resFormBox" style="display:none;padding:10px;border-radius:10px;border:1px dashed var(--fnw-border,#334155);background:var(--fnw-card2,#0f172a);margin-bottom:10px;flex-shrink:0;overflow-y:auto;max-height:260px;">
+        <div style="font-size:12px;font-weight:800;margin-bottom:4px;" id="resFormTitle">➕ Adicionar Link / Ferramenta</div>
+        <label>Nome</label>
+        <input id="resName" type="text" placeholder="Ex.: LiveBlood AI" style="padding:6px 8px;font-size:12px;" />
+        <label>Tipo</label>
+        <select id="resType" style="padding:6px 8px;font-size:12px;">
+          <option value="WEB">🌐 WEB (URL https://...)</option>
+          <option value="LOCAL">💻 LOCAL (Caminho PC)</option>
+        </select>
+        <label>Categoria</label>
+        <input id="resCat" type="text" placeholder="Ex.: Microscopia, Biofísica" style="padding:6px 8px;font-size:12px;" />
+        <label>URL ou Caminho</label>
+        <input id="resUrl" type="text" placeholder="https://... ou C:\..." style="padding:6px 8px;font-size:12px;" />
+        <label>Descrição</label>
+        <input id="resDesc" type="text" placeholder="Resumo rápido..." style="padding:6px 8px;font-size:12px;" />
+        <div style="display:flex;gap:6px;margin-top:8px;">
+          <button type="button" class="btn sm" onclick="salvarRecurso()">💾 Salvar</button>
           <button type="button" class="btn sec sm" onclick="toggleFormRecurso(false)">Cancelar</button>
         </div>
       </div>
 
-      <div id="resGrid" class="hub-grid"></div>
+      <div id="resGrid" class="mms-drawer-list"></div>
+    </aside>
+
+    <!-- ÁREA PRINCIPAL DIREITA: HERO + VISOR INTEGRADO + JORNADA DO PACIENTE -->
+    <section class="mms-stage">
+      <div class="dim-hero">
+        <div>
+          <span class="dim-pill">Dimensão Clínica MMS • Central de Acessos &amp; Jornada</span>
+          <h1 style="margin:5px 0 3px;font-size:18px;">Painel Integra — Atendimento &amp; Visor Integrado</h1>
+          <div style="font-size:12px;color:var(--fnw-muted,#94a3b8);">
+            Clique em qualquer ferramenta no Drawer esquerdo para abrir no Visor Integrado ou acompanhar o paciente abaixo.
+          </div>
+        </div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap;">
+          <button type="button" class="btn sec sm" onclick="exportarCsvPacientes()">📥 Exportar CSV</button>
+          <button type="button" class="btn sec sm" onclick="exportarJsonMms()">📦 Backup JSON</button>
+          <a class="btn sec sm" href="../cobranca_fnw.html" target="_blank">💳 Cobrança Pix</a>
+        </div>
+      </div>
 
       <!-- VISOR INTEGRADO PARA ABRIR FERRAMENTAS WEB SEM SAIR DO PAINEL -->
       <div id="mmsVisorBox" class="visor-box">
         <div class="visor-head">
           <span class="chip web">VISOR INTEGRADO</span>
-          <input id="mmsVisorUrl" type="text" style="flex:1;min-width:200px;padding:5px 8px;font-size:12px;" onkeydown="if(event.key==='Enter') abrirNoVisor(this.value, 'Link Manual')" />
+          <input id="mmsVisorUrl" type="text" style="flex:1;min-width:180px;padding:5px 8px;font-size:12px;" onkeydown="if(event.key==='Enter') abrirNoVisor(this.value, 'Link Manual')" />
           <button type="button" class="btn sm" onclick="abrirNoVisor(document.getElementById('mmsVisorUrl').value, 'Link Manual')">▶ Ir</button>
           <button type="button" class="btn sec sm" onclick="abrirPopupUrl(document.getElementById('mmsVisorUrl').value)">⧉ Popup</button>
           <button type="button" class="btn sec sm" onclick="window.open(document.getElementById('mmsVisorUrl').value, '_blank')">↗ Aba</button>
@@ -203,7 +223,6 @@
         </div>
         <iframe id="mmsVisorFrame" class="visor-frame" title="Visor Integrado MMS"></iframe>
       </div>
-    </div>
 
     <!-- JORNADA DO PACIENTE & IA INTEGRATIVA -->
     <div class="dim-grid">
@@ -263,7 +282,8 @@
         <div id="mmsList"></div>
       </div>
     </div>
-  </main>
+    </section>
+  </div>
 
   <script src="../fnw_theme_kit.js?v=20261226d"></script>
   <script src="../fnw_dimensions_core.js?v=20261226a"></script>
@@ -314,6 +334,14 @@
 
     function esc(s) {
       return String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    function toggleMmsDrawer() {
+      const sh = document.getElementById("mmsShell");
+      const btn = document.getElementById("btnToggleMmsDrawer");
+      if (!sh) return;
+      const collapsed = sh.classList.toggle("drawer-collapsed");
+      if (btn) btn.textContent = collapsed ? "▶ Mostrar Ferramentas" : "◀ Ocultar Ferramentas";
     }
 
     function setResFilter(type) {
