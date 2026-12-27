@@ -752,6 +752,17 @@
             const parsed = JSON.parse(localStorage.getItem(lastKey) || "[]");
             if (Array.isArray(parsed)) leadsArr = parsed;
           }
+          if (!leadsArr.length) {
+            for (let i = 0; i < localStorage.length; i++) {
+              const k = localStorage.key(i) || "";
+              if (k.startsWith("fnw_radar_b2b_leads_") || k === "fnw_radar_b2b_leads") {
+                try {
+                  const arr = JSON.parse(localStorage.getItem(k) || "[]");
+                  if (Array.isArray(arr) && arr.length > leadsArr.length) leadsArr = arr;
+                } catch {}
+              }
+            }
+          }
         }
         if (leadsArr.length) {
           const grp = document.createElement("optgroup");
@@ -1588,11 +1599,14 @@
         // já renderizado acima sem exibir formulação de preço antes da escolha
       } else if (wizNode === "co_identidade") {
         if (typeof coEnsureDefaults === "function") coEnsureDefaults();
+        if (typeof carregarLocaisNoSelect === "function" && (!dbRecordsCache || !dbRecordsCache.length)) carregarLocaisNoSelect();
         const o = (typeof coGetFormObj === "function") ? coGetFormObj() : {};
         const saved = (typeof coLoadList === "function") ? coLoadList() : [];
         const escA = s => String(s || "").replace(/"/g, "&quot;");
+        const radarOptsHtml = Array.from(document.getElementById("dbAutoSelect")?.options || [])
+          .map(opt => `<option value="${escA(opt.value)}">${String(opt.textContent || "").replace(/</g, "&lt;")}</option>`).join("");
         const savedHtml = saved.length
-          ? `<div style="margin-bottom:12px;padding:8px 10px;border-radius:9px;border:1px solid var(--fnw-border,#334155);background:var(--fnw-card2,#0f172a);">
+          ? `<div style="margin-bottom:10px;padding:8px 10px;border-radius:9px;border:1px solid var(--fnw-border,#334155);background:var(--fnw-card2,#0f172a);">
                <div style="font-size:11px;font-weight:700;color:var(--fnw-muted,#94a3b8);margin-bottom:6px;">📚 Carregar oferta já salva (${saved.length}) ou preencher nova abaixo:</div>
                <div style="display:flex;flex-wrap:wrap;gap:5px;">
                  ${saved.map(x => `<button type="button" class="sec" style="padding:4px 9px;font-size:11px;" onclick="wizLoadSavedCo('${x.id}')">📦 ${escA(x.nomeOferta)}</button>`).join("")}
@@ -1605,8 +1619,13 @@
         body.innerHTML = `
           <div class="wiz-q-eyebrow">Minha Oferta • Passo 1 de 4</div>
           <h2 class="wiz-q-title">Qual produto ou serviço você vai ofertar?</h2>
-          <p class="wiz-q-sub">Preencha os dados básicos — sua proposta vai se montando ao vivo ao lado.</p>
+          <p class="wiz-q-sub">Puxe o prospecto direto do Radar B2B em 1 clique ou digite abaixo — sua proposta aparece ao vivo ao lado.</p>
           ${savedHtml}
+          <label style="margin-top:0;">🎯 Puxar Prospecto do Radar B2B / CRM (opcional)</label>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+            <select style="flex:1;min-width:200px;" onchange="wizPickCoLead(this.value)">${radarOptsHtml}</select>
+            <button type="button" class="sec" style="padding:7px 10px;font-size:11.5px;white-space:nowrap;" onclick="carregarLocaisNoSelect();renderWizardStep(false);" title="Recarregar leads do Radar B2B">🔄 Atualizar Radar</button>
+          </div>
           <label style="margin-top:0;">Sua Marca / Empresa (Apresentador)</label>
           <input type="text" value="${escA(o.marca)}" placeholder="Ex.: GSB Eventos ou Clínica MMS" oninput="wizSyncCoField('coMarca', this.value)" />
           <label>Nome da Oferta / Produto / Serviço</label>
@@ -1614,11 +1633,11 @@
           <div class="grid2">
             <div>
               <label>Cliente / Prospecto Destino</label>
-              <input type="text" value="${escA(o.prospecto)}" placeholder="Ex.: Igreja Vida Nova" oninput="wizSyncCoField('coProspecto', this.value)" />
+              <input id="wizCoProspInput" type="text" value="${escA(o.prospecto)}" placeholder="Ex.: Igreja Vida Nova" oninput="wizSyncCoField('coProspecto', this.value)" />
             </div>
             <div>
               <label>WhatsApp do Prospecto (opcional)</label>
-              <input type="text" value="${escA(o.whats)}" placeholder="11999998888" oninput="wizSyncCoField('coWhats', this.value)" />
+              <input id="wizCoWhatsInput" type="text" value="${escA(o.whats)}" placeholder="11999998888" oninput="wizSyncCoField('coWhats', this.value)" />
             </div>
           </div>
         `;
@@ -2128,6 +2147,21 @@
       coCarregarOferta(id);
       renderWizardStep(false);
       renderWizardRightPreview();
+    }
+    function wizPickCoLead(idxStr) {
+      if (idxStr === "" || !Array.isArray(dbRecordsCache)) return;
+      const rec = dbRecordsCache[Number(idxStr)];
+      if (!rec) return;
+      if (rec.empresa) {
+        wizSyncCoField("coProspecto", rec.empresa);
+        const inpP = document.getElementById("wizCoProspInput");
+        if (inpP) inpP.value = rec.empresa;
+      }
+      if (rec.whats) {
+        wizSyncCoField("coWhats", rec.whats);
+        const inpW = document.getElementById("wizCoWhatsInput");
+        if (inpW) inpW.value = rec.whats;
+      }
     }
 
     function abrirPreviewEmBreveDoWizard(tab) {
