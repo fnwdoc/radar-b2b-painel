@@ -348,6 +348,7 @@
     let editingResId = null;
 
     const DEFAULT_RESOURCES = [
+      { id: "RES-00", name: "LST BioCLEAN (Triagem & Filtro de Clientes)", type: "WEB", fav: true, category: "Triagem & Captação", url: "https://fnwdoc.github.io/radar-b2b-painel/dimensions/apps/lst_mms_bionova_bioclean.html", desc: "Página interativa de qualificação, triagem e pré-aquecimento de clientes/pacientes para Saúde Integrativa." },
       { id: "RES-01", name: "LiveBlood AI (Microscopia Sangue Vivo)", type: "WEB", fav: true, category: "Microscopia & Campo Escuro", url: "https://liveblood-ai.online", desc: "Análise assistida por IA para lâminas de campo escuro (40x/100x), contraste de fase e sangue seco." },
       { id: "RES-02", name: "LiveBlood Labs (Exames Funcionais)", type: "WEB", fav: true, category: "Exames Laboratoriais", url: "https://liveblood-ai.com", desc: "Leitura de biomarcadores sanguíneos frente às faixas laboratoriais e metas funcionais ótimas." },
       { id: "RES-03", name: "Plataforma Pós-Graduação (Aulas)", type: "POS", fav: true, category: "Pós & Formação", url: "https://hotmart.com", desc: "Acesso centralizado às aulas gravadas, módulos M1–M14 e materiais técnicos da pós-graduação." },
@@ -406,6 +407,22 @@
       }
       const savedRes = window.FNWDimensions.loadLocal(DIM_SLUG, "resources", null);
       resources = Array.isArray(savedRes) && savedRes.length ? savedRes : DEFAULT_RESOURCES.slice();
+      // Auto-atualiza qualquer atalho local do LST BioCLEAN para a versão online WEB e garante que exista na lista
+      const bioCleanUrl = "https://fnwdoc.github.io/radar-b2b-painel/dimensions/apps/lst_mms_bionova_bioclean.html";
+      let changedRes = false;
+      resources.forEach(r => {
+        if (String(r.url || "").toLowerCase().includes("lst_mms_bionova_bioclean.html") && r.type !== "WEB") {
+          r.type = "WEB";
+          r.url = bioCleanUrl;
+          r.fav = true;
+          changedRes = true;
+        }
+      });
+      if (!resources.some(r => String(r.url || "").toLowerCase().includes("lst_mms_bionova_bioclean.html"))) {
+        resources.unshift(Object.assign({}, DEFAULT_RESOURCES[0]));
+        changedRes = true;
+      }
+      if (changedRes) window.FNWDimensions.saveLocal(DIM_SLUG, "resources", resources);
       const savedPat = window.FNWDimensions.loadLocal(DIM_SLUG, "pacientes", null);
       pacientes = Array.isArray(savedPat) && savedPat.length ? savedPat : DEMO_PACIENTES.slice();
       renderResources();
