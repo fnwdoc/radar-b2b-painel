@@ -238,8 +238,13 @@
     const lic = cfg.license || _activeLicense;
     const reg = await loadRegistry();
 
-    const list = (reg.dimensions || []).filter(d => d.status !== "hidden");
-    const activeObj = list.find(d => d.slug === currentSlug) || list[0] || { icon: "🌀", name: "Dimensions" };
+    const SHOW_OPT_KEY = "fnw_dim_show_optionals_v1";
+    const isShowOptionals = () => {
+      try { return localStorage.getItem(SHOW_OPT_KEY) === "1"; } catch { return false; }
+    };
+
+    const allList = (reg.dimensions || []).filter(d => d.status !== "hidden");
+    const activeObj = allList.find(d => d.slug === currentSlug) || allList[0] || { icon: "🌀", name: "Dimensions" };
 
     host.innerHTML = "";
     const wrap = document.createElement("div");
@@ -252,48 +257,79 @@
 
     const menu = document.createElement("div");
     menu.className = "fnw-dim-menu";
-    menu.innerHTML = `<div class="fnw-dim-menu-hdr" style="display:flex;justify-content:space-between;align-items:center;"><span>🌀 DIMENSIONS OS — Trocar Dimensão</span><span style="font-size:10px;opacity:.75;padding:1px 6px;border-radius:99px;border:1px solid var(--fnw-border,#334155);">v${DIMENSIONS_OS_VERSION}</span></div>`;
 
-    list.forEach(d => {
-      const unlocked = d.status === "active" && ((d.slug === "vendas" || d.slug === "fnw-vendas") ? true : (lic ? hasDimensionAccess(lic, d.slug, d.addon) : false));
-      const isActive = d.slug === currentSlug;
-      const item = document.createElement("button");
-      item.type = "button";
-      item.className = "fnw-dim-item" + (isActive ? " active" : "") + (!unlocked ? " locked" : "");
-      const badgeTxt = isActive ? "Ativa" : (d.status === "blueprint" ? "Em breve" : (unlocked ? "Abrir" : "🔒 Pro"));
-      item.innerHTML = `
-        <span>
-          <span class="fnw-dim-item-title">${d.icon || "🌀"} ${d.name}</span>
-          <span class="fnw-dim-item-desc">${d.desc || ""}</span>
-        </span>
-        <span class="fnw-dim-badge ${isActive || unlocked ? "ok" : ""}">${badgeTxt}</span>
-      `;
-      item.addEventListener("click", () => {
-        menu.classList.remove("open");
-        if (isActive) return;
-        if (d.status === "blueprint") {
-          if (typeof cfg.onLocked === "function") cfg.onLocked(d);
-          else alert(`A Dimensão "${d.name}" está em preparação no Dimensions OS. Em breve disponível para ativação!`);
-          return;
+    const renderMenuItems = () => {
+      const showOpt = isShowOptionals();
+      menu.innerHTML = `<div class="fnw-dim-menu-hdr" style="display:flex;justify-content:space-between;align-items:center;"><span>🌀 DIMENSIONS OS — Trocar Dimensão</span><span style="font-size:10px;opacity:.75;padding:1px 6px;border-radius:99px;border:1px solid var(--fnw-border,#334155);">v${DIMENSIONS_OS_VERSION}</span></div>`;
+
+      // Separa dimensões liberadas na chave vs opcionais universais (nunca expõe dimensões "exclusive" de outros clientes!)
+      const unlockedList = [];
+      const optionalPublicList = [];
+      allList.forEach(d => {
+        const unlocked = d.status === "active" && ((d.slug === "vendas" || d.slug === "fnw-vendas") ? true : (lic ? hasDimensionAccess(lic, d.slug, d.addon) : false));
+        const isActive = d.slug === currentSlug;
+        if (unlocked || isActive) {
+          unlockedList.push({ d, unlocked, isActive });
+        } else if (d.visibility !== "exclusive") {
+          optionalPublicList.push({ d, unlocked: false, isActive: false });
         }
-        if (!unlocked) {
-          if (typeof cfg.onLocked === "function") cfg.onLocked(d);
-          else alert(`🔒 A Dimensão "${d.name}" não está liberada na sua licença atual. Solicite ativação no Cockpit / Compositor de Oferta.`);
-          return;
-        }
-        try { localStorage.setItem(ACTIVE_DIM_KEY, d.slug); } catch {}
-        if (typeof cfg.onSwitch === "function") {
-          cfg.onSwitch(d);
-          return;
-        }
-        const target = resolveUrl(d.url);
-        try { sessionStorage.setItem("fnw_dim_os_last_slug", d.slug); } catch {}
-        playDimensionPortalIntro(d.slug, reg, "switch", `${d.icon || "🌀"} ${d.name}`, 1000, () => {
-          window.location.href = target;
-        });
       });
-      menu.appendChild(item);
-    });
+
+      const visibleEntries = showOpt ? unlockedList.concat(optionalPublicList) : unlockedList;
+
+      visibleEntries.forEach(({ d, unlocked, isActive }) => {
+        const item = document.createElement("button");
+        item.type = "button";
+        item.className = "fnw-dim-item" + (isActive ? " active" : "") + (!unlocked ? " locked" : "");
+        const badgeTxt = isActive ? "Ativa" : (d.status === "blueprint" ? "Em breve" : (unlocked ? "Abrir" : "🔒 Opcional"));
+        item.innerHTML = `
+          <span>
+            <span class="fnw-dim-item-title">${d.icon || "🌀"} ${d.name}</span>
+            <span class="fnw-dim-item-desc">${d.desc || ""}</span>
+          </span>
+          <span class="fnw-dim-badge ${isActive || unlocked ? "ok" : ""}">${badgeTxt}</span>
+        `;
+        item.addEventListener("click", () => {
+          menu.classList.remove("open");
+          if (isActive) return;
+          if (d.status === "blueprint") {
+            if (typeof cfg.onLocked === "function") cfg.onLocked(d);
+            else alert(`A Dimensão "${d.name}" está em preparação no Dimensions OS. Em breve disponível para ativação!`);
+            return;
+          }
+          if (!unlocked) {
+            if (typeof cfg.onLocked === "function") cfg.onLocked(d);
+            else alert(`🔒 A Dimensão "${d.name}" é opcional e ainda não está ativa na sua chave. Solicite liberação pelo Compositor de Oferta / equipe FNW.`);
+            return;
+          }
+          try { localStorage.setItem(ACTIVE_DIM_KEY, d.slug); } catch {}
+          if (typeof cfg.onSwitch === "function") {
+            cfg.onSwitch(d);
+            return;
+          }
+          const target = resolveUrl(d.url);
+          try { sessionStorage.setItem("fnw_dim_os_last_slug", d.slug); } catch {}
+          playDimensionPortalIntro(d.slug, reg, "switch", `${d.icon || "🌀"} ${d.name}`, 1000, () => {
+            window.location.href = target;
+          });
+        });
+        menu.appendChild(item);
+      });
+
+      if (optionalPublicList.length > 0) {
+        const foot = document.createElement("label");
+        foot.style.cssText = "display:flex;align-items:center;gap:6px;padding:7px 9px 4px;margin-top:4px;border-top:1px dashed var(--fnw-border,#334155);font-size:11px;color:var(--fnw-muted,#94a3b8);cursor:pointer;user-select:none;";
+        foot.innerHTML = `<input type="checkbox" ${showOpt ? "checked" : ""} style="width:auto;margin:0;" /> <span>Mostrar opcionais da Suíte (${optionalPublicList.length})</span>`;
+        foot.addEventListener("click", (ev) => ev.stopPropagation());
+        foot.querySelector("input").addEventListener("change", (ev) => {
+          try { localStorage.setItem(SHOW_OPT_KEY, ev.target.checked ? "1" : "0"); } catch {}
+          renderMenuItems();
+        });
+        menu.appendChild(foot);
+      }
+    };
+
+    renderMenuItems();
 
     btn.addEventListener("click", (ev) => {
       ev.stopPropagation();
