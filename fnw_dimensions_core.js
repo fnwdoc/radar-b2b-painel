@@ -559,7 +559,7 @@
           <img src="${FNW_LOGO_URL}" alt="FNW" />
         </div>
       </div>
-      <div class="fnw-portal-kicker">${mode === "boot" ? "INICIALIZANDO PORTAL" : "SALTO DIMENSIONAL"}</div>
+      <div class="fnw-portal-kicker">${mode === "boot" ? "SUITE PROFISSIONAL" : "SUITE PROFISSIONAL"}</div>
       <h1 class="fnw-portal-title">DIMENSIONS OS</h1>
       <div class="fnw-portal-sub">Entrando em <strong>${dimLabel}</strong></div>
       <div class="fnw-portal-bar-wrap">
