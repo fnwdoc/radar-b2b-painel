@@ -525,7 +525,7 @@
           <img src="${FNW_LOGO_URL}" alt="FNW" />
         </div>
       </div>
-      <div class="fnw-portal-kicker">SUITE PROFISSIONAL • v${DIMENSIONS_OS_VERSION}</div>
+      <div class="fnw-portal-kicker">SUITE COMERCIAL • v${DIMENSIONS_OS_VERSION}</div>
       <div class="fnw-portal-title" style="animation: fnwTitleRackFocus ${durationMs}ms cubic-bezier(.16,.84,.44,1) forwards;">DIMENSIONS OS</div>
       <div class="fnw-portal-sub">Entrando em <strong>${dimLabel}</strong></div>
       <div class="fnw-portal-bar-wrap">
