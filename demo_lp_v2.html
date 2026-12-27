@@ -112,7 +112,14 @@
 
   .card {
     background: var(--fnw-card, var(--card)); border: 1px solid var(--fnw-border, var(--border)); border-radius: 16px; padding: 20px;
+    transition: border-color .22s ease, box-shadow .22s ease, opacity .22s ease, transform .22s ease;
   }
+  .card.addon-hl {
+    border-color: var(--fnw-accent, #0284c7) !important;
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--fnw-accent, #0284c7) 35%, transparent), 0 12px 30px rgba(2,132,199,.18);
+    transform: translateY(-2px);
+  }
+  .card.addon-dim { opacity: .42; }
   .card h3 { font-size: 16px; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; color: var(--fnw-text, var(--text)); }
   .card p { font-size: 13.5px; color: var(--fnw-muted, var(--muted)); }
   .tag-free { font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 99px; background: rgba(5,150,105,.14); color: #047857; border: 1px solid rgba(5,150,105,.45); }
@@ -269,21 +276,41 @@
     <p>Se você toca uma <strong>Agência / Assessoria B2B</strong> ou lidera um <strong>Time Comercial</strong>, estes são os 4 ganhos imediatos na sua operação:</p>
   </div>
   <div class="grid2" style="margin-bottom:16px;">
-    <div class="card" style="border-left:4px solid #38bdf8;">
-      <h3>🎯 Chegue antes da concorrência (Mais respostas)</h3>
-      <p>Pare de desperdiçar energia com lista fria e contatos desatualizados. Sua equipe aborda direto quem decide, no momento em que a empresa já está em movimento — elevando a taxa de resposta desde a primeira semana.</p>
+    <div class="card" style="border-left:4px solid #38bdf8;display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+      <div>
+        <h3>🎯 Chegue antes da concorrência (Mais respostas)</h3>
+        <p>Pare de desperdiçar energia com lista fria e contatos desatualizados. Sua equipe aborda direto quem decide, no momento em que a empresa já está em movimento — elevando a taxa de resposta desde a primeira semana.</p>
+      </div>
+      <div>
+        <button type="button" class="btn" style="padding:6px 12px;font-size:12px;" onclick="destacarRecursosPorBeneficio('concorrencia')">🔎 Veja como (3 recursos) →</button>
+      </div>
     </div>
-    <div class="card" style="border-left:4px solid #f97316;">
-      <h3>🎩 Feche mais rápido parecendo uma operação de 20 pessoas</h3>
-      <p>Em vez de perder horas montando proposta para quem some na segunda-feira, você entrega apresentações e vídeos personalizados em minutos — colocando sua oferta em outra prateleira.</p>
+    <div class="card" style="border-left:4px solid #f97316;display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+      <div>
+        <h3>🎩 Feche mais rápido parecendo uma operação de 20 pessoas</h3>
+        <p>Em vez de perder horas montando proposta para quem some na segunda-feira, você entrega apresentações e vídeos personalizados em minutos — colocando sua oferta em outra prateleira.</p>
+      </div>
+      <div>
+        <button type="button" class="btn" style="padding:6px 12px;font-size:12px;" onclick="destacarRecursosPorBeneficio('fechamento')">🔎 Veja como (4 recursos) →</button>
+      </div>
     </div>
-    <div class="card" style="border-left:4px solid #10b981;">
-      <h3>💰 Controle real de CAC &amp; LTV (Anti-Churn)</h3>
-      <p>Feito para assessorias e gestores que prestam contas com números: você acompanha cada oportunidade, reduz o custo por aquisição em escala e retém seus clientes por muito mais tempo.</p>
+    <div class="card" style="border-left:4px solid #10b981;display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+      <div>
+        <h3>💰 Controle real de CAC &amp; LTV (Anti-Churn)</h3>
+        <p>Feito para assessorias e gestores que prestam contas com números: você acompanha cada oportunidade, reduz o custo por aquisição em escala e retém seus clientes por muito mais tempo.</p>
+      </div>
+      <div>
+        <button type="button" class="btn" style="padding:6px 12px;font-size:12px;" onclick="destacarRecursosPorBeneficio('cac_ltv')">🔎 Veja como (3 recursos) →</button>
+      </div>
     </div>
-    <div class="card" style="border-left:4px solid #a78bfa;">
-      <h3>🛡️ Comece no Navegador — Escale no Google Antigravity</h3>
-      <p>Comece hoje mesmo 100% web com IA inclusa e transparência total dos números antes de ofertar ao seu cliente — e, quando quiser máxima escala, ative o Addon integrado ao ecossistema oficial <strong>Google Antigravity</strong>.</p>
+    <div class="card" style="border-left:4px solid #a78bfa;display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+      <div>
+        <h3>🛡️ Comece no Navegador — Escale no Google Antigravity</h3>
+        <p>Comece hoje mesmo 100% web com IA inclusa e transparência total dos números antes de ofertar ao seu cliente — e, quando quiser máxima escala, ative o Addon integrado ao ecossistema oficial <strong>Google Antigravity</strong>.</p>
+      </div>
+      <div>
+        <button type="button" class="btn" style="padding:6px 12px;font-size:12px;" onclick="destacarRecursosPorBeneficio('escala')">🔎 Veja como (3 recursos) →</button>
+      </div>
     </div>
   </div>
 </section>
@@ -293,6 +320,13 @@
   <div class="sec-title">
     <h2>O que vem dentro do Dimensions OS para entregar esses resultados</h2>
     <p>Toque em <strong>☆ Favoritar p/ Demo</strong> nos recursos que mais te interessam — eles já vão pré-selecionados para o seu roteiro de demonstração.</p>
+    <div id="beneficioHlBar" style="display:none;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px;padding:9px 14px;border-radius:10px;border:1.5px solid var(--fnw-accent,#0284c7);background:color-mix(in srgb,var(--fnw-accent,#0284c7) 10%,transparent);font-size:12.5px;">
+      <span id="beneficioHlTxt" style="font-weight:700;"></span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn" style="padding:4px 10px;font-size:11.5px;" onclick="favoritarDestacadosBeneficio()">⭐ Favoritar todos estes p/ Demo</button>
+        <button type="button" class="btn" style="padding:4px 10px;font-size:11.5px;" onclick="limparDestaqueBeneficio()">Mostrar todos</button>
+      </div>
+    </div>
     <div id="favCountBar" style="margin-top:10px;display:none;justify-content:flex-start;">
       <a href="#demo" onclick="goWizStep(2)" style="display:inline-flex;align-items:center;gap:6px;padding:5px 13px;border-radius:999px;background:rgba(245,158,11,.14);border:1px solid #f59e0b;color:#d97706;font-size:12px;font-weight:800;text-decoration:none;">
         ⭐ <span id="favCountNum">0</span> favorito(s) • ⏱️ <span id="favEstMin">15 min</span> • Ver no Wizard →
@@ -1333,6 +1367,60 @@ function getLpNavSummaryString() {
     });
   });
 })();
+
+const BENEFICIO_ADDONS_MAP = {
+  concorrencia: {
+    label: "🎯 Chegue antes da concorrência (Mais respostas)",
+    slugs: ["radar-core", "mapa-territorial", "mini-crm"]
+  },
+  fechamento: {
+    label: "🎩 Feche mais rápido parecendo uma operação de 20 pessoas",
+    slugs: ["smartcloser-deck", "video-studio", "termos-contrato", "cobranca-pix"]
+  },
+  cac_ltv: {
+    label: "💰 Controle real de CAC & LTV (Anti-Churn)",
+    slugs: ["assistente-executivo", "dim:geriah-fractal", "mini-crm"]
+  },
+  escala: {
+    label: "🛡️ Comece no Navegador — Escale no Google Antigravity",
+    slugs: ["dim:geriah-fractal", "radar-core", "assistente-executivo"]
+  }
+};
+let _lastBeneficioSlugs = [];
+
+function destacarRecursosPorBeneficio(key) {
+  const info = BENEFICIO_ADDONS_MAP[key];
+  if (!info) return;
+  _lastBeneficioSlugs = info.slugs.slice();
+  const set = new Set(info.slugs);
+  document.querySelectorAll("#addons .grid3 .card").forEach(card => {
+    const slug = card.querySelector(".fav-btn")?.dataset?.fav || "";
+    const match = set.has(slug);
+    card.classList.toggle("addon-hl", match);
+    card.classList.toggle("addon-dim", !match);
+  });
+  const bar = document.getElementById("beneficioHlBar");
+  const txt = document.getElementById("beneficioHlTxt");
+  if (txt) txt.textContent = `✨ Recursos que tornam isso possível — ${info.label}`;
+  if (bar) bar.style.display = "flex";
+  document.getElementById("addons")?.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function limparDestaqueBeneficio() {
+  _lastBeneficioSlugs = [];
+  document.querySelectorAll("#addons .grid3 .card").forEach(card => {
+    card.classList.remove("addon-hl", "addon-dim");
+  });
+  const bar = document.getElementById("beneficioHlBar");
+  if (bar) bar.style.display = "none";
+}
+
+function favoritarDestacadosBeneficio() {
+  _lastBeneficioSlugs.forEach(slug => {
+    const btn = document.querySelector(`.fav-btn[data-fav="${slug}"]`);
+    if (btn && !btn.classList.contains("faved")) toggleFeatureFav(btn);
+  });
+}
 
 function atravessarPortalAcesso() {
   const dest = "dimensions/fnw-vendas.html?login=1";
