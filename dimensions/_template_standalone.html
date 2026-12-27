@@ -8,43 +8,63 @@
     * { box-sizing: border-box; }
     body {
       margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--fnw-bg, #0b1120); color: var(--fnw-text, #f8fafc);
-      min-height: 100vh;
+      background: var(--fnw-bg, #0b1120); color: var(--fnw-text, #f8fafc); min-height: 100vh;
     }
     header.dim-hdr {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
       padding: 12px 18px; background: var(--fnw-card, #111827);
-      border-bottom: 1px solid var(--fnw-border, #263449);
+      border-bottom: 1px solid var(--fnw-border, #263449); position: sticky; top: 0; z-index: 40;
     }
     .dim-brand { display: flex; align-items: center; gap: 10px; }
     .dim-brand img { height: 32px; object-fit: contain; }
-    .dim-title { font-size: 15px; font-weight: 800; }
+    .dim-title { font-size: 15.5px; font-weight: 800; color: var(--fnw-text, #f8fafc); }
     .dim-sub { font-size: 11.5px; color: var(--fnw-muted, #94a3b8); }
     .dim-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-    main.dim-main { max-width: 1120px; margin: 20px auto; padding: 0 16px 40px; }
-    .dim-card {
-      background: var(--fnw-card, #111827); border: 1px solid var(--fnw-border, #263449);
-      border-radius: 14px; padding: 18px; margin-bottom: 16px;
+    .dim-shell {
+      display: grid; grid-template-columns: 335px 1fr; gap: 14px;
+      max-width: 1580px; margin: 0 auto; padding: 14px 16px 40px; align-items: start;
     }
-    .dim-card h2 { margin: 0 0 10px; font-size: 15px; }
-    label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; color: var(--fnw-text, #f8fafc); }
+    .dim-shell.drawer-collapsed { grid-template-columns: 1fr; }
+    .dim-shell.drawer-collapsed aside.dim-drawer { display: none; }
+    aside.dim-drawer {
+      position: sticky; top: 68px; max-height: calc(100vh - 82px); display: flex; flex-direction: column;
+      background: var(--fnw-card, #111827); border: 1px solid var(--fnw-border, #263449);
+      border-radius: 14px; padding: 12px; overflow: hidden;
+    }
+    .dim-drawer-list { overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 8px; padding-right: 3px; }
+    @media (max-width: 980px) { .dim-shell { grid-template-columns: 1fr; } aside.dim-drawer { position: static; max-height: 440px; } }
+    section.dim-stage { min-width: 0; }
+    .dim-hero, .dim-card, .radar-bridge {
+      background: var(--fnw-card, #111827); border: 1px solid var(--fnw-border, #263449);
+      border-radius: 14px; padding: 14px 16px; margin-bottom: 12px;
+    }
+    .dim-hero { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .hub-tile {
+      background: var(--fnw-card2, #0f172a); border: 1px solid var(--fnw-border, #263449);
+      border-radius: 11px; padding: 10px; display: flex; flex-direction: column; gap: 5px;
+    }
+    .chip { font-family: ui-monospace, monospace; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 6px; text-transform: uppercase; }
+    .chip.web { background: rgba(3,105,161,.16); color: #0284c7; border: 1px solid rgba(2,132,199,.4); }
+    .chip.local { background: rgba(180,83,9,.16); color: #b45309; border: 1px solid rgba(180,83,9,.4); }
+    .visor-box { border: 1px solid var(--fnw-border, #263449); border-radius: 14px; overflow: hidden; background: var(--fnw-card, #111827); }
+    .visor-head { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px 10px; border-bottom: 1px solid var(--fnw-border, #263449); background: var(--fnw-card2, #0f172a); }
+    .visor-frame-wrap { display: none; height: 560px; min-height: 320px; max-height: 90vh; resize: vertical; overflow: hidden; background: #fff; }
+    .visor-frame { width: 100%; height: 100%; border: none; background: #fff; display: block; }
+    label { display: block; font-size: 12px; font-weight: 700; margin: 8px 0 4px; color: var(--fnw-text, #f8fafc); }
     input, select, textarea, pre {
-      width: 100%; padding: 9px 11px; border-radius: 8px; font-family: inherit; font-size: 13px;
+      width: 100%; padding: 8px 10px; border-radius: 8px; font-family: inherit; font-size: 13px;
       background: var(--fnw-input-bg, #070e1d); color: var(--fnw-input-text, #f8fafc);
       border: 1px solid var(--fnw-input-border, #3b4f6e);
     }
     input::placeholder, textarea::placeholder { color: var(--fnw-placeholder, #64748b); }
     option { background: var(--fnw-input-bg, #070e1d); color: var(--fnw-input-text, #f8fafc); }
     .btn {
-      display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: 9px;
+      display: inline-flex; align-items: center; gap: 5px; padding: 8px 12px; border-radius: 9px;
       border: 1px solid transparent; background: var(--fnw-accent, #0ea5e9); color: #fff;
-      font-weight: 700; font-size: 13px; cursor: pointer;
+      font-weight: 700; font-size: 12.5px; cursor: pointer; text-decoration: none;
     }
-    .btn.sec {
-      background: var(--fnw-card2, #0f172a); color: var(--fnw-text, #f8fafc);
-      border-color: var(--fnw-border, #334155);
-    }
-    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+    .btn.sec { background: var(--fnw-card2, #0f172a); color: var(--fnw-text, #f8fafc); border-color: var(--fnw-border, #334155); }
+    .btn.sm { padding: 4px 9px; font-size: 11.5px; }
   </style>
 </head>
 <body>
@@ -53,47 +73,51 @@
       <img src="https://d1yei2z3i6k35z.cloudfront.net/3119789/69971d1031628_FNWNEWLogo_26.png" alt="FNW" />
       <div>
         <div class="dim-title">{{DIM_ICON}} {{DIM_TITLE}}</div>
-        <div class="dim-sub" id="dimLicBadge">FNW Dimensions OS • Carregando licença...</div>
+        <div class="dim-sub" id="dimLicBadge">FNW Dimensions OS • Validando licença...</div>
       </div>
     </div>
     <div class="dim-actions">
+      <button type="button" class="btn sec sm" id="btnToggleDimDrawer" onclick="toggleDimDrawer()">◀ Ocultar Ferramentas</button>
       <span id="fnwDimensionMount"></span>
       <span id="fnwThemeMount"></span>
     </div>
   </header>
 
-  <main class="dim-main">
-    <div class="dim-card">
-      <h2>{{DIM_WORKSPACE_TITLE}}</h2>
-      <p style="margin:0 0 14px;font-size:13px;color:var(--fnw-muted,#94a3b8);">{{DIM_DESC}}</p>
-      <div class="grid2">
-        <div>
-          <label>Cliente / Registro</label>
-          <input id="dimNome" type="text" placeholder="Ex.: Maria Silva" />
-        </div>
-        <div>
-          <label>WhatsApp (com DDD)</label>
-          <input id="dimWhats" type="text" placeholder="11999998888" />
-        </div>
+  <div class="dim-shell" id="dimShell">
+    <aside class="dim-drawer">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px;">
+        <strong style="font-size:13px;">⚡ Ferramentas &amp; Acessos</strong>
+        <a class="btn sec sm" href="../downloads/Instalar_Conector_FNW_PC.bat" download title="Baixar Conector PC Windows (fnwlaunch://)">🔌 PC</a>
       </div>
-      <div style="margin-top:12px;">
-        <label>Contexto / Pedido</label>
-        <textarea id="dimContexto" rows="3" placeholder="Descreva a demanda para a IA gerar a resposta ou ação..."></textarea>
-      </div>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
-        <button class="btn" type="button" onclick="gerarComIA()">✨ Gerar com IA</button>
-        <button class="btn sec" type="button" onclick="enviarWhats()">💬 Enviar no WhatsApp</button>
-        <button class="btn sec" type="button" onclick="abrirPix()">💳 Cobrança Pix</button>
-      </div>
-    </div>
+      <div id="resGrid" class="dim-drawer-list"></div>
+    </aside>
 
-    <div class="dim-card">
-      <h2>Saída / Mensagem Pronta</h2>
-      <pre id="dimOut" style="white-space:pre-wrap;min-height:90px;">Pronto para gerar...</pre>
-    </div>
-  </main>
+    <section class="dim-stage">
+      <div class="dim-hero">
+        <div>
+          <h1 style="margin:0 0 4px;font-size:18px;">{{DIM_WORKSPACE_TITLE}}</h1>
+          <div style="font-size:12.5px;color:var(--fnw-muted,#94a3b8);">{{DIM_DESC}}</div>
+        </div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap;">
+          <a class="btn sec sm" href="../index.html">🎯 Radar B2B</a>
+          <a class="btn sec sm" href="../cobranca_fnw.html" target="_blank">💳 Cobrança Pix</a>
+        </div>
+      </div>
 
-  <script src="../fnw_theme_kit.js?v=20261226a"></script>
+      <div class="visor-box">
+        <div class="visor-head">
+          <span class="chip web">VISOR INTEGRADO</span>
+          <input id="dimVisorUrl" type="text" placeholder="Cole uma URL (https://...) ou abra um PDF/Arquivo local..." style="flex:1;min-width:180px;padding:5px 8px;font-size:12px;" />
+          <button type="button" class="btn sm" onclick="abrirNoVisor(document.getElementById('dimVisorUrl').value)">▶ Abrir</button>
+        </div>
+        <div id="dimVisorWrap" class="visor-frame-wrap">
+          <iframe id="dimVisorFrame" class="visor-frame" title="Visor Integrado"></iframe>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="../fnw_theme_kit.js?v=20261226d"></script>
   <script src="../fnw_dimensions_core.js?v=20261226a"></script>
   <script>
     const DIM_SLUG = "{{DIM_SLUG}}";
@@ -107,38 +131,33 @@
       });
       const lic = dimSession.license;
       const badge = document.getElementById("dimLicBadge");
-      if (badge && lic) {
-        badge.textContent = `Licença: ${lic.cliente || lic.email} (${lic.key})`;
-      }
+      if (badge && lic) badge.textContent = `Licença ativa: ${lic.cliente || lic.email} (${lic.key})`;
     })();
 
-    async function gerarComIA() {
-      const nome = document.getElementById("dimNome").value.trim() || "Cliente";
-      const ctx = document.getElementById("dimContexto").value.trim();
-      const out = document.getElementById("dimOut");
-      if (!ctx) { out.textContent = "Preencha o campo Contexto / Pedido primeiro."; return; }
-      out.textContent = "Gerando com FNW IA Kit...";
-      try {
-        const resp = await window.FNWDimensions.callIA(
-          `Você é o assistente da Dimensão {{DIM_TITLE}}. Escreva uma mensagem clara, calorosa e objetiva de WhatsApp para ${nome} sobre: ${ctx}`
-        );
-        out.textContent = resp;
-      } catch (e) {
-        out.textContent = "Erro IA: " + (e.message || e);
-      }
+    function toggleDimDrawer() {
+      const sh = document.getElementById("dimShell");
+      const btn = document.getElementById("btnToggleDimDrawer");
+      if (!sh) return;
+      const collapsed = sh.classList.toggle("drawer-collapsed");
+      if (btn) btn.textContent = collapsed ? "▶ Mostrar Ferramentas" : "◀ Ocultar Ferramentas";
     }
 
-    function enviarWhats() {
-      const whats = document.getElementById("dimWhats").value.trim();
-      const msg = document.getElementById("dimOut").textContent.trim();
-      window.FNWDimensions.openWhatsApp(whats, msg);
+    function abrirNoVisor(url) {
+      if (!url) return;
+      const wrap = document.getElementById("dimVisorWrap");
+      const frame = document.getElementById("dimVisorFrame");
+      if (wrap) wrap.style.display = "block";
+      if (frame) frame.src = url;
     }
 
-    function abrirPix() {
-      window.FNWDimensions.openPix({
-        cliente: document.getElementById("dimNome").value.trim(),
-        whats: document.getElementById("dimWhats").value.trim()
-      });
+    function abrirNoPc(path) {
+      if (!path) return;
+      const a = document.createElement("a");
+      a.href = "fnwlaunch://open?path=" + encodeURIComponent(path);
+      a.style.display = "none";
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => a.remove(), 200);
     }
   </script>
 </body>
