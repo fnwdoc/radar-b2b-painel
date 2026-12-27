@@ -156,6 +156,14 @@
     </div>
     <div class="nav-actions">
       <span id="fnwThemeMount"></span>
+      <div style="position:relative;display:inline-block;" id="navJsonWrap">
+        <button type="button" class="btn" style="padding:8px 12px;font-size:12.5px;" onclick="toggleNavJsonMenu(event)" title="Salvar ou importar o Passaporte JSON completo desta página">📦 JSON ▾</button>
+        <div id="navJsonMenu" style="display:none;position:absolute;top:calc(100% + 6px);right:0;min-width:210px;z-index:999;background:var(--fnw-card,var(--card));border:1px solid var(--fnw-border,var(--border));border-radius:10px;padding:8px;box-shadow:0 16px 36px rgba(0,0,0,.3);display:none;flex-direction:column;gap:6px;" onclick="event.stopPropagation()">
+          <button type="button" class="btn" style="width:100%;justify-content:flex-start;padding:7px 10px;font-size:12px;" onclick="toggleNavJsonMenu();exportarPassaporteLpJson()">⬇️ Salvar Passaporte JSON</button>
+          <button type="button" class="btn" style="width:100%;justify-content:flex-start;padding:7px 10px;font-size:12px;" onclick="toggleNavJsonMenu();document.getElementById('inpImportLpJson').click()">📂 Importar Passaporte JSON</button>
+          <button type="button" class="btn" style="width:100%;justify-content:flex-start;padding:7px 10px;font-size:12px;" onclick="toggleNavJsonMenu();enviarOuSolicitarPassaporteWhats()">💬 Enviar / Solicitar JSON</button>
+        </div>
+      </div>
       <a href="#planos" class="btn">Escada de Planos</a>
       <a href="#demo" class="btn btn-primary">Solicitar Demo Ao Vivo</a>
     </div>
@@ -822,6 +830,17 @@ function sincronizarSimuladorNoWizard() {
     if (btn) selectWizPerfil(btn);
   }
 }
+
+function toggleNavJsonMenu(ev) {
+  if (ev) ev.stopPropagation();
+  const m = document.getElementById("navJsonMenu");
+  if (!m) return;
+  m.style.display = (m.style.display === "flex") ? "none" : "flex";
+}
+document.addEventListener("click", () => {
+  const m = document.getElementById("navJsonMenu");
+  if (m) m.style.display = "none";
+});
 
 function buildPassaporteLpJson() {
   const qs = new URLSearchParams(window.location.search);
