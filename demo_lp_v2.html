@@ -631,9 +631,22 @@
             <input id="fCnpj" required placeholder="00.000.000/0001-00" />
           </div>
         </div>
-        <div>
-          <label class="lbl" data-tip="Descreva rapidamente o perfil de empresas que você quer atrair (segmento, porte e região). Usamos isso para gerar seus 7 prospects reais ao vivo na Demo!">🎯 Seu ICP / Público-Alvo (p/ gerarmos seus 7 prospects na Demo) * <span class="tip-badge">?</span></label>
-          <input id="fIcpAlvo" required placeholder="Ex: Clínicas integrativas em SP, indústrias B2B no Brasil ou produtoras de eventos/igrejas" />
+        <div style="margin-top:8px;padding:12px 14px;border-radius:11px;border:1px solid var(--fnw-border,var(--border));background:var(--fnw-card2,var(--card2));">
+          <div style="font-size:11.5px;font-weight:800;text-transform:uppercase;color:var(--fnw-accent,#0284c7);margin-bottom:6px;" data-tip="Com essas 3 respostas rápidas, calibramos o GERIAH Fractal e geramos seus 7 prospects reais ao vivo na Demo!">🎯 Calibração Rápida da Sua Demo (p/ gerarmos seus 7 prospects reais) <span class="tip-badge">?</span></div>
+          <div>
+            <label class="lbl" style="margin-top:4px;">1. Que problema você resolve? *</label>
+            <input id="fProblema" required placeholder="Ex: Empresas perdem vendas por falta de prospecção ativa / clínicas sem fluxo previsível" />
+          </div>
+          <div class="grid2">
+            <div>
+              <label class="lbl">2. Para quem? (Seu Público-Alvo / ICP) *</label>
+              <input id="fIcpAlvo" required placeholder="Ex: Indústrias B2B no Sul, clínicas em SP ou igrejas/eventos" />
+            </div>
+            <div>
+              <label class="lbl">3. Como? (Seu Produto ou Serviço) *</label>
+              <input id="fProduto" required placeholder="Ex: Consultoria comercial, locação de áudio ou programa integrativo" />
+            </div>
+          </div>
         </div>
 
         <label style="display:flex;align-items:flex-start;gap:8px;font-size:12px;margin-top:12px;cursor:pointer;text-transform:none;font-weight:500;">
@@ -909,11 +922,15 @@ async function enviarLeadDemo(e) {
   const allAddons = coletarSlugsRoteiro();
   const itensRoteiroSnapshot = coletarItensRoteiroNomes();
   const siteIcp = (document.getElementById("fSiteIcp")?.value || "").trim();
+  const problema = (document.getElementById("fProblema")?.value || "").trim();
   const icpAlvo = (document.getElementById("fIcpAlvo")?.value || "").trim();
+  const produto = (document.getElementById("fProduto")?.value || "").trim();
   const { mins } = calcularMinutosDemo();
   const navSum = getLpNavSummaryString();
   const addons = (allAddons.join(", ") || "Visao Geral")
-    + (icpAlvo ? ` | ICP_Alvo: ${icpAlvo}` : "")
+    + (problema ? ` | Problema: ${problema}` : "")
+    + (icpAlvo ? ` | ICP: ${icpAlvo}` : "")
+    + (produto ? ` | Produto: ${produto}` : "")
     + (siteIcp ? ` | Site: ${siteIcp}` : "")
     + ` | Est: ${mins}min`
     + (navSum ? ` | ${navSum}` : "");
@@ -957,7 +974,9 @@ async function enviarLeadDemo(e) {
       `• Nome: ${payload.nome} (${payload.cargo})`,
       `• Empresa: ${payload.empresa}${payload.cnpj ? " • CNPJ: " + payload.cnpj : ""}`,
       siteIcp ? `• Site/Rede: ${siteIcp}` : "",
-      icpAlvo ? `• ICP Alvo (7 prospects): ${icpAlvo}` : "",
+      problema ? `• Problema que resolve: ${problema}` : "",
+      icpAlvo ? `• Para quem (ICP — 7 prospects): ${icpAlvo}` : "",
+      produto ? `• Como (Produto/Serviço): ${produto}` : "",
       `• Modelo: ${payload.assentos}`,
       `• Dia & Horário: ${payload.janela_demo}`,
       `• Duração estimada: ~${mins} min`,
@@ -1076,7 +1095,9 @@ function buildPassaporteLpJson() {
       whatsapp: (document.getElementById("fWhats")?.value || "").trim(),
       email: (document.getElementById("fEmail")?.value || "").trim(),
       site_icp: (document.getElementById("fSiteIcp")?.value || "").trim(),
+      problema: (document.getElementById("fProblema")?.value || "").trim(),
       icp_alvo: (document.getElementById("fIcpAlvo")?.value || "").trim(),
+      produto: (document.getElementById("fProduto")?.value || "").trim(),
       cnpj: (document.getElementById("fCnpj")?.value || "").trim(),
       janela_idx: document.getElementById("fJanela")?.value || ""
     }
@@ -1169,7 +1190,9 @@ function importarPassaporteLpJson(ev) {
         if (f.whatsapp) document.getElementById("fWhats").value = f.whatsapp;
         if (f.email) document.getElementById("fEmail").value = f.email;
         if (f.site_icp) document.getElementById("fSiteIcp").value = f.site_icp;
+        if (f.problema && document.getElementById("fProblema")) document.getElementById("fProblema").value = f.problema;
         if (f.icp_alvo && document.getElementById("fIcpAlvo")) document.getElementById("fIcpAlvo").value = f.icp_alvo;
+        if (f.produto && document.getElementById("fProduto")) document.getElementById("fProduto").value = f.produto;
         if (f.cnpj) document.getElementById("fCnpj").value = f.cnpj;
       }
       if (Array.isArray(data.faq_extras) && data.faq_extras.length) {
