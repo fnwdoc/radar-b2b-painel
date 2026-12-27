@@ -63,14 +63,21 @@
     .col-splitter:hover::after { background: var(--fnw-accent, #10b981); height: 84px; }
     aside.mms-drawer, aside.mms-right {
       position: sticky; top: 64px;
-      max-height: calc(100vh - 76px);
+      height: calc(100vh - 76px);
+      min-height: 460px;
       display: flex; flex-direction: column;
       background: var(--fnw-card, #111827);
       border: 1px solid var(--fnw-border, #263449);
       border-radius: 12px; padding: 10px;
       overflow: hidden;
     }
-    .mms-right-frame { width: 100%; flex: 1; min-height: 460px; border: none; border-radius: 9px; background: #fff; }
+    aside.mms-right { resize: vertical; }
+    .mms-right-frame { width: 100%; flex: 1; min-height: 0; border: none; border-radius: 9px; background: #fff; }
+    .right-resizer {
+      height: 13px; cursor: ns-resize; display: flex; align-items: center; justify-content: center;
+      color: var(--fnw-muted, #94a3b8); font-size: 10px; font-weight: 700; user-select: none; margin-top: 4px; flex-shrink: 0;
+    }
+    .right-resizer:hover { color: var(--fnw-accent, #10b981); }
     .mms-drawer-list {
       overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 8px; padding-right: 3px;
     }
@@ -143,7 +150,7 @@
       position: relative;
       height: 560px;
       min-height: 320px;
-      max-height: 90vh;
+      max-height: none;
       resize: vertical;
       overflow: hidden;
       background: #fff;
@@ -417,6 +424,7 @@
         <button type="button" class="btn sm" onclick="abrirNaColuna3(document.getElementById('mmsRightUrl').value)">▶</button>
       </div>
       <iframe id="mmsRightFrame" class="mms-right-frame" src="../mapa_territorial.html" title="Acesso Imediato Coluna 3"></iframe>
+      <div id="mmsRightResizer" class="right-resizer" title="Arraste para esticar a altura da Coluna 3">↕ Arraste para ajustar a altura</div>
     </aside>
   </div>
 
@@ -613,6 +621,21 @@
         }
       });
       window.addEventListener("mouseup", () => { if (mode) { mode = null; setPtr(""); } });
+
+      const rRes = document.getElementById("mmsRightResizer");
+      const rBox = document.getElementById("mmsRight");
+      if (rRes && rBox) {
+        let dragY = false, sy = 0, sh0 = 0;
+        rRes.addEventListener("mousedown", (e) => {
+          dragY = true; sy = e.clientY; sh0 = rBox.getBoundingClientRect().height;
+          setPtr("none"); e.preventDefault();
+        });
+        window.addEventListener("mousemove", (e) => {
+          if (!dragY) return;
+          rBox.style.height = Math.round(Math.max(360, Math.min(1800, sh0 + (e.clientY - sy)))) + "px";
+        });
+        window.addEventListener("mouseup", () => { if (dragY) { dragY = false; setPtr(""); } });
+      }
     })();
 
     function setStageTab(tab) {
