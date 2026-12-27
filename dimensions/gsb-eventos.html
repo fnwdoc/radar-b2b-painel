@@ -136,6 +136,11 @@
         <div style="font-weight:800;font-size:13.5px;margin-bottom:4px;">🏟️ Casas de Eventos &amp; Produtoras</div>
         <div style="font-size:11.5px;color:var(--fnw-muted,#94a3b8);">Espaços de médio/grande porte, festivais e produtoras culturais com calendário mensal.</div>
       </button>
+      <button type="button" class="niche-card" data-niche="locadoras" onclick="selecionarNicho('locadoras', this)">
+        <span class="niche-tag">🌊 Alto Volume B2B</span>
+        <div style="font-weight:800;font-size:13.5px;margin-bottom:4px;">🔊 Locadoras de Equipamentos de Áudio p/ Eventos</div>
+        <div style="font-size:11.5px;color:var(--fnw-muted,#94a3b8);">Empresas de sonorização, locação de PA, iluminação e estrutura técnica com giro constante de eventos.</div>
+      </button>
       <button type="button" class="niche-card" data-niche="corporativo" onclick="selecionarNicho('corporativo', this)">
         <span class="niche-tag">💎 Ticket Alto</span>
         <div style="font-weight:800;font-size:13.5px;margin-bottom:4px;">🏢 Eventos Corporativos &amp; Convenções</div>
@@ -169,6 +174,7 @@
                 <option value="Igrejas, Templos & Ministérios">⛪ Igrejas, Templos &amp; Ministérios</option>
                 <option value="Bandas, Artistas & Escritórios">🎸 Bandas, Artistas &amp; Escritórios</option>
                 <option value="Casas de Eventos & Produtoras">🏟️ Casas de Eventos &amp; Produtoras</option>
+                <option value="Locadoras de Equipamentos de Áudio p/ Eventos">🔊 Locadoras de Equipamentos de Áudio p/ Eventos</option>
                 <option value="Eventos Corporativos & Convenções">🏢 Eventos Corporativos &amp; Convenções</option>
               </select>
             </div>
@@ -219,6 +225,10 @@
       casas: {
         label: "Casas de Eventos & Produtoras",
         icp: "Casas de shows, espaços de eventos, buffets corporativos e produtoras culturais com calendário mensal recorrente."
+      },
+      locadoras: {
+        label: "Locadoras de Equipamentos de Áudio p/ Eventos",
+        icp: "Locadoras de equipamentos de áudio, sonorização profissional, PA, consoles, microfones e estrutura técnica para shows e eventos — foco em sócios-diretores e gestores técnicos/comerciais."
       },
       corporativo: {
         label: "Eventos Corporativos & Convenções",
