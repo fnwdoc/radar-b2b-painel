@@ -973,19 +973,46 @@
         <button onclick="abrirNoDrawer('https://fnwdoc.github.io/radar-b2b-painel/', 'Painel Web')">Painel Web</button>
         <div class="appear-wrap" id="drawerAddonsWrap" style="display:inline-block;">
           <button type="button" onclick="toggleDrawerAddons(event)">🧩 Addons ▾</button>
-          <div class="appear-menu" id="drawerAddonsMenu" style="width:245px; padding:8px; right:auto; left:0; max-height:76vh; overflow-y:auto;">
-            <div style="font-size:10px;font-weight:800;text-transform:uppercase;color:var(--muted);margin:2px 0 5px;">1. Produto</div>
-            <button type="button" class="theme-opt" style="width:100%; text-align:left; margin-bottom:4px;" onclick="closeDrawerAddons(); abrirNoDrawer('index.html?open=icp&v=' + Date.now(), 'Calibrador de ICP')">🎯 Calibrador de ICP (Painel)</button>
-            <button type="button" class="theme-opt" style="width:100%; text-align:left; margin-bottom:6px;" onclick="closeDrawerAddons(); abrirCompositorOferta()">✨ Compositor de Oferta</button>
-            <div style="font-size:10px;font-weight:800;text-transform:uppercase;color:var(--muted);margin:4px 0 5px;">2. Marketing</div>
-            <button type="button" class="theme-opt" style="width:100%; text-align:left; margin-bottom:4px;" onclick="closeDrawerAddons(); abrirNoDrawer('video_studio.html', 'Video Pitch Studio')">🎬 Video Pitch Studio</button>
-            <div style="font-size:10px;font-weight:800;text-transform:uppercase;color:var(--muted);margin:4px 0 5px;">3. Vendas</div>
-            <button type="button" class="theme-opt" style="width:100%; text-align:left; margin-bottom:4px;" onclick="closeDrawerAddons(); abrirNoDrawer('index.html?open=deck&v=' + Date.now(), 'SmartCloser Deck • Seletor')">🎯 SmartCloser Deck (Seletor)</button>
-            <button type="button" class="theme-opt" style="width:100%; text-align:left; margin-bottom:6px;" onclick="closeDrawerAddons(); abrirNoDrawer('cobranca_fnw.html', 'Cobrança &amp; Pix Express')">💳 Cobrança &amp; Pix Express</button>
-            <div style="font-size:10px;font-weight:800;text-transform:uppercase;color:var(--muted);margin:4px 0 5px;">4. Operações</div>
-            <button type="button" class="theme-opt" style="width:100%; text-align:left; margin-bottom:4px;" onclick="closeDrawerAddons(); abrirNoDrawer('index.html?open=gen&v=' + Date.now(), 'Busca de Oportunidades')">⚡ Busca de Oportunidades</button>
-            <button type="button" class="theme-opt" style="width:100%; text-align:left; margin-bottom:4px;" onclick="closeDrawerAddons(); abrirNoDrawer('assistente_executivo.html', 'Assistente Executivo &amp; BI')">🧠 Assistente Executivo &amp; BI</button>
-            <button type="button" class="theme-opt" style="width:100%; text-align:left;" onclick="closeDrawerAddons(); abrirCompositorOferta()">📄 Termos &amp; Contrato</button>
+          <div class="appear-menu" id="drawerAddonsMenu" style="width:265px; padding:8px; right:auto; left:0; max-height:78vh; overflow-y:auto;">
+            <div style="display:flex;gap:4px;padding:3px;border-radius:8px;border:1px solid var(--border);margin-bottom:8px;background:var(--card2);">
+              <button type="button" id="btnDrawerAddonsPipe" onclick="setDrawerAddonsMode('pipeline', event)" style="flex:1;padding:4px 6px;border-radius:6px;border:none;font-size:11px;font-weight:700;cursor:pointer;">🔄 Pipeline</button>
+              <button type="button" id="btnDrawerAddonsEst" onclick="setDrawerAddonsMode('estrutura', event)" style="flex:1;padding:4px 6px;border-radius:6px;border:none;font-size:11px;font-weight:700;cursor:pointer;">🏗️ Estrutura</button>
+            </div>
+            <div id="drawerAddonsEstrutura">
+              <div style="font-size:10px;font-weight:800;text-transform:uppercase;color:var(--muted);margin:2px 0 5px;">1. Produto</div>
+              <button type="button" class="theme-opt" style="width:100%; text-align:left; margin-bottom:4px;" onclick="closeDrawerAddons(); abrirNoDrawer('index.html?open=ia&v=' + Date.now(), 'Ativação IA &amp; Antigravity')">🔑 Ativação IA &amp; Antigravity</button>
+              <button type="button" class="theme-opt" style="width:100%; text-align:left; margin-bottom:4px;" onclick="closeDrawerAddons(); abrirNoDrawer('index.html?open=icp&v=' + Date.now(), 'Calibrador de ICP')">🎯 Calibrador de ICP (Nuvem)</button>
+              <button type="button" class="theme-opt" style="width:100%; text-align:left; margin-bottom:6px;" onclick="closeDrawerAddons(); abrirCompositorOferta()">✨ Compositor de Oferta</button>
+              <div style="font-size:10px;font-weight:800;text-transform:uppercase;color:var(--muted);margin:4px 0 5px;">2. Marketing</div>
+              <button type="button" class="theme-opt" style="width:100%; text-align:left; margin-bottom:4px;" onclick="closeDrawerAddons(); abrirNoDrawer('index.html?open=refinar&v=' + Date.now(), 'Refinar Texto')">✨ Refinar Texto</button>
+              <button type="button" class="theme-opt" style="width:100%; text-align:left; margin-bottom:6px;" onclick="closeDrawerAddons(); abrirNoDrawer('video_studio.html?v=' + Date.now(), 'Video Pitch Studio')">🎬 Video Pitch Studio</button>
+              <div style="font-size:10px;font-weight:800;text-transform:uppercase;color:var(--muted);margin:4px 0 5px;">3. Vendas</div>
+              <button type="button" class="theme-opt" style="width:100%; text-align:left; margin-bottom:4px;" onclick="closeDrawerAddons(); abrirNoDrawer('index.html?open=deck&v=' + Date.now(), 'SmartCloser Deck • Seletor')">🎯 SmartCloser Deck (Seletor)</button>
+              <button type="button" class="theme-opt" style="width:100%; text-align:left; margin-bottom:6px;" onclick="closeDrawerAddons(); abrirNoDrawer('cobranca_fnw.html?v=' + Date.now(), 'Cobrança &amp; Pix Express')">💳 Cobrança &amp; Pix Express</button>
+              <div style="font-size:10px;font-weight:800;text-transform:uppercase;color:var(--muted);margin:4px 0 5px;">4. Operações</div>
+              <button type="button" class="theme-opt" style="width:100%; text-align:left; margin-bottom:4px;" onclick="closeDrawerAddons(); abrirNoDrawer('index.html?open=gen&v=' + Date.now(), 'Busca de Oportunidades')">⚡ Busca de Oportunidades (Lote 7)</button>
+              <button type="button" class="theme-opt" style="width:100%; text-align:left; margin-bottom:4px;" onclick="closeDrawerAddons(); abrirNoDrawer('mapa_territorial.html?v=' + Date.now(), 'Mapa Territorial B2B')">🗺️ Mapa Territorial</button>
+              <button type="button" class="theme-opt" style="width:100%; text-align:left; margin-bottom:4px;" onclick="closeDrawerAddons(); abrirNoDrawer('assistente_executivo.html?v=' + Date.now(), 'Assistente Executivo &amp; BI')">🧠 Assistente Executivo &amp; BI</button>
+              <button type="button" class="theme-opt" style="width:100%; text-align:left; margin-bottom:6px;" onclick="closeDrawerAddons(); abrirNoDrawer('index.html?open=contrato&v=' + Date.now(), 'Termos &amp; Contrato')">📄 Termos &amp; Contrato</button>
+              <div style="font-size:10px;font-weight:800;text-transform:uppercase;color:var(--muted);margin:4px 0 5px;">5. Dimensões OS</div>
+              <button type="button" class="theme-opt" style="width:100%; text-align:left;" onclick="closeDrawerAddons(); abrirNoDrawer('dimensions/geriah-fractal.html?v=' + Date.now(), 'Dimensão • GERIAH Fractal (BMC)')">🧬 GERIAH Fractal (BMC)</button>
+            </div>
+            <div id="drawerAddonsPipeline" style="display:none;">
+              <div style="font-size:10px;font-weight:800;text-transform:uppercase;color:var(--muted);margin:2px 0 5px;">Ciclo Operacional (Passo a Passo)</div>
+              <button type="button" class="theme-opt" style="width:100%; text-align:left; margin-bottom:4px;" onclick="closeDrawerAddons(); abrirNoDrawer('index.html?open=ia&v=' + Date.now(), 'Ativação IA &amp; Antigravity')">1. 🔑 Ativação IA &amp; Antigravity</button>
+              <button type="button" class="theme-opt" style="width:100%; text-align:left; margin-bottom:4px;" onclick="closeDrawerAddons(); abrirNoDrawer('index.html?open=icp&v=' + Date.now(), 'Calibrador de ICP')">2. 🎯 Calibrador de ICP</button>
+              <button type="button" class="theme-opt" style="width:100%; text-align:left; margin-bottom:4px;" onclick="closeDrawerAddons(); abrirNoDrawer('index.html?open=gen&v=' + Date.now(), 'Busca de Oportunidades')">3. ⚡ Busca de Oportunidades (Lote 7)</button>
+              <button type="button" class="theme-opt" style="width:100%; text-align:left; margin-bottom:4px;" onclick="closeDrawerAddons(); abrirNoDrawer('mapa_territorial.html?v=' + Date.now(), 'Mapa Territorial B2B')">3b. 🗺️ Mapa Territorial</button>
+              <button type="button" class="theme-opt" style="width:100%; text-align:left; margin-bottom:4px;" onclick="closeDrawerAddons(); abrirNoDrawer('assistente_executivo.html?v=' + Date.now(), 'Assistente Executivo &amp; BI')">4. 🧠 Assistente Executivo &amp; BI</button>
+              <button type="button" class="theme-opt" style="width:100%; text-align:left; margin-bottom:4px;" onclick="closeDrawerAddons(); abrirNoDrawer('index.html?open=refinar&v=' + Date.now(), 'Refinar Texto')">5. ✨ Refinar Texto / Abordagem</button>
+              <button type="button" class="theme-opt" style="width:100%; text-align:left; margin-bottom:4px;" onclick="closeDrawerAddons(); abrirNoDrawer('index.html?open=deck&v=' + Date.now(), 'SmartCloser Deck • Seletor')">6. 🎯 SmartCloser Deck</button>
+              <button type="button" class="theme-opt" style="width:100%; text-align:left; margin-bottom:4px;" onclick="closeDrawerAddons(); abrirNoDrawer('video_studio.html?v=' + Date.now(), 'Video Pitch Studio')">7. 🎬 Video Pitch Studio</button>
+              <button type="button" class="theme-opt" style="width:100%; text-align:left; margin-bottom:4px;" onclick="closeDrawerAddons(); abrirCompositorOferta()">8. ✨ Compositor de Oferta</button>
+              <button type="button" class="theme-opt" style="width:100%; text-align:left; margin-bottom:4px;" onclick="closeDrawerAddons(); abrirNoDrawer('index.html?open=contrato&v=' + Date.now(), 'Termos &amp; Contrato')">9. 📄 Termos &amp; Contrato</button>
+              <button type="button" class="theme-opt" style="width:100%; text-align:left; margin-bottom:6px;" onclick="closeDrawerAddons(); abrirNoDrawer('cobranca_fnw.html?v=' + Date.now(), 'Cobrança &amp; Pix Express')">10. 💳 Cobrança &amp; Pix Express</button>
+              <div style="font-size:10px;font-weight:800;text-transform:uppercase;color:var(--muted);margin:4px 0 5px;">Dimensões OS</div>
+              <button type="button" class="theme-opt" style="width:100%; text-align:left;" onclick="closeDrawerAddons(); abrirNoDrawer('dimensions/geriah-fractal.html?v=' + Date.now(), 'Dimensão • GERIAH Fractal (BMC)')">🧬 GERIAH Fractal (BMC)</button>
+            </div>
           </div>
         </div>
         <button onclick="abrirWormhole('demo')">LicGen</button>
@@ -2655,10 +2682,30 @@
       reader.readAsText(file);
     }
 
+    function setDrawerAddonsMode(mode, ev) {
+      if (ev) ev.stopPropagation();
+      const m = mode === "pipeline" ? "pipeline" : "estrutura";
+      try { localStorage.setItem("fnw_addons_view_mode_v1", m); } catch {}
+      const vEst = document.getElementById("drawerAddonsEstrutura");
+      const vPip = document.getElementById("drawerAddonsPipeline");
+      const bEst = document.getElementById("btnDrawerAddonsEst");
+      const bPip = document.getElementById("btnDrawerAddonsPipe");
+      if (vEst) vEst.style.display = m === "estrutura" ? "block" : "none";
+      if (vPip) vPip.style.display = m === "pipeline" ? "block" : "none";
+      const on = "flex:1;padding:4px 6px;border-radius:6px;border:none;font-size:11px;font-weight:700;cursor:pointer;background:var(--accent);color:#fff;";
+      const off = "flex:1;padding:4px 6px;border-radius:6px;border:none;font-size:11px;font-weight:700;cursor:pointer;background:transparent;color:var(--muted);";
+      if (bEst) bEst.setAttribute("style", m === "estrutura" ? on : off);
+      if (bPip) bPip.setAttribute("style", m === "pipeline" ? on : off);
+    }
     function toggleDrawerAddons(e) {
       if (e) e.stopPropagation();
       const m = document.getElementById("drawerAddonsMenu");
-      if (m) m.classList.toggle("open");
+      if (m) {
+        if (!m.classList.contains("open")) {
+          try { setDrawerAddonsMode(localStorage.getItem("fnw_addons_view_mode_v1") || "estrutura"); } catch {}
+        }
+        m.classList.toggle("open");
+      }
     }
     function closeDrawerAddons() {
       document.getElementById("drawerAddonsMenu")?.classList.remove("open");

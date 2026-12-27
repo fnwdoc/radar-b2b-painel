@@ -1282,6 +1282,9 @@ async function validateLicense(email, key, saveOnSuccess = true) {
         if (openTarget === "deck" && typeof openDeckModal === "function") setTimeout(openDeckModal, 120);
         else if (openTarget === "icp" && typeof openIcpModal === "function") setTimeout(openIcpModal, 120);
         else if (openTarget === "gen" && typeof openGenModal === "function") setTimeout(openGenModal, 120);
+        else if (openTarget === "refinar" && typeof openRefinarModal === "function") setTimeout(openRefinarModal, 120);
+        else if (openTarget === "contrato" && typeof openContratoModal === "function") setTimeout(openContratoModal, 120);
+        else if (openTarget === "ia" && typeof openIaActivationModal === "function") setTimeout(openIaActivationModal, 120);
       } catch {}
     } else {
       document.getElementById("appShell").style.display = "none";
