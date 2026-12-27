@@ -196,7 +196,10 @@
     <aside class="mms-drawer" id="mmsDrawer">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px;flex-shrink:0;">
         <strong style="font-size:13px;">⚡ Ferramentas &amp; Acessos (<span id="resCount">0</span>)</strong>
-        <button type="button" class="btn sm" onclick="toggleFormRecurso()" title="Adicionar novo link, curso, mentoria ou app local">+ Novo</button>
+        <div style="display:flex;gap:4px;">
+          <button type="button" class="btn sec sm" onclick="baixarConectorPcWindows()" title="Baixar conector Windows (1 clique) para abrir softwares locais (.exe / pastas) direto do Painel Web">🔌 PC</button>
+          <button type="button" class="btn sm" onclick="toggleFormRecurso()" title="Adicionar novo link, curso, mentoria ou app local">+ Novo</button>
+        </div>
       </div>
 
       <div class="hub-bar" style="flex-shrink:0;">
@@ -541,7 +544,8 @@
                 ? `<button type="button" class="btn sm" onclick="abrirNoVisor('${esc(r.url)}')">🌐 Visor</button>
                    <button type="button" class="btn sec sm" onclick="abrirPopupUrl('${esc(r.url)}')">⧉</button>
                    <a class="btn sec sm" href="${esc(r.url)}" target="_blank" rel="noopener">↗</a>`
-                : `<button type="button" class="btn sm" onclick="copiarCaminho('${esc(r.url)}', this)">📋 Copiar Caminho</button>`
+                : `<button type="button" class="btn sm" onclick="abrirNoPc('${esc(r.url)}')">🚀 Abrir no PC</button>
+                   <button type="button" class="btn sec sm" onclick="copiarCaminho('${esc(r.url)}', this)" title="Copiar caminho local">📋</button>`
               }
               <button type="button" class="btn sec sm" onclick="toggleFavResource('${esc(r.id)}')" title="Fixar nos atalhos rápidos">${r.fav ? "⭐" : "☆"}</button>
               <button type="button" class="btn sec sm" onclick="editarRecurso('${esc(r.id)}')" title="Editar URL ou descrição">✏️</button>
@@ -669,6 +673,52 @@
     function abrirPopupUrl(url) {
       if (!url || url.startsWith("📂")) return;
       window.open(url, "mms_tool_popup", "width=1100,height=760,resizable=yes,scrollbars=yes");
+    }
+
+    function abrirNoPc(path) {
+      if (!path) return;
+      const uri = "fnwlaunch://open?path=" + encodeURIComponent(path);
+      const a = document.createElement("a");
+      a.href = uri;
+      a.style.display = "none";
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => a.remove(), 200);
+      const st = document.getElementById("mmsRadarStatus");
+      if (st) {
+        st.innerHTML = `🚀 Solicitado ao Windows: <code>${esc(path)}</code>. Se ainda não instalou o conector, clique em <strong>🔌 PC</strong> no topo do Drawer esquerdo.`;
+      }
+    }
+
+    function baixarConectorPcWindows() {
+      const bat = [
+        '@echo off',
+        'setlocal',
+        'set "DIR=%LOCALAPPDATA%\\FNW_Launcher"',
+        'if not exist "%DIR%" mkdir "%DIR%"',
+        '(',
+        '  echo param([string]$uri)',
+        '  echo if (-not $uri) { exit 0 }',
+        '  echo $m = [regex]::Match($uri, "path=([^&]+)")',
+        '  echo if (-not $m.Success) { exit 0 }',
+        '  echo $p = [System.Uri]::UnescapeDataString($m.Groups[1].Value).Trim(\'"\')',
+        '  echo if (Test-Path -LiteralPath $p) { Start-Process -FilePath $p }',
+        ') > "%DIR%\\fnw_launch.ps1"',
+        'reg add "HKCU\\Software\\Classes\\fnwlaunch" /ve /d "URL:FNW Local Launcher" /f >nul',
+        'reg add "HKCU\\Software\\Classes\\fnwlaunch" /v "URL Protocol" /d "" /f >nul',
+        'reg add "HKCU\\Software\\Classes\\fnwlaunch\\shell\\open\\command" /ve /d "powershell.exe -WindowStyle Hidden -ExecutionPolicy Bypass -File \\"%DIR%\\fnw_launch.ps1\\" \\"%%1\\"" /f >nul',
+        'echo.',
+        'echo ======================================================',
+        'echo  FNW Conector PC instalado com sucesso! (fnwlaunch://)',
+        'echo  Agora clique em "Abrir no PC" no Painel Integra.',
+        'echo ======================================================',
+        'pause'
+      ].join('\r\n');
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([bat], { type: "text/plain;charset=utf-8;" }));
+      a.download = "Instalar_Conector_FNW_PC.bat";
+      a.click();
+      alert("📥 Conector baixado (Instalar_Conector_FNW_PC.bat)!\n\nExecute esse arquivo 1 única vez no Windows (não precisa de admin). Depois disso, o botão 🚀 Abrir no PC abre qualquer .exe ou pasta direto do Painel Web!");
     }
 
     function copiarCaminho(path, btn) {
