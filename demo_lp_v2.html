@@ -429,6 +429,20 @@
       <div class="wiz-step" id="wizPill3" onclick="goWizStep(3)">3. Horário &amp; Contato</div>
     </div>
 
+    <!-- PASSAPORTE PORTÁTIL JSON (SALVAR / IMPORTAR / ENVIAR) -->
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:8px 12px;border-radius:10px;border:1px dashed var(--fnw-border,var(--border));background:var(--fnw-card2,var(--card2));margin-bottom:14px;font-size:12px;">
+      <span style="color:var(--fnw-muted,var(--muted));">📦 <strong>Passaporte JSON:</strong> salve ou importe sua configuração completa (aparência, simulador, módulos e dados).</span>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+        <button type="button" class="btn" style="padding:5px 10px;font-size:11.5px;" onclick="exportarPassaporteLpJson()" title="Salva um arquivo .json com todas as suas escolhas, aparência, simulador, tracking e formulário para enviar ou reutilizar">⬇️ Salvar JSON</button>
+        <label class="btn" style="padding:5px 10px;font-size:11.5px;margin:0;cursor:pointer;" title="Carrega um arquivo .json recebido ou salvo anteriormente e restaura toda a página automaticamente">
+          📂 Importar JSON
+          <input type="file" id="inpImportLpJson" accept=".json,application/json" style="display:none;" onchange="importarPassaporteLpJson(event)" />
+        </label>
+        <button type="button" class="btn" style="padding:5px 10px;font-size:11.5px;" onclick="enviarOuSolicitarPassaporteWhats()" title="Abre o WhatsApp com mensagem pronta para enviar ou solicitar o arquivo JSON do roteiro">💬 Enviar / Solicitar</button>
+      </div>
+    </div>
+    <div id="lpJsonStatus" style="display:none;font-size:12px;margin:-8px 0 12px;color:#047857;font-weight:700;text-align:center;"></div>
+
     <form id="demoLeadForm" onsubmit="enviarLeadDemo(event)">
       <!-- PASSO 1: PERFIL / MODELO -->
       <div id="wizStep1">
@@ -807,6 +821,150 @@ function sincronizarSimuladorNoWizard() {
     const btn = document.querySelector(`#wizPerfilGrid .wiz-opt[data-val="${alvo}"]`);
     if (btn) selectWizPerfil(btn);
   }
+}
+
+function buildPassaporteLpJson() {
+  const qs = new URLSearchParams(window.location.search);
+  let aparencia = null;
+  try { aparencia = JSON.parse(localStorage.getItem("fnw_global_appearance_v1") || "null"); } catch {}
+  const { totalAddons, mins } = calcularMinutosDemo();
+  const wizAddons = Array.from(document.querySelectorAll("#wizAddonsGrid .wiz-opt.selected")).map(b => b.dataset.addon).filter(Boolean);
+  const favoritos = Array.from(document.querySelectorAll(".fav-btn.faved")).map(b => b.dataset.fav).filter(Boolean);
+
+  return {
+    schema: "fnw-demo-passport-v1",
+    criado_em: new Date().toISOString(),
+    aparencia: aparencia || { theme: "fnw", accent: "", customBg: "" },
+    tracking: {
+      url: window.location.href,
+      referrer: document.referrer || "",
+      utm_source: qs.get("utm_source") || "",
+      utm_medium: qs.get("utm_medium") || "",
+      utm_campaign: qs.get("utm_campaign") || ""
+    },
+    simulador: {
+      ticket_medio: Number(document.getElementById("simTicket")?.value || 3000),
+      clientes_mes: Number(document.getElementById("simClientes")?.value || 2),
+      faixa_gtm: String(document.getElementById("simFaixa")?.value || "2990")
+    },
+    escolhas: {
+      modelo_operacao: document.getElementById("fAssentos")?.value || "",
+      modulos_demo: wizAddons,
+      favoritos: favoritos,
+      total_addons: totalAddons,
+      duracao_estimada_min: mins
+    },
+    formulario: {
+      nome: (document.getElementById("fNome")?.value || "").trim(),
+      cargo: (document.getElementById("fCargo")?.value || "").trim(),
+      empresa: (document.getElementById("fEmpresa")?.value || "").trim(),
+      whatsapp: (document.getElementById("fWhats")?.value || "").trim(),
+      email: (document.getElementById("fEmail")?.value || "").trim(),
+      site_icp: (document.getElementById("fSiteIcp")?.value || "").trim(),
+      cnpj: (document.getElementById("fCnpj")?.value || "").trim(),
+      janela_idx: document.getElementById("fJanela")?.value || ""
+    }
+  };
+}
+
+function showLpJsonStatus(msg, isErr) {
+  const el = document.getElementById("lpJsonStatus");
+  if (!el) return;
+  el.style.display = "block";
+  el.style.color = isErr ? "#dc2626" : "#047857";
+  el.textContent = msg;
+  setTimeout(() => { el.style.display = "none"; }, 4500);
+}
+
+function exportarPassaporteLpJson() {
+  const data = buildPassaporteLpJson();
+  const slug = (data.formulario.empresa || data.formulario.nome || "roteiro")
+    .toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "") || "roteiro";
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `fnw_passaporte_demo_${slug}.json`;
+  a.click();
+  showLpJsonStatus("✅ Passaporte JSON salvo! Você pode enviar este arquivo pelo WhatsApp ou importar depois.");
+}
+
+function importarPassaporteLpJson(ev) {
+  const file = ev.target.files && ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(String(reader.result || "{}"));
+      if (data.aparencia && typeof data.aparencia === "object") {
+        try { localStorage.setItem("fnw_global_appearance_v1", JSON.stringify(data.aparencia)); } catch {}
+        if (window.FNWThemeKit && typeof window.FNWThemeKit.apply === "function") {
+          window.FNWThemeKit.apply();
+        }
+      }
+      if (data.simulador) {
+        if (data.simulador.ticket_medio && document.getElementById("simTicket")) document.getElementById("simTicket").value = data.simulador.ticket_medio;
+        if (data.simulador.clientes_mes && document.getElementById("simClientes")) document.getElementById("simClientes").value = String(data.simulador.clientes_mes);
+        if (data.simulador.faixa_gtm && document.getElementById("simFaixa")) document.getElementById("simFaixa").value = String(data.simulador.faixa_gtm);
+        recalcSimLp();
+      }
+      if (data.escolhas) {
+        if (data.escolhas.modelo_operacao) {
+          const pBtn = document.querySelector(`#wizPerfilGrid .wiz-opt[data-val="${data.escolhas.modelo_operacao}"]`);
+          if (pBtn) selectWizPerfil(pBtn);
+        }
+        const mods = Array.isArray(data.escolhas.modulos_demo) ? data.escolhas.modulos_demo : [];
+        const favs = Array.isArray(data.escolhas.favoritos) ? data.escolhas.favoritos : [];
+        const allSet = new Set(mods.concat(favs));
+        _favExtraSet.clear();
+        allSet.forEach(s => _favExtraSet.add(s));
+        document.querySelectorAll("#wizAddonsGrid .wiz-opt").forEach(b => {
+          const on = allSet.has(b.dataset.addon);
+          b.classList.toggle("selected", on);
+          const chk = b.querySelector(".wiz-opt-chk");
+          if (chk) chk.textContent = on ? "✓" : "";
+        });
+        document.querySelectorAll(".fav-btn").forEach(b => {
+          const on = allSet.has(b.dataset.fav);
+          b.classList.toggle("faved", on);
+          b.textContent = on ? "⭐ Favorito na Demo" : "☆ Favoritar p/ Demo";
+        });
+        atualizarFavCountBar();
+      }
+      if (data.formulario) {
+        const f = data.formulario;
+        if (f.nome) document.getElementById("fNome").value = f.nome;
+        if (f.cargo) document.getElementById("fCargo").value = f.cargo;
+        if (f.empresa) document.getElementById("fEmpresa").value = f.empresa;
+        if (f.whatsapp) document.getElementById("fWhats").value = f.whatsapp;
+        if (f.email) document.getElementById("fEmail").value = f.email;
+        if (f.site_icp) document.getElementById("fSiteIcp").value = f.site_icp;
+        if (f.cnpj) document.getElementById("fCnpj").value = f.cnpj;
+      }
+      goWizStep(3);
+      showLpJsonStatus("✅ Passaporte JSON importado! Aparência, simulador, roteiro e dados restaurados.");
+    } catch (err) {
+      showLpJsonStatus("⚠️ Arquivo JSON inválido: " + (err.message || err), true);
+    }
+    ev.target.value = "";
+  };
+  reader.readAsText(file, "utf-8");
+}
+
+function enviarOuSolicitarPassaporteWhats() {
+  const d = buildPassaporteLpJson();
+  const emp = d.formulario.empresa || "[Sua Empresa]";
+  const wRaw = (d.formulario.whatsapp || "").replace(/\D/g, "");
+  const targetW = wRaw ? (wRaw.startsWith("55") ? wRaw : "55" + wRaw) : "5511911595028";
+  const txt = [
+    `Olá! Segue o link da Demo FNW Dimensions OS (${window.location.origin + window.location.pathname}):`,
+    ``,
+    `• Empresa: ${emp}`,
+    `• Modelo: ${d.escolhas.modelo_operacao}`,
+    `• Duração estimada: ~${d.escolhas.duracao_estimada_min} min (${d.escolhas.total_addons} módulo(s))`,
+    ``,
+    `💡 Dica: anexe aqui o arquivo "fnw_passaporte_demo_*.json" (botão ⬇️ Salvar JSON) para importarmos seu roteiro, aparência e ICP em 1 clique!`
+  ].join("\n");
+  window.open(`https://wa.me/${targetW}?text=${encodeURIComponent(txt)}`, "_blank");
 }
 
 window.addEventListener("DOMContentLoaded", () => {
