@@ -166,6 +166,19 @@
       background: var(--fnw-card2, #0f172a); color: var(--fnw-text, #f8fafc);
       border-color: var(--fnw-border, #334155);
     }
+    .addons-dd-wrap { position: relative; display: inline-block; }
+    .addons-dd-menu {
+      display: none; position: absolute; top: calc(100% + 6px); right: 0; width: 270px; max-height: 76vh;
+      overflow-y: auto; background: var(--fnw-card, #111827); border: 1px solid var(--fnw-border, #334155);
+      border-radius: 11px; padding: 8px; box-shadow: 0 14px 36px rgba(0,0,0,.45); z-index: 120;
+    }
+    .addons-dd-menu.open { display: block; }
+    .addons-dd-item {
+      width: 100%; text-align: left; padding: 6px 8px; margin-bottom: 3px; border-radius: 7px;
+      border: 1px solid var(--fnw-border, #263449); background: var(--fnw-card2, #0f172a);
+      color: var(--fnw-text, #f8fafc); font-size: 11.5px; font-weight: 700; cursor: pointer; display: block;
+    }
+    .addons-dd-item:hover { border-color: var(--fnw-accent, #0ea5e9); }
     .btn.sm { padding: 4px 9px; font-size: 11.5px; }
     .btn.active-f { background: var(--fnw-accent, #0ea5e9); color: #fff; border-color: transparent; }
     .lead-row {
@@ -189,6 +202,16 @@
     <div class="dim-actions">
       <button type="button" class="btn sec sm" id="btnToggleDimDrawer" onclick="toggleDimDrawer()">◀ Ferramentas</button>
       <button type="button" class="btn sec sm" id="btnToggleDimRight" onclick="toggleDimRight()">◨ Painel Direito</button>
+      <div class="addons-dd-wrap" id="dimAddonsWrap">
+        <button type="button" class="btn sec sm" onclick="toggleDimAddonsMenu(event)">🧩 Addons ▾</button>
+        <div class="addons-dd-menu" id="dimAddonsMenu">
+          <div style="display:flex;gap:4px;margin-bottom:7px;padding:3px;border-radius:8px;border:1px solid var(--fnw-border,#334155);background:var(--fnw-card2,#0f172a);">
+            <button type="button" id="btnDestMeio" class="btn sm active-f" style="flex:1;justify-content:center;font-size:10.5px;" onclick="setAddonOpenDest('meio', event)">🎯 Meio (Visor)</button>
+            <button type="button" id="btnDestDir" class="btn sec sm" style="flex:1;justify-content:center;font-size:10.5px;" onclick="setAddonOpenDest('dir', event)">◨ Direita (Col. 3)</button>
+          </div>
+          <div id="dimAddonsList"></div>
+        </div>
+      </div>
       <span id="fnwDimensionMount"></span>
       <span id="fnwThemeMount"></span>
     </div>
@@ -490,7 +513,56 @@
       renderResources();
       renderQuickFavs();
       renderContratantes();
+      renderDimAddonsMenu();
     })();
+
+    let _addonOpenDest = "meio";
+    const ALL_PIPELINE_ADDONS = [
+      { lbl: "0. 🧬 GERIAH Fractal (Diagnóstico & ICP)", url: "geriah-fractal.html" },
+      { lbl: "1. 🔑 Ativação IA & Antigravity", url: "../index.html?open=ia" },
+      { lbl: "2. 🎯 Calibrador de ICP (Nuvem)", url: "../index.html?open=icp" },
+      { lbl: "3. ⚡ Busca de Oportunidades (Lote 7)", url: "../index.html?open=gen" },
+      { lbl: "3b. 📋 Painel Web & Mini-CRM", url: "../index.html" },
+      { lbl: "3c. 🗺️ Mapa Territorial B2B", url: "../mapa_territorial.html" },
+      { lbl: "4. 🧠 Assistente Executivo & BI", url: "../assistente_executivo.html" },
+      { lbl: "5. ✨ Refinar Texto / Abordagem", url: "../index.html?open=refinar" },
+      { lbl: "6. 🎯 SmartCloser Deck", url: "../index.html?open=deck" },
+      { lbl: "7. 🎬 Video Pitch Studio", url: "../video_studio.html" },
+      { lbl: "8. ✨ Compositor de Oferta", url: "../compositor_oferta_fnw.html" },
+      { lbl: "9. 📄 Termos & Contrato (LGPD)", url: "../index.html?open=contrato" },
+      { lbl: "10. 💳 Cobrança & Pix Express", url: "../cobranca_fnw.html" }
+    ];
+    function setAddonOpenDest(dest, ev) {
+      if (ev) ev.stopPropagation();
+      _addonOpenDest = dest === "dir" ? "dir" : "meio";
+      const bm = document.getElementById("btnDestMeio");
+      const bd = document.getElementById("btnDestDir");
+      if (bm) bm.className = "btn sm " + (_addonOpenDest === "meio" ? "active-f" : "sec");
+      if (bd) bd.className = "btn sm " + (_addonOpenDest === "dir" ? "active-f" : "sec");
+    }
+    function toggleDimAddonsMenu(ev) {
+      if (ev) ev.stopPropagation();
+      document.getElementById("dimAddonsMenu")?.classList.toggle("open");
+    }
+    document.addEventListener("click", (e) => {
+      const w = document.getElementById("dimAddonsWrap");
+      if (w && !w.contains(e.target)) document.getElementById("dimAddonsMenu")?.classList.remove("open");
+    });
+    function renderDimAddonsMenu() {
+      const box = document.getElementById("dimAddonsList");
+      if (!box) return;
+      box.innerHTML = ALL_PIPELINE_ADDONS.map((a, i) =>
+        `<button type="button" class="addons-dd-item" onclick="openPipelineAddon(${i})">${esc(a.lbl)}</button>`
+      ).join("");
+    }
+    function openPipelineAddon(i) {
+      const a = ALL_PIPELINE_ADDONS[i];
+      if (!a) return;
+      document.getElementById("dimAddonsMenu")?.classList.remove("open");
+      const url = a.url + (a.url.includes("?") ? "&v=" : "?v=") + Date.now();
+      if (_addonOpenDest === "dir") abrirNaColuna3(url);
+      else abrirNoVisor(url);
+    }
 
     function esc(s) {
       return String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
