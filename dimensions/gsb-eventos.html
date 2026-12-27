@@ -134,6 +134,34 @@
       display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px 10px;
       border-bottom: 1px solid var(--fnw-border, #263449); background: var(--fnw-card2, #0f172a);
     }
+    .visor-tabs {
+      display: none; align-items: center; gap: 5px; padding: 6px 10px;
+      border-bottom: 1px solid var(--fnw-border, #263449); background: var(--fnw-card2, #0f172a);
+      overflow-x: auto; flex-wrap: nowrap;
+    }
+    .visor-tab {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 8px;
+      font-size: 11.5px; font-weight: 700; cursor: pointer; white-space: nowrap; max-width: 210px;
+      border: 1px solid var(--fnw-border, #334155); background: var(--fnw-card, #111827);
+      color: var(--fnw-muted, #94a3b8); transition: all .15s; flex-shrink: 0;
+    }
+    .visor-tab:hover { color: var(--fnw-text, #f8fafc); border-color: var(--fnw-accent, #0ea5e9); }
+    .visor-tab.active {
+      background: rgba(14,165,233,.18); color: var(--fnw-text, #f8fafc);
+      border-color: var(--fnw-accent, #0ea5e9); box-shadow: 0 0 0 1px rgba(14,165,233,.25);
+    }
+    .visor-tab-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 155px; }
+    .visor-tab-close {
+      background: none; border: none; color: inherit; opacity: .75; cursor: pointer;
+      padding: 0 3px; font-size: 13px; line-height: 1; border-radius: 4px;
+    }
+    .visor-tab-close:hover { opacity: 1; background: rgba(239,68,68,.22); color: #f87171; }
+    .visor-tab-add {
+      padding: 4px 9px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer;
+      border: 1px dashed var(--fnw-border, #334155); background: transparent;
+      color: var(--fnw-muted, #94a3b8); white-space: nowrap; flex-shrink: 0;
+    }
+    .visor-tab-add:hover { border-color: var(--fnw-accent, #0ea5e9); color: var(--fnw-text, #f8fafc); }
     .visor-frame-wrap {
       display: none; position: relative; height: 560px; min-height: 320px; max-height: none;
       resize: vertical; overflow: hidden; background: #fff;
@@ -320,6 +348,7 @@
             <button type="button" class="btn sec sm" onclick="window.open(document.getElementById('dimVisorUrl').value, '_blank')">↗ Aba</button>
             <button type="button" class="btn sec sm" onclick="fecharVisor()">✕</button>
           </div>
+          <div id="dimVisorTabs" class="visor-tabs"></div>
           <div id="dimVisorEmpty" class="visor-empty">
             <div style="font-size:15px;font-weight:800;color:var(--fnw-text,#f8fafc);margin-bottom:6px;">🌐 Central de Trabalho Unificada — Dimensão GSB</div>
             <div style="font-size:12.5px;max-width:560px;margin:0 auto;line-height:1.45;">
@@ -810,25 +839,140 @@
       const r = resources.find(x => x.id === id);
       return r ? r.url : "";
     }
-    function abrirNoVisorById(id) { abrirNoVisor(getResUrlById(id)); }
+    function abrirNoVisorById(id) {
+      const r = resources.find(x => x.id === id);
+      if (r && r.url) abrirNoVisor(r.url, r.name);
+    }
     function abrirPopupById(id) { abrirPopupUrl(getResUrlById(id)); }
     function abrirNoPcById(id) { abrirNoPc(getResUrlById(id)); }
     function copiarCaminhoById(id, btn) { copiarCaminho(getResUrlById(id), btn); }
 
     let _visorExpanded = false;
-    function abrirNoVisor(url) {
-      if (!url) return;
-      setStageTab("visor");
+    let _visorTabs = [];
+    let _visorActiveId = null;
+
+    function inferVisorTabTitle(url, customTitle) {
+      if (customTitle) return customTitle;
+      const hit = resources.find(r => r.url === url);
+      if (hit && hit.name) return hit.name;
+      const u = String(url || "");
+      if (/compositor_oferta/i.test(u)) return "Compositor de Oferta";
+      if (/geriah-fractal/i.test(u)) return "GERIAH Fractal";
+      if (/mapa_territorial/i.test(u)) return "Mapa Territorial";
+      if (/studio\.html/i.test(u)) return "SmartCloser Deck";
+      if (/video_studio/i.test(u)) return "Video Pitch Studio";
+      if (/assistente_executivo/i.test(u)) return "Assistente Executivo";
+      if (/cobranca_fnw/i.test(u)) return "Cobrança & Pix";
+      if (/index\.html/i.test(u)) return "Radar B2B";
+      if (/youtube\.com|youtu\.be/i.test(u)) return "YouTube";
+      try {
+        const parsed = new URL(u, window.location.href);
+        return parsed.hostname.replace(/^www\./, "") || "Aba";
+      } catch { return "Aba"; }
+    }
+
+    function renderVisorTabs() {
+      const bar = document.getElementById("dimVisorTabs");
+      if (!bar) return;
+      if (!_visorTabs.length) {
+        bar.style.display = "none";
+        bar.innerHTML = "";
+        return;
+      }
+      bar.style.display = "flex";
+      bar.innerHTML = _visorTabs.map(t => {
+        const isActive = t.id === _visorActiveId;
+        return `<div class="visor-tab ${isActive ? "active" : ""}" onclick="ativarAbaVisor('${t.id}')" title="${esc(t.title)} — ${esc(t.url)}">
+          <span class="visor-tab-label">${esc(t.title)}</span>
+          <button type="button" class="visor-tab-close" onclick="fecharAbaVisor('${t.id}', event)" title="Fechar aba">×</button>
+        </div>`;
+      }).join("") + `<button type="button" class="visor-tab-add" onclick="novaAbaVisor()" title="Abrir nova aba mantendo as atuais abertas">+ Nova Aba</button>`;
+    }
+
+    function ativarAbaVisor(tabId) {
+      const tab = _visorTabs.find(t => t.id === tabId);
+      if (!tab) return;
+      _visorActiveId = tabId;
       const wrap = document.getElementById("dimVisorWrap");
       const resizer = document.getElementById("dimVisorResizer");
-      const frame = document.getElementById("dimVisorFrame");
       const empty = document.getElementById("dimVisorEmpty");
       const inp = document.getElementById("dimVisorUrl");
-      if (inp) inp.value = url;
+      if (inp) inp.value = tab.displayUrl || tab.url;
       if (empty) empty.style.display = "none";
-      if (wrap) wrap.style.display = "block";
+      if (wrap) {
+        wrap.style.display = "block";
+        wrap.querySelectorAll("iframe.visor-frame").forEach(fr => {
+          fr.style.display = fr.dataset.tabId === tabId ? "block" : "none";
+        });
+      }
       if (resizer) resizer.style.display = "flex";
-      if (frame) frame.src = normalizeEmbedUrl(url);
+      renderVisorTabs();
+    }
+
+    function novaAbaVisor() {
+      _visorActiveId = null;
+      const wrap = document.getElementById("dimVisorWrap");
+      const resizer = document.getElementById("dimVisorResizer");
+      const empty = document.getElementById("dimVisorEmpty");
+      const inp = document.getElementById("dimVisorUrl");
+      if (wrap) wrap.style.display = "none";
+      if (resizer) resizer.style.display = "none";
+      if (empty) empty.style.display = "block";
+      if (inp) { inp.value = ""; inp.focus(); }
+      renderVisorTabs();
+    }
+
+    function fecharAbaVisor(tabId, ev) {
+      if (ev) ev.stopPropagation();
+      const idx = _visorTabs.findIndex(t => t.id === tabId);
+      if (idx < 0) return;
+      _visorTabs.splice(idx, 1);
+      const wrap = document.getElementById("dimVisorWrap");
+      const fr = wrap ? wrap.querySelector(`iframe.visor-frame[data-tab-id="${tabId}"]`) : null;
+      if (fr) { fr.src = "about:blank"; fr.remove(); }
+      if (!_visorTabs.length) {
+        _visorActiveId = null;
+        if (wrap) wrap.style.display = "none";
+        const resizer = document.getElementById("dimVisorResizer");
+        if (resizer) resizer.style.display = "none";
+        const empty = document.getElementById("dimVisorEmpty");
+        if (empty) empty.style.display = "block";
+        const inp = document.getElementById("dimVisorUrl");
+        if (inp) inp.value = "";
+        renderVisorTabs();
+        return;
+      }
+      if (_visorActiveId === tabId) {
+        const next = _visorTabs[Math.max(0, idx - 1)] || _visorTabs[0];
+        ativarAbaVisor(next.id);
+      } else {
+        renderVisorTabs();
+      }
+    }
+
+    function abrirNoVisor(url, customTitle) {
+      if (!url) return;
+      setStageTab("visor");
+      const normUrl = normalizeEmbedUrl(url);
+      const existing = _visorTabs.find(t => t.normUrl === normUrl);
+      if (existing) {
+        ativarAbaVisor(existing.id);
+        return;
+      }
+      const wrap = document.getElementById("dimVisorWrap");
+      if (!wrap) return;
+      const legacy = document.getElementById("dimVisorFrame");
+      if (legacy && !legacy.dataset.tabId) legacy.remove();
+      const tabId = "vt_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+      const title = inferVisorTabTitle(url, customTitle);
+      const fr = document.createElement("iframe");
+      fr.className = "visor-frame";
+      fr.dataset.tabId = tabId;
+      fr.title = title;
+      fr.src = normUrl;
+      wrap.appendChild(fr);
+      _visorTabs.push({ id: tabId, url, normUrl, title, displayUrl: customTitle && url.startsWith("blob:") ? customTitle : url });
+      ativarAbaVisor(tabId);
     }
 
     function toggleExpandVisor() {
@@ -843,12 +987,11 @@
     (function initVisorDragResizer() {
       const handle = document.getElementById("dimVisorResizer");
       const wrap = document.getElementById("dimVisorWrap");
-      const frame = document.getElementById("dimVisorFrame");
       if (!handle || !wrap) return;
       let dragging = false, startY = 0, startH = 560;
       handle.addEventListener("mousedown", (e) => {
         dragging = true; startY = e.clientY; startH = wrap.getBoundingClientRect().height;
-        if (frame) frame.style.pointerEvents = "none";
+        wrap.querySelectorAll("iframe.visor-frame").forEach(f => f.style.pointerEvents = "none");
         e.preventDefault();
       });
       window.addEventListener("mousemove", (e) => {
@@ -858,25 +1001,25 @@
       window.addEventListener("mouseup", () => {
         if (!dragging) return;
         dragging = false;
-        if (frame) frame.style.pointerEvents = "";
+        wrap.querySelectorAll("iframe.visor-frame").forEach(f => f.style.pointerEvents = "");
       });
     })();
 
     function abrirArquivoLocalNoVisor(ev) {
       const file = ev.target.files && ev.target.files[0];
       if (!file) return;
-      abrirNoVisor(URL.createObjectURL(file));
-      const inp = document.getElementById("dimVisorUrl");
-      if (inp) inp.value = "📂 " + file.name;
+      abrirNoVisor(URL.createObjectURL(file), "📂 " + file.name);
       ev.target.value = "";
     }
 
     function fecharVisor() {
+      if (_visorActiveId) {
+        fecharAbaVisor(_visorActiveId);
+        return;
+      }
       const wrap = document.getElementById("dimVisorWrap");
       const resizer = document.getElementById("dimVisorResizer");
-      const frame = document.getElementById("dimVisorFrame");
       const empty = document.getElementById("dimVisorEmpty");
-      if (frame) frame.src = "about:blank";
       if (wrap) wrap.style.display = "none";
       if (resizer) resizer.style.display = "none";
       if (empty) empty.style.display = "block";
