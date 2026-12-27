@@ -602,7 +602,7 @@
           </div>
           <div>
             <label>URL da Demo LP (salva automático)</label>
-            <input id="pLpUrl" type="text" value="https://freenat-doc.systeme.io/fnw_radarb2b_demo_lp" oninput="atualizarContexto()" />
+            <input id="pLpUrl" type="text" value="https://fnwdoc.github.io/radar-b2b-painel/demo_lp_v2.html" oninput="atualizarContexto()" />
           </div>
           <div>
             <label>Briefing / ICP rápido</label>
@@ -2124,7 +2124,7 @@
       const whats = whatsRaw ? (whatsRaw.startsWith("55") ? whatsRaw : "55" + whatsRaw) : "";
       const email = document.getElementById("pEmail").value.trim();
       const remetente = document.getElementById("pRemetente").value.trim() || "[Seu Nome]";
-      const lpUrl = document.getElementById("pLpUrl").value.trim() || "https://freenat-doc.systeme.io/fnw_radarb2b_demo_lp";
+      const lpUrl = document.getElementById("pLpUrl").value.trim() || "https://fnwdoc.github.io/radar-b2b-painel/demo_lp_v2.html";
       const icp = document.getElementById("pIcp").value.trim();
       return { empresa, whats, email, remetente, lpUrl, icp };
     }
@@ -2329,7 +2329,7 @@
       const url = (c.lpUrl || "").trim();
       if (!url || /systeme\.io/i.test(url)) {
         // Systeme.io bloqueia iframe; abre no Drawer o espelho atualizado demo_lp_v2.html (mesmo dominio) mantendo a URL da Systeme.io no campo de envio
-        abrirNoDrawer("demo_lp_v2.html", "Demo LP v2 (Espelho GitHub • compatível Systeme.io)");
+        abrirNoDrawer(`demo_lp_v2.html?v=${Date.now()}`, "Demo LP v2 (FNW Dimensions OS)");
       } else {
         abrirNoDrawer(url, "Landing Page Demo");
       }
