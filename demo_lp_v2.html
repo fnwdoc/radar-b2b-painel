@@ -38,8 +38,39 @@
     border: 1px solid var(--border); background: #1e293b; color: #f8fafc; text-decoration: none; transition: .15s;
   }
   .btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
-  .btn-primary { background: linear-gradient(135deg, #0284c7, #6366f1); border: none; color: #fff; }
-  .btn-cta { background: linear-gradient(135deg, #059669, #10b981); border: none; color: #fff; padding: 13px 24px; font-size: 15px; }
+  .btn-primary { background: linear-gradient(135deg, #0284c7, #6366f1) !important; border: none !important; color: #ffffff !important; }
+  .btn-cta { background: linear-gradient(135deg, #059669, #10b981) !important; border: none !important; color: #ffffff !important; padding: 13px 24px; font-size: 15px; }
+  .wiz-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 18px; }
+  .wiz-step {
+    padding: 8px 10px; border-radius: 10px; border: 1px solid var(--fnw-border, var(--border));
+    background: var(--fnw-card2, var(--card2)); color: var(--fnw-muted, var(--muted));
+    font-size: 12px; font-weight: 700; text-align: center; cursor: pointer; transition: .15s;
+  }
+  .wiz-step.active {
+    border-color: var(--fnw-accent, #0ea5e9); color: var(--fnw-text, var(--text));
+    box-shadow: 0 0 0 2px rgba(14,165,233,.22);
+  }
+  .wiz-step.done { border-color: #10b981; color: #10b981; }
+  .wiz-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0 14px; }
+  @media (max-width: 620px) { .wiz-grid { grid-template-columns: 1fr; } }
+  .wiz-opt {
+    text-align: left; padding: 12px 13px; border-radius: 12px; cursor: pointer; transition: .15s;
+    border: 1.5px solid var(--fnw-border, var(--border));
+    background: var(--fnw-card2, var(--card2)); color: var(--fnw-text, var(--text));
+    display: flex; flex-direction: column; gap: 4px; position: relative;
+  }
+  .wiz-opt:hover { border-color: var(--fnw-accent, #0ea5e9); transform: translateY(-1px); }
+  .wiz-opt.selected {
+    border-color: #10b981; box-shadow: 0 0 0 2px rgba(16,185,129,.22);
+  }
+  .wiz-opt-hdr { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 800; }
+  .wiz-opt-chk {
+    width: 18px; height: 18px; border-radius: 999px; border: 1.5px solid var(--fnw-border, #64748b);
+    display: inline-flex; align-items: center; justify-content: center; font-size: 11px; flex-shrink: 0;
+  }
+  .wiz-opt.selected .wiz-opt-chk { background: #10b981; border-color: #10b981; color: #fff; }
+  .wiz-opt-desc { font-size: 12px; color: var(--fnw-muted, var(--muted)); line-height: 1.4; }
+  .wiz-nav { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
 
   .sec { max-width: 1140px; margin: 0 auto; padding: 56px 20px; }
   .sec-sm { max-width: 1140px; margin: 0 auto; padding: 36px 20px; }
@@ -299,77 +330,136 @@
   </div>
 </section>
 
-<!-- FORMULÁRIO CONECTADO EM LEADS_DEMO -->
+<!-- FORMULÁRIO WIZARD 3 PASSOS CONECTADO EM LEADS_DEMO -->
 <section class="sec" id="demo">
-  <div class="form-card">
+  <div class="form-card" style="max-width:760px;">
     <div style="text-align:center;margin-bottom:16px;">
       <span class="eyebrow" style="margin-bottom:8px;">Sem Discurso Bonito • Só Resultado na Tela</span>
-      <h2 style="font-size:24px;margin-bottom:6px;">Falar é fácil. Difícil é desver depois que roda no seu mercado.</h2>
-      <p style="font-size:13.5px;color:var(--muted);">Escolha um horário (30 minutos, direto ao ponto): rodamos ao vivo uma busca real para o seu nicho, mostramos os decisores no mapa e simulamos o retorno da operação com o seu ticket médio — antes de qualquer compromisso.</p>
+      <h2 style="font-size:24px;margin-bottom:6px;">Monte sua Demonstração ao Vivo (30 min)</h2>
+      <p style="font-size:13.5px;color:var(--muted);">Em 3 passos rápidos você escolhe o foco da sua operação, conhece o que quer ver rodando na tela e reserva seu horário — sem compromisso.</p>
     </div>
+
+    <div class="wiz-steps">
+      <div class="wiz-step active" id="wizPill1" onclick="goWizStep(1)">1. Seu Modelo</div>
+      <div class="wiz-step" id="wizPill2" onclick="goWizStep(2)">2. Roteiro da Demo</div>
+      <div class="wiz-step" id="wizPill3" onclick="goWizStep(3)">3. Horário &amp; Contato</div>
+    </div>
+
     <form id="demoLeadForm" onsubmit="enviarLeadDemo(event)">
-      <div class="grid2">
-        <div>
-          <label class="lbl">Seu Nome *</label>
-          <input id="fNome" required placeholder="Ex: Roberto Silva" />
+      <!-- PASSO 1: PERFIL / MODELO -->
+      <div id="wizStep1">
+        <div style="font-size:13px;font-weight:700;margin-bottom:4px;">Qual formato faz mais sentido para a sua operação hoje?</div>
+        <div class="wiz-grid" id="wizPerfilGrid">
+          <button type="button" class="wiz-opt selected" data-val="Licenciado (Agência Multi-Clientes)" onclick="selectWizPerfil(this)">
+            <span class="wiz-opt-hdr"><span>🤝 Agência / Assessoria B2B</span><span class="wiz-opt-chk">✓</span></span>
+            <span class="wiz-opt-desc">Atenda sua carteira com até 5 nichos/ICPs (Setup isento no semestral) e lucre na distribuição.</span>
+          </button>
+          <button type="button" class="wiz-opt" data-val="Cliente Final (1 Operação)" onclick="selectWizPerfil(this)">
+            <span class="wiz-opt-hdr"><span>🏢 Empresa Final</span><span class="wiz-opt-chk"></span></span>
+            <span class="wiz-opt-desc">Use o motor para gerar oportunidades qualificadas, propostas e fechamentos para o seu próprio comercial.</span>
+          </button>
+          <button type="button" class="wiz-opt" data-val="Comercial / Distribuidor Regional" onclick="selectWizPerfil(this)">
+            <span class="wiz-opt-hdr"><span>🌐 Comercial / Expansão Regional</span><span class="wiz-opt-chk"></span></span>
+            <span class="wiz-opt-desc">Construa receita recorrente ativando empresas e agências na sua região com processo pronto.</span>
+          </button>
+          <button type="button" class="wiz-opt" data-val="Franqueado White Label" onclick="selectWizPerfil(this)">
+            <span class="wiz-opt-hdr"><span>👑 Franqueado White Label</span><span class="wiz-opt-chk"></span></span>
+            <span class="wiz-opt-desc">Toda a plataforma com sua marca própria, Cockpit Admin e todos os recursos inclusos no 1º ano.</span>
+          </button>
         </div>
-        <div>
-          <label class="lbl">Cargo / Função *</label>
-          <input id="fCargo" required placeholder="Ex: Sócio-Diretor / Head Comercial" />
+        <input type="hidden" id="fAssentos" value="Licenciado (Agência Multi-Clientes)" />
+        <div class="wiz-nav" style="justify-content:flex-end;">
+          <button type="button" class="btn btn-primary" onclick="goWizStep(2)">Próximo: Escolher o que ver na Demo →</button>
         </div>
       </div>
-      <div class="grid2">
-        <div>
-          <label class="lbl">Empresa / Agência *</label>
-          <input id="fEmpresa" required placeholder="Ex: Rocha Assessoria B2B" />
+
+      <!-- PASSO 2: MÓDULOS / DIMENSÕES COM EXPLICAÇÃO CLARA -->
+      <div id="wizStep2" style="display:none;">
+        <div style="font-size:13px;font-weight:700;margin-bottom:4px;">Toque nos módulos que você quer ver funcionando ao vivo no seu nicho:</div>
+        <div class="wiz-grid" id="wizAddonsGrid">
+          <button type="button" class="wiz-opt selected" data-addon="assistente-executivo" onclick="toggleWizAddon(this)">
+            <span class="wiz-opt-hdr"><span>🧠 Assistente Executivo &amp; Auditoria</span><span class="wiz-opt-chk">✓</span></span>
+            <span class="wiz-opt-desc">Funil vivo de conversão, horas economizadas da equipe, briefing matinal IA e monitoramento personalizado.</span>
+          </button>
+          <button type="button" class="wiz-opt selected" data-addon="smartcloser-deck" onclick="toggleWizAddon(this)">
+            <span class="wiz-opt-hdr"><span>🎯 SmartCloser Deck</span><span class="wiz-opt-chk">✓</span></span>
+            <span class="wiz-opt-desc">Apresentação comercial personalizada de 5 slides gerada em segundos para cada empresa prospectada.</span>
+          </button>
+          <button type="button" class="wiz-opt selected" data-addon="mapa-territorial" onclick="toggleWizAddon(this)">
+            <span class="wiz-opt-hdr"><span>🗺️ Mapa Territorial</span><span class="wiz-opt-chk">✓</span></span>
+            <span class="wiz-opt-desc">Enxergue seus prospects no mapa por cidade/UF, com análise regional por IA e ataque por polo em 1 clique.</span>
+          </button>
+          <button type="button" class="wiz-opt" data-addon="video-studio" onclick="toggleWizAddon(this)">
+            <span class="wiz-opt-hdr"><span>🎬 Video Pitch Studio</span><span class="wiz-opt-chk"></span></span>
+            <span class="wiz-opt-desc">Vídeos comerciais curtos personalizados (9:16 ou 16:9) com teleprompter e legendas para enviar no WhatsApp.</span>
+          </button>
+          <button type="button" class="wiz-opt" data-addon="cobranca-pix" onclick="toggleWizAddon(this)">
+            <span class="wiz-opt-hdr"><span>💳 Proposta, Contrato &amp; Pix</span><span class="wiz-opt-chk"></span></span>
+            <span class="wiz-opt-desc">Compositor de Oferta + minuta de contrato LGPD + QR Code Pix oficial (Banco Central) no mesmo fluxo.</span>
+          </button>
+          <button type="button" class="wiz-opt" data-addon="dim:geriah-fractal" onclick="toggleWizAddon(this)">
+            <span class="wiz-opt-hdr"><span>🧬 GERIAH Fractal (Estratégia &amp; BMC)</span><span class="wiz-opt-chk"></span></span>
+            <span class="wiz-opt-desc">Canvas estratégico (BMC) que calibra automaticamente o perfil de busca (ICP) do seu Radar B2B.</span>
+          </button>
+        </div>
+        <div class="wiz-nav">
+          <button type="button" class="btn" onclick="goWizStep(1)">← Voltar</button>
+          <button type="button" class="btn btn-primary" onclick="goWizStep(3)">Próximo: Escolher Horário →</button>
+        </div>
+      </div>
+
+      <!-- PASSO 3: CONTATO + HORÁRIO GOOGLE CALENDAR -->
+      <div id="wizStep3" style="display:none;">
+        <div id="wizSummaryBar" style="padding:10px 12px;border-radius:10px;border:1px solid var(--fnw-border,var(--border));background:var(--fnw-card2,var(--card2));font-size:12px;margin-bottom:12px;line-height:1.45;"></div>
+
+        <div class="grid2">
+          <div>
+            <label class="lbl">Seu Nome *</label>
+            <input id="fNome" required placeholder="Ex: Roberto Silva" />
+          </div>
+          <div>
+            <label class="lbl">Cargo / Função *</label>
+            <input id="fCargo" required placeholder="Ex: Sócio-Diretor / Head Comercial" />
+          </div>
+        </div>
+        <div class="grid2">
+          <div>
+            <label class="lbl">Empresa / Agência *</label>
+            <input id="fEmpresa" required placeholder="Ex: Rocha Assessoria B2B" />
+          </div>
+          <div>
+            <label class="lbl">WhatsApp (com DDD) *</label>
+            <input id="fWhats" required placeholder="(11) 99999-9999" />
+          </div>
+        </div>
+        <div class="grid2">
+          <div>
+            <label class="lbl">E-mail Profissional *</label>
+            <input id="fEmail" type="email" required placeholder="contato@suaempresa.com.br" />
+          </div>
+          <div>
+            <label class="lbl">Horário da Demo Ao Vivo (30 min)</label>
+            <select id="fJanela">
+              <option value="">Carregando horários disponíveis...</option>
+            </select>
+          </div>
         </div>
         <div>
           <label class="lbl">CNPJ (opcional)</label>
           <input id="fCnpj" placeholder="Opcional — 00.000.000/0001-00" />
         </div>
-      </div>
-      <div class="grid2">
-        <div>
-          <label class="lbl">E-mail Profissional *</label>
-          <input id="fEmail" type="email" required placeholder="contato@suaempresa.com.br" />
+
+        <label style="display:flex;align-items:flex-start;gap:8px;font-size:12px;margin-top:12px;cursor:pointer;text-transform:none;font-weight:500;">
+          <input type="checkbox" id="fLgpd" required checked style="width:auto;margin-top:3px;" />
+          <span>Concordo em receber o contato da equipe FNW para a demonstração conforme a LGPD.</span>
+        </label>
+
+        <div class="wiz-nav">
+          <button type="button" class="btn" onclick="goWizStep(2)">← Ajustar Roteiro</button>
+          <button type="submit" id="btnEnviarDemo" class="btn btn-cta" style="flex:1;">🚀 Confirmar &amp; Agendar Demo (30 min)</button>
         </div>
-        <div>
-          <label class="lbl">WhatsApp (com DDD) *</label>
-          <input id="fWhats" required placeholder="(11) 99999-9999" />
-        </div>
+        <div id="demoFormMsg" style="display:none;margin-top:12px;padding:10px;border-radius:9px;font-size:13px;text-align:center;"></div>
       </div>
-      <div class="grid2">
-        <div>
-          <label class="lbl">Perfil / Nichos (Assentos)</label>
-          <select id="fAssentos">
-            <option value="Licenciado (Agência Multi-Clientes)">Agência / Assessoria (Parceria Regional — Licença Repassada)</option>
-            <option value="Cliente Final (1 Operação)">Empresa Final (Licença Autônoma)</option>
-            <option value="Comercial / Distribuidor Regional">Comercial / Distribuidor Regional</option>
-            <option value="Franqueado White Label">Franqueado White Label (Marca Própria)</option>
-          </select>
-        </div>
-        <div>
-          <label class="lbl">Janela da Demo Ao Vivo (Google Calendar)</label>
-          <select id="fJanela">
-            <option value="">Carregando horários disponíveis...</option>
-          </select>
-        </div>
-      </div>
-      <label class="lbl">Addons / Dimensões que deseja ver na Demo</label>
-      <div style="display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;margin:4px 0 8px;">
-        <label style="display:flex;align-items:center;gap:5px;cursor:pointer;text-transform:none;font-weight:500;"><input type="checkbox" class="fAddonChk" value="assistente-executivo" checked style="width:auto;" /> 🧠 Assistente Executivo &amp; Auditoria</label>
-        <label style="display:flex;align-items:center;gap:5px;cursor:pointer;text-transform:none;font-weight:500;"><input type="checkbox" class="fAddonChk" value="smartcloser-deck" checked style="width:auto;" /> 🎯 SmartCloser Deck</label>
-        <label style="display:flex;align-items:center;gap:5px;cursor:pointer;text-transform:none;font-weight:500;"><input type="checkbox" class="fAddonChk" value="mapa-territorial" checked style="width:auto;" /> 🗺️ Mapa Territorial</label>
-        <label style="display:flex;align-items:center;gap:5px;cursor:pointer;text-transform:none;font-weight:500;"><input type="checkbox" class="fAddonChk" value="video-studio" style="width:auto;" /> 🎬 Video Pitch Studio</label>
-        <label style="display:flex;align-items:center;gap:5px;cursor:pointer;text-transform:none;font-weight:500;"><input type="checkbox" class="fAddonChk" value="cobranca-pix" style="width:auto;" /> 💳 Cobrança &amp; Pix</label>
-        <label style="display:flex;align-items:center;gap:5px;cursor:pointer;text-transform:none;font-weight:500;"><input type="checkbox" class="fAddonChk" value="dim:geriah-fractal" style="width:auto;" /> 🧬 GERIAH Fractal (BMC)</label>
-      </div>
-      <label style="display:flex;align-items:flex-start;gap:8px;font-size:12px;margin-top:10px;cursor:pointer;text-transform:none;font-weight:500;">
-        <input type="checkbox" id="fLgpd" required checked style="width:auto;margin-top:3px;" />
-        <span>Concordo em receber o contato da equipe FNW para a demonstração do Radar B2B conforme a LGPD.</span>
-      </label>
-      <button type="submit" id="btnEnviarDemo" class="btn btn-cta" style="width:100%;margin-top:14px;">🚀 Confirmar &amp; Agendar Demo Ao Vivo</button>
-      <div id="demoFormMsg" style="display:none;margin-top:12px;padding:10px;border-radius:9px;font-size:13px;text-align:center;"></div>
     </form>
   </div>
 </section>
@@ -381,6 +471,46 @@
 <script>
 const API_URL = "https://script.google.com/macros/s/AKfycby2_Ac3uSksuJCybRcX1djvKyD2c86oX44hwrG2kNYdYNcP5giT-grBu5u8tvpz6_nU/exec";
 let liveSlots = [];
+
+function selectWizPerfil(btn) {
+  document.querySelectorAll("#wizPerfilGrid .wiz-opt").forEach(b => {
+    b.classList.remove("selected");
+    const c = b.querySelector(".wiz-opt-chk");
+    if (c) c.textContent = "";
+  });
+  btn.classList.add("selected");
+  const chk = btn.querySelector(".wiz-opt-chk");
+  if (chk) chk.textContent = "✓";
+  document.getElementById("fAssentos").value = btn.dataset.val || "";
+}
+
+function toggleWizAddon(btn) {
+  btn.classList.toggle("selected");
+  const chk = btn.querySelector(".wiz-opt-chk");
+  if (chk) chk.textContent = btn.classList.contains("selected") ? "✓" : "";
+}
+
+function goWizStep(step) {
+  [1, 2, 3].forEach(n => {
+    const el = document.getElementById("wizStep" + n);
+    const pill = document.getElementById("wizPill" + n);
+    if (el) el.style.display = (n === step) ? "block" : "none";
+    if (pill) {
+      pill.classList.remove("active", "done");
+      if (n === step) pill.classList.add("active");
+      else if (n < step) pill.classList.add("done");
+    }
+  });
+  if (step === 3) {
+    const perf = document.getElementById("fAssentos").value;
+    const mods = Array.from(document.querySelectorAll("#wizAddonsGrid .wiz-opt.selected .wiz-opt-hdr span:first-child"))
+      .map(s => s.textContent.trim());
+    const sum = document.getElementById("wizSummaryBar");
+    if (sum) {
+      sum.innerHTML = `<strong>Roteiro da sua Demo:</strong> ${perf}<br><span style="opacity:.85;">Módulos escolhidos: ${mods.length ? mods.join(" • ") : "Visão Geral do Radar B2B"}</span>`;
+    }
+  }
+}
 
 async function carregarSlotsDemo() {
   const sel = document.getElementById("fJanela");
@@ -410,7 +540,7 @@ async function enviarLeadDemo(e) {
 
   const slotVal = document.getElementById("fJanela").value;
   const chosenSlot = (slotVal !== "" && slotVal !== "combinar") ? liveSlots[Number(slotVal)] : null;
-  const addons = Array.from(document.querySelectorAll(".fAddonChk:checked")).map(c => c.value).join(", ");
+  const addons = Array.from(document.querySelectorAll("#wizAddonsGrid .wiz-opt.selected")).map(b => b.dataset.addon).filter(Boolean).join(", ");
 
   const payload = {
     tipo: "lead_demo",
