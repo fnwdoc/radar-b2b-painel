@@ -148,6 +148,29 @@
   .faq-item p { font-size: 13px; color: var(--muted); }
 
   footer { text-align: center; padding: 28px 20px; border-top: 1px solid var(--border); color: var(--muted); font-size: 12px; }
+
+  /* TOOLTIPS FLUTUANTES DE ALTO CONTRASTE (DESKTOP HOVER + MOBILE TAP) */
+  [data-tip] { position: relative; }
+  .tip-badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 17px; height: 17px; border-radius: 50%; margin-left: 5px;
+    font-size: 10.5px; font-weight: 800; line-height: 1; vertical-align: middle;
+    background: rgba(2,132,199,.15); color: #0284c7; border: 1px solid rgba(2,132,199,.45);
+    cursor: help; user-select: none;
+  }
+  .tip-term {
+    border-bottom: 1.5px dotted var(--fnw-accent, #0284c7); cursor: help; font-weight: 700;
+  }
+  #fnwLpTooltip {
+    position: fixed; z-index: 99999; pointer-events: none;
+    max-width: 310px; padding: 10px 13px; border-radius: 10px;
+    background: #0f172a; color: #f8fafc; border: 1px solid #38bdf8;
+    font-size: 12px; line-height: 1.48; font-weight: 500;
+    box-shadow: 0 14px 36px rgba(2,6,23,.55);
+    opacity: 0; transform: translateY(4px);
+    transition: opacity .16s ease, transform .16s ease;
+  }
+  #fnwLpTooltip.show { opacity: 1; transform: translateY(0); }
 </style>
 </head>
 <body>
@@ -161,7 +184,7 @@
     <div class="nav-actions">
       <span id="fnwThemeMount"></span>
       <div style="position:relative;display:inline-block;" id="navJsonWrap">
-        <button type="button" class="btn" style="padding:8px 12px;font-size:12.5px;" onclick="toggleNavJsonMenu(event)" title="Salvar ou importar o Passaporte JSON completo desta página">📦 JSON ▾</button>
+        <button type="button" class="btn" style="padding:8px 12px;font-size:12.5px;" onclick="toggleNavJsonMenu(event)" data-tip="Salve ou importe o Passaporte JSON completo desta página (aparência, favoritos, roteiro e dados) para reutilizar ou enviar no WhatsApp.">📦 JSON ▾</button>
         <div id="navJsonMenu" style="display:none;position:absolute;top:calc(100% + 6px);right:0;min-width:210px;z-index:999;background:var(--fnw-card,var(--card));border:1px solid var(--fnw-border,var(--border));border-radius:10px;padding:8px;box-shadow:0 16px 36px rgba(0,0,0,.3);display:none;flex-direction:column;gap:6px;" onclick="event.stopPropagation()">
           <button type="button" class="btn" style="width:100%;justify-content:flex-start;padding:7px 10px;font-size:12px;" onclick="toggleNavJsonMenu();exportarPassaporteLpJson()">⬇️ Salvar Passaporte JSON</button>
           <button type="button" class="btn" style="width:100%;justify-content:flex-start;padding:7px 10px;font-size:12px;" onclick="toggleNavJsonMenu();document.getElementById('inpImportLpJson').click()">📂 Importar Passaporte JSON</button>
@@ -231,49 +254,49 @@
     </div>
   </div>
   <div class="grid3">
-    <div class="card">
-      <h3>📡 Radar de Oportunidades B2B <span class="tag-free">Incluso</span></h3>
+    <div class="card" data-tip="Na Demo ao vivo, calibramos seu ICP e geramos 7 empresas reais com CNPJ ativo, decisor e WhatsApp comercial em menos de 1 minuto.">
+      <h3>📡 Radar de Oportunidades B2B <span class="tag-free">Incluso</span> <span class="tip-badge">?</span></h3>
       <p>Empresas reais filtradas pelo seu perfil ideal, com dados do decisor, WhatsApp comercial ativo e contexto de momento para iniciar a conversa com naturalidade.</p>
       <button type="button" class="fav-btn" data-fav="radar-core" onclick="toggleFeatureFav(this)">☆ Favoritar p/ Demo</button>
     </div>
-    <div class="card">
-      <h3>📋 Mini-CRM + WhatsApp <span class="tag-free">Incluso</span></h3>
+    <div class="card" data-tip="Organize leads por status (Novo, Em andamento, Retornar, Fechado), filtre por ICP e exporte o CSV filtrado em 1 clique para qualquer CRM externo.">
+      <h3>📋 Mini-CRM + WhatsApp <span class="tag-free">Incluso</span> <span class="tip-badge">?</span></h3>
       <p>Abordagens prontas por objetivo, status do funil, agenda de follow-up, leitura rápida de conversas coladas e exportação completa em 1 clique.</p>
       <button type="button" class="fav-btn" data-fav="mini-crm" onclick="toggleFeatureFav(this)">☆ Favoritar p/ Demo</button>
     </div>
-    <div class="card">
-      <h3>✨ Refinador &amp; 📄 Contratos <span class="tag-free">Incluso</span></h3>
+    <div class="card" data-tip="Transforma rascunhos ou áudios em mensagens persuasivas de WhatsApp e gera propostas + minutas de contrato com cláusula LGPD prontas para aceite.">
+      <h3>✨ Refinador &amp; 📄 Contratos <span class="tag-free">Incluso</span> <span class="tip-badge">?</span></h3>
       <p>Otimizador de mensagens comerciais e gerador de Proposta WhatsApp + Minuta de Termos &amp; Contrato (LGPD) para acelerar o fechamento.</p>
       <button type="button" class="fav-btn" data-fav="termos-contrato" onclick="toggleFeatureFav(this)">☆ Favoritar p/ Demo</button>
     </div>
-    <div class="card">
-      <h3>🎯 Estúdio de Apresentações <span class="tag-pro">Pro</span></h3>
+    <div class="card" data-tip="Cria apresentações executivas de 5 slides personalizadas com a sua marca (White Label) — podendo até abrir seu site ou catálogo ao vivo dentro do slide.">
+      <h3>🎯 Estúdio de Apresentações <span class="tag-pro">Pro</span> <span class="tip-badge">?</span></h3>
       <p>Selecione qualquer oportunidade do painel e gere em segundos uma apresentação comercial personalizada pronta para editar e apresentar ao vivo.</p>
       <button type="button" class="fav-btn" data-fav="smartcloser-deck" onclick="toggleFeatureFav(this)">☆ Favoritar p/ Demo</button>
     </div>
-    <div class="card">
-      <h3>🎬 Estúdio de Vídeo Pitch <span class="tag-pro">Pro</span></h3>
+    <div class="card" data-tip="Gera roteiro com IA, narração neural em português e grava vídeo vertical (9:16) ou horizontal (16:9) direto no navegador — sem precisar de editor nem GPU.">
+      <h3>🎬 Estúdio de Vídeo Pitch <span class="tag-pro">Pro</span> <span class="tip-badge">?</span></h3>
       <p>Crie vídeos curtos personalizados para WhatsApp (9:16 ou 16:9) com legendas dinâmicas, teleprompter e narração profissional direto no navegador.</p>
       <button type="button" class="fav-btn" data-fav="video-studio" onclick="toggleFeatureFav(this)">☆ Favoritar p/ Demo</button>
     </div>
-    <div class="card">
-      <h3>🧠 Assistente Executivo, Auditoria &amp; BI <span class="tag-pro">Pro</span></h3>
-      <p>Dashboard vivo de conversão, <strong>Perfil de Monitoramento personalizável</strong> (Prospecção, Fechamento ou Gestão), auditoria de horas economizadas da equipe, atas e simulador CAC/LTV.</p>
+    <div class="card" data-tip="Painel de direção que acompanha taxas de conversão, horas economizadas, atas de reunião por IA e simulador de retorno CAC/LTV em tempo real.">
+      <h3>🧠 Assistente Executivo, Auditoria &amp; BI <span class="tag-pro">Pro</span> <span class="tip-badge">?</span></h3>
+      <p>Dashboard vivo de conversão, <strong>Perfil de Monitoramento personalizável</strong> (Prospecção, Fechamento ou Gestão), auditoria de horas economizadas da equipe, atas e simulador <span class="tip-term" data-tip="CAC = Custo de Aquisição por Cliente • LTV = Valor Total que cada cliente gera ao longo do contrato.">CAC/LTV</span>.</p>
       <button type="button" class="fav-btn" data-fav="assistente-executivo" onclick="toggleFeatureFav(this)">☆ Favoritar p/ Demo</button>
     </div>
-    <div class="card">
-      <h3>🗺️ Mapa Territorial &amp; Estratégia IA <span class="tag-pro">Pro</span></h3>
+    <div class="card" data-tip="Plota todos os seus prospects no mapa do Brasil com sincronização ao vivo com o painel e o Compositor de Oferta: clicou no pino, já abre para ofertar.">
+      <h3>🗺️ Mapa Territorial &amp; Estratégia IA <span class="tag-pro">Pro</span> <span class="tip-badge">?</span></h3>
       <p>Enxergue geograficamente onde estão seus prospects qualificados por praça/UF, com análise regional por IA e botões de execução imediata por polo.</p>
       <button type="button" class="fav-btn" data-fav="mapa-territorial" onclick="toggleFeatureFav(this)">☆ Favoritar p/ Demo</button>
     </div>
-    <div class="card">
-      <h3>💳 Cobrança &amp; Pix Express <span class="tag-pro">Pro</span></h3>
+    <div class="card" data-tip="Monte ofertas do seu próprio produto ou serviço em um Wizard de 4 passos, salve sua biblioteca de ofertas e gere QR Code Pix oficial do Banco Central na hora.">
+      <h3>💳 Cobrança &amp; Pix Express <span class="tag-pro">Pro</span> <span class="tip-badge">?</span></h3>
       <p>Gere QR Code Pix oficial (padrão Banco Central), Pix Copia e Cola e link de pagamento integrados ao Compositor de Oferta e Contrato.</p>
       <button type="button" class="fav-btn" data-fav="cobranca-pix" onclick="toggleFeatureFav(this)">☆ Favoritar p/ Demo</button>
     </div>
-    <div class="card">
-      <h3>🌀 Portal Dimensions OS &amp; IA Híbrida <span class="tag-pro">Pro</span></h3>
-      <p>Alterne entre Dimensões (Vendas, Gestão &amp; BI e Diagnóstico Estratégico GERIAH) em 1 clique. Comece com franquia de IA inclusa na nuvem ou plugue sua chave própria / Google Antigravity.</p>
+    <div class="card" data-tip="Sistema Operacional 3 colunas com Visor Multi-Abas: trabalhe com GERIAH Fractal (diagnóstico de ICP), Radar, Mapa e suas ferramentas Web/PC no mesmo painel.">
+      <h3>🌀 Portal Dimensions OS &amp; IA Híbrida <span class="tag-pro">Pro</span> <span class="tip-badge">?</span></h3>
+      <p>Alterne entre Dimensões (Vendas, Gestão &amp; BI e Diagnóstico Estratégico GERIAH) em 1 clique. Comece com franquia de IA inclusa na nuvem ou plugue sua chave própria (<span class="tip-term" data-tip="BYOK (Bring Your Own Key): conecte sua própria chave Gemini ou OpenRouter para operar com cota própria sem intermediários.">BYOK</span>) / Google Antigravity.</p>
       <button type="button" class="fav-btn" data-fav="dim:geriah-fractal" onclick="toggleFeatureFav(this)">☆ Favoritar p/ Demo</button>
     </div>
   </div>
@@ -286,9 +309,9 @@
     <p>Condição Especial GTM por tempo limitado — revelamos a composição ideal para a sua operação na demonstração ao vivo de 30 minutos.</p>
   </div>
   <div class="grid4">
-    <div class="tier-card">
+    <div class="tier-card" data-tip="Ideal para empresas com comercial próprio que querem 1 a 3 nichos/ICPs ativos rodando com IA inclusa e onboarding assistido.">
       <div>
-        <div class="tier-step">Nível 1 • Empresa</div>
+        <div class="tier-step">Nível 1 • Empresa <span class="tip-badge">?</span></div>
         <h3>Operação Direta (Start / Growth)</h3>
         <div class="tier-price">Oferta GTM<span style="font-size:12px;display:block;font-weight:500;color:var(--muted);">1 a 3 nichos/ICPs • Valores na Demo</span></div>
         <ul class="tier-list">
@@ -301,9 +324,9 @@
       <a href="#demo" class="btn" onclick="escolherNivelPlano('Cliente Final (1 Operação)', '1990')">Ver Demo &amp; Condição GTM</a>
     </div>
 
-    <div class="tier-card featured">
+    <div class="tier-card featured" data-tip="O favorito das agências B2B: 5 ICPs/clientes simultâneos, Setup 100% ISENTO no semestral e liberdade para repassar na sua margem.">
       <div>
-        <div class="tier-step">Nível 2 • Mais Escolhido (Agências)</div>
+        <div class="tier-step">Nível 2 • Mais Escolhido (Agências) <span class="tip-badge">?</span></div>
         <h3>Pack 5 Nichos / Licenciado</h3>
         <div class="tier-price">Setup Isento<span style="font-size:12px;display:block;font-weight:700;color:#047857;">No plano 5 nichos (6m+) • Repassável ao cliente</span></div>
         <ul class="tier-list">
@@ -316,9 +339,9 @@
       <a href="#demo" class="btn btn-primary" onclick="escolherNivelPlano('Licenciado (Agência Multi-Clientes)', '2990')">Ver Pack 5 Nichos na Demo</a>
     </div>
 
-    <div class="tier-card">
+    <div class="tier-card" data-tip="Para consultores e comerciais que querem ativar empresas na sua região e construir receita recorrente com apoio direto da FNW.">
       <div>
-        <div class="tier-step">Nível 3 • Expansão</div>
+        <div class="tier-step">Nível 3 • Expansão <span class="tip-badge">?</span></div>
         <h3>Comercial Regional</h3>
         <div class="tier-price">Recorrência<span style="font-size:12px;display:block;font-weight:500;color:var(--muted);">Construa sua carteira regional</span></div>
         <ul class="tier-list">
@@ -331,9 +354,9 @@
       <a href="#demo" class="btn" onclick="escolherNivelPlano('Comercial / Distribuidor Regional', '2990')">Falar com Direção</a>
     </div>
 
-    <div class="tier-card">
+    <div class="tier-card" data-tip="Sua própria plataforma Dimensions OS com logo, cores, Cockpit Admin para gerenciar clientes e todos os addons inclusos no 1º ano.">
       <div>
-        <div class="tier-step">Nível 4 • Topo</div>
+        <div class="tier-step">Nível 4 • Topo <span class="tip-badge">?</span></div>
         <h3>Franqueado White Label</h3>
         <div class="tier-price">Licença Anual<span style="font-size:12px;display:block;font-weight:500;color:var(--muted);">Sua marca • Controle total</span></div>
         <ul class="tier-list">
@@ -386,14 +409,14 @@
 
     <!-- PASSAPORTE PORTÁTIL JSON (SALVAR / IMPORTAR / ENVIAR) -->
     <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:8px 12px;border-radius:10px;border:1px dashed var(--fnw-border,var(--border));background:var(--fnw-card2,var(--card2));margin-bottom:14px;font-size:12px;">
-      <span style="color:var(--fnw-muted,var(--muted));">📦 <strong>Passaporte JSON:</strong> salve ou importe sua configuração completa (aparência, simulador, módulos e dados).</span>
+      <span style="color:var(--fnw-muted,var(--muted));" data-tip="Funciona como um arquivo portátil da sua sessão: salva aparência, módulos escolhidos e dados preenchidos para você continuar depois ou enviar para sua equipe.">📦 <strong>Passaporte JSON:</strong> salve ou importe sua configuração completa (aparência, simulador, módulos e dados). <span class="tip-badge">?</span></span>
       <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-        <button type="button" class="btn" style="padding:5px 10px;font-size:11.5px;" onclick="exportarPassaporteLpJson()" title="Salva um arquivo .json com todas as suas escolhas, aparência, simulador, tracking e formulário para enviar ou reutilizar">⬇️ Salvar JSON</button>
-        <label class="btn" style="padding:5px 10px;font-size:11.5px;margin:0;cursor:pointer;" title="Carrega um arquivo .json recebido ou salvo anteriormente e restaura toda a página automaticamente">
+        <button type="button" class="btn" style="padding:5px 10px;font-size:11.5px;" onclick="exportarPassaporteLpJson()" data-tip="Baixa um arquivo .json com o nome da sua empresa contendo escolhas, tema visual e formulário para reabrir ou enviar.">⬇️ Salvar JSON</button>
+        <label class="btn" style="padding:5px 10px;font-size:11.5px;margin:0;cursor:pointer;" data-tip="Carrega um Passaporte .json salvo ou recebido e restaura toda a página em 1 segundo.">
           📂 Importar JSON
           <input type="file" id="inpImportLpJson" accept=".json,application/json" style="display:none;" onchange="importarPassaporteLpJson(event)" />
         </label>
-        <button type="button" class="btn" style="padding:5px 10px;font-size:11.5px;" onclick="enviarOuSolicitarPassaporteWhats()" title="Abre o WhatsApp com mensagem pronta para enviar ou solicitar o arquivo JSON do roteiro">💬 Enviar / Solicitar</button>
+        <button type="button" class="btn" style="padding:5px 10px;font-size:11.5px;" onclick="enviarOuSolicitarPassaporteWhats()" data-tip="Abre o WhatsApp já preenchido com o resumo do seu roteiro para enviar ou solicitar o arquivo JSON.">💬 Enviar / Solicitar</button>
       </div>
     </div>
     <div id="lpJsonStatus" style="display:none;font-size:12px;margin:-8px 0 12px;color:#047857;font-weight:700;text-align:center;"></div>
@@ -430,7 +453,7 @@
       <div id="wizStep2" style="display:none;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
           <span style="font-size:13px;font-weight:700;">Toque nos módulos que você quer ver por cima na Demo (+3 min cada):</span>
-          <span id="wizDurationBadge" style="font-size:11.5px;font-weight:800;padding:3px 10px;border-radius:999px;border:1px solid var(--fnw-accent,#0284c7);color:var(--fnw-accent,#0284c7);">⏱️ Demo estimada: ~24 min</span>
+          <span id="wizDurationBadge" data-tip="Base de 15 min (Radar + 7 prospects ao vivo) + 3 min por módulo escolhido — na Licença Demo de 4 dias você explora tudo com calma!" style="font-size:11.5px;font-weight:800;padding:3px 10px;border-radius:999px;border:1px solid var(--fnw-accent,#0284c7);color:var(--fnw-accent,#0284c7);cursor:help;">⏱️ Demo estimada: ~24 min</span>
         </div>
         <div class="wiz-grid" id="wizAddonsGrid">
           <button type="button" class="wiz-opt selected" data-addon="assistente-executivo" onclick="toggleWizAddon(this)">
@@ -1106,6 +1129,57 @@ if (window.FNWThemeKit) window.FNWThemeKit.mount("#fnwThemeMount", { showIa: fal
 if (window.FNWDimensions && window.FNWDimensions.playPortalIntro) {
   window.FNWDimensions.playPortalIntro("lp-demo", "", "🚀 Demonstração Oficial • 7 Prospects ao Vivo");
 }
+
+// Engine de Tooltips Flutuantes (viewport-clamped, alto contraste, hover + touch)
+(function initLpTooltips() {
+  const tip = document.createElement("div");
+  tip.id = "fnwLpTooltip";
+  document.body.appendChild(tip);
+  let activeEl = null;
+
+  function positionTip(el) {
+    const r = el.getBoundingClientRect();
+    tip.style.left = "0px";
+    tip.style.top = "0px";
+    const tw = tip.offsetWidth || 280;
+    const th = tip.offsetHeight || 60;
+    let left = r.left + (r.width - tw) / 2;
+    left = Math.max(12, Math.min(window.innerWidth - tw - 12, left));
+    let top = r.top - th - 10;
+    if (top < 12) top = r.bottom + 10;
+    tip.style.left = Math.round(left) + "px";
+    tip.style.top = Math.round(top) + "px";
+  }
+  function showTip(el) {
+    const txt = el && el.getAttribute("data-tip");
+    if (!txt) return;
+    activeEl = el;
+    tip.textContent = txt;
+    tip.classList.add("show");
+    positionTip(el);
+  }
+  function hideTip() {
+    activeEl = null;
+    tip.classList.remove("show");
+  }
+  document.addEventListener("pointerenter", (e) => {
+    const target = e.target && e.target.closest ? e.target.closest("[data-tip]") : null;
+    if (target) showTip(target);
+  }, true);
+  document.addEventListener("pointerleave", (e) => {
+    if (activeEl && e.target === activeEl) hideTip();
+  }, true);
+  document.addEventListener("scroll", hideTip, true);
+  document.addEventListener("click", (e) => {
+    const badge = e.target && e.target.closest ? e.target.closest(".tip-badge, .tip-term") : null;
+    if (badge) {
+      const host = badge.closest("[data-tip]");
+      if (host) { e.stopPropagation(); showTip(host); }
+    } else if (activeEl) {
+      hideTip();
+    }
+  });
+})();
 </script>
 </body>
 </html>
