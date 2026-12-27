@@ -372,10 +372,11 @@
       @keyframes fnwPortalSpinCW { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
       @keyframes fnwPortalSpinCCW { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
       @keyframes fnwRingDive {
-        0%   { transform: translate(-50%,-50%) scale(0.18) rotate(0deg); opacity: 0; }
-        14%  { opacity: .95; }
-        78%  { opacity: .65; }
-        100% { transform: translate(-50%,-50%) scale(4.2) rotate(140deg); opacity: 0; }
+        0%   { transform: translate(-50%,-50%) scale(0.14) rotate(0deg); opacity: 0; }
+        12%  { opacity: .95; }
+        72%  { opacity: .88; }
+        92%  { opacity: .45; }
+        100% { transform: translate(-50%,-50%) scale(10.5) rotate(120deg); opacity: 0; }
       }
       @keyframes fnwPortalFadeIn { from { opacity: 0; transform: translateY(12px) scale(.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
       @keyframes fnwPortalBar { from { width: 0%; } to { width: 100%; } }
