@@ -613,6 +613,13 @@
           <span id="prospectLicTxt" style="color:var(--muted);">Selecione ou preencha um prospecto para verificar a licença e sincronizar com o Painel Web.</span>
           <div id="prospectLicBtns" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;"></div>
         </div>
+        <div style="margin-top:8px;padding:8px 12px;border-radius:9px;border:1px dashed var(--border);background:var(--card2);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;">
+          <span id="demoDeckHint" style="color:var(--muted);">🎯 <strong>Roteiro Dinâmico da Demo (SmartCloser):</strong> gera 4 slides base + 1 slide (3 min) para cada Addon escolhido pelo cliente.</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="pill primary" style="padding:4px 11px;font-size:11.5px;" onclick="abrirDemoNoSmartCloser()" title="Monta automaticamente o Deck com os addons selecionados pelo lead da Demo e abre no SmartCloser Studio">🎯 Abrir Deck da Demo (SmartCloser)</button>
+            <button type="button" class="pill" style="padding:4px 10px;font-size:11.5px;" onclick="baixarJsonDemoSmartCloser()" title="Baixa o arquivo .json do roteiro personalizado da Demo para importar no SmartCloser">⬇️ Baixar JSON da Demo</button>
+          </div>
+        </div>
         <!-- MODAL ADMIN DE GESTÃO DE ADDONS -->
         <div id="adminAddonsModal" onclick="if(event.target===this) fecharModalAddonsAdmin()" style="display:none;position:fixed;inset:0;z-index:950;background:rgba(2,6,23,.68);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:16px;">
           <div style="width:100%;max-width:680px;max-height:88vh;overflow-y:auto;background:var(--card);border:1px solid var(--accent-border);border-radius:16px;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.55);color:var(--text);">
@@ -1501,10 +1508,215 @@
       } catch {}
     }
 
+    let _cockpitSelectedLead = null;
+    let _cockpitLastDemoDeck = null;
+
+    const DEMO_ADDON_SLIDE_MAP = {
+      "assistente-executivo": {
+        topic: "MODULO ESCOLHIDO • 03 MIN",
+        title: "Assistente Executivo, Auditoria & BI",
+        subtitle: "Governança comercial, Perfil de Monitoramento e horas economizadas",
+        leadText: "O gestor acompanha em tempo real cada ação da equipe e personaliza sua lente (Prospecção, Fechamento ou Gestão).",
+        bullets: [
+          "Briefing Matinal IA com follow-ups prioritários do dia",
+          "Auditoria de produtividade da equipe e tempo economizado",
+          "Simulador de metas, CAC e LTV vivo na tela"
+        ],
+        notes: { abertura: "Mostrar por cima a aba Auditoria & ROI + troca de Perfil de Monitoramento.", prova: "Destacar que mata a dor do gestor de saber se a equipe está produzindo.", tempo: "03 min" }
+      },
+      "smartcloser-deck": {
+        topic: "MODULO ESCOLHIDO • 03 MIN",
+        title: "SmartCloser Deck — Apresentações em Segundos",
+        subtitle: "De cada lead qualificado para um deck comercial pronto",
+        leadText: "Em vez de perder horas montando slides, selecione o prospect e gere uma apresentação sob medida em segundos.",
+        bullets: [
+          "Slides estruturados com contexto real da empresa-alvo",
+          "Pronto para apresentar ao vivo ou exportar em JSON/PDF",
+          "Eleva a percepção de valor da sua oferta na reunião"
+        ],
+        notes: { abertura: "Mostrar que esta própria apresentação da Demo foi gerada no SmartCloser.", prova: "Abrir rapidamente 1 exemplo de geração por lead.", tempo: "03 min" }
+      },
+      "mapa-territorial": {
+        topic: "MODULO ESCOLHIDO • 03 MIN",
+        title: "Mapa Territorial & Estratégia Regional IA",
+        subtitle: "Visão geográfica dos prospects por cidade, UF e status CRM",
+        leadText: "Enxergue onde estão os polos de maior concentração e dispare o ataque regional em 1 clique.",
+        bullets: [
+          "Pinos coloridos por status do funil em mapa interativo",
+          "Ranking de densidade por praça com zoom instantâneo",
+          "Análise Territorial IA com botões executáveis de ataque no WhatsApp"
+        ],
+        notes: { abertura: "Abrir o Mapa Territorial e clicar em 1 pino + mostrar os botões da IA.", prova: "Ideal para rotas regionais e modelo de distribuição (MDV).", tempo: "03 min" }
+      },
+      "video-studio": {
+        topic: "MODULO ESCOLHIDO • 03 MIN",
+        title: "Video Pitch Studio — Vídeos para WhatsApp",
+        subtitle: "Personalização em escala com teleprompter e legendas",
+        leadText: "Grave ou gere vídeos curtos (9:16 ou 16:9) personalizados para cada decisor direto no navegador.",
+        bullets: [
+          "Roteiro adaptado automaticamente para a dor do prospect",
+          "Teleprompter integrado e legendas dinâmicas",
+          "Multiplica a taxa de resposta frente a texto frio"
+        ],
+        notes: { abertura: "Mostrar a tela do Video Studio por cima (3 min).", prova: "Lembrar que na licença Demo ele pode testar na prática.", tempo: "03 min" }
+      },
+      "cobranca-pix": {
+        topic: "MODULO ESCOLHIDO • 03 MIN",
+        title: "Compositor de Oferta, Contrato & Pix Express",
+        subtitle: "Do aceite no WhatsApp ao pagamento confirmado no mesmo fluxo",
+        leadText: "Feche a venda sem atrito: proposta clara, minuta LGPD pronta e QR Code Pix oficial (Banco Central).",
+        bullets: [
+          "Composição instantânea de planos, prazos e addons",
+          "Minuta de Termos & Contrato gerada automaticamente",
+          "QR Code Pix oficial + Copia e Cola + link de cartão"
+        ],
+        notes: { abertura: "Mostrar o fluxo Proposta -> Contrato -> QR Code Pix.", prova: "Reduz o tempo entre o 'sim' e o dinheiro na conta.", tempo: "03 min" }
+      },
+      "dim:geriah-fractal": {
+        topic: "DIMENSAO ESTRATEGICA • 03 MIN",
+        title: "GERIAH Fractal — Canvas BMC conectado ao ICP",
+        subtitle: "Estratégia de negócio alimentando a prospecção automaticamente",
+        leadText: "Construa o Canvas BMC e diagnósticos estratégicos e sincronize direto no ICP do Radar B2B em 1 clique.",
+        bullets: [
+          "Alternância instantânea pelo Portal FNW Dimensions OS",
+          "Ponte direta BMC (Segmentos & Oferta) -> ICP na nuvem",
+          "Perfeito para consultorias e agências que entregam estratégia + execução"
+        ],
+        notes: { abertura: "Mostrar a troca de Dimensão no topo e o botão Sincronizar GERIAH -> ICP.", prova: "Evidencia que é um Sistema Operacional, não uma lista.", tempo: "03 min" }
+      }
+    };
+
+    function buildDynamicDemoDeck() {
+      const l = _cockpitSelectedLead || {};
+      const emp = (document.getElementById("pEmpresa")?.value || l.empresa || "Prospect").trim();
+      const nome = l.nome || "Decisor";
+      const cargo = l.cargo ? ` (${l.cargo})` : "";
+      const icpRaw = (document.getElementById("pIcp")?.value || l.icp || "").trim();
+      const addonsStr = String(l.addons_desejados || "").toLowerCase();
+      const siteMatch = String(l.addons_desejados || "").match(/icp\/site:\s*([^|]+)/i);
+      const siteIcp = siteMatch ? siteMatch[1].trim() : "";
+
+      const chosenKeys = Object.keys(DEMO_ADDON_SLIDE_MAP).filter(k => addonsStr.includes(k));
+      const finalKeys = chosenKeys.length ? chosenKeys : ["assistente-executivo", "smartcloser-deck", "mapa-territorial"];
+      const estMin = 15 + (finalKeys.length * 3);
+
+      const slidesRaw = [
+        {
+          topic: `DEMO AO VIVO • ~${estMin} MIN`,
+          title: `FNW Dimensions OS · ${emp}`,
+          subtitle: `Roteiro personalizado para ${nome}${cargo}${l.janela_demo ? " • " + l.janela_demo : ""}`,
+          leadText: "Não é lista de leads. É um Sistema Operacional Comercial — da inteligência de busca de oportunidades ao contrato pago.",
+          bullets: [
+            siteIcp ? `ICP pré-calibrado a partir de: ${siteIcp}` : (icpRaw ? `Contexto ICP: ${icpRaw.slice(0, 110)}` : "ICP calibrado ao vivo para o seu nicho"),
+            `Roteiro sob medida: 15 min base + ${finalKeys.length} módulo(s) escolhido(s) (+3 min cada)`,
+            "Bônus Ganha-Ganha: saia hoje com 7 novos prospects reais + 2 bônus para 2 ICPs que você trouxer"
+          ],
+          notes: { abertura: `Dar boas-vindas para ${nome} (${emp}) e alinhar a agenda de ~${estMin} min.`, prova: "Reforçar que ele sai da call com 7 prospects reais + acesso Demo.", tempo: "02 min" }
+        },
+        {
+          topic: "BUSCA AO VIVO • 15 MIN BASE",
+          title: "Seu Próximo Cliente em Menos Tempo e Menos Custo",
+          subtitle: "Calibragem de ICP + Lote real de 7 oportunidades qualificadas",
+          leadText: "Rodamos ao vivo o Radar B2B no seu perfil ideal: CNPJ ativo, WhatsApp comercial do decisor, dor e abordagem pronta.",
+          bullets: [
+            "100% web com IA Nuvem FNW inclusa (ou chave própria BYOK / Google Antigravity)",
+            "Mini-CRM integrado com abordagens por objetivo e follow-up organizado",
+            "Refinador de mensagens + Minuta de Contrato LGPD já inclusos na base"
+          ],
+          notes: { abertura: "Alternar para o Painel Web e rodar o lote de 7 empresas reais do nicho dele.", prova: "Mostrar qualidade do decisor e WhatsApp ativo.", tempo: "13 min" }
+        }
+      ];
+
+      finalKeys.forEach(k => {
+        if (DEMO_ADDON_SLIDE_MAP[k]) slidesRaw.push(DEMO_ADDON_SLIDE_MAP[k]);
+      });
+
+      slidesRaw.push({
+        topic: "PROXIMO PASSO • PARCERIA GANHA-GANHA",
+        title: "Licença Demo + 7 Prospects + 2 Bônus de ICPs",
+        subtitle: "Experimente na prática antes de decidir — Condição Especial GTM",
+        leadText: "Você já sai desta reunião com 7 novos prospects para o seu negócio + 2 rodadas bônus para 2 ICPs parceiros que você indicar.",
+        bullets: [
+          "Acesso Demo liberado hoje para testar os módulos no seu ritmo",
+          "Oferta GTM: Start (1 nicho), Growth (3 nichos) e Pack 5 Nichos com Setup ISENTO (6m+)",
+          "Escala White Label Anual (12x ou 10% OFF à vista) com sua marca e tudo incluso no 1º ano"
+        ],
+        notes: { abertura: "Entregar a chave Demo, alinhar os 2 ICPs bônus e abrir o Compositor de Oferta se houver fit imediato.", prova: "Fechar data de retorno em 4 dias para validar os resultados da Demo.", tempo: "03 min" }
+      });
+
+      return {
+        schema: "fnw-smartcloser-oferta-v1",
+        generatedAt: new Date().toISOString(),
+        deckSettings: {
+          mode: "dark", brightness: 100, contrast: 100, backgroundDim: 40, spotlightDim: 80, vignette: false,
+          aspectRatio: "16/9", borderRadius: 14, transition: "fade", slideTransition: "fade", slideTransitionDuration: 0.45,
+          fontPairing: "playfair_jakarta", deckTitle: `Demo · ${emp}`,
+          presenterName: "FNW Dimensions OS", footerEvent: `${emp} • Demo Personalizada (~${estMin} min)`,
+          logoPosition: "top-right", topbarBrandLogo: "https://d1yei2z3i6k35z.cloudfront.net/3119789/69971d1031628_FNWNEWLogo_26.png",
+          topbarLogoHeight: 30, topbarWordmark: "SMARTCLOSER", topbarShowWordmark: true
+        },
+        activeThemeId: "deepnavy",
+        customLogoHeight: 36,
+        slides: slidesRaw.map((s, i) => ({
+          id: "sc-demo-" + (i + 1),
+          num: i + 1,
+          topic: s.topic,
+          title: s.title,
+          subtitle: s.subtitle,
+          leadText: s.leadText,
+          bullets: s.bullets,
+          media: { type: "none", url: "", size: 42, height: 90, posX: 0, posY: 0, container: "boxed" },
+          mediaContainer: "boxed",
+          layoutAlign: i % 2 === 0 ? "media-right" : "media-left",
+          notes: s.notes
+        }))
+      };
+    }
+
+    function abrirDemoNoSmartCloser() {
+      const deck = buildDynamicDemoDeck();
+      _cockpitLastDemoDeck = deck;
+      try {
+        localStorage.setItem("whitelabel_studio_v3_slides", JSON.stringify(deck.slides));
+        localStorage.setItem("whitelabel_studio_v3_deck_settings", JSON.stringify(deck.deckSettings));
+        localStorage.setItem("studio_v3_active_theme", deck.activeThemeId || "deepnavy");
+        localStorage.setItem("fnw_smartcloser_pending_deck", JSON.stringify(deck));
+      } catch (e) {}
+      const w = window.open(`studio.html?autoload=1&v=${Date.now()}`, "fnwSmartCloserStudio", "width=1280,height=820,resizable=yes,scrollbars=yes");
+      if (w) {
+        [600, 1400, 2600].forEach(ms => setTimeout(() => {
+          try { if (w && !w.closed) w.postMessage({ type: "FNW_IMPORT_DECK", deck }, "*"); } catch (e) {}
+        }, ms));
+      }
+    }
+
+    function baixarJsonDemoSmartCloser() {
+      const deck = buildDynamicDemoDeck();
+      const emp = (document.getElementById("pEmpresa")?.value || "demo").trim().toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "") || "demo";
+      const blob = new Blob([JSON.stringify(deck, null, 2)], { type: "application/json;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `demo_smartcloser_${emp}_${deck.slides.length}slides.json`;
+      a.click();
+    }
+
+    window.addEventListener("message", (e) => {
+      if (e.data && e.data.type === "FNW_STUDIO_READY" && _cockpitLastDemoDeck && e.source) {
+        try { e.source.postMessage({ type: "FNW_IMPORT_DECK", deck: _cockpitLastDemoDeck }, "*"); } catch (err) {}
+      }
+    });
+
     function selecionarLeadCockpit(idxStr) {
       if (idxStr === "") return;
       const l = cockpitLeadsCache[Number(idxStr)];
       if (!l) return;
+      _cockpitSelectedLead = l;
+      const hint = document.getElementById("demoDeckHint");
+      if (hint) {
+        const chosen = Object.keys(DEMO_ADDON_SLIDE_MAP).filter(k => String(l.addons_desejados || "").toLowerCase().includes(k));
+        const nSlides = 3 + (chosen.length || 3);
+        hint.innerHTML = `🎯 <strong>Deck da Demo (${l.empresa || l.nome}):</strong> ${nSlides} slides dinâmicos (${chosen.length ? chosen.length + " addon(s) escolhido(s) na LP" : "3 módulos padrão"}) • pronto p/ SmartCloser!`;
+      }
       document.getElementById("pEmpresa").value = l.empresa || l.nome || "";
       if (l.whatsapp) document.getElementById("pWhats").value = (l.whatsapp || "").replace(/\D/g, "");
       else if (l._source === "lead_demo") document.getElementById("pWhats").value = "";

@@ -775,6 +775,8 @@ function listarLeadsDemo_(body) {
   const idxEmail = findCol(["email", "e-mail"]);
   const idxAssentos = findCol(["assento", "qtd", "usuarios"]);
   const idxData = findCol(["data", "timestamp", "hora", "created"]);
+  const idxJanela = findCol(["janela"]);
+  const idxAddonsDes = findCol(["addon", "desejad", "roteiro"]);
 
   const query = String(body.query || "").trim().toLowerCase();
   const limit = Math.min(50, Math.max(5, parseInt(body.limit, 10) || 30));
@@ -791,12 +793,14 @@ function listarLeadsDemo_(body) {
     const assentos = idxAssentos >= 0 ? String(r[idxAssentos] || "").trim() : "";
     const dataRaw = idxData >= 0 ? r[idxData] : "";
     const data = dataRaw instanceof Date ? dataRaw.toISOString().slice(0, 10) : String(dataRaw || "").slice(0, 16);
+    const janela_demo = idxJanela >= 0 ? String(r[idxJanela] || "").trim() : "";
+    const addons_desejados = idxAddonsDes >= 0 ? String(r[idxAddonsDes] || "").trim() : "";
 
     if (!empresa && !nome && !email) continue;
     const hay = `${empresa} ${nome} ${email} ${cnpj}`.toLowerCase();
     if (query && !hay.includes(query)) continue;
 
-    leads.push({ empresa, nome, cargo, cnpj, whatsapp, email, assentos, data });
+    leads.push({ empresa, nome, cargo, cnpj, whatsapp, email, assentos, data, janela_demo, addons_desejados });
   }
 
   return { ok: true, perfil: op.perfil, total: leads.length, leads };
