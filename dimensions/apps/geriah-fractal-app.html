@@ -713,6 +713,46 @@ titulo: "Estratégia de Escala e Crescimento", icone: "🚀", desc: "Motores de 
 prompt: `Você é um Diretor de Crescimento (Growth). Gere o plano de "Crescimento e Escala". Estruture em: Lucratividade, Previsibilidade, Crescimento, Recorrência e Escala. Foco em propulsão de vendas a jato. PROIBIDO metáforas de aviação. ${regrasLeiturabilidade} Responda em Markdown.`
 }
 };
+const fnwGeriahIDB = (() => {
+const DB_NAME = 'fnw_geriah_idb_v1';
+const STORE = 'kv';
+let dbPromise = null;
+function openDB() {
+if (dbPromise) return dbPromise;
+dbPromise = new Promise((resolve, reject) => {
+try {
+const req = indexedDB.open(DB_NAME, 1);
+req.onupgradeneeded = () => {
+const db = req.result;
+if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE);
+};
+req.onsuccess = () => resolve(req.result);
+req.onerror = () => reject(req.error);
+} catch (e) { reject(e); }
+});
+return dbPromise;
+}
+return {
+async get(key) {
+const db = await openDB();
+return new Promise((resolve, reject) => {
+const tx = db.transaction(STORE, 'readonly');
+const req = tx.objectStore(STORE).get(key);
+req.onsuccess = () => resolve(req.result);
+req.onerror = () => reject(req.error);
+});
+},
+async set(key, val) {
+const db = await openDB();
+return new Promise((resolve, reject) => {
+const tx = db.transaction(STORE, 'readwrite');
+tx.objectStore(STORE).put(val, key);
+tx.oncomplete = () => resolve(true);
+tx.onerror = () => reject(tx.error);
+});
+}
+};
+})();
 function initApp() {
 authKit.init();
 try {
@@ -728,8 +768,30 @@ document.getElementById('or-model').value = iaKit.getMod();
 atualizarStatusIA();
 renderizarTabela();
 reajustarTodosTextareas();
+// Carrega base completa de alta capacidade do IndexedDB (suporta JSONs globais > 5MB)
+fnwGeriahIDB.get('consultoria_regs_v3').then(idbRegs => {
+if (Array.isArray(idbRegs) && idbRegs.length >= registros.length && idbRegs.length > 0) {
+registros = idbRegs;
+renderizarTabela();
+reajustarTodosTextareas();
+} else if (registros.length > 0 && (!Array.isArray(idbRegs) || !idbRegs.length)) {
+fnwGeriahIDB.set('consultoria_regs_v3', registros).catch(() => {});
 }
-function salvarMemoria() { localStorage.setItem('consultoria_regs_v3', JSON.stringify(registros)); }
+}).catch(() => {});
+}
+function salvarMemoria() {
+// Sempre grava na base IndexedDB (capacidade de centenas de MB, sem erro de quota)
+fnwGeriahIDB.set('consultoria_regs_v3', registros).catch(err => console.warn('GERIAH IDB save warn:', err));
+// Espelha no localStorage somente se couber na cota de 5MB do navegador
+try {
+localStorage.setItem('consultoria_regs_v3', JSON.stringify(registros));
+try { localStorage.setItem('consultoria_regs_v3_storage', 'both'); } catch {}
+} catch (quotaErr) {
+try { localStorage.removeItem('consultoria_regs_v3'); } catch {}
+try { localStorage.setItem('consultoria_regs_v3_storage', 'idb'); } catch {}
+console.info('GERIAH: dados excederam 5MB do localStorage — salvos automaticamente em IndexedDB (alta capacidade).');
+}
+}
 function atualizarStatusIA() {
 const dot = document.getElementById('ia-status-dot');
 dot.className = iaKit.temChave() ? "w-2.5 h-2.5 rounded-full bg-green-500 shadow-[0_0_5px_rgba(34,197,94,0.8)]" : "w-2.5 h-2.5 rounded-full bg-red-500 shadow-[0_0_5px_rgba(239,68,68,0.8)]";

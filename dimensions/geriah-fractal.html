@@ -195,16 +195,44 @@
       return String(v).trim();
     }
 
-    function carregarMemoriaGeriah() {
+    function lerGeriahIDB() {
+      return new Promise((resolve) => {
+        try {
+          const req = indexedDB.open("fnw_geriah_idb_v1", 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains("kv")) db.createObjectStore("kv");
+          };
+          req.onsuccess = () => {
+            try {
+              const tx = req.result.transaction("kv", "readonly");
+              const getReq = tx.objectStore("kv").get("consultoria_regs_v3");
+              getReq.onsuccess = () => resolve(Array.isArray(getReq.result) ? getReq.result : null);
+              getReq.onerror = () => resolve(null);
+            } catch { resolve(null); }
+          };
+          req.onerror = () => resolve(null);
+        } catch { resolve(null); }
+      });
+    }
+
+    async function carregarMemoriaGeriah() {
       const sel = document.getElementById("geriahRegSelect");
       const st = document.getElementById("syncStatus");
+      let arr = null;
       try {
-        const raw = localStorage.getItem("consultoria_regs_v3");
-        const arr = raw ? JSON.parse(raw) : [];
-        geriahRegistros = Array.isArray(arr) ? arr : [];
-      } catch {
-        geriahRegistros = [];
+        arr = await lerGeriahIDB();
+      } catch {}
+      if (!arr || !arr.length) {
+        try {
+          const raw = localStorage.getItem("consultoria_regs_v3");
+          const parsed = raw ? JSON.parse(raw) : [];
+          arr = Array.isArray(parsed) ? parsed : [];
+        } catch {
+          arr = [];
+        }
       }
+      geriahRegistros = Array.isArray(arr) ? arr : [];
       popularSelectGeriah();
       if (geriahRegistros.length) {
         st.textContent = `✅ ${geriahRegistros.length} projeto(s) encontrado(s) na memória do GERIAH.`;
