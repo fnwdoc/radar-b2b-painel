@@ -909,9 +909,13 @@
       <input id="deckEmpresa" placeholder="Nome da Empresa Prospecto" style="padding:7px;border-radius:6px;border:1px solid #475569;background:#0f172a;color:#f8fafc;font-size:12px;" />
       <input id="deckDecisor" placeholder="Decisor (ex: Roberto)" style="padding:7px;border-radius:6px;border:1px solid #475569;background:#0f172a;color:#f8fafc;font-size:12px;" />
     </div>
-    <label style="display:block;font-size:12px;color:#cbd5e1;margin-bottom:4px;">Modelo de Oferta &amp; Condição</label>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+      <input id="deckApresentador" placeholder="Sua Marca / Empresa Apresentadora" style="padding:7px;border-radius:6px;border:1px solid #475569;background:#0f172a;color:#f8fafc;font-size:12px;" />
+      <input id="deckMediaUrl" placeholder="🌐 URL do seu Site / Catálogo (Webview no Slide 3)" style="padding:7px;border-radius:6px;border:1px solid #475569;background:#0f172a;color:#f8fafc;font-size:12px;" />
+    </div>
+    <label style="display:block;font-size:12px;color:#cbd5e1;margin-bottom:4px;">Produto / Serviço &amp; Condição Comercial</label>
     <select id="deckOfertaPreset" onchange="applyDeckOfferPreset()" style="width:100%;padding:7px 8px;border-radius:6px;border:1px solid #475569;background:#0f172a;color:#f8fafc;font-size:12px;margin-bottom:6px;"></select>
-    <input id="deckOferta" placeholder="Sua Oferta & Condição (ex: Implementação + R$ 2.500/mês)" style="width:100%;padding:7px;border-radius:6px;border:1px solid #475569;background:#0f172a;color:#f8fafc;font-size:12px;margin-bottom:8px;" />
+    <input id="deckOferta" placeholder="Descreva seu Produto/Serviço & Condição (ex: Consultoria Fiscal + R$ 4.500/mês)" style="width:100%;padding:7px;border-radius:6px;border:1px solid #475569;background:#0f172a;color:#f8fafc;font-size:12px;margin-bottom:8px;" />
     <textarea id="deckContexto" placeholder="Dor / Sinal de Momento / ROI do prospecto..." style="width:100%;min-height:66px;padding:8px;border-radius:6px;border:1px solid #475569;background:#0f172a;color:#f8fafc;font-size:12px;font-family:inherit;margin-bottom:10px;"></textarea>
     <button type="button" id="btnRunDeck" class="btn btn-primary" style="width:100%;padding:10px;background:linear-gradient(135deg,#d97706,#ea580c);border:none;" onclick="runGerarSmartCloserDeck()">🎯 Gerar Apresentação SmartCloser (5 Slides)</button>
     <div id="deckStatus" style="display:none;margin-top:10px;padding:8px 10px;border-radius:8px;background:#0f172a;border:1px solid #334155;font-size:12px;"></div>
@@ -3135,6 +3139,10 @@ function openDeckModal() {
       ofertaEl.value = presets[0].value === "__CUSTOM__" ? "" : presets[0].value;
     }
   }
+  const apresEl = document.getElementById("deckApresentador");
+  if (apresEl && !apresEl.value.trim() && activeLicense && activeLicense.cliente) {
+    apresEl.value = activeLicense.cliente;
+  }
   document.getElementById("deckStatus").style.display = "none";
   document.getElementById("deckReadyBtns").style.display = lastGeneratedDeck ? "flex" : "none";
   document.getElementById("deckModal").style.display = "flex";
@@ -3154,8 +3162,14 @@ function fillDeckFromLead() {
 async function runGerarSmartCloserDeck() {
   const emp = document.getElementById("deckEmpresa").value.trim();
   const dec = document.getElementById("deckDecisor").value.trim();
+  const presenter = (document.getElementById("deckApresentador")?.value || "").trim() || (activeLicense && activeLicense.cliente) || "Sua Empresa";
+  let clientMediaUrl = (document.getElementById("deckMediaUrl")?.value || "").trim();
+  if (clientMediaUrl && !/^https?:\/\//i.test(clientMediaUrl) && clientMediaUrl.includes(".")) {
+    clientMediaUrl = "https://" + clientMediaUrl;
+  }
   const ofe = document.getElementById("deckOferta").value.trim() || "Proposta personalizada sob medida";
   const ctx = document.getElementById("deckContexto").value.trim();
+  const isFnwOffer = /\bfnw\b|radar b2b|pack 5 nichos|whitelabel/i.test(ofe);
   const st = document.getElementById("deckStatus");
   const btn = document.getElementById("btnRunDeck");
   const btns = document.getElementById("deckReadyBtns");
@@ -3171,18 +3185,19 @@ async function runGerarSmartCloserDeck() {
     studioWin = window.open("", "fnwSmartCloserStudio", "width=1280,height=800,resizable=yes,scrollbars=yes");
     if (studioWin) {
       studioWin.document.open();
-      studioWin.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Gerando SmartCloser Deck...</title><style>body{margin:0;height:100vh;background:#0b1120;color:#e2e8f0;font-family:'Segoe UI',sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}.sp{width:44px;height:44px;border:4px solid #1e293b;border-top-color:#38bdf8;border-radius:50%;animation:r .85s linear infinite}@keyframes r{to{transform:rotate(360deg)}}</style></head><body><div class="sp"></div><div style="font-size:19px;font-weight:700;color:#f8fafc;">🎯 Montando SmartCloser Deck</div><div style="font-size:13.5px;color:#94a3b8;max-width:420px;">Criando 5 slides comerciais + notas de fechamento para <strong style="color:#38bdf8;">${escHtml(emp)}</strong>...</div></body></html>`);
+      studioWin.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Gerando SmartCloser Deck...</title><style>body{margin:0;height:100vh;background:#0b1120;color:#e2e8f0;font-family:'Segoe UI',sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}.sp{width:44px;height:44px;border:4px solid #1e293b;border-top-color:#38bdf8;border-radius:50%;animation:r .85s linear infinite}@keyframes r{to{transform:rotate(360deg)}}</style></head><body><div class="sp"></div><div style="font-size:19px;font-weight:700;color:#f8fafc;">🎯 Montando SmartCloser Deck</div><div style="font-size:13.5px;color:#94a3b8;max-width:420px;">Criando 5 slides comerciais de <strong style="color:#fbbf24;">${escHtml(presenter)}</strong> para <strong style="color:#38bdf8;">${escHtml(emp)}</strong>...</div></body></html>`);
       studioWin.document.close();
     }
   } catch (e) {}
 
   const prompt = [
-    `Crie uma apresentação comercial de 5 slides (SmartCloser Deck) em português para a empresa "${emp}" (Decisor: ${dec || "Responsável Comercial"}).`,
-    `Apresentador/Licenciado: ${activeLicense.cliente}.`,
-    `Oferta & Condição: ${ofe}.`,
-    `Contexto / Dor / ROI: ${ctx || "Aceleração comercial B2B com foco em previsibilidade e ROI"}.`,
-    'Retorne APENAS um objeto JSON válido (sem texto fora do JSON e sem usar aspas duplas dentro dos valores de texto — use aspas simples se precisar) no formato exato: {"deckTitle":"Proposta · ' + emp + '","slides":[{"num":1,"topic":"","title":"","subtitle":"","leadText":"","bullets":["","",""],"notes":{"fala":"","acao":"","pergunta":"","tempo":"02 min"}}]} com exatamente 5 slides objetivos e persuasivos (1: Oportunidade, 2: Gargalo Atual, 3: Solução, 4: Conta a Favor / ROI, 5: Condição & Próximos Passos).'
-  ].join("\n");
+    `Crie uma apresentação comercial de 5 slides em português feita pela empresa "${presenter}" para apresentar sua solução/produto à empresa prospecto "${emp}" (Decisor: ${dec || "Responsável Comercial"}).`,
+    `Produto / Serviço & Condição Comercial de "${presenter}": ${ofe}.`,
+    clientMediaUrl ? `Site/Catálogo de "${presenter}" (será exibido ao vivo no Slide 3): ${clientMediaUrl}.` : "",
+    `Contexto / Dor / ROI da empresa prospecto "${emp}": ${ctx || "Aceleração de resultados com foco em eficiência, qualidade e ROI"}.`,
+    isFnwOffer ? "" : `IMPORTANTE: Esta apresentação é 100% da empresa "${presenter}" vendendo o produto/serviço dela ("${ofe}") para "${emp}". NÃO mencione FNW, Radar B2B nem ferramentas de prospecção a menos que o próprio produto acima seja isso.`,
+    'Retorne APENAS um objeto JSON válido (sem texto fora do JSON e sem usar aspas duplas dentro dos valores de texto — use aspas simples se precisar) no formato exato: {"deckTitle":"Proposta · ' + emp + '","slides":[{"num":1,"topic":"","title":"","subtitle":"","leadText":"","bullets":["","",""],"notes":{"fala":"","acao":"","pergunta":"","tempo":"02 min"}}]} com exatamente 5 slides objetivos e persuasivos (1: Oportunidade, 2: Gargalo Atual, 3: Solução / Produto, 4: Conta a Favor / ROI, 5: Condição & Próximos Passos).'
+  ].filter(Boolean).join("\n");
 
   try {
     let parsed = null;
@@ -3285,7 +3300,8 @@ function buildDynamicPanelDeckSvgs(emp, dec, ofe, ctx, presenter) {
     <text x="76" y="554" fill="#34d399" font-size="12.5" font-weight="700">Operação estruturada por ${esc(presenter, 28)} para ${esc(emp, 28)}</text>
   `);
 
-  const s4 = frame(`Conta a Favor & ROI — ${emp}`, `Escada GTM FNW`, `
+  const initials = (String(presenter || "PRO").replace(/[^A-Za-z0-9]/g, "").slice(0, 3) || "PRO").toUpperCase();
+  const s4 = isFnwOffer ? frame(`Conta a Favor & ROI — ${emp}`, `Escada GTM FNW`, `
     <text x="480" y="114" text-anchor="middle" fill="#f8fafc" font-size="21" font-weight="800">Conta a Favor · ${esc(emp, 28)}</text>
     <rect x="52" y="148" width="856" height="118" rx="14" fill="rgba(2,132,199,0.14)" stroke="#0284c7" stroke-width="2"/>
     <text x="78" y="182" fill="#38bdf8" font-size="12" font-weight="800">CONDIÇÃO APRESENTADA</text>
@@ -3300,58 +3316,81 @@ function buildDynamicPanelDeckSvgs(emp, dec, ofe, ctx, presenter) {
     <rect x="52" y="472" width="856" height="110" rx="12" fill="rgba(16,185,129,0.14)" stroke="#10b981"/>
     <text x="78" y="510" fill="#34d399" font-size="13" font-weight="800">📈 PAYBACK IMEDIATO</text>
     <text x="78" y="546" fill="#f8fafc" font-size="16" font-weight="700">1 a 2 novos contratos fechados pelo motor já pagam todo o ciclo de ${esc(emp, 20)}.</text>
+  `) : frame(`Proposta de Valor & ROI — ${emp}`, `${presenter}`, `
+    <text x="480" y="114" text-anchor="middle" fill="#f8fafc" font-size="21" font-weight="800">Retorno Esperado · ${esc(emp, 28)}</text>
+    <rect x="52" y="148" width="856" height="118" rx="14" fill="rgba(2,132,199,0.14)" stroke="#0284c7" stroke-width="2"/>
+    <text x="78" y="182" fill="#38bdf8" font-size="12" font-weight="800">SOLUÇÃO &amp; CONDIÇÃO APRESENTADA POR ${esc(presenter.toUpperCase(), 26)}</text>
+    <text x="78" y="218" fill="#f8fafc" font-size="19" font-weight="900">${esc(ofe, 58)}</text>
+    <text x="78" y="246" fill="#cbd5e1" font-size="13">Escopo sob medida para o momento e objetivos de ${esc(emp, 34)}</text>
+    <rect x="52" y="290" width="272" height="160" rx="12" fill="#162033" stroke="#334155"/>
+    <text x="74" y="324" fill="#38bdf8" font-size="11.5" font-weight="800">1. EFICIÊNCIA OPERACIONAL</text><text x="74" y="366" fill="#f8fafc" font-size="20" font-weight="900">Menos Atrito</text><text x="74" y="400" fill="#cbd5e1" font-size="12">Elimina gargalos críticos</text>
+    <rect x="344" y="290" width="272" height="160" rx="12" fill="#162033" stroke="#10b981" stroke-width="2"/>
+    <text x="366" y="324" fill="#34d399" font-size="11.5" font-weight="800">2. PREVISIBILIDADE ⭐</text><text x="366" y="366" fill="#34d399" font-size="20" font-weight="900">Escala Real</text><text x="366" y="400" fill="#f8fafc" font-size="12" font-weight="700">Processo mensurável</text>
+    <rect x="636" y="290" width="272" height="160" rx="12" fill="#162033" stroke="#0284c7"/>
+    <text x="658" y="324" fill="#38bdf8" font-size="11.5" font-weight="800">3. PARCERIA DIRETA</text><text x="658" y="366" fill="#f8fafc" font-size="20" font-weight="900">Suporte Ágil</text><text x="658" y="400" fill="#34d399" font-size="12" font-weight="700">Acompanhamento dedicado</text>
+    <rect x="52" y="472" width="856" height="110" rx="12" fill="rgba(16,185,129,0.14)" stroke="#10b981"/>
+    <text x="78" y="510" fill="#34d399" font-size="13" font-weight="800">📈 CONTA A FAVOR</text>
+    <text x="78" y="546" fill="#f8fafc" font-size="16" font-weight="700">Proposta desenhada por ${esc(presenter, 22)} com foco em retorno rápido para ${esc(emp, 20)}.</text>
   `);
 
-  const s5 = frame(`Ativação & Checkout Pix Express — ${emp}`, `Ativação em 24h`, `
+  const s5 = frame(`Próximos Passos & Ativação — ${emp}`, `${presenter}`, `
     <rect x="52" y="96" width="500" height="486" rx="14" fill="#162033" stroke="#334155"/>
     <text x="78" y="136" fill="#38bdf8" font-size="13.5" font-weight="800">⚡ PRÓXIMOS PASSOS PARA ${esc(emp.toUpperCase(), 22)}</text>
     <rect x="78" y="164" width="448" height="106" rx="10" fill="#0f172a" stroke="#263449"/>
-    <text x="102" y="200" fill="#f8fafc" font-size="15.5" font-weight="800">1. Aceite Eletrônico no WhatsApp</text>
+    <text x="102" y="200" fill="#f8fafc" font-size="15.5" font-weight="800">1. Aprovação da Proposta no WhatsApp</text>
     <text x="102" y="226" fill="#34d399" font-size="13" font-weight="700">"DE ACORDO — ${esc(emp, 26)}"</text>
     <rect x="78" y="288" width="448" height="106" rx="10" fill="#0f172a" stroke="#263449"/>
-    <text x="102" y="324" fill="#f8fafc" font-size="15.5" font-weight="800">2. Confirmação via Pix ou Cartão</text>
-    <text x="102" y="350" fill="#cbd5e1" font-size="13">QR Code oficial BACEN + Ficha NFS-e pronta</text>
+    <text x="102" y="324" fill="#f8fafc" font-size="15.5" font-weight="800">2. Formalização &amp; Condição Comercial</text>
+    <text x="102" y="350" fill="#cbd5e1" font-size="13">Contrato / Pedido + pagamento via Pix ou Faturamento</text>
     <rect x="78" y="412" width="448" height="106" rx="10" fill="#0f172a" stroke="#10b981"/>
-    <text x="102" y="448" fill="#f8fafc" font-size="15.5" font-weight="800">3. Sessão de Implementação Assistida</text>
-    <text x="102" y="474" fill="#34d399" font-size="13.5" font-weight="700">Terças ou Quintas — 11h30 ou 15h30</text>
+    <text x="102" y="448" fill="#f8fafc" font-size="15.5" font-weight="800">3. Kick-off &amp; Início da Entrega</text>
+    <text x="102" y="474" fill="#34d399" font-size="13.5" font-weight="700">Alinhamento imediato com o time ${esc(presenter, 20)}</text>
     <rect x="574" y="96" width="334" height="486" rx="14" fill="#162033" stroke="#0284c7" stroke-width="1.5"/>
-    <text x="741" y="136" text-anchor="middle" fill="#f8fafc" font-size="16" font-weight="800">💳 Checkout Pix Express</text>
+    <text x="741" y="136" text-anchor="middle" fill="#f8fafc" font-size="16" font-weight="800">🤝 Fechamento Ágil</text>
     <text x="741" y="160" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="700">${esc(emp, 26)}</text>
     <rect x="651" y="190" width="180" height="180" rx="12" fill="#ffffff"/>
     <rect x="667" y="206" width="42" height="42" rx="5" fill="#0f172a"/><rect x="675" y="214" width="26" height="26" fill="#fff"/><rect x="682" y="221" width="12" height="12" fill="#0f172a"/>
     <rect x="773" y="206" width="42" height="42" rx="5" fill="#0f172a"/><rect x="781" y="214" width="26" height="26" fill="#fff"/><rect x="788" y="221" width="12" height="12" fill="#0f172a"/>
     <rect x="667" y="312" width="42" height="42" rx="5" fill="#0f172a"/><rect x="675" y="320" width="26" height="26" fill="#fff"/><rect x="682" y="327" width="12" height="12" fill="#0f172a"/>
-    <rect x="723" y="262" width="36" height="36" rx="6" fill="#0284c7"/><text x="741" y="284" text-anchor="middle" fill="#fff" font-size="11" font-weight="900">FNW</text>
+    <rect x="723" y="262" width="36" height="36" rx="6" fill="#0284c7"/><text x="741" y="284" text-anchor="middle" fill="#fff" font-size="11" font-weight="900">${esc(initials, 3)}</text>
     <rect x="723" y="210" width="34" height="14" fill="#0f172a"/><rect x="671" y="262" width="38" height="16" fill="#0f172a"/><rect x="773" y="262" width="38" height="16" fill="#0f172a"/><rect x="723" y="312" width="60" height="34" fill="#0f172a"/>
     <rect x="606" y="400" width="270" height="44" rx="10" fill="url(#em)"/>
-    <text x="741" y="427" text-anchor="middle" fill="#fff" font-size="13" font-weight="800">📋 Copiar Pix Copia e Cola</text>
+    <text x="741" y="427" text-anchor="middle" fill="#fff" font-size="13" font-weight="800">✅ Confirmar no WhatsApp</text>
     <rect x="606" y="458" width="270" height="40" rx="10" fill="#0f172a" stroke="#334155"/>
-    <text x="741" y="483" text-anchor="middle" fill="#cbd5e1" font-size="12" font-weight="700">📅 Agendar Implementação</text>
-    <text x="741" y="544" text-anchor="middle" fill="#34d399" font-size="12" font-weight="700">● Chave liberada em até 24h</text>
+    <text x="741" y="483" text-anchor="middle" fill="#cbd5e1" font-size="12" font-weight="700">📅 Agendar Kick-off</text>
+    <text x="741" y="544" text-anchor="middle" fill="#34d399" font-size="12" font-weight="700">● Preparado por ${esc(presenter, 20)}</text>
   `);
 
   return [s1, s2, s3, s4, s5].map(uri);
 }
 
-    const imgs = buildDynamicPanelDeckSvgs(emp, dec, ofe, ctx, activeLicense.cliente);
+    const imgs = buildDynamicPanelDeckSvgs(emp, dec, ofe, ctx, presenter);
     lastGeneratedDeck = {
       deckSettings: {
         mode: "dark", brightness: 100, contrast: 100, backgroundDim: 40, spotlightDim: 80, vignette: false,
         aspectRatio: "16/9", borderRadius: 14, transition: "fade", slideTransition: "fade", slideTransitionDuration: 0.45,
         fontPairing: "playfair_jakarta", deckTitle: parsed.deckTitle || ("Proposta · " + emp),
-        presenterName: activeLicense.cliente, footerEvent: `${emp} • Proposta Comercial`,
-        logoPosition: "top-right", topbarBrandLogo: "", topbarLogoHeight: 30, topbarWordmark: "SMARTCLOSER", topbarShowWordmark: true
+        presenterName: presenter, footerEvent: `${presenter} → ${emp} • Proposta Comercial`,
+        logoPosition: "top-right", topbarBrandLogo: "", topbarLogoHeight: 30, topbarWordmark: presenter.slice(0, 18).toUpperCase(), topbarShowWordmark: true
       },
       activeThemeId: "deepnavy",
       customLogoHeight: 36,
-      slides: (parsed.slides || []).map((s, i) => ({
-        id: "sc-" + (i + 1), num: i + 1, topic: s.topic || "", title: s.title || "", subtitle: s.subtitle || "",
-        leadText: s.leadText || "", bullets: Array.isArray(s.bullets) ? s.bullets : [],
-        media: { type: "image", url: imgs[i % imgs.length], size: 48, height: 95, posX: 0, posY: 0, container: "boxed" },
-        mediaContainer: "boxed", layoutAlign: i % 2 === 0 ? "media-right" : "media-left",
-        notes: s.notes || { fala: "", acao: "", pergunta: "", tempo: "02 min" },
-        image: imgs[i % imgs.length]
-      }))
+      slides: (parsed.slides || []).map((s, i) => {
+        const useClientEmbed = Boolean(clientMediaUrl && i === 2);
+        return {
+          id: "sc-" + (i + 1), num: i + 1, topic: s.topic || "", title: s.title || "", subtitle: s.subtitle || "",
+          leadText: s.leadText || "", bullets: Array.isArray(s.bullets) ? s.bullets : [],
+          showText: true,
+          showImage: true,
+          imageSize: useClientEmbed ? 54 : 48,
+          media: useClientEmbed
+            ? { type: "embed", url: clientMediaUrl, size: 54, height: 92, posX: 0, posY: 0, container: "boxed" }
+            : { type: "image", url: imgs[i % imgs.length], size: 48, height: 95, posX: 0, posY: 0, container: "boxed" },
+          mediaContainer: "boxed", layoutAlign: i % 2 === 0 ? "media-right" : "media-left",
+          notes: s.notes || { fala: "", acao: "", pergunta: "", tempo: "02 min" },
+          image: useClientEmbed ? null : imgs[i % imgs.length]
+        };
+      })
     };
     st.style.color = "#6ee7b7";
     st.textContent = `✅ Deck de ${lastGeneratedDeck.slides.length} slides pronto para ${emp}! Abrindo SmartCloser Studio...`;
