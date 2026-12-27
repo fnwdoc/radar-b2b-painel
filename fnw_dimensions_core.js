@@ -405,6 +405,7 @@
         position: absolute; top: 50%; left: 50%;
         width: 240px; height: 240px; border-radius: 50%;
         pointer-events: none;
+        filter: blur(8px);
         animation: fnwRingDive 2.7s cubic-bezier(.22,.08,.35,1) infinite;
       }
       .fnw-portal-dive.d1 { border: 2.5px solid #38bdf8; box-shadow: 0 0 32px rgba(56,189,248,.55), inset 0 0 22px rgba(56,189,248,.22); animation-delay: 0s; }
