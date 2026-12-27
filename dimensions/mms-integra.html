@@ -26,31 +26,58 @@
     .dim-sub { font-size: 11.5px; color: var(--fnw-muted, #94a3b8); }
     .dim-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .mms-shell {
+      --col-left: 285px;
+      --col-right: 360px;
       display: grid;
-      grid-template-columns: 335px 1fr;
-      gap: 14px;
-      max-width: 1580px;
-      margin: 0 auto;
-      padding: 14px 16px 40px;
+      grid-template-columns: var(--col-left) 8px minmax(360px, 1fr) 8px var(--col-right);
+      gap: 0;
+      width: 100%;
+      max-width: 100%;
+      margin: 0;
+      padding: 10px 8px 28px;
       align-items: start;
     }
-    .mms-shell.drawer-collapsed { grid-template-columns: 1fr; }
-    .mms-shell.drawer-collapsed aside.mms-drawer { display: none; }
-    aside.mms-drawer {
-      position: sticky; top: 68px;
-      max-height: calc(100vh - 82px);
+    .mms-shell.left-collapsed { --col-left: 0px; }
+    .mms-shell.left-collapsed aside.mms-drawer, .mms-shell.left-collapsed #splitLeft { display: none; }
+    .mms-shell.left-collapsed { grid-template-columns: minmax(360px, 1fr) 8px var(--col-right); }
+    .mms-shell.right-collapsed aside.mms-right, .mms-shell.right-collapsed #splitRight { display: none; }
+    .mms-shell.right-collapsed { grid-template-columns: var(--col-left) 8px minmax(360px, 1fr); }
+    .mms-shell.left-collapsed.right-collapsed { grid-template-columns: 1fr; }
+    .col-splitter {
+      width: 8px;
+      min-height: calc(100vh - 82px);
+      cursor: ew-resize;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+    .col-splitter::after {
+      content: "";
+      width: 3px;
+      height: 52px;
+      border-radius: 99px;
+      background: var(--fnw-border, #334155);
+      transition: background .15s, height .15s;
+    }
+    .col-splitter:hover::after { background: var(--fnw-accent, #10b981); height: 84px; }
+    aside.mms-drawer, aside.mms-right {
+      position: sticky; top: 64px;
+      max-height: calc(100vh - 76px);
       display: flex; flex-direction: column;
       background: var(--fnw-card, #111827);
       border: 1px solid var(--fnw-border, #263449);
-      border-radius: 14px; padding: 12px;
+      border-radius: 12px; padding: 10px;
       overflow: hidden;
     }
+    .mms-right-frame { width: 100%; flex: 1; min-height: 460px; border: none; border-radius: 9px; background: #fff; }
     .mms-drawer-list {
       overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 8px; padding-right: 3px;
     }
-    @media (max-width: 980px) {
-      .mms-shell { grid-template-columns: 1fr; }
-      aside.mms-drawer { position: static; max-height: 440px; }
+    @media (max-width: 1020px) {
+      .mms-shell, .mms-shell.left-collapsed, .mms-shell.right-collapsed { grid-template-columns: 1fr !important; gap: 12px; }
+      .col-splitter { display: none !important; }
+      aside.mms-drawer, aside.mms-right { position: static; max-height: 460px; }
     }
     section.mms-stage { min-width: 0; }
     .dim-hero {
@@ -186,7 +213,8 @@
       </div>
     </div>
     <div class="dim-actions">
-      <button type="button" class="btn sec sm" id="btnToggleMmsDrawer" onclick="toggleMmsDrawer()">◀ Ocultar Ferramentas</button>
+      <button type="button" class="btn sec sm" id="btnToggleMmsDrawer" onclick="toggleMmsDrawer()">◀ Ferramentas</button>
+      <button type="button" class="btn sec sm" id="btnToggleMmsRight" onclick="toggleMmsRight()">◨ Painel Direito</button>
       <span id="fnwDimensionMount"></span>
       <span id="fnwThemeMount"></span>
     </div>
@@ -240,6 +268,7 @@
 
       <div id="resGrid" class="mms-drawer-list"></div>
     </aside>
+    <div class="col-splitter" id="splitLeft" title="Arraste para ajustar a largura do Drawer esquerdo"></div>
 
     <!-- ÁREA PRINCIPAL DIREITA -->
     <section class="mms-stage">
@@ -369,6 +398,26 @@
         </div>
       </div>
     </section>
+    <div class="col-splitter" id="splitRight" title="Arraste para ajustar a largura da Coluna 3 (Acesso Imediato)"></div>
+
+    <!-- COLUNA 3: PAINEL DIREITO DE ACESSO IMEDIATO (EMBED SIMULTÂNEO) -->
+    <aside class="mms-right" id="mmsRight">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;flex-shrink:0;">
+        <strong style="font-size:12.5px;">◨ Acesso Imediato (Col. 3)</strong>
+        <button type="button" class="btn sec sm" onclick="toggleMmsRight()" title="Recolher Coluna 3">✕</button>
+      </div>
+      <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px;flex-shrink:0;">
+        <button type="button" class="btn sec sm" onclick="abrirNaColuna3('../index.html')">🎯 Radar</button>
+        <button type="button" class="btn sec sm" onclick="abrirNaColuna3('../mapa_territorial.html')">🗺️ Mapa</button>
+        <button type="button" class="btn sec sm" onclick="abrirNaColuna3('geriah-fractal.html')">🧬 GERIAH</button>
+        <button type="button" class="btn sec sm" onclick="abrirNaColuna3('../cobranca_fnw.html')">💳 Pix</button>
+      </div>
+      <div style="display:flex;gap:4px;margin-bottom:6px;flex-shrink:0;">
+        <input id="mmsRightUrl" type="text" placeholder="URL p/ abrir na Coluna 3..." style="padding:5px 7px;font-size:11.5px;flex:1;" onkeydown="if(event.key==='Enter') abrirNaColuna3(this.value)" />
+        <button type="button" class="btn sm" onclick="abrirNaColuna3(document.getElementById('mmsRightUrl').value)">▶</button>
+      </div>
+      <iframe id="mmsRightFrame" class="mms-right-frame" src="../mapa_territorial.html" title="Acesso Imediato Coluna 3"></iframe>
+    </aside>
   </div>
 
   <script src="../fnw_theme_kit.js?v=20261226d"></script>
@@ -510,9 +559,61 @@
       const sh = document.getElementById("mmsShell");
       const btn = document.getElementById("btnToggleMmsDrawer");
       if (!sh) return;
-      const collapsed = sh.classList.toggle("drawer-collapsed");
-      if (btn) btn.textContent = collapsed ? "▶ Mostrar Ferramentas" : "◀ Ocultar Ferramentas";
+      const collapsed = sh.classList.toggle("left-collapsed");
+      if (btn) btn.textContent = collapsed ? "▶ Ferramentas" : "◀ Ferramentas";
     }
+
+    function toggleMmsRight() {
+      const sh = document.getElementById("mmsShell");
+      const btn = document.getElementById("btnToggleMmsRight");
+      if (!sh) return;
+      const collapsed = sh.classList.toggle("right-collapsed");
+      if (btn) btn.textContent = collapsed ? "◨ Abrir Col. 3" : "◨ Painel Direito";
+    }
+
+    function abrirNaColuna3(url) {
+      if (!url) return;
+      const sh = document.getElementById("mmsShell");
+      if (sh && sh.classList.contains("right-collapsed")) toggleMmsRight();
+      const fr = document.getElementById("mmsRightFrame");
+      const inp = document.getElementById("mmsRightUrl");
+      if (inp) inp.value = url;
+      if (fr) fr.src = url;
+    }
+
+    function abrirNaColuna3ById(id) { abrirNaColuna3(getResUrlById(id)); }
+
+    (function initColSplitters() {
+      const sh = document.getElementById("mmsShell");
+      const sL = document.getElementById("splitLeft");
+      const sR = document.getElementById("splitRight");
+      const fC = document.getElementById("mmsVisorFrame");
+      const fR = document.getElementById("mmsRightFrame");
+      if (!sh) return;
+      let mode = null, startX = 0, startW = 0;
+      const setPtr = (v) => { if (fC) fC.style.pointerEvents = v; if (fR) fR.style.pointerEvents = v; };
+      if (sL) sL.addEventListener("mousedown", (e) => {
+        mode = "L"; startX = e.clientX;
+        startW = parseInt(getComputedStyle(sh).getPropertyValue("--col-left"), 10) || 285;
+        setPtr("none"); e.preventDefault();
+      });
+      if (sR) sR.addEventListener("mousedown", (e) => {
+        mode = "R"; startX = e.clientX;
+        startW = parseInt(getComputedStyle(sh).getPropertyValue("--col-right"), 10) || 360;
+        setPtr("none"); e.preventDefault();
+      });
+      window.addEventListener("mousemove", (e) => {
+        if (!mode) return;
+        if (mode === "L") {
+          const w = Math.max(210, Math.min(520, startW + (e.clientX - startX)));
+          sh.style.setProperty("--col-left", Math.round(w) + "px");
+        } else if (mode === "R") {
+          const w = Math.max(240, Math.min(680, startW - (e.clientX - startX)));
+          sh.style.setProperty("--col-right", Math.round(w) + "px");
+        }
+      });
+      window.addEventListener("mouseup", () => { if (mode) { mode = null; setPtr(""); } });
+    })();
 
     function setStageTab(tab) {
       const v = document.getElementById("stageTabVisor");
@@ -592,6 +693,7 @@
             <div class="hub-actions">
               ${lockedBadge || (!isLocal
                 ? `<button type="button" class="btn sm" onclick="abrirNoVisorById('${esc(r.id)}')">🌐 Visor</button>
+                   <button type="button" class="btn sec sm" onclick="abrirNaColuna3ById('${esc(r.id)}')" title="Abrir simultaneamente na Coluna 3 (Direita)">◨ Col. 3</button>
                    <button type="button" class="btn sec sm" onclick="abrirPopupById('${esc(r.id)}')">⧉</button>
                    <a class="btn sec sm" href="${esc(r.url)}" target="_blank" rel="noopener">↗</a>`
                 : `<button type="button" class="btn sm" onclick="abrirNoPcById('${esc(r.id)}')">🚀 Abrir no PC</button>
