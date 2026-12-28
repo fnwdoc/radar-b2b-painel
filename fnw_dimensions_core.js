@@ -78,7 +78,9 @@
     if (isMaster) return true;
     const list = extractAddonList(lic);
     if (s === "cockpit-admin") {
-      return list.includes("dim:cockpit-admin") || list.includes("whitelabel") || list.includes("whitelabel-enterprise") || list.includes("*");
+      let hasOpToken = false;
+      try { hasOpToken = !!(localStorage.getItem("fnw_wormhole_operator_token") || "").trim(); } catch {}
+      return hasOpToken || list.includes("dim:cockpit-admin") || list.includes("whitelabel") || list.includes("whitelabel-enterprise") || list.includes("*");
     }
     if (list.includes("whitelabel") || list.includes("whitelabel-enterprise") || list.includes("all") || list.includes("*")) return true;
     if (requiredAddon && list.includes(String(requiredAddon).toLowerCase())) return true;
