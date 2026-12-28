@@ -685,7 +685,7 @@
   // ===== MENU HAMBURGUER RESPONSIVO UNIVERSAL (DIMENSÕES & TELAS ESTREITAS <= 960px) =====
   function initUniversalHeaderBurger() {
     if (document.getElementById("navBurgerBtn") || document.getElementById("fnwUniBurgerBtn")) return;
-    const actionsEl = document.querySelector("header.dim-hdr .dim-actions, header .quick-links");
+    const actionsEl = document.querySelector("header.dim-hdr .dim-actions, header.map-hdr .hdr-actions, .topbar .top-actions, header .quick-links");
     if (!actionsEl || !actionsEl.parentElement) return;
     const hdr = actionsEl.parentElement;
 
