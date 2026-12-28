@@ -1480,19 +1480,14 @@ function buildMessage(lead, mode) {
     return `Oi, ${saudacao}!${apres} Tudo bem?\n\nCom quem eu falo aí na ${emp}? ${(!isGenericName && firstName) ? alvoTxt + " para alinhar uma questão comercial rápida." : "Queria alinhar uma questão comercial rápida."}`;
   }
   if (mode === "contexto_dor_passo2") {
-    const isFnw = !activeLicense || /fnw|freenat/i.test((activeLicense.cliente || "") + " " + (activeLicense.email || ""));
-    if (isFnw) {
-      return `Prazer! Você cuida da frente comercial B2B aí na ${emp} ou tem algum gerente/responsável direto?\n\nPergunto porque hoje o que mais trava empresas do seu perfil é perder tempo com listas frias ou depender de indicação — como vocês estão lidando com isso por aí?`;
-    }
-    return `Prazer! Você cuida dessa frente comercial aí na ${emp} ou tem algum gerente/responsável direto?\n\nComo vocês estão lidando hoje com a captação e qualificação de novas oportunidades por aí?`;
+    return `Prazer! Estamos enxergando algumas empresas que poderiam ser clientes da ${emp} e gostaria de confirmar se vocês já atendem — você cuida dessa frente comercial B2B ou tem algum responsável direto?`;
   }
   if (mode === "contexto_dor_passo3") {
     const isFnw = !activeLicense || /fnw|freenat/i.test((activeLicense.cliente || "") + " " + (activeLicense.email || ""));
-    const voc = (!isGenericName && firstName) ? `${firstName}, e` : "E";
     if (isFnw) {
-      return `${voc}stamos enxergando algumas empresas que poderiam ser clientes de vocês e gostaria de confirmar para afinar nosso sistema.\n\nEstruturamos um Sistema Operacional Comercial B2B — busca intencional, oferta em sinergia e fechamento ágil, sem listas frias e roda direto no navegador.\n\nPosso te mostrar em 10 min na tela 7 oportunidades reais do nicho da ${emp} ou de um ICP cliente de vocês? Além de gerar as oportunidades, mostro como podemos escalar, juntos.`;
+      return `Estruturamos aqui um Sistema Operacional Comercial B2B — que agiliza busca intencional, oferta em sinergia e fechamento sem listas genéricas e roda direto no navegador.\n\nA gente já enxerga informações relevantes de momento e decisores juntos.\n\nEntra nesse link para ver mais informações e vê se faz sentido agendar:\nhttps://fnwdoc.github.io/radar-b2b-painel/demo_lp_v2.html`;
     }
-    return `${voc}stamos enxergando algumas oportunidades bem aderentes ao perfil da ${emp} e gostaria de confirmar com você.\n\nPosso te mostrar em 10 min na tela um exemplo real para a ${emp}? E podemos escalar juntos.`;
+    return `Estruturamos um formato prático para acelerar novas oportunidades para a ${emp}, já olhando momento e decisores juntos.\n\nPosso te mandar mais detalhes ou agendar 10 min na tela?`;
   }
   if (mode === "selecao_parceiros_motor") {
     return `Olá${nomeSaud}, ${saudacao}! Talvez você possa me ajudar — estou pesquisando o que mais consome tempo aí na ${emp}: garimpar empresas que realmente combinem orçamento, momento e decisor, ou facilitar a cadência pra fechamento?\n\nEstamos selecionando parceiros para disponibilizar nosso motor de geração de oportunidades B2B.`;
