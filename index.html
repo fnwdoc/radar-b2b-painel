@@ -1485,7 +1485,7 @@ function buildMessage(lead, mode) {
   if (mode === "contexto_dor_passo3") {
     const isFnw = !activeLicense || /fnw|freenat/i.test((activeLicense.cliente || "") + " " + (activeLicense.email || ""));
     if (isFnw) {
-      return `Estruturamos aqui um Sistema Operacional Comercial B2B — que agiliza busca intencional, oferta em sinergia e fechamento sem listas genéricas e roda direto no navegador.\n\nA gente já enxerga informações relevantes de momento e decisores juntos.\n\nEntra nesse link para ver mais informações e vê se faz sentido agendar:\nhttps://fnwdoc.github.io/radar-b2b-painel/demo_lp_v2.html`;
+      return `Estruturamos aqui um Sistema Operacional Comercial B2B — que agiliza busca intencional, oferta em sinergia e fechamento sem listas genéricas e roda direto no navegador.\n\nAlém de agilizar o pipeline com recursos integrados, a gente enxerga informações relevantes de momento, decisores e orçamento em vários casos.\n\nQuero te convidar para agendar uma demo cortesia com bônus para quem participa de uma sessão rápida com feedback:\nhttps://fnwdoc.github.io/radar-b2b-painel/demo_lp_v2.html`;
     }
     return `Estruturamos um formato prático para acelerar novas oportunidades para a ${emp}, já olhando momento e decisores juntos.\n\nPosso te mandar mais detalhes ou agendar 10 min na tela?`;
   }
