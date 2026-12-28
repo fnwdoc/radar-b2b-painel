@@ -441,6 +441,10 @@
     root.setProperty("--fnw-in-text", inText);
     root.setProperty("--fnw-in-border", inBorder);
     root.setProperty("--fnw-ph", ph);
+    root.setProperty("--fnw-input-bg", inBg);
+    root.setProperty("--fnw-input-text", inText);
+    root.setProperty("--fnw-input-border", inBorder);
+    root.setProperty("--fnw-placeholder", ph);
 
     root.setProperty("--bg", bg);
     root.setProperty("--card", card);

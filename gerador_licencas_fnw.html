@@ -36,16 +36,17 @@
     .box-panel { margin-top: 12px; padding: 11px; background: var(--fnw-card2, #0f172a); border: 1px solid var(--fnw-border, #334155); border-radius: 8px; }
     .chk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
     @media (max-width: 480px) { .chk-grid { grid-template-columns: 1fr; } }
-    .chk-item { display: flex; align-items: center; gap: 7px; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--fnw-border, #334155); background: var(--fnw-input-bg, #0f172a); color: var(--fnw-input-text, #f8fafc); font-size: 12px; font-weight: 600; cursor: pointer; margin: 0; }
+    .chk-item { display: flex; align-items: center; gap: 7px; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--fnw-in-border, var(--fnw-border, #334155)); background: var(--fnw-in-bg, var(--fnw-card, #0f172a)); color: var(--fnw-in-text, var(--fnw-text, #f8fafc)); font-size: 12px; font-weight: 600; cursor: pointer; margin: 0; }
     .chk-item input[type="checkbox"] { width: auto; margin: 0; accent-color: var(--fnw-accent, #0284c7); cursor: pointer; }
     .chk-item.is-req { border-color: var(--fnw-accent, #0284c7); box-shadow: 0 0 0 1px var(--fnw-accent, #0284c7) inset; }
-    .tag-mini { font-size: 10px; padding: 1px 6px; border-radius: 999px; background: rgba(245,158,11,.18); color: #f59e0b; border: 1px solid rgba(245,158,11,.4); margin-left: auto; font-weight: 700; }
+    .tag-mini { font-size: 10px; padding: 1px 6px; border-radius: 999px; background: rgba(245,158,11,.18); color: #b45309; border: 1px solid rgba(245,158,11,.45); margin-left: auto; font-weight: 700; }
+    body.fnw-themed:not([data-fnw-light="1"]) .tag-mini { color: #fbbf24; }
     .mini-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-    .mini-btn { width: auto; margin: 0; padding: 4px 9px; font-size: 11px; border-radius: 6px; background: var(--fnw-card, #1e293b); color: var(--fnw-text, #e2e8f0); border: 1px solid var(--fnw-accent, #0284c7); font-weight: 700; cursor: pointer; }
+    .mini-btn { width: auto; margin: 0; padding: 4px 9px; font-size: 11px; border-radius: 6px; background: var(--fnw-in-bg, var(--fnw-card, #1e293b)); color: var(--fnw-in-text, var(--fnw-text, #e2e8f0)); border: 1px solid var(--fnw-accent, #0284c7); font-weight: 700; cursor: pointer; }
     .mini-btn:hover { background: var(--fnw-accent, #0284c7); color: #fff; }
     .mini-btn.active { background: var(--fnw-accent, #0284c7); color: #fff; }
-    .lic-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 7px; border: 1px solid var(--fnw-border, #334155); background: var(--fnw-input-bg, #0f172a); margin-top: 6px; flex-wrap: wrap; }
-    .lic-meta { font-size: 11.5px; color: var(--fnw-input-text, #f8fafc); line-height: 1.35; }
+    .lic-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 7px; border: 1px solid var(--fnw-in-border, var(--fnw-border, #334155)); background: var(--fnw-in-bg, var(--fnw-card, #0f172a)); color: var(--fnw-in-text, var(--fnw-text, #f8fafc)); margin-top: 6px; flex-wrap: wrap; }
+    .lic-meta { font-size: 11.5px; color: var(--fnw-in-text, var(--fnw-text, #f8fafc)); line-height: 1.35; }
     .lic-meta small { display: block; color: var(--fnw-muted, #94a3b8); font-size: 10.5px; }
     .lic-btns { display: flex; gap: 5px; }
     .btn-trash { width: auto; margin: 0; padding: 5px 9px; font-size: 11px; background: #dc2626; border-color: #b91c1c; color: #fff; border-radius: 6px; }
@@ -812,7 +813,7 @@
       setTimeout(() => { btn.textContent = orig; }, 1600);
     }
   </script>
-<script src="fnw_theme_kit.js?v=20261226a"></script>
+<script src="fnw_theme_kit.js?v=20261228a"></script>
 <script>if (window.FNWThemeKit) window.FNWThemeKit.mount("#fnwThemeMount");</script>
 </body>
 </html>
