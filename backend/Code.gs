@@ -775,8 +775,10 @@ function listarLeadsDemo_(body) {
   const idxEmail = findCol(["email", "e-mail"]);
   const idxAssentos = findCol(["assento", "qtd", "usuarios"]);
   const idxData = findCol(["data", "timestamp", "hora", "created"]);
-  const idxJanela = findCol(["janela"]);
-  const idxAddonsDes = findCol(["addon", "desejad", "roteiro"]);
+  const _jCol = findCol(["janela"]);
+  const _aCol = findCol(["addon", "desejad", "roteiro"]);
+  const idxJanela = _jCol >= 0 ? _jCol : 12;
+  const idxAddonsDes = _aCol >= 0 ? _aCol : 13;
 
   const query = String(body.query || "").trim().toLowerCase();
   const limit = Math.min(50, Math.max(5, parseInt(body.limit, 10) || 30));
@@ -792,9 +794,9 @@ function listarLeadsDemo_(body) {
     const cargo = idxCargo >= 0 ? String(r[idxCargo] || "").trim() : "";
     const assentos = idxAssentos >= 0 ? String(r[idxAssentos] || "").trim() : "";
     const dataRaw = idxData >= 0 ? r[idxData] : "";
-    const data = dataRaw instanceof Date ? dataRaw.toISOString().slice(0, 10) : String(dataRaw || "").slice(0, 16);
-    const janela_demo = idxJanela >= 0 ? String(r[idxJanela] || "").trim() : "";
-    const addons_desejados = idxAddonsDes >= 0 ? String(r[idxAddonsDes] || "").trim() : "";
+    const data = dataRaw instanceof Date ? Utilities.formatDate(dataRaw, "America/Sao_Paulo", "dd/MM/yyyy HH:mm") : String(dataRaw || "").slice(0, 16);
+    const janela_demo = (idxJanela >= 0 && idxJanela < r.length) ? String(r[idxJanela] || "").trim() : "";
+    const addons_desejados = (idxAddonsDes >= 0 && idxAddonsDes < r.length) ? String(r[idxAddonsDes] || "").trim() : "";
 
     if (!empresa && !nome && !email) continue;
     const hay = `${empresa} ${nome} ${email} ${cnpj}`.toLowerCase();
@@ -1035,6 +1037,9 @@ function salvarLeadDemo_(body) {
   if (!sheet) {
     sheet = ss.insertSheet("Leads_Demo");
     sheet.appendRow(["Data/Hora", "Empresa", "CNPJ", "Nome", "Cargo", "Assentos", "WhatsApp", "Email", "Aceite LGPD", "Status", "step1", "step2", "Janela Demo", "Addons Desejados"]);
+  } else {
+    if (!String(sheet.getRange(1, 13).getValue() || "").trim()) sheet.getRange(1, 13).setValue("Janela Demo");
+    if (!String(sheet.getRange(1, 14).getValue() || "").trim()) sheet.getRange(1, 14).setValue("Addons Desejados");
   }
 
   const empresa = String(body.empresa || "").trim();
