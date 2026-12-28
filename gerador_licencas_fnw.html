@@ -347,6 +347,20 @@
       if (l.empresa) document.getElementById("cliente").value = l.empresa;
       else if (l.nome) document.getElementById("cliente").value = l.nome;
       if (l.email) document.getElementById("email").value = l.email;
+      if (l.janela_demo) {
+        const hSel = document.getElementById("horario");
+        if (hSel) {
+          const val = String(l.janela_demo).trim();
+          let opt = Array.from(hSel.options).find(o => o.value === val);
+          if (!opt) {
+            opt = document.createElement("option");
+            opt.value = val;
+            opt.textContent = "📌 Agendado pelo Lead: " + val;
+            hSel.insertBefore(opt, hSel.firstChild);
+          }
+          hSel.value = val;
+        }
+      }
       const partes = [];
       if (l.nome) partes.push("Decisor: " + l.nome + (l.cargo ? " (" + l.cargo + ")" : ""));
       if (l.cnpj) partes.push("CNPJ: " + l.cnpj);
