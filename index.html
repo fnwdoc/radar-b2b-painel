@@ -1480,7 +1480,7 @@ function buildMessage(lead, mode) {
     return `Oi, ${saudacao}!${apres} Tudo bem?\n\nCom quem eu falo aí na ${emp}? ${(!isGenericName && firstName) ? alvoTxt + " para alinhar uma questão comercial rápida." : "Queria alinhar uma questão comercial rápida."}`;
   }
   if (mode === "contexto_dor_passo2") {
-    return `Prazer! Estamos enxergando algumas empresas que poderiam ser clientes da ${emp} e gostaria de confirmar se vocês já atendem — você cuida dessa frente comercial B2B ou tem algum responsável direto?`;
+    return `Prazer! Estamos enxergando pelo nosso sistema de Radar B2B várias empresas que poderiam ser clientes da ${emp} e gostaria de confirmar se vocês já atendem — você cuida dessa frente comercial B2B ou tem alguma outra pessoa para eu falar e mostrar?`;
   }
   if (mode === "contexto_dor_passo3") {
     const isFnw = !activeLicense || /fnw|freenat/i.test((activeLicense.cliente || "") + " " + (activeLicense.email || ""));
