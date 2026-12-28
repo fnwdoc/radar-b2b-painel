@@ -95,7 +95,7 @@
     <div class="grid2">
       <div>
         <label>Janela de Implementação (Google Calendar • Ter / Qui)</label>
-        <select id="horario" style="width:100%;">
+        <select id="horario" style="width:100%;" onchange="autoCalcularVigenciaDemo()">
           <option value="Terça 11h30">Terça-feira • 11h30</option>
           <option value="Terça 15h30">Terça-feira • 15h30</option>
           <option value="Quinta 11h30">Quinta-feira • 11h30</option>
@@ -107,11 +107,16 @@
           <span id="slotsCalStatus" class="hint" style="margin:0;">Sincronizando horários livres...</span>
         </div>
       </div>
-      <div id="prodFields" style="display:none;">
-        <label>Nichos Ativos / Validade (dias)</label>
-        <div class="grid2">
-          <input id="nichos" type="number" value="5" min="1" max="30" title="Quantidade de nichos" />
-          <input id="validadeDias" type="number" value="30" min="7" max="1825" title="Validade em dias" />
+      <div>
+        <label>📅 Vigência / Válida até (auto: Demo + 4 dias)</label>
+        <input id="validadeAte" type="date" title="Define exatamente até qual data esta licença fica ativa (sem precisar editar na planilha)" />
+        <div id="vigenciaHint" class="hint">Calculado automaticamente (você pode ajustar livremente).</div>
+        <div id="prodFields" style="display:none;margin-top:6px;">
+          <label style="margin-top:4px;">Nichos Ativos / Validade (dias)</label>
+          <div class="grid2">
+            <input id="nichos" type="number" value="5" min="1" max="30" title="Quantidade de nichos" />
+            <input id="validadeDias" type="number" value="30" min="7" max="1825" title="Validade em dias" />
+          </div>
         </div>
       </div>
     </div>
@@ -172,6 +177,7 @@
         if (p.get("nichos")) document.getElementById("nichos").value = p.get("nichos");
         if (p.get("icp")) document.getElementById("icp").value = p.get("icp");
       } catch {}
+      setTimeout(() => { if (typeof autoCalcularVigenciaDemo === "function") autoCalcularVigenciaDemo(); }, 100);
     })();
 
     function salvarToken() {
@@ -361,6 +367,7 @@
           hSel.value = val;
         }
       }
+      autoCalcularVigenciaDemo();
       const partes = [];
       if (l.nome) partes.push("Decisor: " + l.nome + (l.cargo ? " (" + l.cargo + ")" : ""));
       if (l.cnpj) partes.push("CNPJ: " + l.cnpj);
@@ -380,9 +387,40 @@
       if (partes.length) document.getElementById("icp").value = partes.join(" | ");
     }
 
+    function autoCalcularVigenciaDemo() {
+      const inp = document.getElementById("validadeAte");
+      const hint = document.getElementById("vigenciaHint");
+      if (!inp) return;
+      const tipo = document.getElementById("tipo")?.value || "demo";
+      const dias = tipo === "demo" ? 4 : Math.max(7, parseInt(document.getElementById("validadeDias")?.value, 10) || 30);
+      const hor = String(document.getElementById("horario")?.value || "");
+      let baseDate = new Date();
+      // Tenta extrair dd/mm da janela escolhida (ex: "Quinta, 31/12 às 15h30")
+      const m = hor.match(/(\d{1,2})\/(\d{1,2})/);
+      if (m) {
+        const dd = parseInt(m[1], 10);
+        const mm = parseInt(m[2], 10) - 1;
+        const now = new Date();
+        let yr = now.getFullYear();
+        const cand = new Date(yr, mm, dd, 12, 0, 0);
+        if (cand.getTime() < now.getTime() - 86400000 * 30) yr += 1;
+        baseDate = new Date(yr, mm, dd, 12, 0, 0);
+      }
+      baseDate.setDate(baseDate.getDate() + dias);
+      const pad = n => String(n).padStart(2, "0");
+      const iso = `${baseDate.getFullYear()}-${pad(baseDate.getMonth() + 1)}-${pad(baseDate.getDate())}`;
+      inp.value = iso;
+      if (hint) {
+        hint.textContent = m
+          ? `✅ Auto: Demo ${m[1]}/${m[2]} + ${dias} dias = ${pad(baseDate.getDate())}/${pad(baseDate.getMonth() + 1)}/${baseDate.getFullYear()}`
+          : `✅ Auto: Hoje + ${dias} dias = ${pad(baseDate.getDate())}/${pad(baseDate.getMonth() + 1)}/${baseDate.getFullYear()}`;
+      }
+    }
+
     function toggleCamposProducao() {
       const isProd = document.getElementById("tipo").value === "producao";
       document.getElementById("prodFields").style.display = isProd ? "block" : "none";
+      autoCalcularVigenciaDemo();
     }
 
     let ultimaLicencaCriada = null;
@@ -419,6 +457,7 @@
         horario: document.getElementById("horario").value,
         nichos_ativos: document.getElementById("nichos").value,
         validade_dias: document.getElementById("validadeDias").value,
+        validade_ate: document.getElementById("validadeAte")?.value || "",
         icp: document.getElementById("icp").value.trim()
       };
 

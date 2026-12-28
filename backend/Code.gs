@@ -627,9 +627,15 @@ function criarLicencaWormhole_(body) {
     ? 4
     : Math.max(7, Math.min(1825, parseInt(body.validade_dias, 10) || 30));
 
-  const validadeDate = new Date();
-  validadeDate.setDate(validadeDate.getDate() + diasValidade);
-  const validade = validadeDate.toISOString().slice(0, 10);
+  let validade = "";
+  const validadeAteRaw = String(body.validade_ate || "").trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(validadeAteRaw)) {
+    validade = validadeAteRaw;
+  } else {
+    const validadeDate = new Date();
+    validadeDate.setDate(validadeDate.getDate() + diasValidade);
+    validade = Utilities.formatDate(validadeDate, "America/Sao_Paulo", "yyyy-MM-dd");
+  }
 
   const nichosAtivos = tipo === "demo" ? 1 : Math.max(1, parseInt(body.nichos_ativos, 10) || 5);
   const lotesMes = tipo === "demo" ? 3 : Math.max(1, parseInt(body.lotes_mes, 10) || 3);
