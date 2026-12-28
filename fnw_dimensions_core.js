@@ -160,13 +160,19 @@
     const wRaw = String(numero || "").replace(/\D/g, "");
     const w = wRaw ? (wRaw.startsWith("55") || wRaw.length > 11 ? wRaw : "55" + wRaw) : "";
     const url = w
-      ? `https://wa.me/${w}?text=${encodeURIComponent(mensagem || "")}`
+      ? `https://api.whatsapp.com/send?phone=${w}&text=${encodeURIComponent(mensagem || "")}`
       : `https://api.whatsapp.com/send?text=${encodeURIComponent(mensagem || "")}`;
+    const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || "") || window.innerWidth <= 820;
+    if (isMobile) {
+      window.location.href = url;
+      return;
+    }
     const winW = 420;
     const availH = window.screen.availHeight || 800;
     const availW = window.screen.availWidth || 1366;
     const winH = Math.min(680, Math.max(500, Math.floor(availH * 0.82)));
-    window.open(url, "fnw_dim_whats", `popup=yes,width=${winW},height=${winH},left=${Math.max(0, availW - winW - 16)},top=${Math.max(24, Math.floor((availH - winH) / 2))},resizable=yes,scrollbars=yes`);
+    const win = window.open(url, "fnw_dim_whats", `popup=yes,width=${winW},height=${winH},left=${Math.max(0, availW - winW - 16)},top=${Math.max(24, Math.floor((availH - winH) / 2))},resizable=yes,scrollbars=yes`);
+    if (!win) window.open(url, "_blank");
   }
 
   function openPix(params) {

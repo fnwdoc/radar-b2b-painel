@@ -1521,7 +1521,7 @@ function getWaUrl(lead) {
   const digits = String(lead.whatsapp_num || lead.whatsapp_display || "").replace(/\D/g, "");
   if (!digits) return "#";
   const full = digits.startsWith("55") ? digits : "55" + digits;
-  return `https://wa.me/${full}?text=${encodeURIComponent(buildMessage(lead, getAbordagem()))}`;
+  return `https://api.whatsapp.com/send?phone=${full}&text=${encodeURIComponent(buildMessage(lead, getAbordagem()))}`;
 }
 
 function trackUsageEvent(acao, empresaAlvo = "", cnpj = "", detalhes = "", tokens = 0) {
@@ -1695,13 +1695,18 @@ function handleExternalClick(url, e, leadIdx, isWa) {
     saveLeads();
     setTimeout(render, 120);
   }
-  if (window.innerWidth > 820) {
+  const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || "") || window.innerWidth <= 820;
+  if (isMobile) {
     e.preventDefault();
-    const w = Math.max(420, Math.round(window.screen.availWidth * 0.34));
-    const h = window.screen.availHeight;
-    const left = Math.max(0, window.screen.availWidth - w);
-    window.open(url, "radarB2BSidePopup", `width=${w},height=${h},left=${left},top=0,resizable=yes,scrollbars=yes`);
+    window.location.href = url;
+    return;
   }
+  e.preventDefault();
+  const w = Math.max(420, Math.round(window.screen.availWidth * 0.34));
+  const h = window.screen.availHeight;
+  const left = Math.max(0, window.screen.availWidth - w);
+  const win = window.open(url, "radarB2BSidePopup", `width=${w},height=${h},left=${left},top=0,resizable=yes,scrollbars=yes`);
+  if (!win) window.open(url, "_blank");
 }
 
 function statusClass(st) {

@@ -2454,9 +2454,14 @@
     function abrirWhatsComTexto(texto, checkKey) {
       const c = getCtx();
       const url = c.whats
-        ? `https://wa.me/${c.whats}?text=${encodeURIComponent(texto)}`
+        ? `https://api.whatsapp.com/send?phone=${c.whats}&text=${encodeURIComponent(texto)}`
         : `https://api.whatsapp.com/send?text=${encodeURIComponent(texto)}`;
       marcarCheck(checkKey);
+      const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || "") || window.innerWidth <= 820;
+      if (isMobile) {
+        window.location.href = url;
+        return;
+      }
       abrirPopup(url, "fnw_whatsapp");
     }
 
