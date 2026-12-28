@@ -75,7 +75,10 @@
       Chave de licença
       <span class="tip" title="Código exato da coluna C da planilha RadarB2B_Licencas (ex.: FNW-TESTE-002). Não coloque e-mail aqui.">?</span>
     </label>
-    <input id="key" name="license_key" type="text" autocomplete="on" placeholder="Ex: FNW-XXXX-001" oninput="salvarCampos()" />
+    <div style="position:relative;display:flex;align-items:center;">
+      <input id="key" name="license_key" type="password" autocomplete="off" placeholder="Ex: FNW-XXXX-001" oninput="salvarCampos()" style="padding-right:38px;" />
+      <button type="button" title="Mostrar / ocultar chave" onclick="const i=document.getElementById('key');const show=i.type==='password';i.type=show?'text':'password';this.textContent=show?'🙈':'👁️';" style="position:absolute;right:6px;width:auto;margin:0;padding:4px 6px;background:transparent;border:none;color:var(--fnw-muted,#64748b);font-size:15px;cursor:pointer;line-height:1;">👁️</button>
+    </div>
 
     <button onclick="validarLicenca()">Validar Licença</button>
     <div id="statusBox" class="status"></div>

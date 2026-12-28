@@ -442,7 +442,10 @@
             <label style="font-size:12px;font-weight:700;">E-mail da Licença</label>
             <input id="fnwDimEmail" type="email" value="${saved.email}" placeholder="seu@email.com" />
             <label style="font-size:12px;font-weight:700;">Chave de Licença</label>
-            <input id="fnwDimKey" type="text" value="${saved.key}" placeholder="FNW-XXXX-XXXX" />
+            <div style="position:relative;display:flex;align-items:center;">
+              <input id="fnwDimKey" type="password" value="${saved.key}" placeholder="FNW-XXXX-XXXX" autocomplete="off" style="padding-right:38px;" />
+              <button type="button" id="fnwDimKeyEye" title="Mostrar / ocultar chave" style="position:absolute;right:6px;top:6px;width:auto;margin:0;padding:4px 7px;background:transparent;border:none;color:var(--fnw-muted,#64748b);font-size:14px;cursor:pointer;line-height:1;">👁️</button>
+            </div>
             <div id="fnwDimGateErr" style="font-size:12px;color:#f87171;min-height:16px;margin-bottom:8px;"></div>
             <button id="fnwDimGateBtn" type="button">Entrar no Portal</button>
             <div style="margin-top:12px;text-align:center;">
@@ -465,6 +468,16 @@
       };
       const backLink = backdrop.querySelector("#fnwDimBackLink");
       if (backLink) backLink.addEventListener("click", goBackWithPortal);
+      const eyeBtn = backdrop.querySelector("#fnwDimKeyEye");
+      if (eyeBtn) {
+        eyeBtn.addEventListener("click", () => {
+          const inp = backdrop.querySelector("#fnwDimKey");
+          if (!inp) return;
+          const show = inp.type === "password";
+          inp.type = show ? "text" : "password";
+          eyeBtn.textContent = show ? "🙈" : "👁️";
+        });
+      }
 
       // Barra exclusiva do Admin (invisível para clientes sem token operador / conta Master FNW)
       try {

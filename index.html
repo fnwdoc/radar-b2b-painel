@@ -488,7 +488,10 @@
       </div>
       <div class="field">
         <label for="inpKey">Chave de Licença</label>
-        <input type="text" id="inpKey" placeholder="Ex.: FNW-XXXXX" required />
+        <div style="position:relative;display:flex;align-items:center;">
+          <input type="password" id="inpKey" placeholder="Ex.: FNW-XXXXX" autocomplete="off" required style="padding-right:38px;" />
+          <button type="button" title="Mostrar / ocultar chave" aria-label="Mostrar ou ocultar chave" onclick="const i=document.getElementById('inpKey');const show=i.type==='password';i.type=show?'text':'password';this.textContent=show?'🙈':'👁️';" style="position:absolute;right:6px;background:transparent;border:none;cursor:pointer;font-size:15px;padding:4px 6px;color:var(--fnw-muted,#64748b);line-height:1;">👁️</button>
+        </div>
       </div>
       <button type="submit" class="gate-btn" id="btnValidate">Validar Licença e Entrar</button>
     </form>
