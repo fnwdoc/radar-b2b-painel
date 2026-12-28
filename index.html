@@ -1890,19 +1890,26 @@ function matchesActiveFilter(l) {
   return true;
 }
 
+let _applyingIncomingSync = false;
+
 function render() {
   const grid = document.getElementById("cardsGrid");
   const empty = document.getElementById("emptyState");
   renderIcpFilterOptions();
   renderFilters();
   const visibleCount = leads.filter(matchesActiveFilter).length;
-  try {
-    localStorage.setItem("fnw_radar_active_filter_v1", JSON.stringify({
-      icp: activeIcpFilter,
-      query: activeSearchQuery,
-      status: activeFilter
-    }));
-  } catch {}
+  if (!_applyingIncomingSync) {
+    try {
+      const nextFilterStr = JSON.stringify({
+        icp: activeIcpFilter,
+        query: activeSearchQuery,
+        status: activeFilter
+      });
+      if (localStorage.getItem("fnw_radar_active_filter_v1") !== nextFilterStr) {
+        localStorage.setItem("fnw_radar_active_filter_v1", nextFilterStr);
+      }
+    } catch {}
+  }
   const btnExpFilt = document.getElementById("btnExportFilteredCsv");
   if (btnExpFilt) {
     const isFilt = activeIcpFilter !== "ALL" || activeSearchQuery.trim() !== "" || activeFilter !== "Todos";
@@ -2350,14 +2357,24 @@ function applyIncomingMapFilter(f) {
   if (!f || typeof f !== "object") return;
   if (localStorage.getItem("fnw_radar_map_sync_enabled_v1") === "0") return;
   let changed = false;
-  if (f.icp && f.icp !== activeIcpFilter) { activeIcpFilter = f.icp; changed = true; }
+  if (f.icp && f.icp !== activeIcpFilter) {
+    // Só aplica filtro de ICP recebido se for "ALL" ou se existir nos leads desta instância (evita ping-pong entre contas/abas!)
+    const existsHere = f.icp === "ALL" || leads.some(l => getLeadCategory(l) === f.icp);
+    if (existsHere) {
+      activeIcpFilter = f.icp;
+      changed = true;
+    }
+  }
   if (typeof f.query === "string" && f.query !== activeSearchQuery) {
     activeSearchQuery = f.query;
     const inp = document.getElementById("leadSearchInput");
     if (inp && inp.value !== f.query) inp.value = f.query;
     changed = true;
   }
-  if (changed) render();
+  if (changed) {
+    _applyingIncomingSync = true;
+    try { render(); } finally { _applyingIncomingSync = false; }
+  }
 }
 
 window.addEventListener("message", (e) => {
