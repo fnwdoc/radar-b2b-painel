@@ -687,6 +687,7 @@
         <input type="text" id="operatorNameInput" class="inp-operator" placeholder="Seu nome (ex: Alex)" title="Opcional: seu nome na saudação do WhatsApp" />
         <select id="abordagemSelect" class="select-abordagem" title="Escolher abordagem da mensagem no WhatsApp">
           <option value="curiosidade_motor" selected>1. Curiosidade — Orçamento, Momento &amp; Decisor (Campeã)</option>
+          <option value="contexto_dor_relevancia">🎯 Contexto + Dor + Relevância (Fórmula 05:50 — Jeb Blount)</option>
           <option value="selecao_parceiros_motor">2. Seleção de Parceiros — Motor de Oportunidades B2B</option>
           <option value="fu1_motor">↳ FU 1 (48h) — Retomada Curta da Pergunta</option>
           <option value="fu2_motor">↳ FU 2 (4 dias) — Bastidor do "Motor" (7 oportunidades)</option>
@@ -1456,8 +1457,26 @@ function buildMessage(lead, mode) {
         .replace(/\[Nome\]/gi, isGenericName ? "" : firstName)
         .replace(/\[Empresa\]/gi, emp)
         .replace(/\[saudacao\]/gi, saudacao)
+        .replace(/\[Fato\]/gi, (lead.fato_verificavel || "").trim())
+        .replace(/\[Dor\]/gi, (lead.dor_operacional || "").trim())
         .replace(/\s+,/g, ",");
     }
+  }
+  if (mode === "contexto_dor_relevancia") {
+    const opNome = (document.getElementById("operatorNameInput")?.value || "").trim();
+    const minhaEmp = (activeLicense && activeLicense.cliente) ? activeLicense.cliente.trim() : "";
+    const apres = opNome
+      ? ` Aqui é ${opNome}${minhaEmp ? " da " + minhaEmp : ""}.`
+      : (minhaEmp ? ` Aqui é da ${minhaEmp}.` : "");
+    const fato = String(lead.fato_verificavel || "").trim().replace(/\.$/, "");
+    const dor = String(lead.dor_operacional || "").trim().replace(/\.$/, "");
+    const ctxLinha = fato
+      ? `Estou entrando em contato com a ${emp} porque eu vi um ponto específico: ${fato}.`
+      : `Estou entrando em contato com a ${emp} porque acompanhei o momento e a operação de vocês no mercado.`;
+    const dorLinha = dor
+      ? ` Isso normalmente impacta direto em: ${dor}.`
+      : ` Isso normalmente impacta direto no ritmo de novos clientes e na previsibilidade comercial.`;
+    return `Oi${nomeSaud}, ${saudacao}!${apres}\n\n${ctxLinha}${dorLinha}\n\nÉ relevante para você falar sobre isso nesse momento?`;
   }
   if (mode === "selecao_parceiros_motor") {
     return `Olá${nomeSaud}, ${saudacao}! Talvez você possa me ajudar — estou pesquisando o que mais consome tempo aí na ${emp}: garimpar empresas que realmente combinem orçamento, momento e decisor, ou facilitar a cadência pra fechamento?\n\nEstamos selecionando parceiros para disponibilizar nosso motor de geração de oportunidades B2B.`;
