@@ -1485,9 +1485,9 @@ function buildMessage(lead, mode) {
   if (mode === "contexto_dor_passo3") {
     const isFnw = !activeLicense || /fnw|freenat/i.test((activeLicense.cliente || "") + " " + (activeLicense.email || ""));
     if (isFnw) {
-      return `Perfeito!\n\nA gente estruturou um Sistema Operacional Comercial B2B focado em Busca Intencional, Oferta em Sinergia e Fechamento Ágil — para gerar ciclos de vendas previsíveis com menos tempo e menos custo, sem queimar credibilidade com abordagens frias.\n\nSe fizer sentido para a ${emp} (ou para seus clientes), em uma sessão rápida ao vivo eu te mostro na tela 7 oportunidades reais do seu nicho com decisores, mapa por região e apresentação pronta.\n\nFaz sentido olharmos isso juntos?`;
+      return `Perfeito! Estruturamos um Sistema Operacional Comercial B2B — busca intencional, oferta em sinergia e fechamento ágil, sem listas frias.\n\nPosso te mostrar em 10 min na tela 7 oportunidades reais do nicho da ${emp} com decisores e apresentação pronta?`;
     }
-    return `Perfeito!\n\nA gente ajuda empresas como a ${emp} a ganhar previsibilidade e agilidade comercial — com menos tempo perdido e menos custo operacional.\n\nSe fizer sentido, em uma conversa rápida de 15 minutos eu te mostro na tela um exemplo prático aplicado ao cenário da ${emp}.\n\nFaz sentido olharmos isso juntos?`;
+    return `Perfeito! Ajudamos empresas como a ${emp} a gerar novas oportunidades com mais previsibilidade e menos custo.\n\nPosso te mostrar um exemplo prático em 10 min na tela?`;
   }
   if (mode === "selecao_parceiros_motor") {
     return `Olá${nomeSaud}, ${saudacao}! Talvez você possa me ajudar — estou pesquisando o que mais consome tempo aí na ${emp}: garimpar empresas que realmente combinem orçamento, momento e decisor, ou facilitar a cadência pra fechamento?\n\nEstamos selecionando parceiros para disponibilizar nosso motor de geração de oportunidades B2B.`;
