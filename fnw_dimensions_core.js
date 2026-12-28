@@ -927,6 +927,16 @@
 
   async function boot(config) {
     cleanUrlNoise();
+    // Persiste estado aberto/fechado dos accordions compactos do topo (.dim-acc[data-acc-key])
+    try {
+      document.querySelectorAll("details.dim-acc[data-acc-key]").forEach(det => {
+        const k = "fnw_dim_acc_" + det.getAttribute("data-acc-key");
+        if (localStorage.getItem(k) === "1") det.setAttribute("open", "");
+        det.addEventListener("toggle", () => {
+          try { localStorage.setItem(k, det.open ? "1" : "0"); } catch {}
+        });
+      });
+    } catch {}
     const cfg = config || {};
     _activeSlug = cfg.slug || "vendas";
     if (window.FNWThemeKit && document.querySelector("#fnwThemeMount")) {

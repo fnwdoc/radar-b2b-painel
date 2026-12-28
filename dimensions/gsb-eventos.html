@@ -209,6 +209,33 @@
       color: var(--fnw-text, #f8fafc); font-size: 11.5px; font-weight: 700; cursor: pointer; display: block;
     }
     .addons-dd-item:hover { border-color: var(--fnw-accent, #0ea5e9); }
+    .dim-acc {
+      background: var(--fnw-card, #111827);
+      border: 1px solid var(--fnw-border, #263449);
+      border-radius: 12px;
+      margin-bottom: 8px;
+      overflow: hidden;
+    }
+    .dim-acc > summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 13px;
+      cursor: pointer;
+      user-select: none;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--fnw-text, #f8fafc);
+    }
+    .dim-acc > summary::-webkit-details-marker { display: none; }
+    .dim-acc > summary:hover { background: var(--fnw-card2, #0f172a); }
+    .dim-acc-meta { display: inline-flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; color: var(--fnw-muted, #94a3b8); }
+    .dim-acc-chev { display: inline-block; transition: transform .18s ease; font-size: 12px; color: var(--fnw-accent, #0ea5e9); }
+    .dim-acc[open] > summary .dim-acc-chev { transform: rotate(180deg); }
+    .dim-acc-body { padding: 10px 13px 12px; border-top: 1px solid var(--fnw-border, #263449); }
+    .dim-acc .dim-hero, .dim-acc .radar-bridge { margin: 0; border: none; padding: 0; background: transparent; border-radius: 0; }
     .btn.sm { padding: 4px 9px; font-size: 11.5px; }
     .btn.active-f { background: var(--fnw-accent, #0ea5e9); color: #fff; border-color: transparent; }
     .lead-row {
@@ -297,38 +324,54 @@
 
     <!-- ÁREA PRINCIPAL DIREITA -->
     <section class="dim-stage">
-      <div class="dim-hero">
-        <div>
-          <span class="dim-pill">Dimensão Comercial GSB • Expansão de Mercados &amp; Operação</span>
-          <h1 style="margin:5px 0 3px;font-size:18px;">Central GSB — Bandas, Igrejas, Locadoras de Áudio &amp; Eventos</h1>
-          <div style="font-size:12px;color:var(--fnw-muted,#94a3b8);">
-            Mesmo padrão do FNW Dimensions OS: centraliza ferramentas WEB/PC no Drawer esquerdo e conecta direto ao <strong>Radar B2B</strong> para buscar novos contratantes + exportar CSV para qualquer CRM.
+      <details class="dim-acc" data-acc-key="gsb_hero">
+        <summary>
+          <span>🎤 Central GSB — Hub, Backup, CSV &amp; Pix</span>
+          <span class="dim-acc-meta"><span>Resumo • Exportar • Backup • Pix</span><span class="dim-acc-chev">▾</span></span>
+        </summary>
+        <div class="dim-acc-body">
+          <div class="dim-hero">
+            <div>
+              <span class="dim-pill">Dimensão Comercial GSB • Expansão de Mercados &amp; Operação</span>
+              <h1 style="margin:5px 0 3px;font-size:18px;">Central GSB — Bandas, Igrejas, Locadoras de Áudio &amp; Eventos</h1>
+              <div style="font-size:12px;color:var(--fnw-muted,#94a3b8);">
+                Mesmo padrão do FNW Dimensions OS: centraliza ferramentas WEB/PC no Drawer esquerdo e conecta direto ao <strong>Radar B2B</strong> para buscar novos contratantes + exportar CSV para qualquer CRM.
+              </div>
+            </div>
+            <div style="display:flex;gap:7px;flex-wrap:wrap;">
+              <button type="button" class="btn sec sm" onclick="exportarCsvGsb()">📥 Exportar CSV</button>
+              <button type="button" class="btn sec sm" onclick="exportarJsonGsb()">📦 Backup JSON</button>
+              <input type="file" id="gsbImportJsonInput" accept=".json" style="display:none;" onchange="importarJsonGsb(event)" />
+              <button type="button" class="btn sec sm" onclick="document.getElementById('gsbImportJsonInput').click()">📂 Importar JSON</button>
+              <a class="btn sec sm" href="../cobranca_fnw.html" target="_blank">💳 Cobrança Pix</a>
+            </div>
           </div>
         </div>
-        <div style="display:flex;gap:7px;flex-wrap:wrap;">
-          <button type="button" class="btn sec sm" onclick="exportarCsvGsb()">📥 Exportar CSV</button>
-          <button type="button" class="btn sec sm" onclick="exportarJsonGsb()">📦 Backup JSON</button>
-          <input type="file" id="gsbImportJsonInput" accept=".json" style="display:none;" onchange="importarJsonGsb(event)" />
-          <button type="button" class="btn sec sm" onclick="document.getElementById('gsbImportJsonInput').click()">📂 Importar JSON</button>
-          <a class="btn sec sm" href="../cobranca_fnw.html" target="_blank">💳 Cobrança Pix</a>
-        </div>
-      </div>
+      </details>
 
       <!-- PONTE DIRETA COM RADAR B2B (5 VERTICAIS GSB) -->
-      <div class="radar-bridge">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-          <strong style="font-size:13px;">📡 Captação no Radar B2B (1 clique calibra o ICP da vertical escolhida na nuvem):</strong>
-          <a class="btn sec sm" href="../index.html">🎯 Ir para Dimensão Vendas (Radar)</a>
+      <details class="dim-acc" data-acc-key="gsb_radar">
+        <summary>
+          <span>📡 Captação no Radar B2B (5 Verticais GSB em 1 clique)</span>
+          <span class="dim-acc-meta"><span>Igrejas • Locadoras • Casas • Bandas • Corp.</span><span class="dim-acc-chev">▾</span></span>
+        </summary>
+        <div class="dim-acc-body">
+          <div class="radar-bridge">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <strong style="font-size:13px;">📡 Captação no Radar B2B (1 clique calibra o ICP da vertical escolhida na nuvem):</strong>
+              <a class="btn sec sm" href="../index.html">🎯 Ir para Dimensão Vendas (Radar)</a>
+            </div>
+            <div class="radar-bridge-row">
+              <button type="button" class="btn sm" onclick="calibrarRadarGsb('igrejas')">⛪ Igrejas &amp; Ministérios</button>
+              <button type="button" class="btn sm" onclick="calibrarRadarGsb('locadoras')">🔊 Locadoras de Áudio p/ Eventos</button>
+              <button type="button" class="btn sec sm" onclick="calibrarRadarGsb('casas')">🏟️ Casas de Eventos &amp; Produtoras</button>
+              <button type="button" class="btn sec sm" onclick="calibrarRadarGsb('bandas')">🎸 Bandas &amp; Escritórios</button>
+              <button type="button" class="btn sec sm" onclick="calibrarRadarGsb('corporativo')">🏢 Eventos Corporativos</button>
+              <span id="gsbRadarStatus" style="font-size:11.5px;color:var(--fnw-muted,#94a3b8);"></span>
+            </div>
+          </div>
         </div>
-        <div class="radar-bridge-row">
-          <button type="button" class="btn sm" onclick="calibrarRadarGsb('igrejas')">⛪ Igrejas &amp; Ministérios</button>
-          <button type="button" class="btn sm" onclick="calibrarRadarGsb('locadoras')">🔊 Locadoras de Áudio p/ Eventos</button>
-          <button type="button" class="btn sec sm" onclick="calibrarRadarGsb('casas')">🏟️ Casas de Eventos &amp; Produtoras</button>
-          <button type="button" class="btn sec sm" onclick="calibrarRadarGsb('bandas')">🎸 Bandas &amp; Escritórios</button>
-          <button type="button" class="btn sec sm" onclick="calibrarRadarGsb('corporativo')">🏢 Eventos Corporativos</button>
-          <span id="gsbRadarStatus" style="font-size:11.5px;color:var(--fnw-muted,#94a3b8);"></span>
-        </div>
-      </div>
+      </details>
 
       <!-- ABAS DA ÁREA PRINCIPAL -->
       <div class="stage-tabs">
