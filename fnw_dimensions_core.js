@@ -388,6 +388,18 @@
           </div>
           ${opts.reason ? `<div style="padding:8px 10px;border-radius:8px;background:rgba(245,158,11,.12);border:1px solid #f59e0b;font-size:12px;margin-bottom:12px;">${opts.reason}</div>` : ""}
           <div id="fnwDimGateFormStep">
+            <div id="fnwDimAdminQuickBar" style="display:none;margin-bottom:12px;padding:9px 10px;border-radius:9px;border:1px dashed var(--fnw-accent,#0ea5e9);background:var(--fnw-card2,#0f172a);">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;">
+                <span style="font-size:11px;font-weight:800;color:var(--fnw-accent,#0ea5e9);">🧭 Admin FNW — Troca Rápida / Criar</span>
+                <button type="button" id="fnwDimAdminNewBtn" style="width:auto;padding:4px 8px;font-size:11px;border-radius:7px;background:var(--fnw-card,#111827);color:var(--fnw-text,#f8fafc);border:1px solid var(--fnw-border,#334155);">➕ Nova Licença</button>
+              </div>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <select id="fnwDimAdminSelect" style="flex:1;padding:6px 8px;border-radius:7px;font-size:11.5px;background:var(--fnw-input-bg,#070e1d);color:var(--fnw-input-text,#f8fafc);border:1px solid var(--fnw-input-border,#3b4f6e);">
+                  <option value="">🔍 Clique em Buscar para listar licenças da planilha...</option>
+                </select>
+                <button type="button" id="fnwDimAdminFetchBtn" style="width:auto;padding:6px 10px;font-size:11.5px;border-radius:7px;white-space:nowrap;">🔍 Buscar</button>
+              </div>
+            </div>
             <label style="font-size:12px;font-weight:700;">E-mail da Licença</label>
             <input id="fnwDimEmail" type="email" value="${saved.email}" placeholder="seu@email.com" />
             <label style="font-size:12px;font-weight:700;">Chave de Licença</label>
@@ -414,6 +426,51 @@
       };
       const backLink = backdrop.querySelector("#fnwDimBackLink");
       if (backLink) backLink.addEventListener("click", goBackWithPortal);
+
+      // Barra exclusiva do Admin (invisível para clientes sem token operador)
+      try {
+        const opToken = (localStorage.getItem("fnw_wormhole_operator_token") || "").trim();
+        const admBar = backdrop.querySelector("#fnwDimAdminQuickBar");
+        if (opToken && admBar) {
+          admBar.style.display = "block";
+          const sel = backdrop.querySelector("#fnwDimAdminSelect");
+          const btnFetch = backdrop.querySelector("#fnwDimAdminFetchBtn");
+          const btnNew = backdrop.querySelector("#fnwDimAdminNewBtn");
+          let admCache = [];
+          const carregarLicsAdmin = async () => {
+            if (!btnFetch || !sel) return;
+            btnFetch.disabled = true;
+            btnFetch.textContent = "⏳...";
+            try {
+              const r = await fetch(LICENSE_API, {
+                method: "POST",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: JSON.stringify({ action: "listar_licencas", token: opToken, limit: 60 })
+              }).then(x => x.json());
+              admCache = Array.isArray(r.licencas) ? r.licencas : [];
+              sel.innerHTML = `<option value="">⚡ Selecione uma licença (${admCache.length})...</option>` +
+                admCache.map((l, idx) => `<option value="${idx}">🔑 ${l.cliente || l.email} (${l.chave}) • ${l.status || ""}</option>`).join("");
+            } catch {
+              sel.innerHTML = `<option value="">⚠️ Erro ao consultar planilha</option>`;
+            }
+            btnFetch.disabled = false;
+            btnFetch.textContent = "🔍 Buscar";
+          };
+          btnFetch?.addEventListener("click", carregarLicsAdmin);
+          sel?.addEventListener("change", () => {
+            const idx = sel.value;
+            if (idx === "" || !admCache[Number(idx)]) return;
+            const chosen = admCache[Number(idx)];
+            const emEl = backdrop.querySelector("#fnwDimEmail");
+            const kyEl = backdrop.querySelector("#fnwDimKey");
+            if (emEl) emEl.value = chosen.email || "";
+            if (kyEl) kyEl.value = chosen.chave || "";
+          });
+          btnNew?.addEventListener("click", () => {
+            window.open(resolveUrl("cockpit.html"), "fnwCockpitAdmin", "width=1280,height=840,resizable=yes,scrollbars=yes");
+          });
+        }
+      } catch {}
 
       const btn = backdrop.querySelector("#fnwDimGateBtn");
       const err = backdrop.querySelector("#fnwDimGateErr");
