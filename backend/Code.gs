@@ -754,6 +754,96 @@ function criarLicencaWormhole_(body) {
   };
 }
 
+function listarLicencasAdmin_(body) {
+  const op = validateOperator_(body.token);
+  if (!op.ok) return { ok: false, error: op.error };
+  if (op.perfil !== "admin" && op.perfil !== "franqueado") {
+    return getUpgradeInfo_(op.perfil, "admin");
+  }
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sheet = ss.getSheetByName("Licencas");
+  if (!sheet) return { ok: true, licencas: [] };
+
+  const rows = sheet.getDataRange().getValues();
+  const q = String(body.query || "").trim().toLowerCase();
+  const filtroStatus = String(body.status || "").trim().toLowerCase(); // "", "ativo", "lixeira"
+  const list = [];
+
+  for (let i = rows.length - 1; i >= 1; i--) {
+    const r = rows[i];
+    const cliente = String(r[0] || "").trim();
+    const email = String(r[1] || "").trim().toLowerCase();
+    const chave = String(r[2] || "").trim();
+    const status = String(r[3] || "ativo").trim().toLowerCase();
+    const valRaw = r[4];
+    const validade = valRaw instanceof Date
+      ? Utilities.formatDate(valRaw, "America/Sao_Paulo", "yyyy-MM-dd")
+      : String(valRaw || "").trim();
+    const addonsFree = String(r[9] || "").trim();
+    const addonsPaid = String(r[10] || "").trim();
+    if (!chave && !email) continue;
+
+    if (filtroStatus === "lixeira" && status !== "lixeira") continue;
+    if (filtroStatus === "ativo" && status === "lixeira") continue;
+
+    if (q) {
+      const hay = [cliente, email, chave, status, addonsFree, addonsPaid].join(" ").toLowerCase();
+      if (!hay.includes(q)) continue;
+    }
+
+    list.push({
+      row: i + 1,
+      cliente,
+      email,
+      chave,
+      status,
+      validade,
+      addons_free: addonsFree,
+      addons_paid: addonsPaid,
+      is_master: chave.toUpperCase() === "FNW-CRM-01310" || email === "freenat.doc@gmail.com"
+    });
+    if (list.length >= (parseInt(body.limit, 10) || 60)) break;
+  }
+  return { ok: true, total: list.length, licencas: list };
+}
+
+function alterarStatusLicencaAdmin_(body) {
+  const op = validateOperator_(body.token);
+  if (!op.ok) return { ok: false, error: op.error };
+  if (op.perfil !== "admin" && op.perfil !== "franqueado") {
+    return getUpgradeInfo_(op.perfil, "admin");
+  }
+  const chaveAlvo = String(body.chave || "").trim().toUpperCase();
+  const novoStatus = String(body.novo_status || "").trim().toLowerCase();
+  if (!chaveAlvo) return { ok: false, error: "Informe a chave da licenca." };
+  if (!["ativo", "lixeira", "inativo"].includes(novoStatus)) {
+    return { ok: false, error: "Status invalido. Use ativo, lixeira ou inativo." };
+  }
+  if (chaveAlvo === "FNW-CRM-01310" && novoStatus !== "ativo") {
+    return { ok: false, error: "Protecao ativa: a chave Master FNW-CRM-01310 nao pode ser movida para a lixeira." };
+  }
+
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sheet = ss.getSheetByName("Licencas");
+  if (!sheet) return { ok: false, error: "Aba Licencas nao encontrada." };
+
+  const rows = sheet.getDataRange().getValues();
+  for (let i = 1; i < rows.length; i++) {
+    const ch = String(rows[i][2] || "").trim().toUpperCase();
+    if (ch === chaveAlvo) {
+      sheet.getRange(i + 1, 4).setValue(novoStatus);
+      return {
+        ok: true,
+        chave: chaveAlvo,
+        cliente: String(rows[i][0] || "").trim(),
+        email: String(rows[i][1] || "").trim().toLowerCase(),
+        status: novoStatus
+      };
+    }
+  }
+  return { ok: false, error: "Licenca nao encontrada na planilha." };
+}
+
 function listarLeadsDemo_(body) {
   const op = validateOperator_(body.token);
   if (!op.ok) return { ok: false, error: op.error };
@@ -1455,6 +1545,14 @@ function doPost(e) {
     }
     if (action === "atualizar_addons_licenca") {
       return ContentService.createTextOutput(JSON.stringify(atualizarAddonsLicenca_(body)))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+    if (action === "listar_licencas") {
+      return ContentService.createTextOutput(JSON.stringify(listarLicencasAdmin_(body)))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+    if (action === "alterar_status_licenca") {
+      return ContentService.createTextOutput(JSON.stringify(alterarStatusLicencaAdmin_(body)))
         .setMimeType(ContentService.MimeType.JSON);
     }
     if (action === "proxy_ia_licenciado") {

@@ -33,6 +33,23 @@
     pre { background: var(--fnw-input-bg, #0f172a); color: var(--fnw-input-text, #f8fafc); padding: 10px; border-radius: 6px; font-size: 12px; white-space: pre-wrap; border: 1px solid var(--fnw-border, #334155); margin: 6px 0 0; }
     .out-block { margin-top: 12px; }
     .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; background: var(--fnw-card2, #0f172a); border: 1px solid var(--fnw-accent, #38bdf8); color: var(--fnw-accent, #38bdf8); margin-left: 6px; font-weight: 800; }
+    .box-panel { margin-top: 12px; padding: 11px; background: var(--fnw-card2, #0f172a); border: 1px solid var(--fnw-border, #334155); border-radius: 8px; }
+    .chk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+    @media (max-width: 480px) { .chk-grid { grid-template-columns: 1fr; } }
+    .chk-item { display: flex; align-items: center; gap: 7px; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--fnw-border, #334155); background: var(--fnw-input-bg, #0f172a); color: var(--fnw-input-text, #f8fafc); font-size: 12px; font-weight: 600; cursor: pointer; margin: 0; }
+    .chk-item input[type="checkbox"] { width: auto; margin: 0; accent-color: var(--fnw-accent, #0284c7); cursor: pointer; }
+    .chk-item.is-req { border-color: var(--fnw-accent, #0284c7); box-shadow: 0 0 0 1px var(--fnw-accent, #0284c7) inset; }
+    .tag-mini { font-size: 10px; padding: 1px 6px; border-radius: 999px; background: rgba(245,158,11,.18); color: #f59e0b; border: 1px solid rgba(245,158,11,.4); margin-left: auto; font-weight: 700; }
+    .mini-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .mini-btn { width: auto; margin: 0; padding: 4px 9px; font-size: 11px; border-radius: 6px; background: var(--fnw-card, #1e293b); color: var(--fnw-text, #e2e8f0); border: 1px solid var(--fnw-accent, #0284c7); font-weight: 700; cursor: pointer; }
+    .mini-btn:hover { background: var(--fnw-accent, #0284c7); color: #fff; }
+    .mini-btn.active { background: var(--fnw-accent, #0284c7); color: #fff; }
+    .lic-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 7px; border: 1px solid var(--fnw-border, #334155); background: var(--fnw-input-bg, #0f172a); margin-top: 6px; flex-wrap: wrap; }
+    .lic-meta { font-size: 11.5px; color: var(--fnw-input-text, #f8fafc); line-height: 1.35; }
+    .lic-meta small { display: block; color: var(--fnw-muted, #94a3b8); font-size: 10.5px; }
+    .lic-btns { display: flex; gap: 5px; }
+    .btn-trash { width: auto; margin: 0; padding: 5px 9px; font-size: 11px; background: #dc2626; border-color: #b91c1c; color: #fff; border-radius: 6px; }
+    .btn-restore { width: auto; margin: 0; padding: 5px 9px; font-size: 11px; background: #059669; border-color: #047857; color: #fff; border-radius: 6px; }
   </style>
 </head>
 <body>
@@ -124,6 +141,25 @@
     <label>Briefing / ICP Inicial (texto livre ou JSON)</label>
     <textarea id="icp" placeholder="Ex: Agência B2B em SP, atende indústrias e distribuidoras, faturamento mínimo R$ 100k/mês..."></textarea>
 
+    <div class="box-panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+        <label style="margin:0;color:var(--fnw-accent,#38bdf8);">🌀 Dimensões Liberadas nesta Licença</label>
+        <span class="hint" style="margin:0;">Core (Radar B2B) já incluso</span>
+      </div>
+      <div id="dimsChecks" class="chk-grid"></div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-top:12px;">
+        <label style="margin:0;color:var(--fnw-accent,#38bdf8);">🧩 Addons Liberados nesta Licença</label>
+        <div class="mini-actions" style="margin:0;">
+          <button type="button" class="mini-btn" onclick="aplicarAddonsSolicitadosLead()" title="Marca exatamente o que o lead selecionou na Demo LP">🎯 Só Solicitados</button>
+          <button type="button" class="mini-btn" onclick="marcarTodosAddons(true)" title="Libera todos os addons da Suíte">⚡ Liberar Todos</button>
+          <button type="button" class="mini-btn" onclick="marcarTodosAddons(false)" title="Desmarca addons extras e mantém só o Core">🧹 Limpar</button>
+        </div>
+      </div>
+      <div id="addonsChecks" class="chk-grid"></div>
+      <div id="addonsResumoHint" class="hint" style="margin-top:6px;">Selecione acima quais Dimensões e Addons esta licença poderá acessar.</div>
+    </div>
+
     <button id="btnGerar" onclick="gerarLicenca()">Gerar Licença Agora</button>
     <div id="statusBox" class="status"></div>
   </div>
@@ -136,6 +172,7 @@
       <pre id="outLinha"></pre>
       <button class="copy" onclick="copiar('outLinha', this)">Copiar 3 Células</button>
       <button class="copy" style="background:var(--fnw-accent,#0284c7);" onclick="abrirNoAppHtml()">Abrir direto no Painel Web (já validado)</button>
+      <button id="btnAbrirDimensao" class="copy" style="display:none;background:#7c3aed;border-color:#6d28d9;" onclick="abrirNaDimensaoSelecionada()">🌀 Abrir direto na Dimensão Exclusiva (já validado)</button>
       <button class="copy" style="background:#059669;" onclick="agendarImplementacaoGoogleCal()">📅 Agendar Implementação no Google Calendar</button>
     </div>
 
@@ -152,6 +189,25 @@
     </div>
   </div>
 
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+      <div>
+        <h1 style="margin:0;">📋 Licenças Criadas &amp; Lixeira (Admin)</h1>
+        <p class="sub">Mova testes para a Lixeira (desativa sem apagar da planilha) e recupere quando quiser.</p>
+      </div>
+      <div class="mini-actions" style="margin:0;">
+        <button type="button" id="tabLicAtivas" class="mini-btn active" onclick="trocarAbaLicencas('ativo')">✅ Ativas</button>
+        <button type="button" id="tabLicLixeira" class="mini-btn" onclick="trocarAbaLicencas('lixeira')">🗑️ Lixeira</button>
+      </div>
+    </div>
+    <div style="display:flex;gap:6px;margin-top:10px;">
+      <input id="buscaLicenca" type="text" placeholder="Filtrar por cliente, e-mail ou chave..." onkeydown="if(event.key==='Enter'){event.preventDefault();carregarLicencasAdmin();}" />
+      <button type="button" style="width:auto;margin:0;padding:8px 12px;font-size:12px;" onclick="carregarLicencasAdmin()">🔄 Atualizar</button>
+    </div>
+    <div id="licencasStatus" class="hint" style="margin-top:6px;">Informe seu Token Admin acima e clique em Atualizar.</div>
+    <div id="licencasLista"></div>
+  </div>
+
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycby2_Ac3uSksuJCybRcX1djvKyD2c86oX44hwrG2kNYdYNcP5giT-grBu5u8tvpz6_nU/exec";
     const TOKEN_KEY = "fnw_wormhole_operator_token";
@@ -161,7 +217,10 @@
         const t = localStorage.getItem(TOKEN_KEY);
         if (t) {
           document.getElementById("token").value = t;
-          setTimeout(() => { if (typeof buscarLeadsDemo === "function") buscarLeadsDemo(); }, 250);
+          setTimeout(() => {
+            if (typeof buscarLeadsDemo === "function") buscarLeadsDemo();
+            if (typeof carregarLicencasAdmin === "function") carregarLicencasAdmin();
+          }, 250);
         }
       } catch {}
       try {
@@ -177,7 +236,10 @@
         if (p.get("nichos")) document.getElementById("nichos").value = p.get("nichos");
         if (p.get("icp")) document.getElementById("icp").value = p.get("icp");
       } catch {}
-      setTimeout(() => { if (typeof autoCalcularVigenciaDemo === "function") autoCalcularVigenciaDemo(); }, 100);
+      setTimeout(() => {
+        if (typeof renderizarDimensoesEAddons === "function") renderizarDimensoesEAddons();
+        if (typeof autoCalcularVigenciaDemo === "function") autoCalcularVigenciaDemo();
+      }, 100);
     })();
 
     function salvarToken() {
@@ -185,7 +247,112 @@
     }
 
     let leadsCache = [];
+    let ultimoLeadSelecionado = null;
     let liveCalSlotsMap = {};
+
+    const CATALOGO_DIMENSOES = [
+      { id: "dim:geriah-fractal", label: "🧬 GERIAH Fractal (Diagnóstico & ICP)", url: "dimensions/geriah-fractal.html", exclusive: false },
+      { id: "dim:gsb-eventos", label: "🎤 GSB — Eventos, Bandas & Igrejas", url: "dimensions/gsb-eventos.html", exclusive: true },
+      { id: "dim:mms-integra", label: "🩺 Painel Integra (MMS)", url: "dimensions/mms-integra.html", exclusive: true },
+      { id: "dim:acores-artesaos", label: "🧶 Artesãos & Comércio Local", url: "dimensions/acores-artesaos.html", exclusive: true }
+    ];
+
+    const CATALOGO_ADDONS = [
+      { id: "refinar-texto", label: "✨ Refinador de Texto", defaultOn: true, free: true },
+      { id: "termos-contrato", label: "📜 Contratos & LGPD", defaultOn: true, free: true },
+      { id: "mapa-territorial", label: "🗺️ Mapa Territorial", defaultOn: false, free: false },
+      { id: "smartcloser-deck", label: "🎯 SmartCloser Deck", defaultOn: false, free: false },
+      { id: "video-pitch", label: "🎬 Video Pitch Studio", defaultOn: false, free: false },
+      { id: "compositor-oferta", label: "💳 Proposta, Contrato & Pix", defaultOn: false, free: false },
+      { id: "assistente-executivo", label: "🧠 Assistente Executivo & BI", defaultOn: false, free: false },
+      { id: "modo-warp", label: "⚡ Modo Warp (Desktop / AG)", defaultOn: false, free: false }
+    ];
+
+    function renderizarDimensoesEAddons() {
+      const dimsEl = document.getElementById("dimsChecks");
+      const addEl = document.getElementById("addonsChecks");
+      if (dimsEl) {
+        dimsEl.innerHTML = CATALOGO_DIMENSOES.map(d => `
+          <label class="chk-item" data-item-id="${d.id}">
+            <input type="checkbox" name="fnw_dim" value="${d.id}" onchange="atualizarResumoAddons()" />
+            <span>${d.label}</span>
+            ${d.exclusive ? '<span class="tag-mini">Exclusiva</span>' : ''}
+          </label>
+        `).join("");
+      }
+      if (addEl) {
+        addEl.innerHTML = CATALOGO_ADDONS.map(a => `
+          <label class="chk-item" data-item-id="${a.id}">
+            <input type="checkbox" name="fnw_addon" value="${a.id}" ${a.defaultOn ? "checked" : ""} onchange="atualizarResumoAddons()" />
+            <span>${a.label}</span>
+          </label>
+        `).join("");
+      }
+      atualizarResumoAddons();
+    }
+
+    function coletarSelecaoDimensoesEAddons() {
+      const dims = Array.from(document.querySelectorAll('input[name="fnw_dim"]:checked')).map(i => i.value);
+      const addons = Array.from(document.querySelectorAll('input[name="fnw_addon"]:checked')).map(i => i.value);
+      const freeIds = new Set(CATALOGO_ADDONS.filter(a => a.free).map(a => a.id));
+      const addonsFree = addons.filter(id => freeIds.has(id));
+      const addonsPaid = [...addons.filter(id => !freeIds.has(id)), ...dims];
+      return { dims, addons, addonsFree, addonsPaid };
+    }
+
+    function atualizarResumoAddons() {
+      const hint = document.getElementById("addonsResumoHint");
+      if (!hint) return;
+      const sel = coletarSelecaoDimensoesEAddons();
+      const total = sel.dims.length + sel.addons.length;
+      if (!total) {
+        hint.textContent = "Apenas Core (Radar B2B) será liberado.";
+        return;
+      }
+      hint.textContent = `✅ Liberados (${total}): ${[...sel.dims, ...sel.addons].join(", ")}`;
+    }
+
+    function marcarTodosAddons(marcar) {
+      document.querySelectorAll('input[name="fnw_addon"]').forEach(cb => { cb.checked = !!marcar; });
+      if (!marcar) {
+        document.querySelectorAll('input[name="fnw_dim"]').forEach(cb => { cb.checked = false; });
+      }
+      document.querySelectorAll(".chk-item").forEach(el => el.classList.remove("is-req"));
+      atualizarResumoAddons();
+    }
+
+    function detectarSolicitadosDoTexto(textoRaw) {
+      const txt = String(textoRaw || "").toLowerCase();
+      const found = new Set(["refinar-texto", "termos-contrato"]);
+      if (/geriah|fractal|diagn[oó]stico/.test(txt)) found.add("dim:geriah-fractal");
+      if (/\bgsb\b|bandas|igrejas/.test(txt)) found.add("dim:gsb-eventos");
+      if (/\bmms\b|integra/.test(txt)) found.add("dim:mms-integra");
+      if (/mapa|territorial/.test(txt)) found.add("mapa-territorial");
+      if (/deck|smart\s*closer|apresenta[cç][aã]o/.test(txt)) found.add("smartcloser-deck");
+      if (/v[ií]deo|pitch/.test(txt)) found.add("video-pitch");
+      if (/proposta|oferta|pix|contrato/.test(txt)) found.add("compositor-oferta");
+      if (/assistente|executivo|diretoria|\bbi\b|auditoria/.test(txt)) found.add("assistente-executivo");
+      if (/warp|antigravity|desktop/.test(txt)) found.add("modo-warp");
+      return found;
+    }
+
+    function aplicarAddonsSolicitadosLead(silencioso) {
+      const fonte = ultimoLeadSelecionado
+        ? [ultimoLeadSelecionado.addons_desejados, ultimoLeadSelecionado.empresa, ultimoLeadSelecionado.observacoes].filter(Boolean).join(" | ")
+        : (document.getElementById("icp")?.value || "");
+      const solicitados = detectarSolicitadosDoTexto(fonte);
+      document.querySelectorAll('input[name="fnw_dim"], input[name="fnw_addon"]').forEach(cb => {
+        const hit = solicitados.has(cb.value);
+        cb.checked = hit;
+        const lbl = cb.closest(".chk-item");
+        if (lbl) lbl.classList.toggle("is-req", hit && !["refinar-texto", "termos-contrato"].includes(cb.value));
+      });
+      atualizarResumoAddons();
+      if (!silencioso) {
+        const hint = document.getElementById("addonsResumoHint");
+        if (hint) hint.textContent = "🎯 Pré-selecionado conforme o que o lead solicitou: " + Array.from(solicitados).join(", ");
+      }
+    }
 
     async function carregarSlotsGoogleCalendar() {
       const sel = document.getElementById("horario");
@@ -350,6 +517,7 @@
       if (idxStr === "") return;
       const l = leadsCache[Number(idxStr)];
       if (!l) return;
+      ultimoLeadSelecionado = l;
       if (l.empresa) document.getElementById("cliente").value = l.empresa;
       else if (l.nome) document.getElementById("cliente").value = l.nome;
       if (l.email) document.getElementById("email").value = l.email;
@@ -385,6 +553,7 @@
         if (mSite) partes.push("Site/Rede: " + mSite[1].trim());
       }
       if (partes.length) document.getElementById("icp").value = partes.join(" | ");
+      aplicarAddonsSolicitadosLead(true);
     }
 
     function autoCalcularVigenciaDemo() {
@@ -424,6 +593,7 @@
     }
 
     let ultimaLicencaCriada = null;
+    let ultimaDimensaoSelecionada = null;
 
     function abrirNoAppHtml() {
       if (!ultimaLicencaCriada) return;
@@ -433,19 +603,26 @@
         key: ultimaLicencaCriada.chave || ""
       });
       const url = `https://fnwdoc.github.io/radar-b2b-painel/?${p.toString()}`;
-      const w = 400;
-      const availH = window.screen.availHeight || 800;
-      const availW = window.screen.availWidth || 1366;
-      const h = Math.min(660, Math.max(500, Math.floor(availH * 0.80)));
-      const left = Math.max(0, availW - w - 16);
-      const top = Math.max(24, Math.floor((availH - h) / 2));
-      window.open(url, "fnw_app_html", `popup=yes,width=${w},height=${h},left=${left},top=${top},resizable=yes,scrollbars=yes`);
+      window.open(url, "_blank");
+    }
+
+    function abrirNaDimensaoSelecionada() {
+      if (!ultimaLicencaCriada || !ultimaDimensaoSelecionada) return;
+      const p = new URLSearchParams({
+        cliente: ultimaLicencaCriada.cliente || "",
+        email: ultimaLicencaCriada.email || "",
+        key: ultimaLicencaCriada.chave || ""
+      });
+      const url = `https://fnwdoc.github.io/radar-b2b-painel/${ultimaDimensaoSelecionada.url}?${p.toString()}`;
+      window.open(url, "_blank");
     }
 
     async function gerarLicenca() {
       const box = document.getElementById("statusBox");
       const btn = document.getElementById("btnGerar");
       const resCard = document.getElementById("resultadoCard");
+      const btnDim = document.getElementById("btnAbrirDimensao");
+      const sel = coletarSelecaoDimensoesEAddons();
 
       const payload = {
         action: "criar_licenca",
@@ -458,7 +635,9 @@
         nichos_ativos: document.getElementById("nichos").value,
         validade_dias: document.getElementById("validadeDias").value,
         validade_ate: document.getElementById("validadeAte")?.value || "",
-        icp: document.getElementById("icp").value.trim()
+        icp: document.getElementById("icp").value.trim(),
+        addons_free: sel.addonsFree.join(", "),
+        addons_paid: sel.addonsPaid.join(", ")
       };
 
       if (!payload.token || !payload.cliente || !payload.email) {
@@ -489,12 +668,23 @@
           }
         } else {
           ultimaLicencaCriada = data;
+          const dimObj = CATALOGO_DIMENSOES.find(d => sel.dims.includes(d.id) && d.exclusive) || CATALOGO_DIMENSOES.find(d => sel.dims.includes(d.id)) || null;
+          ultimaDimensaoSelecionada = dimObj;
+          if (btnDim) {
+            if (dimObj) {
+              btnDim.style.display = "block";
+              btnDim.textContent = `🌀 Abrir direto em ${dimObj.label} (já validado)`;
+            } else {
+              btnDim.style.display = "none";
+            }
+          }
           box.className = "status ok";
           box.textContent = `Criada por ${data.criado_por} (${data.perfil}) → ${data.chave} | Tipo: ${data.tipo.toUpperCase()} | Válida até ${data.validade}`;
           document.getElementById("outLinha").textContent = data.linha_3_celulas;
           document.getElementById("outCliente").textContent = data.msg_cliente;
           document.getElementById("outEquipe").textContent = data.msg_equipe;
           resCard.style.display = "block";
+          setTimeout(() => { if (typeof carregarLicencasAdmin === "function") carregarLicencasAdmin(); }, 400);
         }
       } catch (err) {
         box.className = "status err";
@@ -503,6 +693,106 @@
         btn.disabled = false;
         btn.textContent = "Gerar Licença Agora";
       }
+    }
+
+    let abaLicencasAtual = "ativo";
+
+    function trocarAbaLicencas(aba) {
+      abaLicencasAtual = aba === "lixeira" ? "lixeira" : "ativo";
+      document.getElementById("tabLicAtivas")?.classList.toggle("active", abaLicencasAtual === "ativo");
+      document.getElementById("tabLicLixeira")?.classList.toggle("active", abaLicencasAtual === "lixeira");
+      carregarLicencasAdmin();
+    }
+
+    function escapeHtmlLic(s) {
+      return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    }
+
+    async function carregarLicencasAdmin() {
+      const token = document.getElementById("token")?.value.trim();
+      const q = document.getElementById("buscaLicenca")?.value.trim() || "";
+      const st = document.getElementById("licencasStatus");
+      const listaEl = document.getElementById("licencasLista");
+      if (!token) {
+        if (st) st.textContent = "Informe seu Token Admin acima para listar/gerenciar licenças.";
+        return;
+      }
+      if (st) st.textContent = abaLicencasAtual === "lixeira" ? "Carregando Lixeira..." : "Carregando licenças ativas...";
+      try {
+        const resp = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "listar_licencas", token, query: q, status: abaLicencasAtual, limit: 60 })
+        });
+        const data = await resp.json();
+        if (!data.ok) {
+          if (st) st.textContent = (data.error || "Rota listar_licencas ainda não implantada no Apps Script (Code.gs).");
+          if (listaEl) listaEl.innerHTML = "";
+          return;
+        }
+        const items = data.licencas || [];
+        if (st) st.textContent = `${items.length} licença(s) em ${abaLicencasAtual === "lixeira" ? "🗑️ Lixeira (recuperáveis)" : "✅ Ativas"}.`;
+        if (!items.length) {
+          if (listaEl) listaEl.innerHTML = `<div class="hint" style="margin-top:8px;">Nenhuma licença encontrada nesta aba.</div>`;
+          return;
+        }
+        if (listaEl) {
+          listaEl.innerHTML = items.map(item => {
+            const addonsTxt = [item.addons_free, item.addons_paid].filter(Boolean).join(", ");
+            const acoes = abaLicencasAtual === "lixeira"
+              ? `<button type="button" class="btn-restore" onclick="moverOuRestaurarLicenca('${escapeHtmlLic(item.chave)}','ativo','${escapeHtmlLic(item.cliente)}')">♻️ Restaurar</button>`
+              : `
+                <button type="button" class="mini-btn" onclick="abrirLicencaDaLista('${escapeHtmlLic(item.cliente)}','${escapeHtmlLic(item.email)}','${escapeHtmlLic(item.chave)}','${escapeHtmlLic(addonsTxt)}')">🔑 Abrir</button>
+                ${item.is_master
+                  ? `<span class="tag-mini">MASTER</span>`
+                  : `<button type="button" class="btn-trash" onclick="moverOuRestaurarLicenca('${escapeHtmlLic(item.chave)}','lixeira','${escapeHtmlLic(item.cliente)}')">🗑️ Lixeira</button>`}
+              `;
+            return `
+              <div class="lic-row">
+                <div class="lic-meta">
+                  <strong>${escapeHtmlLic(item.cliente || "(Sem nome)")}</strong> • <code>${escapeHtmlLic(item.chave)}</code>
+                  <small>${escapeHtmlLic(item.email)} • Validade: ${escapeHtmlLic(item.validade || "-")} • Status: ${escapeHtmlLic(item.status)}</small>
+                  ${addonsTxt ? `<small>Addons/Dims: ${escapeHtmlLic(addonsTxt)}</small>` : ""}
+                </div>
+                <div class="lic-btns">${acoes}</div>
+              </div>
+            `;
+          }).join("");
+        }
+      } catch {
+        if (st) st.textContent = "Erro ao conectar com Apps Script.";
+      }
+    }
+
+    async function moverOuRestaurarLicenca(chave, novoStatus, cliente) {
+      const token = document.getElementById("token")?.value.trim();
+      const acaoTxt = novoStatus === "lixeira"
+        ? `Mover a licença ${chave} (${cliente}) para a Lixeira?\n\nEla para de funcionar na hora, mas você pode restaurar quando quiser.`
+        : `Restaurar a licença ${chave} (${cliente}) para ATIVA?`;
+      if (!confirm(acaoTxt)) return;
+      const st = document.getElementById("licencasStatus");
+      if (st) st.textContent = novoStatus === "lixeira" ? `Movendo ${chave} para Lixeira...` : `Restaurando ${chave}...`;
+      try {
+        const resp = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "alterar_status_licenca", token, chave, novo_status: novoStatus })
+        });
+        const data = await resp.json();
+        if (!data.ok) {
+          alert(data.error || "Não foi possível alterar o status da licença.");
+        }
+        carregarLicencasAdmin();
+      } catch {
+        alert("Erro de conexão com o Apps Script.");
+      }
+    }
+
+    function abrirLicencaDaLista(cliente, email, chave, addonsTxt) {
+      const p = new URLSearchParams({ cliente, email, key: chave });
+      const dim = CATALOGO_DIMENSOES.find(d => d.exclusive && String(addonsTxt || "").toLowerCase().includes(d.id));
+      const base = dim ? `https://fnwdoc.github.io/radar-b2b-painel/${dim.url}` : `https://fnwdoc.github.io/radar-b2b-painel/`;
+      window.open(`${base}?${p.toString()}`, "_blank");
     }
 
     async function copiar(id, btn) {
