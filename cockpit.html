@@ -2341,7 +2341,15 @@
           const safeChave = chave.replace(/'/g, "");
           const safeFree = String(match.addons_free || "").replace(/'/g, "");
           const safePaid = String(match.addons_paid || "").replace(/'/g, "");
+          const isMasterKey = safeChave.toUpperCase() === "FNW-CRM-01310";
+          const safeCliNome = String(match.cliente || empresa).replace(/'/g, "");
+          const btnToggleStatus = isAdminPerfil && !isMasterKey
+            ? (statusLic === "ativo"
+                ? `<button type="button" class="pill" style="padding:4px 9px;font-size:11px;border-color:#f59e0b;color:#f59e0b;" onclick="alterarStatusLicencaCockpit('${safeChave}', 'inativo', '${safeCliNome}')">⏸️ Inativar</button>`
+                : `<button type="button" class="pill green" style="padding:4px 10px;font-size:11px;" onclick="alterarStatusLicencaCockpit('${safeChave}', 'ativo', '${safeCliNome}')">✅ Ativar Licença</button>`)
+            : "";
           btns.innerHTML = `
+            ${btnToggleStatus}
             <button type="button" class="pill primary" style="padding:4px 10px;font-size:11px;" onclick="abrirNoDrawer('${painelUrl}', 'Painel Web • ${empresa.replace(/'/g, "")}')">⚡ Abrir Painel deste Cliente</button>
             ${isAdminPerfil
               ? `<button type="button" class="pill" style="padding:4px 9px;font-size:11px;" onclick="toggleAdminAddonsBar('${safeEmail}', '${safeChave}', '${safeFree}', '${safePaid}')">🧩 Liberar Addons</button>
@@ -2362,6 +2370,29 @@
       } catch {
         txt.style.color = "var(--muted)";
         txt.textContent = "Não foi possível consultar a licença agora.";
+      }
+    }
+
+    async function alterarStatusLicencaCockpit(chave, novoStatus, nomeCliente) {
+      const token = (localStorage.getItem(TOKEN_KEY) || "").trim();
+      if (!token) { alert("Informe seu Token Operador Admin primeiro."); return; }
+      const msg = novoStatus === "ativo"
+        ? `Ativar a licença ${chave} (${nomeCliente}) agora?`
+        : `Inativar a licença ${chave} (${nomeCliente})? O acesso será pausado na hora (você pode reativar quando quiser).`;
+      if (!confirm(msg)) return;
+      const txt = document.getElementById("prospectLicTxt");
+      if (txt) { txt.style.color = "var(--muted)"; txt.textContent = novoStatus === "ativo" ? `Ativando ${chave}...` : `Inativando ${chave}...`; }
+      try {
+        const resp = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "alterar_status_licenca", token, chave, novo_status: novoStatus })
+        });
+        const data = await resp.json();
+        if (!data.ok) alert(data.error || "Erro ao alterar status da licença.");
+        await verificarLicencaProspectoAtivo(false);
+      } catch {
+        alert("Erro de conexão com o Apps Script.");
       }
     }
 

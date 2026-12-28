@@ -744,13 +744,17 @@
         if (listaEl) {
           listaEl.innerHTML = items.map(item => {
             const addonsTxt = [item.addons_free, item.addons_paid].filter(Boolean).join(", ");
+            const stLower = String(item.status || "ativo").toLowerCase();
             const acoes = abaLicencasAtual === "lixeira"
               ? `<button type="button" class="btn-restore" onclick="moverOuRestaurarLicenca('${escapeHtmlLic(item.chave)}','ativo','${escapeHtmlLic(item.cliente)}')">♻️ Restaurar</button>`
               : `
                 <button type="button" class="mini-btn" onclick="abrirLicencaDaLista('${escapeHtmlLic(item.cliente)}','${escapeHtmlLic(item.email)}','${escapeHtmlLic(item.chave)}','${escapeHtmlLic(addonsTxt)}')">🔑 Abrir</button>
                 ${item.is_master
                   ? `<span class="tag-mini">MASTER</span>`
-                  : `<button type="button" class="btn-trash" onclick="moverOuRestaurarLicenca('${escapeHtmlLic(item.chave)}','lixeira','${escapeHtmlLic(item.cliente)}')">🗑️ Lixeira</button>`}
+                  : `${stLower === "ativo"
+                      ? `<button type="button" class="mini-btn" style="border-color:#f59e0b;color:#d97706;" onclick="moverOuRestaurarLicenca('${escapeHtmlLic(item.chave)}','inativo','${escapeHtmlLic(item.cliente)}')">⏸️ Inativar</button>`
+                      : `<button type="button" class="btn-restore" onclick="moverOuRestaurarLicenca('${escapeHtmlLic(item.chave)}','ativo','${escapeHtmlLic(item.cliente)}')">✅ Ativar</button>`}
+                    <button type="button" class="btn-trash" onclick="moverOuRestaurarLicenca('${escapeHtmlLic(item.chave)}','lixeira','${escapeHtmlLic(item.cliente)}')">🗑️ Lixeira</button>`}
               `;
             return `
               <div class="lic-row">
@@ -773,10 +777,12 @@
       const token = document.getElementById("token")?.value.trim();
       const acaoTxt = novoStatus === "lixeira"
         ? `Mover a licença ${chave} (${cliente}) para a Lixeira?\n\nEla para de funcionar na hora, mas você pode restaurar quando quiser.`
-        : `Restaurar a licença ${chave} (${cliente}) para ATIVA?`;
+        : (novoStatus === "inativo"
+            ? `Inativar (pausar) a licença ${chave} (${cliente})?\n\nO acesso para na hora e você pode reativar quando quiser.`
+            : `Ativar a licença ${chave} (${cliente}) agora?`);
       if (!confirm(acaoTxt)) return;
       const st = document.getElementById("licencasStatus");
-      if (st) st.textContent = novoStatus === "lixeira" ? `Movendo ${chave} para Lixeira...` : `Restaurando ${chave}...`;
+      if (st) st.textContent = novoStatus === "lixeira" ? `Movendo ${chave} para Lixeira...` : (novoStatus === "inativo" ? `Inativando ${chave}...` : `Ativando ${chave}...`);
       try {
         const resp = await fetch(API_URL, {
           method: "POST",
