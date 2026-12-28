@@ -35,11 +35,35 @@
     border-bottom: 1px solid var(--fnw-border, var(--border)); padding: 12px 20px;
   }
   .nav-inner {
-    max-width: 1140px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+    max-width: 1140px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 14px; position: relative;
   }
-  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 15px; }
-  .brand img { height: 34px; width: auto; border-radius: 7px; background: #fff; padding: 2px; }
-  .nav-actions { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; flex: 1; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 15px; white-space: nowrap; }
+  .brand img { height: 32px; width: auto; border-radius: 7px; background: #fff; padding: 2px; }
+  .nav-actions { display: flex; align-items: center; justify-content: flex-end; gap: 9px; flex-wrap: wrap; flex: 1; }
+  .nav-burger {
+    display: none; align-items: center; justify-content: center;
+    padding: 7px 12px; font-size: 18px; line-height: 1; border-radius: 9px; flex-shrink: 0;
+  }
+  @media (max-width: 940px) {
+    .nav { padding: 9px 14px; }
+    .brand { font-size: 14px; }
+    .brand img { height: 28px; }
+    .nav-burger { display: inline-flex; }
+    .nav-actions {
+      display: none;
+      position: absolute; top: calc(100% + 10px); right: 0; left: 0;
+      flex-direction: column; align-items: stretch; gap: 8px;
+      background: var(--fnw-card, #0f172a);
+      border: 1.5px solid var(--fnw-border, #334155);
+      border-radius: 12px; padding: 12px;
+      box-shadow: 0 18px 40px rgba(0,0,0,.38);
+      z-index: 200;
+    }
+    .nav-actions.open { display: flex; }
+    .nav-actions > a.btn,
+    .nav-actions > button.btn { width: 100%; justify-content: center; }
+    .nav-actions-tools { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-start; }
+  }
 
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 7px;
@@ -239,22 +263,47 @@
       <img src="https://d1yei2z3i6k35z.cloudfront.net/3119789/69971d1031628_FNWNEWLogo_26.png" alt="FNW" />
       <span>Dimensions OS <span style="color:var(--fnw-accent,#0284c7);font-weight:700;">• Suite Comercial</span></span>
     </div>
-    <div class="nav-actions">
-      <span id="fnwThemeMount"></span>
-      <div style="position:relative;display:inline-block;" id="navJsonWrap">
-        <button type="button" class="btn" style="padding:8px 12px;font-size:12.5px;" onclick="toggleNavJsonMenu(event)" data-tip="Salve ou importe o Passaporte JSON completo desta página (aparência, favoritos, roteiro e dados) para reutilizar ou enviar no WhatsApp.">📦 JSON ▾</button>
-        <div id="navJsonMenu" style="display:none;position:absolute;top:calc(100% + 6px);right:0;min-width:210px;z-index:999;background:var(--fnw-card,var(--card));border:1px solid var(--fnw-border,var(--border));border-radius:10px;padding:8px;box-shadow:0 16px 36px rgba(0,0,0,.3);display:none;flex-direction:column;gap:6px;" onclick="event.stopPropagation()">
-          <button type="button" class="btn" style="width:100%;justify-content:flex-start;padding:7px 10px;font-size:12px;" onclick="toggleNavJsonMenu();exportarPassaporteLpJson()">⬇️ Salvar Passaporte JSON</button>
-          <button type="button" class="btn" style="width:100%;justify-content:flex-start;padding:7px 10px;font-size:12px;" onclick="toggleNavJsonMenu();document.getElementById('inpImportLpJson').click()">📂 Importar Passaporte JSON</button>
-          <button type="button" class="btn" style="width:100%;justify-content:flex-start;padding:7px 10px;font-size:12px;" onclick="toggleNavJsonMenu();enviarOuSolicitarPassaporteWhats()">💬 Enviar / Solicitar JSON</button>
+    <button type="button" id="navBurgerBtn" class="btn nav-burger" onclick="toggleLpNavMenu(event)" aria-label="Abrir menu" title="Menu">☰</button>
+    <div class="nav-actions" id="lpNavActions">
+      <div class="nav-actions-tools" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span id="fnwThemeMount"></span>
+        <div style="position:relative;display:inline-block;" id="navJsonWrap">
+          <button type="button" class="btn" style="padding:8px 12px;font-size:12.5px;" onclick="toggleNavJsonMenu(event)" data-tip="Salve ou importe o Passaporte JSON completo desta página (aparência, favoritos, roteiro e dados) para reutilizar ou enviar no WhatsApp.">📦 JSON ▾</button>
+          <div id="navJsonMenu" style="display:none;position:absolute;top:calc(100% + 6px);right:0;min-width:210px;z-index:999;background:var(--fnw-card,var(--card));border:1px solid var(--fnw-border,var(--border));border-radius:10px;padding:8px;box-shadow:0 16px 36px rgba(0,0,0,.3);flex-direction:column;gap:6px;" onclick="event.stopPropagation()">
+            <button type="button" class="btn" style="width:100%;justify-content:flex-start;padding:7px 10px;font-size:12px;" onclick="toggleNavJsonMenu();closeLpNavMenu();exportarPassaporteLpJson()">⬇️ Salvar Passaporte JSON</button>
+            <button type="button" class="btn" style="width:100%;justify-content:flex-start;padding:7px 10px;font-size:12px;" onclick="toggleNavJsonMenu();closeLpNavMenu();document.getElementById('inpImportLpJson').click()">📂 Importar Passaporte JSON</button>
+            <button type="button" class="btn" style="width:100%;justify-content:flex-start;padding:7px 10px;font-size:12px;" onclick="toggleNavJsonMenu();closeLpNavMenu();enviarOuSolicitarPassaporteWhats()">💬 Enviar / Solicitar JSON</button>
+          </div>
         </div>
       </div>
-      <a href="#planos" class="btn">Escada de Planos</a>
-      <a href="#demo" class="btn btn-primary">Solicitar Demo Ao Vivo</a>
-      <button type="button" class="btn" onclick="atravessarPortalAcesso()" data-tip="Já possui licença ativa ou Demo de 4 dias? Atravesse o portal informando seu E-mail e Chave de Acesso.">🌀 Entrar no Portal</button>
+      <a href="#planos" class="btn" onclick="closeLpNavMenu()">Escada de Planos</a>
+      <a href="#demo" class="btn btn-primary" onclick="closeLpNavMenu()">Solicitar Demo Ao Vivo</a>
+      <button type="button" class="btn" onclick="closeLpNavMenu();atravessarPortalAcesso()" data-tip="Já possui licença ativa ou Demo de 4 dias? Atravesse o portal informando seu E-mail e Chave de Acesso.">🌀 Entrar no Portal</button>
     </div>
   </div>
 </nav>
+<script>
+  function toggleLpNavMenu(ev) {
+    if (ev) ev.stopPropagation();
+    const m = document.getElementById("lpNavActions");
+    const b = document.getElementById("navBurgerBtn");
+    if (!m) return;
+    const isOpen = m.classList.toggle("open");
+    if (b) b.textContent = isOpen ? "✕" : "☰";
+  }
+  function closeLpNavMenu() {
+    const m = document.getElementById("lpNavActions");
+    const b = document.getElementById("navBurgerBtn");
+    if (m) m.classList.remove("open");
+    if (b) b.textContent = "☰";
+  }
+  document.addEventListener("click", (ev) => {
+    const m = document.getElementById("lpNavActions");
+    if (!m || !m.classList.contains("open")) return;
+    if (ev.target && ev.target.closest && (ev.target.closest("#lpNavActions") || ev.target.closest("#navBurgerBtn"))) return;
+    closeLpNavMenu();
+  });
+</script>
 
 <!-- 1. O QUE FAZ + PARA QUEM (HERO DIRETO E CLARO) -->
 <section class="sec hero">
