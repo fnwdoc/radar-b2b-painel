@@ -681,4 +681,85 @@
       };
     }
   };
+
+  // ===== MENU HAMBURGUER RESPONSIVO UNIVERSAL (DIMENSÕES & TELAS ESTREITAS <= 960px) =====
+  function initUniversalHeaderBurger() {
+    if (document.getElementById("navBurgerBtn") || document.getElementById("fnwUniBurgerBtn")) return;
+    const actionsEl = document.querySelector("header.dim-hdr .dim-actions, header .quick-links");
+    if (!actionsEl || !actionsEl.parentElement) return;
+    const hdr = actionsEl.parentElement;
+
+    if (!document.getElementById("fnwUniBurgerCss")) {
+      const st = document.createElement("style");
+      st.id = "fnwUniBurgerCss";
+      st.textContent = `
+        .fnw-uni-burger {
+          display: none; align-items: center; justify-content: center;
+          padding: 6px 11px; border-radius: 9px; font-size: 17px; line-height: 1; font-weight: 800;
+          border: 1.5px solid var(--fnw-accent, #0ea5e9);
+          background: var(--fnw-card2, #0f172a); color: var(--fnw-text, #f8fafc);
+          cursor: pointer; flex-shrink: 0; margin-left: auto;
+        }
+        @media (max-width: 960px) {
+          .fnw-uni-hdr-host { position: relative !important; flex-wrap: nowrap !important; }
+          .fnw-uni-burger { display: inline-flex !important; }
+          .fnw-uni-actions-target {
+            display: none !important;
+            position: absolute !important;
+            top: calc(100% + 6px) !important;
+            right: 10px !important;
+            left: 10px !important;
+            z-index: 950 !important;
+            flex-direction: row !important;
+            flex-wrap: wrap !important;
+            gap: 7px !important;
+            padding: 10px 12px !important;
+            border-radius: 12px !important;
+            background: var(--fnw-card, #111827) !important;
+            border: 1.5px solid var(--fnw-accent, #0ea5e9) !important;
+            box-shadow: 0 18px 42px rgba(0,0,0,.45) !important;
+          }
+          .fnw-uni-actions-target.fnw-uni-open { display: flex !important; }
+        }
+      `;
+      document.head.appendChild(st);
+    }
+
+    hdr.classList.add("fnw-uni-hdr-host");
+    actionsEl.classList.add("fnw-uni-actions-target");
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "fnwUniBurgerBtn";
+    btn.className = "fnw-uni-burger";
+    btn.setAttribute("aria-label", "Abrir menu de ações");
+    btn.title = "Menu de ações";
+    btn.textContent = "☰";
+
+    const close = () => {
+      actionsEl.classList.remove("fnw-uni-open");
+      btn.textContent = "☰";
+    };
+    btn.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      const open = actionsEl.classList.toggle("fnw-uni-open");
+      btn.textContent = open ? "✕" : "☰";
+    });
+    document.addEventListener("click", (ev) => {
+      if (!actionsEl.classList.contains("fnw-uni-open")) return;
+      if (ev.target && ev.target.closest && (ev.target.closest(".fnw-uni-actions-target") || ev.target.closest("#fnwUniBurgerBtn"))) return;
+      close();
+    });
+    document.addEventListener("keydown", (ev) => {
+      if (ev.key === "Escape") close();
+    });
+
+    hdr.insertBefore(btn, actionsEl);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initUniversalHeaderBurger);
+  } else {
+    initUniversalHeaderBurger();
+  }
 })();
