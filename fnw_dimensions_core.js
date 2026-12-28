@@ -951,6 +951,11 @@
       } else {
         lic = await showLicenseGate(cfg);
       }
+    } else {
+      const creds = getSavedCreds();
+      if (creds) {
+        try { lic = await validateLicense(creds.key, creds.email, cfg.customApiUrl); } catch {}
+      }
     }
 
     if (document.querySelector("#fnwDimensionMount")) {
