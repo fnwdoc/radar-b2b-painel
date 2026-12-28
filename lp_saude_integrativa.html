@@ -1,0 +1,1683 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Painel Integra — Consultório Digital Sem Caos para Saúde Integrativa</title>
+<script>
+  try {
+    const _u = new URL(window.location.href);
+    if (_u.searchParams.has("v") && /^\d{10,}$/.test(_u.searchParams.get("v") || "")) {
+      _u.searchParams.delete("v");
+      window.history.replaceState(null, "", _u.pathname + (_u.searchParams.toString() ? "?" + _u.searchParams.toString() : "") + (_u.hash || ""));
+    }
+  } catch {}
+</script>
+<style>
+  :root {
+    --bg: #070d19;
+    --card: #0f172a;
+    --card2: #111c33;
+    --border: #23324d;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #0ea5e9;
+    --accent2: #f97316;
+    --green: #10b981;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+  body { background: var(--fnw-bg, var(--bg)); color: var(--fnw-text, var(--text)); line-height: 1.55; }
+  a { color: inherit; }
+
+  .nav {
+    position: sticky; top: 0; z-index: 100;
+    background: var(--fnw-card, rgba(7,13,25,.92)); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--fnw-border, var(--border)); padding: 12px 20px;
+  }
+  .nav-inner {
+    max-width: 1140px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 14px; position: relative;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 15px; white-space: nowrap; }
+  .brand img { height: 32px; width: auto; border-radius: 7px; background: #fff; padding: 2px; }
+  .nav-actions { display: flex; align-items: center; justify-content: flex-end; gap: 9px; flex-wrap: wrap; flex: 1; }
+  .nav-burger {
+    display: none; align-items: center; justify-content: center;
+    padding: 7px 12px; font-size: 18px; line-height: 1; border-radius: 9px; flex-shrink: 0;
+  }
+  @media (max-width: 940px) {
+    .nav { padding: 9px 14px; }
+    .brand { font-size: 14px; }
+    .brand img { height: 28px; }
+    .nav-burger { display: inline-flex; }
+    .nav-actions {
+      display: none;
+      position: absolute; top: calc(100% + 10px); right: 0; left: 0;
+      flex-direction: column; align-items: stretch; gap: 8px;
+      background: var(--fnw-card, #0f172a);
+      border: 1.5px solid var(--fnw-border, #334155);
+      border-radius: 12px; padding: 12px;
+      box-shadow: 0 18px 40px rgba(0,0,0,.38);
+      z-index: 200;
+    }
+    .nav-actions.open { display: flex; }
+    .nav-actions > a.btn,
+    .nav-actions > button.btn { width: 100%; justify-content: center; }
+    .nav-actions-tools { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-start; }
+  }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    padding: 10px 18px; border-radius: 10px; font-weight: 700; font-size: 13.5px; cursor: pointer;
+    border: 1.5px solid color-mix(in srgb, var(--fnw-accent, #0284c7) 58%, var(--fnw-border, #64748b)) !important;
+    background: var(--fnw-card2, #1e293b); color: var(--fnw-text, #f8fafc); text-decoration: none; transition: .15s;
+  }
+  .btn:hover {
+    border-color: var(--fnw-accent, #0284c7) !important;
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--fnw-accent, #0284c7) 20%, transparent);
+    filter: brightness(1.04); transform: translateY(-1px);
+  }
+  .btn-primary, a.btn-primary, button.btn-primary {
+    background: var(--fnw-accent, #0284c7) !important; border: 1.5px solid var(--fnw-accent, #0284c7) !important; color: #ffffff !important;
+  }
+  .btn-cta, a.btn-cta, button.btn-cta {
+    background: var(--fnw-accent, #059669) !important; border: 1.5px solid var(--fnw-accent, #047857) !important; color: #ffffff !important; padding: 13px 24px; font-size: 15px;
+    box-shadow: 0 8px 22px color-mix(in srgb, var(--fnw-accent, #059669) 28%, transparent);
+  }
+  .wiz-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 18px; }
+  .wiz-step {
+    padding: 8px 10px; border-radius: 10px; border: 1px solid var(--fnw-border, var(--border));
+    background: var(--fnw-card2, var(--card2)); color: var(--fnw-muted, var(--muted));
+    font-size: 12px; font-weight: 700; text-align: center; cursor: pointer; transition: .15s;
+  }
+  .wiz-step.active {
+    border-color: var(--fnw-accent, #0ea5e9); color: var(--fnw-text, var(--text));
+    box-shadow: 0 0 0 2px rgba(14,165,233,.22);
+  }
+  .wiz-step.done { border-color: #10b981; color: #10b981; }
+  .wiz-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0 14px; }
+  @media (max-width: 620px) { .wiz-grid { grid-template-columns: 1fr; } }
+  .wiz-opt {
+    text-align: left; padding: 12px 13px; border-radius: 12px; cursor: pointer; transition: .15s;
+    border: 1.5px solid var(--fnw-border, var(--border));
+    background: var(--fnw-card2, var(--card2)); color: var(--fnw-text, var(--text));
+    display: flex; flex-direction: column; gap: 4px; position: relative;
+  }
+  .wiz-opt:hover { border-color: var(--fnw-accent, #0ea5e9); transform: translateY(-1px); }
+  .wiz-opt.selected {
+    border-color: #10b981; box-shadow: 0 0 0 2px rgba(16,185,129,.22);
+  }
+  .wiz-opt-hdr { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 800; }
+  .wiz-opt-chk {
+    width: 18px; height: 18px; border-radius: 999px; border: 1.5px solid var(--fnw-border, #64748b);
+    display: inline-flex; align-items: center; justify-content: center; font-size: 11px; flex-shrink: 0;
+  }
+  .wiz-opt.selected .wiz-opt-chk { background: #10b981; border-color: #10b981; color: #fff; }
+  .wiz-opt-desc { font-size: 12px; color: var(--fnw-muted, var(--muted)); line-height: 1.4; }
+  .wiz-nav { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+
+  .sec { max-width: 1140px; margin: 0 auto; padding: 56px 20px; }
+  .sec-sm { max-width: 1140px; margin: 0 auto; padding: 36px 20px; }
+
+  .hero { text-align: left; padding-top: 52px; padding-bottom: 44px; }
+  .eyebrow {
+    display: inline-block; font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
+    color: var(--fnw-accent, #0284c7); background: rgba(2,132,199,.10); border: 1px solid rgba(2,132,199,.38);
+    padding: 5px 14px; border-radius: 999px; margin-bottom: 18px;
+  }
+  .hero h1 { font-size: clamp(28px, 4.4vw, 48px); line-height: 1.14; font-weight: 900; max-width: 100%; margin: 0 0 16px; text-align: left; }
+  .hero h1 span { color: var(--fnw-accent, #0284c7); }
+  .hero p.lead { font-size: clamp(15px, 1.8vw, 18.5px); color: var(--muted); max-width: 100%; margin: 0 0 26px; text-align: left; }
+  .hero-pills { display: flex; justify-content: flex-start; gap: 10px; flex-wrap: wrap; margin-bottom: 28px; }
+  .hero-pill {
+    font-size: 12.5px; font-weight: 600; padding: 6px 13px; border-radius: 999px;
+    background: var(--card); border: 1px solid var(--border); color: var(--text);
+  }
+
+  .sec-title { text-align: left; margin-bottom: 28px; }
+  .sec-title h2 { font-size: clamp(22px, 3vw, 32px); font-weight: 800; margin-bottom: 8px; text-align: left; }
+  .sec-title p { color: var(--muted); max-width: 100%; margin: 0; font-size: 14.5px; text-align: left; }
+
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 960px) { .grid3, .grid4 { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 680px) { .grid3, .grid4, .grid2 { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--fnw-card, var(--card)); border: 1px solid var(--fnw-border, var(--border)); border-radius: 16px; padding: 20px;
+    transition: border-color .22s ease, box-shadow .22s ease, opacity .22s ease, transform .22s ease;
+  }
+  .card.addon-hl {
+    border-color: var(--fnw-accent, #0284c7) !important;
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--fnw-accent, #0284c7) 35%, transparent), 0 12px 30px rgba(2,132,199,.18);
+    transform: translateY(-2px);
+  }
+  .card.addon-dim { opacity: .42; }
+  .card h3 { font-size: 16px; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; color: var(--fnw-text, var(--text)); }
+  .card p { font-size: 13.5px; color: var(--fnw-muted, var(--muted)); }
+  .tag-free { font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 99px; background: rgba(5,150,105,.14); color: #047857; border: 1px solid rgba(5,150,105,.45); }
+  .tag-pro { font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 99px; background: rgba(217,119,6,.14); color: #b45309; border: 1px solid rgba(217,119,6,.45); }
+  .fav-btn {
+    margin-top: 12px; display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px;
+    border-radius: 999px; border: 1px solid var(--fnw-border, var(--border));
+    background: var(--fnw-card2, var(--card2)); color: var(--fnw-muted, var(--muted));
+    font-size: 11.5px; font-weight: 700; cursor: pointer; transition: .15s;
+  }
+  .fav-btn:hover { border-color: #f59e0b; color: #f59e0b; }
+  .fav-btn.faved {
+    background: rgba(245,158,11,.16); border-color: #f59e0b; color: #d97706;
+  }
+
+  .tier-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 22px;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+  }
+  .tier-card.featured { border: 2px solid var(--fnw-accent, #0284c7); box-shadow: 0 12px 36px rgba(2,132,199,.14); }
+  .tier-step { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--fnw-accent, #0284c7); }
+  .tier-price { font-size: 22px; font-weight: 900; margin: 6px 0; }
+  .tier-list { list-style: none; display: flex; flex-direction: column; gap: 7px; font-size: 13px; color: var(--muted); }
+  .tier-list li::before { content: "✓ "; color: #047857; font-weight: 800; }
+
+  .form-card {
+    width: 100%; max-width: 100%; margin: 0; background: var(--card); border: 1.5px solid var(--fnw-accent, #0284c7);
+    border-radius: 18px; overflow: hidden; box-shadow: 0 22px 54px rgba(0,0,0,.24);
+  }
+  .demo-wiz-prog { height: 4px; background: var(--card2); width: 100%; }
+  .demo-wiz-prog-fill { height: 100%; width: 33%; background: linear-gradient(90deg, #0ea5e9, #10b981); transition: width .3s ease; }
+  .demo-wiz-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    padding: 16px 22px; border-bottom: 1px solid var(--border); background: var(--card2);
+  }
+  .demo-wiz-split { display: grid; grid-template-columns: 1.32fr 0.85fr; align-items: stretch; }
+  @media (max-width: 860px) { .demo-wiz-split { grid-template-columns: 1fr; } }
+  .demo-wiz-main { padding: 22px 24px; }
+  .demo-wiz-side {
+    padding: 20px; border-left: 1px solid var(--border); background: var(--card2);
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  @media (max-width: 860px) { .demo-wiz-side { border-left: none; border-top: 1px solid var(--border); } }
+  .demo-side-box {
+    padding: 11px 12px; border-radius: 11px; border: 1px solid var(--border); background: var(--card);
+    font-size: 12px; line-height: 1.45;
+  }
+  label.lbl { display: block; font-size: 11.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; margin: 10px 0 4px; }
+  input, select, textarea {
+    width: 100%; padding: 10px 12px; border-radius: 9px; border: 1px solid var(--fnw-input-border, #334155);
+    background: var(--fnw-input-bg, #070e1d); color: var(--fnw-input-text, #f8fafc); font-size: 13.5px; font-family: inherit;
+  }
+  input::placeholder, textarea::placeholder { color: var(--fnw-placeholder, #64748b); }
+  option { background: var(--fnw-input-bg, #070e1d); color: var(--fnw-input-text, #f8fafc); }
+  .faq-acc {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    margin-bottom: 10px; overflow: hidden; transition: border-color .15s;
+  }
+  .faq-acc[open] { border-color: var(--fnw-accent, #0284c7); }
+  .faq-acc summary {
+    list-style: none; cursor: pointer; padding: 15px 18px; font-size: 14.5px; font-weight: 800;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left;
+    color: var(--fnw-text, var(--text)); user-select: none;
+  }
+  .faq-acc summary::-webkit-details-marker { display: none; }
+  .faq-acc summary::after {
+    content: "+"; font-size: 18px; font-weight: 700; color: var(--fnw-accent, #0284c7);
+    transition: transform .2s ease; flex-shrink: 0;
+  }
+  .faq-acc[open] summary::after { content: "−"; }
+  .faq-acc-body {
+    padding: 0 18px 16px; font-size: 13.5px; line-height: 1.55; color: var(--muted); text-align: left;
+    border-top: 1px solid rgba(148,163,184,.12); padding-top: 12px;
+  }
+  .faq-acc-body strong { display: inline; color: var(--fnw-text, var(--text)); }
+
+  footer { text-align: left; max-width: 1140px; margin: 0 auto; padding: 28px 20px; border-top: 1px solid var(--border); color: var(--muted); font-size: 12px; }
+
+  /* TOOLTIPS FLUTUANTES DE ALTO CONTRASTE (DESKTOP HOVER + MOBILE TAP) */
+  [data-tip] { position: relative; }
+  .tip-badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 17px; height: 17px; border-radius: 50%; margin-left: 5px;
+    font-size: 10.5px; font-weight: 800; line-height: 1; vertical-align: middle;
+    background: rgba(2,132,199,.15); color: #0284c7; border: 1px solid rgba(2,132,199,.45);
+    cursor: help; user-select: none;
+  }
+  .tip-term {
+    border-bottom: 1.5px dotted var(--fnw-accent, #0284c7); cursor: help; font-weight: 700;
+  }
+  #fnwLpTooltip {
+    position: fixed; z-index: 99999; pointer-events: none;
+    max-width: 310px; padding: 10px 13px; border-radius: 10px;
+    background: #0f172a; color: #f8fafc; border: 1px solid #38bdf8;
+    font-size: 12px; line-height: 1.48; font-weight: 500;
+    box-shadow: 0 14px 36px rgba(2,6,23,.55);
+    opacity: 0; transform: translateY(4px);
+    transition: opacity .16s ease, transform .16s ease;
+  }
+  #fnwLpTooltip.show { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="brand">
+      <img src="https://d1yei2z3i6k35z.cloudfront.net/3119789/69971d1031628_FNWNEWLogo_26.png" alt="FNW" />
+      <span>Painel Integra <span style="color:var(--fnw-accent,#0284c7);font-weight:700;">• Saúde Integrativa</span></span>
+    </div>
+    <button type="button" id="navBurgerBtn" class="btn nav-burger" onclick="toggleLpNavMenu(event)" aria-label="Abrir menu" title="Menu">☰</button>
+    <div class="nav-actions" id="lpNavActions">
+      <div class="nav-actions-tools" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span id="fnwThemeMount"></span>
+        <div style="position:relative;display:inline-block;" id="navJsonWrap">
+          <button type="button" class="btn" style="padding:8px 12px;font-size:12.5px;" onclick="toggleNavJsonMenu(event)" data-tip="Salve ou importe o Passaporte JSON completo desta página (aparência, favoritos, roteiro e dados) para reutilizar ou enviar no WhatsApp.">📦 JSON ▾</button>
+          <div id="navJsonMenu" style="display:none;position:absolute;top:calc(100% + 6px);right:0;min-width:210px;z-index:999;background:var(--fnw-card,var(--card));border:1px solid var(--fnw-border,var(--border));border-radius:10px;padding:8px;box-shadow:0 16px 36px rgba(0,0,0,.3);flex-direction:column;gap:6px;" onclick="event.stopPropagation()">
+            <button type="button" class="btn" style="width:100%;justify-content:flex-start;padding:7px 10px;font-size:12px;" onclick="toggleNavJsonMenu();closeLpNavMenu();exportarPassaporteLpJson()">⬇️ Salvar Passaporte JSON</button>
+            <button type="button" class="btn" style="width:100%;justify-content:flex-start;padding:7px 10px;font-size:12px;" onclick="toggleNavJsonMenu();closeLpNavMenu();document.getElementById('inpImportLpJson').click()">📂 Importar Passaporte JSON</button>
+            <button type="button" class="btn" style="width:100%;justify-content:flex-start;padding:7px 10px;font-size:12px;" onclick="toggleNavJsonMenu();closeLpNavMenu();enviarOuSolicitarPassaporteWhats()">💬 Enviar / Solicitar JSON</button>
+          </div>
+        </div>
+      </div>
+      <a href="#planos" class="btn" onclick="closeLpNavMenu()">Escada de Planos</a>
+      <a href="#demo" class="btn btn-primary" onclick="closeLpNavMenu()">Solicitar Demo Ao Vivo</a>
+      <button type="button" class="btn" onclick="closeLpNavMenu();atravessarPortalAcesso()" data-tip="Já possui licença ativa ou Demo de 4 dias? Atravesse o portal informando seu E-mail e Chave de Acesso.">🌀 Entrar no Portal</button>
+    </div>
+  </div>
+</nav>
+<script>
+  function toggleLpNavMenu(ev) {
+    if (ev) ev.stopPropagation();
+    const m = document.getElementById("lpNavActions");
+    const b = document.getElementById("navBurgerBtn");
+    if (!m) return;
+    const isOpen = m.classList.toggle("open");
+    if (b) b.textContent = isOpen ? "✕" : "☰";
+  }
+  function closeLpNavMenu() {
+    const m = document.getElementById("lpNavActions");
+    const b = document.getElementById("navBurgerBtn");
+    if (m) m.classList.remove("open");
+    if (b) b.textContent = "☰";
+  }
+  document.addEventListener("click", (ev) => {
+    const m = document.getElementById("lpNavActions");
+    if (!m || !m.classList.contains("open")) return;
+    if (ev.target && ev.target.closest && (ev.target.closest("#lpNavActions") || ev.target.closest("#navBurgerBtn"))) return;
+    closeLpNavMenu();
+  });
+</script>
+
+<!-- 1. O QUE FAZ + PARA QUEM (HERO DIRETO E CLARO) -->
+<section class="sec hero">
+  <span class="eyebrow">Painel Integra • Para Terapeutas, Clínicas e Profissionais de Saúde Integrativa</span>
+  <h1>Consultório Digital Sem Caos:<br /><span>Todas as suas ferramentas terapêuticas em um só lugar.</span></h1>
+  <p style="font-size:clamp(16px,2vw,21px);font-weight:700;color:var(--text);max-width:100%;margin:0 0 12px;text-align:left;">
+    Chega de dezenas de abas abertas, links perdidos e softwares do computador que não conversam entre si.<br />
+    Reúna suas plataformas online, cursos/mentorias, programas locais do PC e a jornada dos seus pacientes em um único painel organizado.
+  </p>
+  <p class="lead">
+    Em <strong>30 minutos ao vivo</strong>, veja na tela como eliminar a bagunça digital do consultório,<br />
+    <strong>acessando ferramentas da internet e do computador em 1 clique</strong>, com histórico do paciente, WhatsApp e captação integrada (Clínicas &amp; NR-01).
+  </p>
+  <div style="display:flex;justify-content:flex-start;gap:12px;flex-wrap:wrap;">
+    <a href="#demo" class="btn btn-cta">🚀 Quero ver o Painel Integra ao vivo (30 min)</a>
+    <a href="#beneficios" class="btn">Ver Benefícios &amp; Recursos</a>
+  </div>
+  <p style="margin:18px 0 0;width:100%;max-width:100%;padding:12px 18px;border-radius:12px;background:rgba(16,185,129,.12);border:1.5px solid rgba(16,185,129,.42);font-size:clamp(15px,1.55vw,19.5px);font-weight:800;line-height:1.4;color:#10b981;text-align:left;">
+    🎁 Bônus Cortesia da Sessão: Organização ao vivo das suas ferramentas + 7 contatos reais (Empresas NR-01 ou Clínicas Parceiras)<br />
+    + Acesso Demo ao Painel Integra por 4 dias!
+  </p>
+</section>
+
+<!-- 2. PARA QUEM É + BENEFÍCIOS REAIS -->
+<section class="sec-sm" id="beneficios">
+  <div class="sec-title">
+    <h2>Feito para profissionais de saúde integrativa que perdem tempo<br />gerenciando links soltos, abas infinitas e softwares desconectados.</h2>
+    <p>Se você atende em <strong>consultório próprio</strong>, lidera uma <strong>clínica integrativa</strong> ou conduz <strong>mentorias e turmas de pós</strong>, estes são os 4 ganhos imediatos:</p>
+  </div>
+  <div class="grid2" style="margin-bottom:16px;">
+    <div class="card" style="border-left:4px solid #38bdf8;display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+      <div>
+        <h3>🧠 Digital Sem Caos: Web + Computador no Mesmo Lugar</h3>
+        <p>Centralize suas plataformas online, aulas de pós-graduação, mentorias, PDFs/exames e até softwares instalados no seu PC (microscopia, biofísica, prontuários) com busca rápida e abertura em 1 clique.</p>
+      </div>
+      <div>
+        <button type="button" class="btn" style="padding:6px 12px;font-size:12px;" onclick="destacarRecursosPorBeneficio('concorrencia')">🔎 Veja como (3 recursos) →</button>
+      </div>
+    </div>
+    <div class="card" style="border-left:4px solid #f97316;display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+      <div>
+        <h3>🩺 Tudo Conversando com a Jornada do Paciente</h3>
+        <p>Chega de anotar num lugar, mandar mensagem em outro e perder o histórico. Acompanhe anamnese, protocolos integrativos, retornos no WhatsApp e cobrança Pix lado a lado no mesmo visor.</p>
+      </div>
+      <div>
+        <button type="button" class="btn" style="padding:6px 12px;font-size:12px;" onclick="destacarRecursosPorBeneficio('fechamento')">🔎 Veja como (4 recursos) →</button>
+      </div>
+    </div>
+    <div class="card" style="border-left:4px solid #10b981;display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+      <div>
+        <h3>📡 Expansão de Agenda, Clínicas Parceiras &amp; NR-01</h3>
+        <p>Quando quiser crescer sem depender só de indicação, o painel já conecta busca ativa de empresas buscando programas de <strong>Bem-Estar &amp; NR-01</strong>, clínicas integrativas parceiras e rede multidisciplinar.</p>
+      </div>
+      <div>
+        <button type="button" class="btn" style="padding:6px 12px;font-size:12px;" onclick="destacarRecursosPorBeneficio('cac_ltv')">🔎 Veja como (3 recursos) →</button>
+      </div>
+    </div>
+    <div class="card" style="border-left:4px solid #a78bfa;display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+      <div>
+        <h3>🛡️ Comece no Navegador — Conecte seu PC quando quiser</h3>
+        <p>Use hoje mesmo 100% no navegador sem instalar nada, com seus dados sob seu controle (exportação CSV e Backup JSON) — e, quando quiser abrir programas locais (<code>.exe</code>) direto do painel, ative o <strong>Conector PC / Modo Warp</strong>.</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn" style="padding:6px 12px;font-size:12px;" onclick="destacarRecursosPorBeneficio('escala')">🔎 Veja como (3 recursos) →</button>
+        <button type="button" class="btn" style="padding:6px 12px;font-size:12px;" onclick="toggleTurboDrawer()" data-tip="Entenda como começar 100% Web no navegador e conectar seus softwares locais do consultório (.exe e pastas) com o Conector PC / Modo Warp.">⚡ Modo Warp (Softwares do PC)</button>
+      </div>
+      <div id="turboInfoDrawer" style="display:none;margin-top:8px;padding:12px 14px;border-radius:11px;border:1.5px solid var(--fnw-accent,#0284c7);background:var(--card2);font-size:12.5px;line-height:1.5;text-align:left;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+          <strong style="font-size:13px;color:var(--fnw-accent,#0284c7);">⚡ Modo Warp — Conector PC &amp; Automação Local (Opcional)</strong>
+          <button type="button" class="btn" style="padding:2px 8px;font-size:11px;" onclick="toggleTurboDrawer(false)">✕</button>
+        </div>
+        <div style="margin-bottom:8px;">
+          <strong>1. Comece 100% Web (Zero Instalação):</strong> organize todos os seus links, plataformas, cursos, exames em PDF/imagem e jornada do paciente direto no navegador.
+        </div>
+        <div style="margin-bottom:8px;">
+          <strong>2. 🔌 Conector PC (<code>.bat</code> 1 clique):</strong> feito sob medida para terapeutas que usam softwares instalados no Windows (microscopia, biofísica, pastas de exames) e querem abri-los direto do Painel Integra em 1 clique.
+        </div>
+        <div style="margin-bottom:10px;">
+          <strong>3. 🚀 Operação Google Antigravity:</strong> para clínicas e escolas que desejam um assistente dedicado operando no computador para organizar arquivos, criar novos painéis e automatizar rotinas avançadas.
+        </div>
+        <button type="button" class="btn btn-primary" style="padding:6px 12px;font-size:12px;" id="btnFavTurboDemo" onclick="favoritarModoTurboDemo(this)">⭐ Incluir Conector PC / Modo Warp na Demo</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. CARACTERÍSTICAS (O QUE VEM PRONTO DENTRO DO PAINEL INTEGRA) -->
+<section class="sec-sm" id="addons">
+  <div class="sec-title">
+    <h2>O que vem dentro do Painel Integra para eliminar o caos digital</h2>
+    <p>Toque em <strong>☆ Favoritar p/ Demo</strong> nos recursos que mais fazem sentido para o seu consultório — eles já vão marcados para a nossa sessão ao vivo.</p>
+    <div id="beneficioHlBar" style="display:none;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px;padding:9px 14px;border-radius:10px;border:1.5px solid var(--fnw-accent,#0284c7);background:color-mix(in srgb,var(--fnw-accent,#0284c7) 10%,transparent);font-size:12.5px;">
+      <span id="beneficioHlTxt" style="font-weight:700;"></span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn" style="padding:4px 10px;font-size:11.5px;" onclick="favoritarDestacadosBeneficio()">⭐ Favoritar todos estes p/ Demo</button>
+        <button type="button" class="btn" style="padding:4px 10px;font-size:11.5px;" onclick="limparDestaqueBeneficio()">Mostrar todos</button>
+      </div>
+    </div>
+    <div id="favCountBar" style="margin-top:10px;display:none;justify-content:flex-start;">
+      <a href="#demo" onclick="goWizStep(2)" style="display:inline-flex;align-items:center;gap:6px;padding:5px 13px;border-radius:999px;background:rgba(245,158,11,.14);border:1px solid #f59e0b;color:#d97706;font-size:12px;font-weight:800;text-decoration:none;">
+        ⭐ <span id="favCountNum">0</span> favorito(s) • ⏱️ <span id="favEstMin">15 min</span> • Ver no Wizard →
+      </a>
+    </div>
+  </div>
+  <div class="grid3">
+    <div class="card" data-tip="Organize todos os seus links web, aulas de pós, mentorias e aplicativos em categorias filtráveis com busca instantânea — nunca mais perca um link durante o atendimento.">
+      <h3>⚡ Central de Ferramentas Web, Pós &amp; PC <span class="tag-free">Incluso</span> <span class="tip-badge">?</span></h3>
+      <p>Menu lateral organizado por categoria (Web, Pós/Mentoria, PC Local e FNW) com busca rápida, favoritos e abertura imediata no visor central.</p>
+      <button type="button" class="fav-btn" data-fav="radar-core" onclick="toggleFeatureFav(this)">☆ Favoritar p/ Demo</button>
+    </div>
+    <div class="card" data-tip="Trabalhe com várias ferramentas, exames em PDF/imagem e protocolos abertos em abas paralelas dentro do painel — salve suas sequências favoritas em 1 clique.">
+      <h3>🌐 Visor Multi-Abas &amp; Exames Locais <span class="tag-free">Incluso</span> <span class="tip-badge">?</span></h3>
+      <p>Abra sites, plataformas terapêuticas, PDFs e imagens de exames lado a lado em abas arrastáveis, sem perder o que está fazendo no atendimento.</p>
+      <button type="button" class="fav-btn" data-fav="mini-crm" onclick="toggleFeatureFav(this)">☆ Favoritar p/ Demo</button>
+    </div>
+    <div class="card" data-tip="Registre a jornada de cada paciente com histórico, protocolos integrativos, apoio de organização clínica e envio de orientações/retornos direto no WhatsApp.">
+      <h3>🩺 Jornada do Paciente &amp; Protocolos <span class="tag-free">Incluso</span> <span class="tip-badge">?</span></h3>
+      <p>Prontuário enxuto integrado ao WhatsApp, resumo de atendimento, lembretes de retorno e exportação completa em CSV ou Backup JSON (seus dados são sempre seus).</p>
+      <button type="button" class="fav-btn" data-fav="termos-contrato" onclick="toggleFeatureFav(this)">☆ Favoritar p/ Demo</button>
+    </div>
+    <div class="card" data-tip="Envie propostas terapêuticas, programas de acompanhamento e QR Code Pix oficial do Banco Central no mesmo fluxo — com termo de ciência e cláusula LGPD.">
+      <h3>💳 Cobrança Pix, Programas &amp; LGPD <span class="tag-pro">Pro</span> <span class="tip-badge">?</span></h3>
+      <p>Monte seus pacotes de atendimento ou programas corporativos em minutos, com termo de adesão LGPD e QR Code Pix oficial pronto para o paciente pagar.</p>
+      <button type="button" class="fav-btn" data-fav="cobranca-pix" onclick="toggleFeatureFav(this)">☆ Favoritar p/ Demo</button>
+    </div>
+    <div class="card" data-tip="Crie apresentações visuais elegantes (5 slides) com a sua marca para apresentar seus tratamentos, mentorias ou programas de Bem-Estar & NR-01 para empresas.">
+      <h3>🎯 Apresentações de Tratamentos &amp; NR-01 <span class="tag-pro">Pro</span> <span class="tip-badge">?</span></h3>
+      <p>Gere apresentações personalizadas com sua marca para explicar programas terapêuticos, pacotes ou projetos corporativos de saúde e bem-estar.</p>
+      <button type="button" class="fav-btn" data-fav="smartcloser-deck" onclick="toggleFeatureFav(this)">☆ Favoritar p/ Demo</button>
+    </div>
+    <div class="card" data-tip="Grave vídeos curtos humanizados (9:16 ou 16:9) com teleprompter na tela para enviar orientações, boas-vindas a pacientes ou convites para empresas.">
+      <h3>🎬 Estúdio de Vídeo Curto (Teleprompter) <span class="tag-pro">Pro</span> <span class="tip-badge">?</span></h3>
+      <p>Grave vídeos curtos profissionais direto no navegador com roteiro na tela para acolher pacientes, explicar protocolos ou apresentar seu trabalho no WhatsApp.</p>
+      <button type="button" class="fav-btn" data-fav="video-studio" onclick="toggleFeatureFav(this)">☆ Favoritar p/ Demo</button>
+    </div>
+    <div class="card" data-tip="Calibre em 1 clique para encontrar empresas da sua região buscando programas de Bem-Estar & NR-01, clínicas parceiras e colegas multidisciplinares.">
+      <h3>📡 Captação Integrada (NR-01 &amp; Clínicas) <span class="tag-pro">Pro</span> <span class="tip-badge">?</span></h3>
+      <p>Ponte direta com o Radar de Oportunidades para encontrar empresas interessadas em Bem-Estar/NR-01, clínicas integrativas parceiras e rede de indicação.</p>
+      <button type="button" class="fav-btn" data-fav="mapa-territorial" onclick="toggleFeatureFav(this)">☆ Favoritar p/ Demo</button>
+    </div>
+    <div class="card" data-tip="Enxergue no mapa da sua cidade/região onde estão clínicas parceiras e empresas-alvo para programas presenciais ou híbridos de saúde corporativa.">
+      <h3>🗺️ Mapa Regional de Clínicas &amp; Empresas <span class="tag-pro">Pro</span> <span class="tip-badge">?</span></h3>
+      <p>Visualize geograficamente clínicas parceiras, polos empresariais e oportunidades na sua região para planejar parcerias e visitas sem desperdício de tempo.</p>
+      <button type="button" class="fav-btn" data-fav="assistente-executivo" onclick="toggleFeatureFav(this)">☆ Favoritar p/ Demo</button>
+    </div>
+    <div class="card" data-tip="Instale o Conector PC (.bat) em 1 clique para abrir seus softwares locais de microscopia, biofísica ou pastas de pacientes direto de dentro do Painel Integra.">
+      <h3>🔌 Conector PC &amp; Modo Warp (Desktop) <span class="tag-pro">Pro</span> <span class="tip-badge">?</span></h3>
+      <p>Integre seus programas locais do Windows (<code>.exe</code>) e pastas de exames ao painel web — tudo acessível em 1 clique dentro da sua estação de atendimento.</p>
+      <button type="button" class="fav-btn" data-fav="dim:geriah-fractal" onclick="toggleFeatureFav(this)">☆ Favoritar p/ Demo</button>
+    </div>
+  </div>
+</section>
+
+<!-- PARA QUEM É / PARA QUEM NÃO É -->
+<section class="sec-sm" id="para-quem">
+  <div class="sec-title">
+    <h2>Para quem é — e para quem NÃO é o Painel Integra</h2>
+    <p>Transparência antes da demonstração: desenhamos uma estação de trabalho sob medida para a rotina real da saúde integrativa.</p>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;align-items:stretch;">
+    <div class="card" style="border-top:3px solid #10b981;">
+      <h3 style="margin-bottom:12px;">✅ Para quem É o Painel Integra</h3>
+      <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px;font-size:13.5px;line-height:1.45;">
+        <li><strong>• Terapeutas e profissionais de saúde integrativa:</strong> que cansaram de perder tempo com dezenas de abas, links perdidos e ferramentas espalhadas.</li>
+        <li><strong>• Quem mistura plataformas online e softwares no PC:</strong> e quer abrir tudo de um único painel organizado sem interromper o atendimento.</li>
+        <li><strong>• Clínicas e equipes multidisciplinares:</strong> que querem padronizar ferramentas, jornada do paciente, retornos no WhatsApp e cobrança Pix.</li>
+        <li><strong>• Mentores, professores e coordenadores de Pós-Graduação:</strong> que querem entregar aos alunos um painel já montado com os links, aulas e protocolos do curso.</li>
+        <li><strong>• Profissionais que querem expandir para empresas (NR-01):</strong> conectando a prática clínica a programas corporativos de Bem-Estar e saúde mental.</li>
+      </ul>
+    </div>
+    <div class="card" style="border-top:3px solid #ef4444;">
+      <h3 style="margin-bottom:12px;">❌ Para quem NÃO É</h3>
+      <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px;font-size:13.5px;line-height:1.45;">
+        <li><strong>• Grandes redes hospitalares buscando ERP médico/convênio (TISS):</strong> nosso foco é agilidade, integração de ferramentas e rotina integrativa.</li>
+        <li><strong>• Quem não usa ferramentas digitais no atendimento:</strong> se toda a sua rotina é 100% em papel e você não pretende organizar o digital.</li>
+        <li><strong>• Quem busca disparo de spam ou robô automático com pacientes:</strong> aqui o atendimento continua 100% humano e acolhedor — o sistema só tira o peso operacional das suas costas.</li>
+        <li><strong>• Curiosos sem intenção de organizar a rotina:</strong> feito para quem realmente quer ganhar horas livres toda semana e atender com mais presença.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ESCADA DE PLANOS / MODELOS -->
+<section class="sec-sm" id="planos">
+  <div class="sec-title">
+    <h2>Escolha o formato ideal para o seu momento</h2>
+    <p>Comece simples no seu consultório e evolua para clínica, turma de alunos ou sua própria marca quando fizer sentido.</p>
+  </div>
+  <div class="tiers">
+    <div class="tier-card" data-tip="Ideal para o profissional autônomo organizar todas as ferramentas web/PC, jornada de pacientes, WhatsApp e Pix em um só lugar.">
+      <div>
+        <div class="tier-step">Nível 1 • Consultório <span class="tip-badge">?</span></div>
+        <h3>Terapeuta Individual</h3>
+        <div class="tier-price">Licença Individual<span style="font-size:12px;display:block;font-weight:500;color:var(--muted);">1 profissional • 100% Web + PC</span></div>
+        <ul class="tier-list">
+          <li>Central de ferramentas Web, Pós &amp; PC</li>
+          <li>Visor Multi-Abas + exames PDF/imagem</li>
+          <li>Jornada do paciente + retorno WhatsApp</li>
+          <li>Exportação CSV e Backup JSON livre</li>
+        </ul>
+      </div>
+      <a href="#demo" class="btn" onclick="escolherNivelPlano('Terapeuta Individual', '1500')">Ver na Demo</a>
+    </div>
+
+    <div class="tier-card featured" data-tip="Para clínicas integrativas e equipes multidisciplinares que querem padronizar ferramentas, pacientes e expandir com parcerias e empresas NR-01.">
+      <div>
+        <div class="tier-step">Nível 2 • Mais Escolhido <span class="tip-badge">?</span></div>
+        <h3>Clínica Integrativa</h3>
+        <div class="tier-price">Licença Clínica<span style="font-size:12px;display:block;font-weight:500;color:var(--muted);">Equipe + Captação NR-01 &amp; Parceiros</span></div>
+        <ul class="tier-list">
+          <li>Tudo do Terapeuta Individual</li>
+          <li>Padrão unificado para equipe multidisciplinar</li>
+          <li>Captação ativa de Empresas (NR-01) e Clínicas</li>
+          <li>Apresentações, Propostas, LGPD e Pix</li>
+        </ul>
+      </div>
+      <a href="#demo" class="btn btn-primary" onclick="escolherNivelPlano('Clínica Integrativa', '3000')">Simular para minha Clínica</a>
+    </div>
+
+    <div class="tier-card" data-tip="Perfeito para mentores, institutos e coordenações de Pós-Graduação entregarem o Painel Integra já configurado com os links, aulas e protocolos para todos os alunos.">
+      <div>
+        <div class="tier-step">Nível 3 • Ensino &amp; Mentoria <span class="tip-badge">?</span></div>
+        <h3>Mentoria / Escola / Pós</h3>
+        <div class="tier-price">Licença Educacional<span style="font-size:12px;display:block;font-weight:500;color:var(--muted);">Painel pronto para sua turma</span></div>
+        <ul class="tier-list">
+          <li>Painel pré-configurado com suas aulas e links</li>
+          <li>Ativação simplificada para alunos e mentorados</li>
+          <li>Diferencial imediato de retenção no curso</li>
+          <li>Acompanhamento de implementação FNW</li>
+        </ul>
+      </div>
+      <a href="#demo" class="btn" onclick="escolherNivelPlano('Mentoria / Escola / Pós', '4500')">Quero p/ minha Turma</a>
+    </div>
+
+    <div class="tier-card" data-tip="Seu próprio hub de saúde integrativa com sua marca, cores e autonomia total para distribuir licenças aos seus parceiros e alunos.">
+      <div>
+        <div class="tier-step">Nível 4 • Topo <span class="tip-badge">?</span></div>
+        <h3>Rede / Marca Própria</h3>
+        <div class="tier-price">Licença White Label<span style="font-size:12px;display:block;font-weight:500;color:var(--muted);">Sua marca • Controle total</span></div>
+        <ul class="tier-list">
+          <li>Todo o Painel Integra rodando com sua marca</li>
+          <li>Autonomia total para ativar alunos e clínicas</li>
+          <li>Defina sua própria tabela e margem livre</li>
+          <li>Estrutura pronta sem desenvolver do zero</li>
+        </ul>
+      </div>
+      <a href="#demo" class="btn" onclick="escolherNivelPlano('Rede / Marca Própria (White Label)', '6600')">Aplicar p/ Marca Própria</a>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ DINÂMICO EM ACORDEÃO (PRONTO PARA INJETAR NOVAS DÚVIDAS/OBJEÇÕES) -->
+<section class="sec-sm" id="faq">
+  <div class="sec-title">
+    <h2>Perguntas Frequentes (FAQ)</h2>
+    <p>Clique em qualquer pergunta para abrir a resposta direta — e traga suas dúvidas específicas para a sessão ao vivo.</p>
+  </div>
+  <div id="lpFaqList" style="width:100%;"></div>
+</section>
+
+<!-- CONSTRUTOR DE DEMOS — WIZARD 2 COLUNAS (PADRÃO COMPOSITOR DE OFERTA) -->
+<section class="sec" id="demo">
+  <div class="form-card">
+    <div class="demo-wiz-prog"><div class="demo-wiz-prog-fill" id="demoWizProgressFill"></div></div>
+    <div class="demo-wiz-head">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <img src="https://d1yei2z3i6k35z.cloudfront.net/3119789/69971d1031628_FNWNEWLogo_26.png" alt="FNW" style="height:28px;border-radius:6px;" />
+        <div>
+          <div style="font-size:16px;font-weight:900;line-height:1.15;">Construtor de Demos • Painel Integra (Saúde Integrativa)</div>
+          <div style="font-size:12px;color:var(--muted);">Monte sua Demonstração ao Vivo do Painel Integra + Acesso Demo (4 dias) em 3 passos</div>
+        </div>
+      </div>
+      <div class="wiz-steps" style="margin:0;flex:1;max-width:440px;">
+        <div class="wiz-step active" id="wizPill1" onclick="goWizStep(1)">1. Modelo</div>
+        <div class="wiz-step" id="wizPill2" onclick="goWizStep(2)">2. Roteiro</div>
+        <div class="wiz-step" id="wizPill3" onclick="goWizStep(3)">3. Horário</div>
+      </div>
+    </div>
+
+    <div class="demo-wiz-split">
+      <!-- COLUNA ESQUERDA: PASSO ATUAL LIMPO -->
+      <div class="demo-wiz-main">
+        <div id="lpJsonStatus" style="display:none;font-size:12px;margin:0 0 12px;color:#047857;font-weight:700;text-align:left;"></div>
+        <form id="demoLeadForm" onsubmit="enviarLeadDemo(event)">
+      <!-- PASSO 1: PERFIL / MODELO -->
+      <div id="wizStep1">
+        <div style="font-size:13px;font-weight:700;margin-bottom:4px;">Qual formato faz mais sentido para a sua operação hoje?</div>
+        <div class="wiz-grid" id="wizPerfilGrid">
+          <button type="button" class="wiz-opt" data-val="Terapeuta Individual (Painel Integra)" onclick="selectWizPerfil(this)">
+            <span class="wiz-opt-hdr"><span>🩺 1. Terapeuta Individual</span><span class="wiz-opt-chk"></span></span>
+            <span class="wiz-opt-desc">Organize todas as suas ferramentas web/PC, exames e jornada dos pacientes no seu consultório.</span>
+          </button>
+          <button type="button" class="wiz-opt selected" data-val="Clínica Integrativa (Painel Integra)" onclick="selectWizPerfil(this)">
+            <span class="wiz-opt-hdr"><span>🏥 2. Clínica Integrativa</span><span class="wiz-opt-chk">✓</span></span>
+            <span class="wiz-opt-desc">Padronize ferramentas, equipe multidisciplinar, jornada do paciente e captação NR-01.</span>
+          </button>
+          <button type="button" class="wiz-opt" data-val="Mentoria / Escola / Pós (Painel Integra)" onclick="selectWizPerfil(this)">
+            <span class="wiz-opt-hdr"><span>🎓 3. Mentoria / Escola / Pós</span><span class="wiz-opt-chk"></span></span>
+            <span class="wiz-opt-desc">Entregue o Painel Integra já montado com suas aulas, links e protocolos para sua turma.</span>
+          </button>
+          <button type="button" class="wiz-opt" data-val="Rede / Marca Própria Saúde (White Label)" onclick="selectWizPerfil(this)">
+            <span class="wiz-opt-hdr"><span>👑 4. Rede / Marca Própria</span><span class="wiz-opt-chk"></span></span>
+            <span class="wiz-opt-desc">Seu próprio hub de saúde integrativa com sua marca, autonomia e gestão total de alunos/clínicas.</span>
+          </button>
+        </div>
+        <input type="hidden" id="fAssentos" value="Clínica Integrativa (Painel Integra)" />
+        <div class="wiz-nav" style="justify-content:flex-end;">
+          <button type="button" class="btn btn-primary" onclick="goWizStep(2)">Próximo: Escolher o que ver na Demo →</button>
+        </div>
+      </div>
+
+      <!-- PASSO 2: MÓDULOS / DIMENSÕES COM EXPLICAÇÃO CLARA -->
+      <div id="wizStep2" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+          <span style="font-size:13px;font-weight:700;">Toque nos módulos que você quer ver na Visão Geral da Demo (+3 min cada):</span>
+          <span id="wizDurationBadge" data-tip="Base de 15 min (Radar + 7 prospects ao vivo) + 3 min por módulo escolhido — na Licença Demo de 4 dias você explora tudo com calma!" style="font-size:11.5px;font-weight:800;padding:3px 10px;border-radius:999px;border:1px solid var(--fnw-accent,#0284c7);color:var(--fnw-accent,#0284c7);cursor:help;">⏱️ Demo estimada: ~24 min</span>
+        </div>
+        <div class="wiz-grid" id="wizAddonsGrid">
+          <button type="button" class="wiz-opt" data-addon="dim:geriah-fractal" onclick="toggleWizAddon(this)">
+            <span class="wiz-opt-hdr"><span>🧬 1. GERIAH Fractal (Diagnóstico &amp; ICP)</span><span class="wiz-opt-chk"></span></span>
+            <span class="wiz-opt-desc">Análise e diagnóstico empresarial para planejamento estratégico, refinamento do público-alvo e descoberta de novos nichos de clientes ideais (ICP).</span>
+          </button>
+          <button type="button" class="wiz-opt selected" data-addon="mapa-territorial" onclick="toggleWizAddon(this)">
+            <span class="wiz-opt-hdr"><span>🗺️ 2. Mapa Territorial</span><span class="wiz-opt-chk">★</span></span>
+            <span class="wiz-opt-desc">Enxergue seus prospects no mapa por cidade/UF, com análise regional automática e ataque por polo em 1 clique.</span>
+          </button>
+          <button type="button" class="wiz-opt selected" data-addon="smartcloser-deck" onclick="toggleWizAddon(this)">
+            <span class="wiz-opt-hdr"><span>🎯 3. SmartCloser Deck</span><span class="wiz-opt-chk">★</span></span>
+            <span class="wiz-opt-desc">Apresentação comercial personalizada de 5 slides (White Label) gerada em segundos para cada empresa prospectada.</span>
+          </button>
+          <button type="button" class="wiz-opt" data-addon="video-studio" onclick="toggleWizAddon(this)">
+            <span class="wiz-opt-hdr"><span>🎬 4. Video Pitch Studio</span><span class="wiz-opt-chk"></span></span>
+            <span class="wiz-opt-desc">Vídeos comerciais curtos personalizados (9:16 ou 16:9) com teleprompter e narração neural para enviar no WhatsApp.</span>
+          </button>
+          <button type="button" class="wiz-opt" data-addon="termos-contrato" onclick="toggleWizAddon(this)">
+            <span class="wiz-opt-hdr"><span>✨ 5. Refinador &amp; Contratos (LGPD)</span><span class="wiz-opt-chk"></span></span>
+            <span class="wiz-opt-desc">Lapidação instantânea de abordagens comerciais + minutas de Termos &amp; Contrato com cláusula LGPD prontas para aceite.</span>
+          </button>
+          <button type="button" class="wiz-opt" data-addon="cobranca-pix" onclick="toggleWizAddon(this)">
+            <span class="wiz-opt-hdr"><span>📦 6. Construtor de Ofertas &amp; Pix</span><span class="wiz-opt-chk"></span></span>
+            <span class="wiz-opt-desc">Wizard para montar e salvar ofertas do seu próprio produto/serviço (White Label) + WhatsApp, LGPD e QR Code Pix oficial.</span>
+          </button>
+          <button type="button" class="wiz-opt selected" data-addon="assistente-executivo" onclick="toggleWizAddon(this)">
+            <span class="wiz-opt-hdr"><span>🧠 7. Assistente Executivo &amp; BI</span><span class="wiz-opt-chk">★</span></span>
+            <span class="wiz-opt-desc">Funil vivo de conversão, horas economizadas da equipe, atas automáticas e simulador CAC/LTV em tempo real.</span>
+          </button>
+          <button type="button" class="wiz-opt" data-addon="operacao-antigravity" onclick="toggleWizAddon(this)">
+            <span class="wiz-opt-hdr"><span>⚡ 8. Modo Warp (Desktop &amp; Antigravity)</span><span class="wiz-opt-chk"></span></span>
+            <span class="wiz-opt-desc">Conector PC (.bat) para abrir softwares locais em 1 clique + agente Google Antigravity dedicado em alta escala.</span>
+          </button>
+        </div>
+        <div class="wiz-nav">
+          <button type="button" class="btn" onclick="goWizStep(1)">← Voltar</button>
+          <button type="button" class="btn btn-primary" onclick="goWizStep(3)">Próximo: Escolher Horário →</button>
+        </div>
+      </div>
+
+      <!-- PASSO 3: CONTATO + HORÁRIO GOOGLE CALENDAR -->
+      <div id="wizStep3" style="display:none;">
+        <div id="wizSummaryBar" style="padding:10px 12px;border-radius:10px;border:1px solid var(--fnw-border,var(--border));background:var(--fnw-card2,var(--card2));font-size:12px;margin-bottom:12px;line-height:1.45;"></div>
+
+        <!-- BARRA EXCLUSIVA DO OPERADOR/ADMIN (INVISÍVEL PARA VISITANTE EXTERNO) -->
+        <div id="lpOperatorAutoBar" style="display:none;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;border-radius:9px;border:1px dashed var(--fnw-accent,#0284c7);background:var(--fnw-card2,var(--card2));margin-bottom:12px;font-size:11.5px;">
+          <strong style="color:var(--fnw-accent,#0284c7);">⚡ Modo Operador:</strong>
+          <button type="button" class="btn" style="padding:4px 9px;font-size:11px;" onclick="puxarProspectoAtualNaLp()">🧭 Puxar do Cockpit Ativo</button>
+          <select id="lpDbAutoSelect" onchange="aplicarRegistroDbNaLp(this.value)" style="flex:1;min-width:180px;padding:4px 7px;font-size:11.5px;display:none;">
+            <option value="">Selecionar do Banco...</option>
+          </select>
+          <button type="button" id="btnLpPuxarBanco" class="btn" style="padding:4px 9px;font-size:11px;display:none;" onclick="puxarBancoSheetsNaLp()">🔍 Puxar do Banco</button>
+          <span id="lpOpAutoStatus" style="color:var(--fnw-muted,var(--muted));"></span>
+        </div>
+
+        <div class="grid2">
+          <div>
+            <label class="lbl">Seu Nome *</label>
+            <input id="fNome" required placeholder="Ex: Roberto Silva" />
+          </div>
+          <div>
+            <label class="lbl">Cargo / Função *</label>
+            <input id="fCargo" required placeholder="Ex: Terapeuta Integrativo / Diretora Clínica" />
+          </div>
+        </div>
+        <div class="grid2">
+          <div>
+            <label class="lbl">Empresa / Agência *</label>
+            <input id="fEmpresa" required placeholder="Ex: Instituto Saúde Integrativa / Consultório" />
+          </div>
+          <div>
+            <label class="lbl">WhatsApp (com DDD) *</label>
+            <input id="fWhats" required placeholder="(11) 99999-9999" />
+          </div>
+        </div>
+        <div class="grid2">
+          <div>
+            <label class="lbl">E-mail Profissional *</label>
+            <input id="fEmail" type="email" required placeholder="contato@suaempresa.com.br" />
+          </div>
+          <div>
+            <label class="lbl">Horário da Demo Ao Vivo (30 min)</label>
+            <select id="fJanela">
+              <option value="">Carregando horários disponíveis...</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid2">
+          <div>
+            <label class="lbl">Site, Instagram ou LinkedIn *</label>
+            <input id="fSiteIcp" required placeholder="Ex: https://suaempresa.com.br ou @suaempresa" />
+          </div>
+          <div>
+            <label class="lbl">CNPJ *</label>
+            <input id="fCnpj" required placeholder="00.000.000/0001-00" />
+          </div>
+        </div>
+        <div style="margin-top:8px;padding:12px 14px;border-radius:11px;border:1px solid var(--fnw-border,var(--border));background:var(--fnw-card2,var(--card2));">
+          <div style="font-size:11.5px;font-weight:800;text-transform:uppercase;color:var(--fnw-accent,#0284c7);margin-bottom:6px;" data-tip="Com essas 3 respostas rápidas, calibramos o GERIAH Fractal e geramos seus 7 prospects reais ao vivo na Demo!">🎯 Calibração Rápida da Sua Demo (p/ gerarmos seus 7 prospects reais) <span class="tip-badge">?</span></div>
+          <div>
+            <label class="lbl" style="margin-top:4px;">1. Que problema você resolve? *</label>
+            <input id="fProblema" required placeholder="Ex: Muitas abas e links espalhados / softwares do PC desconectados dos pacientes" />
+          </div>
+          <div class="grid2">
+            <div>
+              <label class="lbl">2. Para quem? (Seu Público-Alvo / ICP) *</label>
+              <input id="fIcpAlvo" required placeholder="Ex: Pacientes particulares, clínicas parceiras ou empresas (Bem-Estar / NR-01)" />
+            </div>
+            <div>
+              <label class="lbl">3. Como? (Seu Produto ou Serviço) *</label>
+              <input id="fProduto" required placeholder="Ex: Microscopia, biofísica, terapias integrativas, pós-graduação ou mentoria" />
+            </div>
+          </div>
+        </div>
+
+        <label style="display:flex;align-items:flex-start;gap:8px;font-size:12px;margin-top:12px;cursor:pointer;text-transform:none;font-weight:500;">
+          <input type="checkbox" id="fLgpd" required checked style="width:auto;margin-top:3px;" />
+          <span>Concordo em receber o contato da equipe FNW para a demonstração conforme a LGPD.</span>
+        </label>
+
+        <div class="wiz-nav">
+          <button type="button" class="btn" onclick="goWizStep(2)">← Ajustar Roteiro</button>
+          <button type="submit" id="btnEnviarDemo" class="btn btn-cta" style="flex:1;">🚀 Confirmar &amp; Agendar Demo (30 min)</button>
+        </div>
+        <div id="demoFormMsg" style="display:none;margin-top:12px;padding:12px 14px;border-radius:9px;font-size:13px;text-align:left;"></div>
+      </div>
+        </form>
+      </div>
+
+      <!-- COLUNA DIREITA: RESUMO DA DEMO AO VIVO (ESTILO CONSTRUTOR DE OFERTA) -->
+      <aside class="demo-wiz-side" id="demoLiveSidebar">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+          <span style="font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);">Sua Demo (Ao Vivo)</span>
+          <span id="demoSideDurBadge" style="font-size:11px;font-weight:800;padding:2px 9px;border-radius:999px;background:rgba(2,132,199,.14);color:var(--fnw-accent,#0284c7);border:1px solid rgba(2,132,199,.38);">⏱️ ~24 min</span>
+        </div>
+
+        <div class="demo-side-box">
+          <div style="font-size:10px;font-weight:800;text-transform:uppercase;color:var(--muted);margin-bottom:3px;">Formato Escolhido</div>
+          <div id="demoSideModelo" style="font-size:13.5px;font-weight:800;">Licenciado (Agência Multi-Clientes)</div>
+        </div>
+
+        <div class="demo-side-box" style="flex:1;">
+          <div style="font-size:10px;font-weight:800;text-transform:uppercase;color:var(--muted);margin-bottom:5px;">Ordem do Deck • <span id="demoSideModCount">3 ★ prioridade(s)</span></div>
+          <div id="demoSideModList" style="display:flex;flex-direction:column;gap:4px;font-size:12px;"></div>
+        </div>
+
+        <div class="demo-side-box" style="border-color:rgba(16,185,129,.45);background:rgba(16,185,129,.08);">
+          <div style="font-size:10.5px;font-weight:800;text-transform:uppercase;color:#059669;margin-bottom:4px;">🎁 Bônus Cortesia da Sessão</div>
+          <div style="font-size:11.5px;line-height:1.5;">
+            ✓ Simulação de retorno ao vivo<br />
+            ✓ <strong>7 novos prospects reais</strong> do seu nicho<br />
+            ✓ <strong>+2 bônus</strong> para 2 ICPs parceiros<br />
+            ✓ <strong>Licença Demo por 4 dias</strong>
+          </div>
+        </div>
+
+        <div style="border-top:1px dashed var(--border);padding-top:10px;">
+          <div style="font-size:10.5px;font-weight:700;color:var(--muted);margin-bottom:6px;" data-tip="Salve ou importe sua configuração completa (aparência, módulos escolhidos e dados) em 1 arquivo portátil .json.">📦 Passaporte JSON <span class="tip-badge">?</span></div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;">
+            <button type="button" class="btn" style="flex:1;justify-content:center;padding:5px 8px;font-size:11px;" onclick="exportarPassaporteLpJson()" data-tip="Baixa um arquivo .json com suas escolhas, tema e formulário.">⬇️ Salvar</button>
+            <label class="btn" style="flex:1;justify-content:center;padding:5px 8px;font-size:11px;margin:0;cursor:pointer;" data-tip="Restaura toda a página a partir de um Passaporte .json.">
+              📂 Importar
+              <input type="file" id="inpImportLpJson" accept=".json,application/json" style="display:none;" onchange="importarPassaporteLpJson(event)" />
+            </label>
+            <button type="button" class="btn" style="flex:1;justify-content:center;padding:5px 8px;font-size:11px;" onclick="enviarOuSolicitarPassaporteWhats()" data-tip="Envia ou solicita o Passaporte JSON pelo WhatsApp.">💬 Whats</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<footer>
+  FNW — Freenatwork Solutions • Radar B2B Licenciado &amp; Intent Engine • Todos os direitos reservados
+</footer>
+
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycby2_Ac3uSksuJCybRcX1djvKyD2c86oX44hwrG2kNYdYNcP5giT-grBu5u8tvpz6_nU/exec";
+let liveSlots = [];
+
+function escolherNivelPlano(perfilVal, faixaSim) {
+  const btn = document.querySelector(`#wizPerfilGrid .wiz-opt[data-val="${perfilVal}"]`);
+  if (btn) selectWizPerfil(btn);
+  const simF = document.getElementById("simFaixa");
+  if (simF && faixaSim) {
+    simF.value = String(faixaSim);
+    if (typeof recalcSimLp === "function") recalcSimLp();
+  }
+  goWizStep(1);
+}
+
+function selectWizPerfil(btn) {
+  document.querySelectorAll("#wizPerfilGrid .wiz-opt").forEach(b => {
+    b.classList.remove("selected");
+    const c = b.querySelector(".wiz-opt-chk");
+    if (c) c.textContent = "";
+  });
+  btn.classList.add("selected");
+  const chk = btn.querySelector(".wiz-opt-chk");
+  if (chk) chk.textContent = "✓";
+  document.getElementById("fAssentos").value = btn.dataset.val || "";
+  atualizarDuracaoDemoUI();
+}
+
+const _favExtraSet = new Set();
+
+function toggleFeatureFav(btn) {
+  const slug = btn.dataset.fav || "";
+  const isFaved = btn.classList.toggle("faved");
+  btn.textContent = isFaved ? "⭐ Favorito na Demo" : "☆ Favoritar p/ Demo";
+  if (isFaved) _favExtraSet.add(slug);
+  else _favExtraSet.delete(slug);
+
+  // Sincroniza automaticamente com o card correspondente no Passo 2 do Wizard
+  const wizCard = document.querySelector(`#wizAddonsGrid .wiz-opt[data-addon="${slug}"]`);
+  if (wizCard) {
+    wizCard.classList.toggle("selected", isFaved);
+    const chk = wizCard.querySelector(".wiz-opt-chk");
+    if (chk) chk.textContent = isFaved ? "✓" : "";
+  }
+  atualizarFavCountBar();
+}
+
+const LP_PIPELINE_ORDER = [
+  "dim:geriah-fractal",
+  "radar-core",
+  "mini-crm",
+  "mapa-territorial",
+  "smartcloser-deck",
+  "video-studio",
+  "termos-contrato",
+  "cobranca-pix",
+  "assistente-executivo",
+  "operacao-antigravity"
+];
+
+const LP_MODULE_LABELS = {
+  "dim:geriah-fractal": "🧬 GERIAH Fractal (Diagnóstico & ICP)",
+  "radar-core": "📡 Radar de Oportunidades B2B",
+  "mini-crm": "📋 Mini-CRM + WhatsApp",
+  "mapa-territorial": "🗺️ Mapa Territorial",
+  "smartcloser-deck": "🎯 SmartCloser Deck",
+  "video-studio": "🎬 Video Pitch Studio",
+  "termos-contrato": "✨ Refinador & Contratos (LGPD)",
+  "cobranca-pix": "📦 Construtor de Ofertas, Contrato & Pix",
+  "assistente-executivo": "🧠 Assistente Executivo & Auditoria",
+  "operacao-antigravity": "⚡ Modo Warp (Desktop & Antigravity)"
+};
+
+function coletarSlugsRoteiro() {
+  const set = new Set();
+  document.querySelectorAll("#wizAddonsGrid .wiz-opt.selected").forEach(b => {
+    if (b.dataset.addon) set.add(b.dataset.addon);
+  });
+  document.querySelectorAll(".fav-btn.faved").forEach(b => {
+    if (b.dataset.fav) set.add(b.dataset.fav);
+  });
+  _favExtraSet.forEach(s => { if (s) set.add(s); });
+  // Sempre ordena na ordem oficial do Pipeline Deck Master
+  const ordered = LP_PIPELINE_ORDER.filter(s => set.has(s));
+  set.forEach(s => { if (!ordered.includes(s)) ordered.push(s); });
+  return ordered;
+}
+
+function coletarItensRoteiroNomes() {
+  return coletarSlugsRoteiro().map(slug => LP_MODULE_LABELS[slug] || slug);
+}
+
+function calcularMinutosDemo() {
+  const totalAddons = coletarSlugsRoteiro().length;
+  const mins = 15 + (totalAddons * 3);
+  return { totalAddons, mins };
+}
+
+function atualizarDuracaoDemoUI() {
+  const { totalAddons, mins } = calcularMinutosDemo();
+  const badge = document.getElementById("wizDurationBadge");
+  if (badge) badge.textContent = `⏱️ Demo estimada: ~${mins} min (15 min base + ${totalAddons} × 3 min)`;
+  const favMin = document.getElementById("favEstMin");
+  if (favMin) favMin.textContent = `~${mins} min`;
+  const btn = document.getElementById("btnEnviarDemo");
+  if (btn && !btn.disabled) btn.textContent = `🚀 Confirmar & Agendar Demo (~${mins} min)`;
+
+  // Atualiza painel direito ao vivo (Construtor de Demos — Ordem do Pipeline + ⭐ Prioridades)
+  const sDur = document.getElementById("demoSideDurBadge");
+  if (sDur) sDur.textContent = `⏱️ ~${mins} min`;
+  const sMod = document.getElementById("demoSideModelo");
+  if (sMod) sMod.textContent = document.getElementById("fAssentos")?.value || "Licenciado (Agência Multi-Clientes)";
+  const chosenSet = new Set(coletarSlugsRoteiro());
+  const sCnt = document.getElementById("demoSideModCount");
+  if (sCnt) sCnt.textContent = `${chosenSet.size} ★ prioridade(s)`;
+  const sList = document.getElementById("demoSideModList");
+  if (sList) {
+    sList.innerHTML = LP_PIPELINE_ORDER.map((slug, idx) => {
+      const fav = chosenSet.has(slug);
+      const lbl = LP_MODULE_LABELS[slug] || slug;
+      return `<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:2px 0;${fav ? "font-weight:700;color:var(--text);" : "opacity:.55;"}">
+        <span>${idx + 1}. ${lbl}</span>
+        <span style="flex-shrink:0;color:${fav ? "#f59e0b" : "var(--muted)"};" title="${fav ? "Prioridade escolhida para aprofundar na Demo" : "Visão rápida no Deck Master"}">${fav ? "★" : "☆"}</span>
+      </div>`;
+    }).join("");
+  }
+}
+
+function atualizarFavCountBar() {
+  const n = document.querySelectorAll(".fav-btn.faved").length;
+  const bar = document.getElementById("favCountBar");
+  const num = document.getElementById("favCountNum");
+  if (num) num.textContent = String(n);
+  if (bar) bar.style.display = n > 0 ? "flex" : "none";
+  atualizarDuracaoDemoUI();
+}
+
+function toggleWizAddon(btn) {
+  btn.classList.toggle("selected");
+  const isSel = btn.classList.contains("selected");
+  const chk = btn.querySelector(".wiz-opt-chk");
+  if (chk) chk.textContent = isSel ? "★" : "";
+  const slug = btn.dataset.addon || "";
+  const favBtn = document.querySelector(`.fav-btn[data-fav="${slug}"]`);
+  if (favBtn) {
+    favBtn.classList.toggle("faved", isSel);
+    favBtn.textContent = isSel ? "⭐ Favorito na Demo" : "☆ Favoritar p/ Demo";
+    if (isSel) _favExtraSet.add(slug);
+    else _favExtraSet.delete(slug);
+    atualizarFavCountBar();
+  } else {
+    atualizarDuracaoDemoUI();
+  }
+}
+
+function goWizStep(step) {
+  const pFill = document.getElementById("demoWizProgressFill");
+  if (pFill) pFill.style.width = (step === 1 ? "33%" : (step === 2 ? "66%" : "100%"));
+  atualizarDuracaoDemoUI();
+  [1, 2, 3].forEach(n => {
+    const el = document.getElementById("wizStep" + n);
+    const pill = document.getElementById("wizPill" + n);
+    if (el) el.style.display = (n === step) ? "block" : "none";
+    if (pill) {
+      pill.classList.remove("active", "done");
+      if (n === step) pill.classList.add("active");
+      else if (n < step) pill.classList.add("done");
+    }
+  });
+  if (step === 3) {
+    const perf = document.getElementById("fAssentos").value;
+    const mods = coletarItensRoteiroNomes();
+    const { totalAddons, mins } = calcularMinutosDemo();
+    const sum = document.getElementById("wizSummaryBar");
+    if (sum) {
+      sum.innerHTML = `<strong>Roteiro da sua Demo (~${mins} min):</strong> ${perf}<br><span style="opacity:.85;">Módulos escolhidos (${totalAddons} × 3 min + 15 min base): ${mods.length ? mods.join(" • ") : "Visão Geral do Radar B2B"}</span>`;
+    }
+  }
+  atualizarDuracaoDemoUI();
+}
+
+async function carregarSlotsDemo() {
+  const sel = document.getElementById("fJanela");
+  if (!sel) return;
+  try {
+    const res = await fetch(`${API_URL}?action=listar_slots`);
+    const data = await res.json();
+    liveSlots = Array.isArray(data.slots) ? data.slots : [];
+    if (liveSlots.length) {
+      sel.innerHTML = liveSlots.map((s, i) => `<option value="${i}">${s.label || s.start}</option>`).join("") +
+        '<option value="combinar">Combinar outro horário no WhatsApp</option>';
+    } else {
+      sel.innerHTML = '<option value="combinar">Combinar melhor horário no WhatsApp (Ter/Qui 11h30 ou 15h30)</option>';
+    }
+  } catch {
+    sel.innerHTML = '<option value="combinar">Combinar melhor horário no WhatsApp (Ter/Qui 11h30 ou 15h30)</option>';
+  }
+}
+
+async function enviarLeadDemo(e) {
+  e.preventDefault();
+  const btn = document.getElementById("btnEnviarDemo");
+  const msg = document.getElementById("demoFormMsg");
+  btn.disabled = true;
+  btn.textContent = "Confirmando seu agendamento...";
+  msg.style.display = "none";
+
+  const slotVal = document.getElementById("fJanela").value;
+  const chosenSlot = (slotVal !== "" && slotVal !== "combinar") ? liveSlots[Number(slotVal)] : null;
+  const allAddons = coletarSlugsRoteiro();
+  const itensRoteiroSnapshot = coletarItensRoteiroNomes();
+  const siteIcp = (document.getElementById("fSiteIcp")?.value || "").trim();
+  const problema = (document.getElementById("fProblema")?.value || "").trim();
+  const icpAlvo = (document.getElementById("fIcpAlvo")?.value || "").trim();
+  const produto = (document.getElementById("fProduto")?.value || "").trim();
+  const { mins } = calcularMinutosDemo();
+  const navSum = getLpNavSummaryString();
+  const addons = (allAddons.join(", ") || "Visao Geral")
+    + (problema ? ` | Problema: ${problema}` : "")
+    + (icpAlvo ? ` | ICP: ${icpAlvo}` : "")
+    + (produto ? ` | Produto: ${produto}` : "")
+    + (siteIcp ? ` | Site: ${siteIcp}` : "")
+    + ` | Est: ${mins}min`
+    + (navSum ? ` | ${navSum}` : "");
+
+  const payload = {
+    tipo: "lead_demo",
+    empresa: document.getElementById("fEmpresa").value.trim(),
+    cnpj: document.getElementById("fCnpj").value.trim(),
+    nome: document.getElementById("fNome").value.trim(),
+    cargo: document.getElementById("fCargo").value.trim(),
+    whatsapp: document.getElementById("fWhats").value.trim(),
+    email: document.getElementById("fEmail").value.trim(),
+    site_icp: siteIcp,
+    assentos: document.getElementById("fAssentos").value,
+    janela_demo: chosenSlot ? (chosenSlot.label || chosenSlot.iso_start) : "Combinar no WhatsApp",
+    slot_iso_start: chosenSlot ? (chosenSlot.iso_start || chosenSlot.start || "") : "",
+    slot_iso_end: chosenSlot ? (chosenSlot.iso_end || chosenSlot.end || "") : "",
+    aceite_lgpd: document.getElementById("fLgpd").checked,
+    addons_desejados: addons
+  };
+
+  try {
+    const res = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (!data || data.ok === false) {
+      throw new Error(data?.error || "A planilha não confirmou o salvamento.");
+    }
+    msg.style.display = "block";
+    msg.style.background = "rgba(16,185,129,.14)";
+    msg.style.border = "1.5px solid #059669";
+    msg.style.color = "var(--fnw-text, var(--text))";
+    const calOk = Boolean(data.calendar_booked || data.calendar_event_id);
+    const itensRoteiro = itensRoteiroSnapshot;
+    const whatsMsg = [
+      `Olá Alex! Acabei de agendar minha Demo do Painel Integra (Saúde Integrativa):`,
+      ``,
+      `• Nome: ${payload.nome} (${payload.cargo})`,
+      `• E-mail: ${payload.email}`,
+      `• Empresa: ${payload.empresa}${payload.cnpj ? " • CNPJ: " + payload.cnpj : ""}`,
+      siteIcp ? `• Site/Rede: ${siteIcp}` : "",
+      problema ? `• Problema que resolve: ${problema}` : "",
+      icpAlvo ? `• Para quem (ICP — 7 prospects): ${icpAlvo}` : "",
+      produto ? `• Como (Produto/Serviço): ${produto}` : "",
+      `• Modelo: ${payload.assentos}`,
+      `• Dia & Horário: ${payload.janela_demo}`,
+      `• Duração estimada: ~${mins} min`,
+      `• Prioridades marcadas (★ ${itensRoteiro.length || 1} item(ns) na ordem do Deck):`,
+      itensRoteiro.length ? itensRoteiro.map(i => `  ★ ${i.replace(/[\u{1F000}-\u{1FFFF}\u2600-\u27BF\uFE0F]/gu, "").trim()}`).join("\n") : "  ★ Visão Geral do Radar B2B + 7 Prospects ao vivo",
+      ``,
+      `Já estou pronto para sair com os 7 novos prospects (+ 2 bônus de ICPs) + Demo de 4 dias!`
+    ].filter(Boolean).join("\n");
+    const waHref = `https://api.whatsapp.com/send?phone=5511911595028&text=${encodeURIComponent(whatsMsg)}`;
+    const isMobLp = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || "") || window.innerWidth <= 820;
+    msg.innerHTML = `<div style="font-weight:700;margin-bottom:8px;">✅ Demo pré-agendada com sucesso${calOk ? " e reservada no Google Calendar" : ""}! Toque abaixo para confirmar seu roteiro agora no WhatsApp:</div><a href="${waHref}" ${isMobLp ? "" : 'target="_blank" rel="noopener noreferrer"'} style="display:inline-flex;align-items:center;gap:6px;padding:10px 18px;border-radius:8px;background:#059669;color:#ffffff;font-weight:800;text-decoration:none;">💬 Confirmar Roteiro no WhatsApp</a>`;
+    document.getElementById("demoLeadForm").reset();
+    carregarSlotsDemo();
+  } catch (err) {
+    msg.style.display = "block";
+    msg.style.background = "rgba(220,38,38,.12)";
+    msg.style.border = "1.5px solid #dc2626";
+    msg.style.color = "var(--fnw-text, var(--text))";
+    msg.textContent = "Erro ao registrar: " + err.message;
+  } finally {
+    btn.disabled = false;
+    atualizarDuracaoDemoUI();
+  }
+}
+
+function recalcSimLp() {
+  const ticket = Math.max(100, Number(document.getElementById("simTicket")?.value) || 3000);
+  const cliMes = Math.max(1, Number(document.getElementById("simClientes")?.value) || 2);
+  const invMes = Math.max(1, Number(document.getElementById("simFaixa")?.value) || 2990);
+
+  const receita6m = ticket * cliMes * 6;
+  const inv6m = invMes * 6;
+  const roi = (receita6m / inv6m).toFixed(1).replace(".", ",");
+  const cliPayback = Math.max(1, Math.ceil(invMes / ticket));
+
+  const brl = (v) => "R$ " + Math.round(v).toLocaleString("pt-BR");
+  const rEl = document.getElementById("simOutReceita");
+  const rSub = document.getElementById("simOutReceitaSub");
+  const iEl = document.getElementById("simOutInv");
+  const iSub = document.getElementById("simOutInvSub");
+  const roiEl = document.getElementById("simOutRoi");
+  const pbEl = document.getElementById("simOutPayback");
+
+  if (rEl) rEl.textContent = brl(receita6m);
+  if (rSub) rSub.textContent = `${cliMes * 6} novo(s) cliente(s) em 6 meses`;
+  if (iEl) iEl.textContent = `~${brl(invMes)}/mês`;
+  if (iSub) {
+    iSub.textContent = invMes === 2990
+      ? "Pack 5 Nichos • Setup ISENTO (6m)"
+      : (invMes === 6600 ? "Contrato Anual • 10% OFF à vista • Tudo incluso" : "Oferta GTM • Operação em nuvem inclusa");
+  }
+  if (roiEl) roiEl.textContent = `${roi}x retorno`;
+  if (pbEl) pbEl.textContent = cliPayback === 1 ? "Apenas 1 cliente/mês já paga a operação" : `${cliPayback} clientes/mês já pagam a operação`;
+}
+
+function sincronizarSimuladorNoWizard() {
+  const faixa = String(document.getElementById("simFaixa")?.value || "2990");
+  const mapPerfil = {
+    "1990": "Cliente Final (1 Operação)",
+    "2400": "Cliente Final (1 Operação)",
+    "2990": "Licenciado (Agência Multi-Clientes)",
+    "6600": "Franqueado White Label"
+  };
+  const alvo = mapPerfil[faixa];
+  if (alvo) {
+    const btn = document.querySelector(`#wizPerfilGrid .wiz-opt[data-val="${alvo}"]`);
+    if (btn) selectWizPerfil(btn);
+  }
+}
+
+function toggleNavJsonMenu(ev) {
+  if (ev) ev.stopPropagation();
+  const m = document.getElementById("navJsonMenu");
+  if (!m) return;
+  m.style.display = (m.style.display === "flex") ? "none" : "flex";
+}
+document.addEventListener("click", () => {
+  const m = document.getElementById("navJsonMenu");
+  if (m) m.style.display = "none";
+});
+
+function buildPassaporteLpJson() {
+  const qs = new URLSearchParams(window.location.search);
+  let aparencia = null;
+  try { aparencia = JSON.parse(localStorage.getItem("fnw_global_appearance_v1") || "null"); } catch {}
+  const { totalAddons, mins } = calcularMinutosDemo();
+  const wizAddons = Array.from(document.querySelectorAll("#wizAddonsGrid .wiz-opt.selected")).map(b => b.dataset.addon).filter(Boolean);
+  const favoritos = Array.from(document.querySelectorAll(".fav-btn.faved")).map(b => b.dataset.fav).filter(Boolean);
+
+  return {
+    schema: "fnw-demo-passport-v1",
+    criado_em: new Date().toISOString(),
+    aparencia: aparencia || { theme: "fnw", accent: "", customBg: "" },
+    tracking: {
+      url: window.location.href,
+      referrer: document.referrer || "",
+      utm_source: qs.get("utm_source") || "",
+      utm_medium: qs.get("utm_medium") || "",
+      utm_campaign: qs.get("utm_campaign") || "",
+      navegacao: getLpNavSnapshot()
+    },
+    simulador: {
+      ticket_medio: Number(document.getElementById("simTicket")?.value || 3000),
+      clientes_mes: Number(document.getElementById("simClientes")?.value || 2),
+      faixa_gtm: String(document.getElementById("simFaixa")?.value || "2990")
+    },
+    escolhas: {
+      modelo_operacao: document.getElementById("fAssentos")?.value || "",
+      modulos_demo: wizAddons,
+      favoritos: favoritos,
+      total_addons: totalAddons,
+      duracao_estimada_min: mins
+    },
+    formulario: {
+      nome: (document.getElementById("fNome")?.value || "").trim(),
+      cargo: (document.getElementById("fCargo")?.value || "").trim(),
+      empresa: (document.getElementById("fEmpresa")?.value || "").trim(),
+      whatsapp: (document.getElementById("fWhats")?.value || "").trim(),
+      email: (document.getElementById("fEmail")?.value || "").trim(),
+      site_icp: (document.getElementById("fSiteIcp")?.value || "").trim(),
+      problema: (document.getElementById("fProblema")?.value || "").trim(),
+      icp_alvo: (document.getElementById("fIcpAlvo")?.value || "").trim(),
+      produto: (document.getElementById("fProduto")?.value || "").trim(),
+      cnpj: (document.getElementById("fCnpj")?.value || "").trim(),
+      janela_idx: document.getElementById("fJanela")?.value || ""
+    }
+  };
+}
+
+function showLpJsonStatus(msg, isErr) {
+  const el = document.getElementById("lpJsonStatus");
+  if (!el) return;
+  el.style.display = "block";
+  el.style.color = isErr ? "#dc2626" : "#047857";
+  el.textContent = msg;
+  setTimeout(() => { el.style.display = "none"; }, 4500);
+}
+
+function exportarPassaporteLpJson() {
+  const empEl = document.getElementById("fEmpresa");
+  const nomeEl = document.getElementById("fNome");
+  let atual = ((empEl?.value || "").trim() || (nomeEl?.value || "").trim());
+  const msgPrompt = atual
+    ? `Confirme ou ajuste o Nome do Cliente / Empresa para o arquivo JSON (certifique-se de que o formulário do Passo 3 esteja preenchido):`
+    : `Antes de salvar o Passaporte JSON, informe o Nome do Cliente / Empresa (ou preencha o Passo 3 primeiro):`;
+  const informado = prompt(msgPrompt, atual);
+  if (informado === null) return;
+  const limpo = informado.trim();
+  if (!limpo) {
+    showLpJsonStatus("⚠️ Informe o nome do cliente/empresa para salvar o arquivo JSON.", true);
+    return;
+  }
+  if (empEl && !empEl.value.trim()) empEl.value = limpo;
+
+  const data = buildPassaporteLpJson();
+  data.cliente_arquivo = limpo;
+  const slug = limpo.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "") || "cliente";
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `fnw_passaporte_demo_${slug}.json`;
+  a.click();
+  showLpJsonStatus(`✅ Passaporte JSON salvo como "fnw_passaporte_demo_${slug}.json"!`);
+}
+
+function importarPassaporteLpJson(ev) {
+  const file = ev.target.files && ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(String(reader.result || "{}"));
+      if (data.aparencia && typeof data.aparencia === "object") {
+        try { localStorage.setItem("fnw_global_appearance_v1", JSON.stringify(data.aparencia)); } catch {}
+        if (window.FNWThemeKit && typeof window.FNWThemeKit.apply === "function") {
+          window.FNWThemeKit.apply();
+        }
+      }
+      if (data.simulador) {
+        if (data.simulador.ticket_medio && document.getElementById("simTicket")) document.getElementById("simTicket").value = data.simulador.ticket_medio;
+        if (data.simulador.clientes_mes && document.getElementById("simClientes")) document.getElementById("simClientes").value = String(data.simulador.clientes_mes);
+        if (data.simulador.faixa_gtm && document.getElementById("simFaixa")) document.getElementById("simFaixa").value = String(data.simulador.faixa_gtm);
+        recalcSimLp();
+      }
+      if (data.escolhas) {
+        if (data.escolhas.modelo_operacao) {
+          const pBtn = document.querySelector(`#wizPerfilGrid .wiz-opt[data-val="${data.escolhas.modelo_operacao}"]`);
+          if (pBtn) selectWizPerfil(pBtn);
+        }
+        const mods = Array.isArray(data.escolhas.modulos_demo) ? data.escolhas.modulos_demo : [];
+        const favs = Array.isArray(data.escolhas.favoritos) ? data.escolhas.favoritos : [];
+        const allSet = new Set(mods.concat(favs));
+        _favExtraSet.clear();
+        allSet.forEach(s => _favExtraSet.add(s));
+        document.querySelectorAll("#wizAddonsGrid .wiz-opt").forEach(b => {
+          const on = allSet.has(b.dataset.addon);
+          b.classList.toggle("selected", on);
+          const chk = b.querySelector(".wiz-opt-chk");
+          if (chk) chk.textContent = on ? "✓" : "";
+        });
+        document.querySelectorAll(".fav-btn").forEach(b => {
+          const on = allSet.has(b.dataset.fav);
+          b.classList.toggle("faved", on);
+          b.textContent = on ? "⭐ Favorito na Demo" : "☆ Favoritar p/ Demo";
+        });
+        atualizarFavCountBar();
+      }
+      if (data.formulario) {
+        const f = data.formulario;
+        if (f.nome) document.getElementById("fNome").value = f.nome;
+        if (f.cargo) document.getElementById("fCargo").value = f.cargo;
+        if (f.empresa) document.getElementById("fEmpresa").value = f.empresa;
+        if (f.whatsapp) document.getElementById("fWhats").value = f.whatsapp;
+        if (f.email) document.getElementById("fEmail").value = f.email;
+        if (f.site_icp) document.getElementById("fSiteIcp").value = f.site_icp;
+        if (f.problema && document.getElementById("fProblema")) document.getElementById("fProblema").value = f.problema;
+        if (f.icp_alvo && document.getElementById("fIcpAlvo")) document.getElementById("fIcpAlvo").value = f.icp_alvo;
+        if (f.produto && document.getElementById("fProduto")) document.getElementById("fProduto").value = f.produto;
+        if (f.cnpj) document.getElementById("fCnpj").value = f.cnpj;
+      }
+      if (Array.isArray(data.faq_extras) && data.faq_extras.length) {
+        renderLpFaq(data.faq_extras);
+      }
+      goWizStep(3);
+      showLpJsonStatus("✅ Passaporte JSON importado! Aparência, simulador, roteiro e dados restaurados.");
+    } catch (err) {
+      showLpJsonStatus("⚠️ Arquivo JSON inválido: " + (err.message || err), true);
+    }
+    ev.target.value = "";
+  };
+  reader.readAsText(file, "utf-8");
+}
+
+function enviarOuSolicitarPassaporteWhats() {
+  const d = buildPassaporteLpJson();
+  const emp = d.formulario.empresa || "[Sua Empresa]";
+  const itens = coletarItensRoteiroNomes();
+  const wRaw = (d.formulario.whatsapp || "").replace(/\D/g, "");
+  const targetW = wRaw ? (wRaw.startsWith("55") ? wRaw : "55" + wRaw) : "5511911595028";
+  const txt = [
+    `Olá! Segue o link da Demo FNW Dimensions OS (${window.location.origin + window.location.pathname}):`,
+    ``,
+    `• Empresa: ${emp}`,
+    d.formulario.nome ? `• Contato: ${d.formulario.nome}${d.formulario.cargo ? " (" + d.formulario.cargo + ")" : ""}` : "",
+    d.formulario.site_icp ? `• Site/Rede (ICP): ${d.formulario.site_icp}` : "",
+    `• Modelo: ${d.escolhas.modelo_operacao}`,
+    `• Duração estimada: ~${d.escolhas.duracao_estimada_min} min (${itens.length} módulo(s)):`,
+    itens.length ? itens.map(i => `  - ${i}`).join("\n") : "  - Visão Geral do Radar B2B",
+    ``,
+    `💡 Dica: anexe aqui o arquivo "fnw_passaporte_demo_*.json" (botão ⬇️ Salvar JSON) para importarmos seu roteiro, aparência e ICP em 1 clique!`
+  ].filter(Boolean).join("\n");
+  const waPassUrl = `https://api.whatsapp.com/send?phone=${targetW}&text=${encodeURIComponent(txt)}`;
+  if (/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || "") || window.innerWidth <= 820) {
+    window.location.href = waPassUrl;
+  } else {
+    window.open(waPassUrl, "_blank");
+  }
+}
+
+let _lpDbCache = [];
+
+function initOperadorAutoBarLp() {
+  const bar = document.getElementById("lpOperatorAutoBar");
+  const btnBanco = document.getElementById("btnLpPuxarBanco");
+  let hasCockpit = false;
+  let hasToken = false;
+  try {
+    const ctx = JSON.parse(localStorage.getItem("fnw_cockpit_prospecto_v1") || "null");
+    if (ctx && (ctx.pEmpresa || ctx.pEmail || ctx.pWhats)) hasCockpit = true;
+    hasToken = !!(localStorage.getItem("fnw_wormhole_operator_token") || "").trim();
+  } catch {}
+  if (bar && (hasCockpit || hasToken)) {
+    bar.style.display = "flex";
+    if (btnBanco && hasToken) btnBanco.style.display = "inline-flex";
+  }
+  // Também aceita pré-preenchimento seguro por URL (?empresa=&nome=&cargo=&email=&whats=&site=)
+  const qs = new URLSearchParams(window.location.search);
+  if (qs.get("nome")) document.getElementById("fNome").value = qs.get("nome");
+  if (qs.get("cargo")) document.getElementById("fCargo").value = qs.get("cargo");
+  if (qs.get("empresa")) document.getElementById("fEmpresa").value = qs.get("empresa");
+  if (qs.get("whats")) document.getElementById("fWhats").value = qs.get("whats");
+  if (qs.get("email")) document.getElementById("fEmail").value = qs.get("email");
+  if (qs.get("site")) document.getElementById("fSiteIcp").value = qs.get("site");
+  if (qs.get("cnpj")) document.getElementById("fCnpj").value = qs.get("cnpj");
+}
+
+function puxarProspectoAtualNaLp() {
+  const st = document.getElementById("lpOpAutoStatus");
+  try {
+    const ctx = JSON.parse(localStorage.getItem("fnw_cockpit_prospecto_v1") || "null");
+    if (!ctx) { if (st) st.textContent = "Nenhum prospecto ativo no Cockpit."; return; }
+    if (ctx.pEmpresa) document.getElementById("fEmpresa").value = ctx.pEmpresa;
+    if (ctx.pWhats) document.getElementById("fWhats").value = ctx.pWhats;
+    if (ctx.pEmail) document.getElementById("fEmail").value = ctx.pEmail;
+    if (ctx.pIcp) {
+      const mDec = String(ctx.pIcp).match(/Decisor:\s*([^|(]+)/i);
+      if (mDec && !document.getElementById("fNome").value) document.getElementById("fNome").value = mDec[1].trim();
+      const mCnpj = String(ctx.pIcp).match(/CNPJ:\s*([0-9./-]+)/i);
+      if (mCnpj && !document.getElementById("fCnpj").value) document.getElementById("fCnpj").value = mCnpj[1].trim();
+    }
+    if (st) st.textContent = "✅ Preenchido do Prospecto Ativo!";
+  } catch {
+    if (st) st.textContent = "Erro ao ler Cockpit.";
+  }
+}
+
+async function puxarBancoSheetsNaLp() {
+  const st = document.getElementById("lpOpAutoStatus");
+  const sel = document.getElementById("lpDbAutoSelect");
+  let token = "";
+  try { token = (localStorage.getItem("fnw_wormhole_operator_token") || "").trim(); } catch {}
+  if (!token) return;
+  if (st) st.textContent = "Consultando Banco...";
+  try {
+    const [rLeads, rLic] = await Promise.all([
+      fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "listar_leads_demo", token, limit: 30 }) }).then(r => r.json()).catch(() => ({ ok: false })),
+      fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "listar_licencas", token, limit: 30 }) }).then(r => r.json()).catch(() => ({ ok: false }))
+    ]);
+    _lpDbCache = [];
+    sel.innerHTML = '<option value="">-- Selecione do Banco (Leads_Demo / Licenças) --</option>';
+    (rLeads.leads || []).forEach(l => {
+      const idx = _lpDbCache.length;
+      const mSite = String(l.addons_desejados || "").match(/icp\/site:\s*([^|]+)/i);
+      _lpDbCache.push({ nome: l.nome || "", cargo: l.cargo || "", empresa: l.empresa || "", whats: l.whatsapp || "", email: l.email || "", cnpj: l.cnpj || "", site: mSite ? mSite[1].trim() : "" });
+      const opt = document.createElement("option");
+      opt.value = String(idx);
+      opt.textContent = `📋 ${l.empresa || l.nome} (${l.email || l.whatsapp || ""})`;
+      sel.appendChild(opt);
+    });
+    (rLic.licencas || []).forEach(lic => {
+      const idx = _lpDbCache.length;
+      _lpDbCache.push({ nome: "", cargo: "", empresa: lic.cliente || "", whats: "", email: lic.email || "", cnpj: "", site: "" });
+      const opt = document.createElement("option");
+      opt.value = String(idx);
+      opt.textContent = `🔑 ${lic.cliente || lic.email} (${lic.chave})`;
+      sel.appendChild(opt);
+    });
+    sel.style.display = "inline-block";
+    if (st) st.textContent = `✅ ${_lpDbCache.length} registro(s)`;
+  } catch {
+    if (st) st.textContent = "Erro de conexão.";
+  }
+}
+
+function aplicarRegistroDbNaLp(idxStr) {
+  if (idxStr === "") return;
+  const r = _lpDbCache[Number(idxStr)];
+  if (!r) return;
+  if (r.nome) document.getElementById("fNome").value = r.nome;
+  if (r.cargo) document.getElementById("fCargo").value = r.cargo;
+  if (r.empresa) document.getElementById("fEmpresa").value = r.empresa;
+  if (r.whats) document.getElementById("fWhats").value = r.whats;
+  if (r.email) document.getElementById("fEmail").value = r.email;
+  if (r.cnpj) document.getElementById("fCnpj").value = r.cnpj;
+  if (r.site) document.getElementById("fSiteIcp").value = r.site;
+}
+
+// FAQ dinâmico em Acordeão (fácil de injetar novas objeções via código ou Passaporte JSON)
+const LP_FAQ_ITEMS = [
+  {
+    q: "Preciso instalar algum programa no meu computador para começar?",
+    a: "Não para começar: o <strong>Painel Integra</strong> roda 100% no navegador com suas ferramentas web, cursos, PDFs/exames e jornada do paciente prontos para uso. E quando você quiser abrir seus softwares locais instalados no Windows (como programas de microscopia, biofísica ou pastas de exames) direto do painel em 1 clique, basta ativar o <strong>Conector PC / Modo Warp</strong>."
+  },
+  {
+    q: "Consigo colocar meus próprios links, cursos de pós e mentorias lá dentro?",
+    a: "Sim! Em 10 segundos você adiciona qualquer link web, plataforma de aulas, formulário ou pasta do computador, organiza por categoria e ainda pode salvar suas <strong>sequências favoritas de abas</strong> para abrir tudo pronto antes de cada atendimento."
+  },
+  {
+    q: "Posso começar só organizando minhas ferramentas sem usar a parte de captação comercial?",
+    a: "Com certeza! A organização das ferramentas, o Visor Multi-Abas e a Jornada do Paciente funcionam de forma independente e limpa. A ponte de captação (Empresas NR-01, Clínicas Parceiras e Colegas) fica recolhida em um botão discreto no topo — só abre se e quando você quiser usar."
+  },
+  {
+    q: "Meus dados e o histórico dos meus pacientes ficam seguros (LGPD)?",
+    a: "Sim. O painel possui armazenamento isolado por licença, exportação completa em <strong>CSV</strong> e <strong>Backup JSON</strong> em 1 clique (você nunca fica refém da plataforma), além de gerador de termos de adesão com cláusula LGPD."
+  },
+  {
+    q: "Como funciona a sessão ao vivo e a Licença Demo de 4 dias?",
+    a: "Na sessão de 30 minutos ao vivo, organizamos suas principais ferramentas direto na tela, mostramos o Conector PC e a jornada do paciente funcionando, e você sai com <strong>acesso Demo ao Painel Integra por 4 dias</strong> para testar na sua rotina real."
+  }
+];
+
+function renderLpFaq(extraItems) {
+  const host = document.getElementById("lpFaqList");
+  if (!host) return;
+  const items = LP_FAQ_ITEMS.concat(Array.isArray(extraItems) ? extraItems : []);
+  host.innerHTML = items.map((it, idx) => `
+    <details class="faq-acc" ${idx === 0 ? "open" : ""} ontoggle="if(this.open){_lpNavTrack.faqsOpened.push('${String(it.q || "").replace(/'/g, "").slice(0, 40)}');}">
+      <summary>${it.q}</summary>
+      <div class="faq-acc-body">${it.a}</div>
+    </details>
+  `).join("");
+}
+
+// Tracking comportamental leve da navegação na LP (incluso no Passaporte JSON e em Leads_Demo)
+const _lpNavTrack = {
+  enteredAt: Date.now(),
+  maxScrollPct: 0,
+  sectionsSeen: [],
+  tooltipsViewed: 0,
+  planClicks: [],
+  faqsOpened: [],
+  device: window.innerWidth <= 768 ? "mobile" : "desktop"
+};
+function getLpNavSnapshot() {
+  const secs = Math.max(1, Math.round((Date.now() - _lpNavTrack.enteredAt) / 1000));
+  return {
+    tempo_segundos: secs,
+    scroll_max_pct: _lpNavTrack.maxScrollPct,
+    secoes_vistas: _lpNavTrack.sectionsSeen.slice(),
+    tooltips_abertos: _lpNavTrack.tooltipsViewed,
+    planos_clicados: _lpNavTrack.planClicks.slice(),
+    faqs_abertas: Array.from(new Set(_lpNavTrack.faqsOpened)),
+    dispositivo: _lpNavTrack.device
+  };
+}
+function getLpNavSummaryString() {
+  const s = getLpNavSnapshot();
+  const min = Math.floor(s.tempo_segundos / 60);
+  const rem = s.tempo_segundos % 60;
+  const tStr = min > 0 ? `${min}m${String(rem).padStart(2, "0")}s` : `${rem}s`;
+  const secStr = s.secoes_vistas.length ? s.secoes_vistas.join("+") : "Hero";
+  return `Nav: ${tStr}, scroll ${s.scroll_max_pct}%, viu ${secStr}, tips:${s.tooltips_abertos}, ${s.dispositivo}`;
+}
+(function initLpNavTracker() {
+  window.addEventListener("scroll", () => {
+    const docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const pct = Math.min(100, Math.round((window.scrollY / docH) * 100));
+    if (pct > _lpNavTrack.maxScrollPct) _lpNavTrack.maxScrollPct = pct;
+  }, { passive: true });
+  if ("IntersectionObserver" in window) {
+    const mapNames = { beneficios: "Beneficios", addons: "Modulos", planos: "Planos", demo: "ConstrutorDemo" };
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(en => {
+        if (en.isIntersecting) {
+          const name = mapNames[en.target.id] || en.target.id || "Hero";
+          if (!_lpNavTrack.sectionsSeen.includes(name)) _lpNavTrack.sectionsSeen.push(name);
+        }
+      });
+    }, { threshold: 0.25 });
+    document.querySelectorAll("section[id]").forEach(el => io.observe(el));
+  }
+  document.addEventListener("pointerenter", (e) => {
+    if (e.target && e.target.closest && e.target.closest("[data-tip]")) _lpNavTrack.tooltipsViewed++;
+  }, true);
+  document.querySelectorAll("#planos a.btn").forEach(a => {
+    a.addEventListener("click", () => {
+      const h3 = a.closest(".tier-card")?.querySelector("h3")?.textContent?.trim();
+      if (h3 && !_lpNavTrack.planClicks.includes(h3)) _lpNavTrack.planClicks.push(h3);
+    });
+  });
+})();
+
+const BENEFICIO_ADDONS_MAP = {
+  concorrencia: {
+    label: "🧠 Digital Sem Caos: Web + Computador no Mesmo Lugar",
+    slugs: ["radar-core", "mini-crm", "dim:geriah-fractal"]
+  },
+  fechamento: {
+    label: "🩺 Tudo Conversando com a Jornada do Paciente",
+    slugs: ["termos-contrato", "cobranca-pix", "smartcloser-deck", "video-studio"]
+  },
+  cac_ltv: {
+    label: "📡 Expansão de Agenda, Clínicas Parceiras & NR-01",
+    slugs: ["mapa-territorial", "assistente-executivo", "smartcloser-deck"]
+  },
+  escala: {
+    label: "🛡️ Comece no Navegador — Conecte seu PC quando quiser",
+    slugs: ["dim:geriah-fractal", "radar-core", "termos-contrato"]
+  }
+};
+let _lastBeneficioSlugs = [];
+
+function destacarRecursosPorBeneficio(key) {
+  const info = BENEFICIO_ADDONS_MAP[key];
+  if (!info) return;
+  _lastBeneficioSlugs = info.slugs.slice();
+  const set = new Set(info.slugs);
+  document.querySelectorAll("#addons .grid3 .card").forEach(card => {
+    const slug = card.querySelector(".fav-btn")?.dataset?.fav || "";
+    const match = set.has(slug);
+    card.classList.toggle("addon-hl", match);
+    card.classList.toggle("addon-dim", !match);
+  });
+  const bar = document.getElementById("beneficioHlBar");
+  const txt = document.getElementById("beneficioHlTxt");
+  if (txt) txt.textContent = `✨ Recursos que tornam isso possível — ${info.label}`;
+  if (bar) bar.style.display = "flex";
+  document.getElementById("addons")?.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function limparDestaqueBeneficio() {
+  _lastBeneficioSlugs = [];
+  document.querySelectorAll("#addons .grid3 .card").forEach(card => {
+    card.classList.remove("addon-hl", "addon-dim");
+  });
+  const bar = document.getElementById("beneficioHlBar");
+  if (bar) bar.style.display = "none";
+}
+
+function favoritarDestacadosBeneficio() {
+  _lastBeneficioSlugs.forEach(slug => {
+    const btn = document.querySelector(`.fav-btn[data-fav="${slug}"]`);
+    if (btn && !btn.classList.contains("faved")) toggleFeatureFav(btn);
+  });
+}
+
+function toggleTurboDrawer(force) {
+  const el = document.getElementById("turboInfoDrawer");
+  if (!el) return;
+  const show = typeof force === "boolean" ? force : (el.style.display === "none" || !el.style.display);
+  el.style.display = show ? "block" : "none";
+}
+
+function favoritarModoTurboDemo(btn) {
+  const slug = "operacao-antigravity";
+  const wizCard = document.querySelector('#wizAddonsGrid .wiz-opt[data-addon="operacao-antigravity"]');
+  if (_favExtraSet.has(slug)) {
+    _favExtraSet.delete(slug);
+    if (btn) btn.textContent = "⭐ Incluir Modo Warp no roteiro da Demo";
+    if (wizCard) {
+      wizCard.classList.remove("selected");
+      const c = wizCard.querySelector(".wiz-opt-chk");
+      if (c) c.textContent = "";
+    }
+  } else {
+    _favExtraSet.add(slug);
+    if (btn) btn.textContent = "✓ Modo Warp incluído na Demo!";
+    if (wizCard) {
+      wizCard.classList.add("selected");
+      const c = wizCard.querySelector(".wiz-opt-chk");
+      if (c) c.textContent = "★";
+    }
+  }
+  atualizarDuracaoDemoUI();
+}
+
+function atravessarPortalAcesso() {
+  const dest = "dimensions/mms-integra.html?login=1";
+  if (window.FNWDimensions && window.FNWDimensions.playPortalIntro) {
+    window.FNWDimensions.playPortalIntro("mms-integra", "switch", "🩺 Painel Integra • E-mail & Chave", 1500, () => {
+      window.location.href = dest;
+    });
+  } else {
+    window.location.href = dest;
+  }
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  renderLpFaq();
+  carregarSlotsDemo();
+  atualizarDuracaoDemoUI();
+  recalcSimLp();
+  initOperadorAutoBarLp();
+});
+</script>
+<script src="fnw_theme_kit.js?v=20261226d"></script>
+<script src="fnw_dimensions_core.js?v=20261227b"></script>
+<script>
+if (window.FNWThemeKit) window.FNWThemeKit.mount("#fnwThemeMount", { showIa: false });
+if (window.FNWDimensions && window.FNWDimensions.playPortalIntro) {
+  window.FNWDimensions.playPortalIntro("lp-demo", "", "🚀 Demonstração Oficial • 7 Prospects ao Vivo");
+}
+
+// Engine de Tooltips Flutuantes (viewport-clamped, alto contraste, hover + touch)
+(function initLpTooltips() {
+  const tip = document.createElement("div");
+  tip.id = "fnwLpTooltip";
+  document.body.appendChild(tip);
+  let activeEl = null;
+
+  function positionTip(el) {
+    const r = el.getBoundingClientRect();
+    tip.style.left = "0px";
+    tip.style.top = "0px";
+    const tw = tip.offsetWidth || 280;
+    const th = tip.offsetHeight || 60;
+    let left = r.left + (r.width - tw) / 2;
+    left = Math.max(12, Math.min(window.innerWidth - tw - 12, left));
+    let top = r.top - th - 10;
+    if (top < 12) top = r.bottom + 10;
+    tip.style.left = Math.round(left) + "px";
+    tip.style.top = Math.round(top) + "px";
+  }
+  function showTip(el) {
+    const txt = el && el.getAttribute("data-tip");
+    if (!txt) return;
+    activeEl = el;
+    tip.textContent = txt;
+    tip.classList.add("show");
+    positionTip(el);
+  }
+  function hideTip() {
+    activeEl = null;
+    tip.classList.remove("show");
+  }
+  document.addEventListener("pointerenter", (e) => {
+    const target = e.target && e.target.closest ? e.target.closest("[data-tip]") : null;
+    if (target) showTip(target);
+  }, true);
+  document.addEventListener("pointerleave", (e) => {
+    if (activeEl && e.target === activeEl) hideTip();
+  }, true);
+  document.addEventListener("scroll", hideTip, true);
+  document.addEventListener("click", (e) => {
+    const badge = e.target && e.target.closest ? e.target.closest(".tip-badge, .tip-term") : null;
+    if (badge) {
+      const host = badge.closest("[data-tip]");
+      if (host) { e.stopPropagation(); showTip(host); }
+    } else if (activeEl) {
+      hideTip();
+    }
+  });
+})();
+</script>
+</body>
+</html>
