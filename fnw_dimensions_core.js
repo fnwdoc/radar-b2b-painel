@@ -427,11 +427,12 @@
       const backLink = backdrop.querySelector("#fnwDimBackLink");
       if (backLink) backLink.addEventListener("click", goBackWithPortal);
 
-      // Barra exclusiva do Admin (invisível para clientes sem token operador)
+      // Barra exclusiva do Admin (invisível para clientes sem token operador / conta Master FNW)
       try {
-        const opToken = (localStorage.getItem("fnw_wormhole_operator_token") || "").trim();
+        let opToken = (localStorage.getItem("fnw_wormhole_operator_token") || "").trim();
+        const isMasterAcc = /freenat\.doc@gmail\.com/i.test(saved.email || "") || /^FNW-CRM-01310$/i.test(saved.key || "");
         const admBar = backdrop.querySelector("#fnwDimAdminQuickBar");
-        if (opToken && admBar) {
+        if ((opToken || isMasterAcc) && admBar) {
           admBar.style.display = "block";
           const sel = backdrop.querySelector("#fnwDimAdminSelect");
           const btnFetch = backdrop.querySelector("#fnwDimAdminFetchBtn");
@@ -439,6 +440,12 @@
           let admCache = [];
           const carregarLicsAdmin = async () => {
             if (!btnFetch || !sel) return;
+            if (!opToken) {
+              const t = (prompt("Informe seu Token Operador FNW (salva 1 única vez neste navegador):") || "").trim();
+              if (!t) return;
+              opToken = t;
+              try { localStorage.setItem("fnw_wormhole_operator_token", t); } catch {}
+            }
             btnFetch.disabled = true;
             btnFetch.textContent = "⏳...";
             try {
