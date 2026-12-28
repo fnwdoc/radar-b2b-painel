@@ -452,6 +452,7 @@
         </div>
       </div>
       <div class="quick-links">
+        <span id="fnwDimensionMount"></span>
         <select id="navAba" class="nav-select" onchange="abrirAba(this.value)" title="Navegar entre seções do Cockpit">
           <option value="fluxo">1. Cockpit 5 Etapas</option>
           <option value="telas">2. Mapa das 4 Telas</option>
@@ -3813,5 +3814,14 @@
     </svg>
     <span id="copilotFabBadge" class="copilot-fab-badge">E1 • 0%</span>
   </button>
+  <script src="fnw_dimensions_core.js?v=20261228a"></script>
+  <script>
+    window.addEventListener("DOMContentLoaded", async () => {
+      if (!window.FNWDimensions) return;
+      try {
+        await window.FNWDimensions.boot({ slug: "cockpit-admin", requireLicense: false });
+      } catch {}
+    });
+  </script>
 </body>
 </html>

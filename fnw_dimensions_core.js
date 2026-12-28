@@ -328,6 +328,35 @@
         menu.appendChild(foot);
       }
 
+      // Barra exclusiva de Governança (Admin FNW / Franqueado White-Label — invisível para clientes comuns)
+      const isGov = isAdminOrFranchisee(lic);
+      if (isGov) {
+        const govBox = document.createElement("div");
+        govBox.style.cssText = "margin-top:6px;padding:7px 8px;border-top:1px solid var(--fnw-border,#334155);border-radius:8px;background:var(--fnw-card2,#0f172a);";
+        govBox.innerHTML = `
+          <div style="font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--fnw-accent,#0ea5e9);margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;">
+            <span>🧭 Governança (Admin / Franqueado)</span>
+            <span style="opacity:.7;font-weight:700;">Alt+C</span>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="fnw-gov-cockpit-btn" style="flex:1;padding:6px 8px;border-radius:7px;border:1px solid var(--fnw-accent,#0ea5e9);background:var(--fnw-accent,#0ea5e9);color:#fff;font-size:11.5px;font-weight:800;cursor:pointer;">🎛️ Cockpit</button>
+            <button type="button" class="fnw-gov-licgen-btn" style="flex:1;padding:6px 8px;border-radius:7px;border:1px solid var(--fnw-border,#334155);background:var(--fnw-in-bg,#0b1120);color:var(--fnw-in-text,#f8fafc);font-size:11.5px;font-weight:800;cursor:pointer;">➕ LicGen</button>
+          </div>
+        `;
+        govBox.querySelector(".fnw-gov-cockpit-btn").addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          menu.classList.remove("open");
+          if (currentSlug === "cockpit-admin") return;
+          openCockpitWithPortal(reg);
+        });
+        govBox.querySelector(".fnw-gov-licgen-btn").addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          menu.classList.remove("open");
+          window.open(resolveUrl("gerador_licencas_fnw.html"), "_blank");
+        });
+        menu.appendChild(govBox);
+      }
+
       // Botão universal em todas as Dimensões para trocar de Licença / Conta em 1 clique
       const switchLicBtn = document.createElement("button");
       switchLicBtn.type = "button";
@@ -389,9 +418,12 @@
           ${opts.reason ? `<div style="padding:8px 10px;border-radius:8px;background:rgba(245,158,11,.12);border:1px solid #f59e0b;font-size:12px;margin-bottom:12px;">${opts.reason}</div>` : ""}
           <div id="fnwDimGateFormStep">
             <div id="fnwDimAdminQuickBar" style="display:none;margin-bottom:12px;padding:9px 10px;border-radius:9px;border:1px dashed var(--fnw-accent,#0ea5e9);background:var(--fnw-card2,#0f172a);">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;">
-                <span style="font-size:11px;font-weight:800;color:var(--fnw-accent,#0ea5e9);">🧭 Admin FNW — Troca Rápida / Criar</span>
-                <button type="button" id="fnwDimAdminNewBtn" style="width:auto;padding:4px 8px;font-size:11px;border-radius:7px;background:var(--fnw-card,#111827);color:var(--fnw-text,#f8fafc);border:1px solid var(--fnw-border,#334155);">➕ Nova Licença</button>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;flex-wrap:wrap;">
+                <span style="font-size:11px;font-weight:800;color:var(--fnw-accent,#0ea5e9);">🧭 Governança (Admin / Franqueado)</span>
+                <div style="display:flex;gap:5px;">
+                  <button type="button" id="fnwDimAdminCockpitBtn" style="width:auto;padding:4px 8px;font-size:11px;border-radius:7px;background:var(--fnw-accent,#0ea5e9);color:#fff;border:1px solid var(--fnw-accent,#0ea5e9);">🎛️ Cockpit</button>
+                  <button type="button" id="fnwDimAdminNewBtn" style="width:auto;padding:4px 8px;font-size:11px;border-radius:7px;background:var(--fnw-card,#111827);color:var(--fnw-text,#f8fafc);border:1px solid var(--fnw-border,#334155);">➕ LicGen</button>
+                </div>
               </div>
               <div style="display:flex;gap:6px;align-items:center;">
                 <select id="fnwDimAdminSelect" style="flex:1;padding:6px 8px;border-radius:7px;font-size:11.5px;background:var(--fnw-input-bg,#070e1d);color:var(--fnw-input-text,#f8fafc);border:1px solid var(--fnw-input-border,#3b4f6e);">
@@ -437,6 +469,13 @@
           const sel = backdrop.querySelector("#fnwDimAdminSelect");
           const btnFetch = backdrop.querySelector("#fnwDimAdminFetchBtn");
           const btnNew = backdrop.querySelector("#fnwDimAdminNewBtn");
+          const btnCockpit = backdrop.querySelector("#fnwDimAdminCockpitBtn");
+          if (btnCockpit) {
+            btnCockpit.addEventListener("click", () => {
+              backdrop.remove();
+              openCockpitWithPortal(null);
+            });
+          }
           let admCache = [];
           const carregarLicsAdmin = async () => {
             if (!btnFetch || !sel) return;
@@ -828,6 +867,44 @@
     });
     window.addEventListener("keydown", onKeyDown, true);
     scheduleRemaining();
+  }
+
+  function isAdminOrFranchisee(lic) {
+    try {
+      const opToken = (localStorage.getItem("fnw_wormhole_operator_token") || "").trim();
+      if (opToken) return true;
+      const creds = getSavedCreds() || { key: "", email: "" };
+      if (/freenat\.doc@gmail\.com/i.test(creds.email || "") || /^FNW-CRM-01310$/i.test(creds.key || "")) return true;
+      if (lic && (/freenat\.doc@gmail\.com/i.test(lic.email || "") || /^FNW-CRM-01310$/i.test(lic.key || lic.chave || ""))) return true;
+      if (lic && hasAddon(lic, "dim:cockpit-admin")) return true;
+    } catch {}
+    return false;
+  }
+
+  function openCockpitWithPortal(reg) {
+    try {
+      localStorage.setItem(ACTIVE_DIM_KEY, "cockpit-admin");
+      sessionStorage.setItem("fnw_dim_os_last_slug", "cockpit-admin");
+    } catch {}
+    const target = resolveUrl("cockpit.html");
+    playDimensionPortalIntro("cockpit-admin", reg, "switch", "🎛️ Cockpit de Governança", 1000, () => {
+      window.location.href = target;
+    });
+  }
+
+  // Atalho discreto global Alt+C para Admin / Franqueado abrir o Cockpit de qualquer tela
+  if (!window.__fnwAltCBound) {
+    window.__fnwAltCBound = true;
+    window.addEventListener("keydown", (e) => {
+      if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      if (String(e.key || "").toLowerCase() !== "c") return;
+      const tag = (document.activeElement && document.activeElement.tagName || "").toLowerCase();
+      if (tag === "input" || tag === "textarea" || tag === "select") return;
+      if (!isAdminOrFranchisee(_activeLicense)) return;
+      if (_activeSlug === "cockpit-admin") return;
+      e.preventDefault();
+      loadRegistry().then(reg => openCockpitWithPortal(reg));
+    });
   }
 
   function cleanUrlNoise() {

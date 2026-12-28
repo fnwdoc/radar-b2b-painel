@@ -63,7 +63,10 @@
         <p class="sub">Uso exclusivo da equipe FNW autorizada — nunca incluir no ZIP de clientes</p>
       </div>
       </div>
-      <span id="fnwThemeMount"></span>
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+        <a href="cockpit.html" style="display:inline-flex;align-items:center;gap:4px;padding:6px 10px;border-radius:8px;border:1px solid var(--fnw-accent,#0284c7);background:var(--fnw-in-bg,#0f172a);color:var(--fnw-in-text,#f8fafc);font-size:12px;font-weight:700;text-decoration:none;" title="Abrir Cockpit de Governança">🎛️ Cockpit</a>
+        <span id="fnwThemeMount"></span>
+      </div>
     </div>
 
     <label>Seu Token de Operador</label>
@@ -253,6 +256,7 @@
 
     const CATALOGO_DIMENSOES = [
       { id: "dim:geriah-fractal", label: "🧬 GERIAH Fractal (Diagnóstico & ICP)", url: "dimensions/geriah-fractal.html", exclusive: false },
+      { id: "dim:cockpit-admin", label: "🎛️ Cockpit de Governança (Admin / Franqueado)", url: "cockpit.html", exclusive: true },
       { id: "dim:gsb-eventos", label: "🎤 GSB — Eventos, Bandas & Igrejas", url: "dimensions/gsb-eventos.html", exclusive: true },
       { id: "dim:mms-integra", label: "🩺 Painel Integra (MMS)", url: "dimensions/mms-integra.html", exclusive: true },
       { id: "dim:acores-artesaos", label: "🧶 Artesãos & Comércio Local", url: "dimensions/acores-artesaos.html", exclusive: true }

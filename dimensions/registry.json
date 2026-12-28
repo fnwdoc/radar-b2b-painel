@@ -71,6 +71,18 @@
       "desc": "Dimensão Comercial sob medida: expansão de Bandas para Igrejas, Casas de Eventos e Corporativo + ICP no Radar + CSV."
     },
     {
+      "slug": "cockpit-admin",
+      "name": "Cockpit de Governança (Admin / Franqueado)",
+      "icon": "🎛️",
+      "mode": "both",
+      "status": "active",
+      "visibility": "exclusive",
+      "vertical": "Governança & White-Label",
+      "addon": "dim:cockpit-admin",
+      "url": "cockpit.html",
+      "desc": "Central exclusiva para Admin FNW e Franqueados White-Label: governança de licenças, leads demo, addons globais e operação."
+    },
+    {
       "slug": "acores-artesaos",
       "name": "Artesãos & Comércio Local",
       "icon": "🧶",
