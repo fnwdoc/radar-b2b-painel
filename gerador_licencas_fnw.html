@@ -5,14 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>FNW Wormhole — Gerador de Licenças</title>
   <style>
-    body { font-family: 'Segoe UI', sans-serif; background: #0b1120; color: #e2e8f0; margin: 0; padding: 18px; }
-    .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 18px; max-width: 620px; margin: 0 auto 14px; }
+    body { font-family: 'Segoe UI', sans-serif; background: var(--fnw-bg, #0b1120); color: var(--fnw-text, #e2e8f0); margin: 0; padding: 18px; }
+    .card { background: var(--fnw-card, #1e293b); border: 1px solid var(--fnw-border, #334155); border-radius: 12px; padding: 18px; max-width: 640px; margin: 0 auto 14px; }
     .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
-    .brand img { height: 32px; width: auto; border-radius: 6px; }
-    h1 { font-size: 17px; margin: 0 0 2px; color: #38bdf8; }
-    p.sub { font-size: 12px; color: #94a3b8; margin: 0; }
-    label { display: block; font-size: 12px; color: #cbd5e1; margin: 11px 0 4px; font-weight: 600; }
-    input, select, textarea { width: 100%; box-sizing: border-box; padding: 9px 10px; border-radius: 6px; border: 1px solid #475569; background: #0f172a; color: #f8fafc; font-size: 13px; font-family: inherit; }
+    .brand img { height: 32px; width: auto; border-radius: 6px; background: #fff; padding: 2px; }
+    h1 { font-size: 17px; margin: 0 0 2px; color: var(--fnw-text, #f8fafc); }
+    p.sub { font-size: 12px; color: var(--fnw-muted, #94a3b8); margin: 0; }
+    label { display: block; font-size: 12px; color: var(--fnw-text, #cbd5e1); margin: 11px 0 4px; font-weight: 600; }
+    input, select, textarea { width: 100%; box-sizing: border-box; padding: 9px 10px; border-radius: 6px; border: 1px solid var(--fnw-input-border, #475569); background: var(--fnw-input-bg, #0f172a); color: var(--fnw-input-text, #f8fafc); font-size: 13px; font-family: inherit; }
+    input::placeholder, textarea::placeholder { color: var(--fnw-placeholder, #64748b); }
+    option { background: var(--fnw-input-bg, #0f172a); color: var(--fnw-input-text, #f8fafc); }
     textarea { resize: vertical; min-height: 76px; }
     .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     @media (max-width: 440px) {
@@ -20,17 +22,17 @@
       .card { padding: 12px; }
       .grid2 { grid-template-columns: 1fr; }
     }
-    button { width: 100%; padding: 11px; margin-top: 14px; border: none; border-radius: 7px; background: #0284c7; color: #fff; font-weight: 700; cursor: pointer; font-size: 13px; }
-    button:hover { background: #0369a1; }
-    button.copy { background: #059669; margin-top: 8px; padding: 8px; font-size: 12px; }
+    button { width: 100%; padding: 11px; margin-top: 14px; border: 1.5px solid var(--fnw-accent, #0284c7); border-radius: 7px; background: var(--fnw-accent, #0284c7); color: #fff; font-weight: 700; cursor: pointer; font-size: 13px; transition: .15s; }
+    button:hover { filter: brightness(1.06); }
+    button.copy { background: #059669; border-color: #047857; margin-top: 8px; padding: 8px; font-size: 12px; }
     button.copy:hover { background: #047857; }
     .status { margin-top: 12px; padding: 10px; border-radius: 7px; font-size: 12.5px; display: none; }
-    .ok { display: block; background: #064e3b; color: #6ee7b7; border: 1px solid #059669; }
-    .err { display: block; background: #7f1d1d; color: #fca5a5; border: 1px solid #dc2626; }
-    .hint { font-size: 11px; color: #94a3b8; margin-top: 4px; }
-    pre { background: #0f172a; padding: 10px; border-radius: 6px; font-size: 12px; white-space: pre-wrap; border: 1px solid #334155; margin: 6px 0 0; }
+    .ok { display: block; background: rgba(16,185,129,.14); color: var(--fnw-text, #6ee7b7); border: 1px solid #059669; }
+    .err { display: block; background: rgba(220,38,38,.14); color: var(--fnw-text, #fca5a5); border: 1px solid #dc2626; }
+    .hint { font-size: 11px; color: var(--fnw-muted, #94a3b8); margin-top: 4px; }
+    pre { background: var(--fnw-input-bg, #0f172a); color: var(--fnw-input-text, #f8fafc); padding: 10px; border-radius: 6px; font-size: 12px; white-space: pre-wrap; border: 1px solid var(--fnw-border, #334155); margin: 6px 0 0; }
     .out-block { margin-top: 12px; }
-    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; background: #0f172a; border: 1px solid #38bdf8; color: #38bdf8; margin-left: 6px; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; background: var(--fnw-card2, #0f172a); border: 1px solid var(--fnw-accent, #38bdf8); color: var(--fnw-accent, #38bdf8); margin-left: 6px; font-weight: 800; }
   </style>
 </head>
 <body>
@@ -50,8 +52,8 @@
     <input id="token" type="password" placeholder="Cole seu token individual (aba Operadores)" oninput="salvarToken()" />
     <div class="hint">Tokens comerciais geram apenas <strong>Demo (4 dias / 3 rodadas)</strong>. Produção e busca de Leads requerem token <strong>Admin</strong>.</div>
 
-    <div style="margin-top:12px; padding:10px; background:#0f172a; border:1px solid #334155; border-radius:8px;">
-      <label style="margin-top:0; color:#38bdf8;">Buscar em Leads_Demo por nome/empresa (somente Admin)</label>
+    <div style="margin-top:12px; padding:10px; background:var(--fnw-card2, #0f172a); border:1px solid var(--fnw-border, #334155); border-radius:8px;">
+      <label style="margin-top:0; color:var(--fnw-accent, #38bdf8);">Buscar em Leads_Demo por nome/empresa (somente Admin)</label>
       <div style="display:flex; gap:6px; margin-top:4px;">
         <input id="buscaLead" type="text" placeholder="Digite nome, empresa ou e-mail..." onkeydown="if(event.key==='Enter'){event.preventDefault();buscarLeadsDemo();}" />
         <button type="button" style="width:auto; margin:0; padding:8px 12px; font-size:12px;" onclick="buscarLeadsDemo()">Buscar</button>
@@ -101,7 +103,7 @@
           <option value="A combinar na Demo">A combinar após Rodada 3</option>
         </select>
         <div style="display:flex;gap:6px;margin-top:6px;align-items:center;">
-          <button type="button" class="copy" style="width:auto;margin:0;padding:6px 12px;font-size:11.5px;background:#0284c7;" onclick="agendarImplementacaoGoogleCal()" title="Abrir Google Calendar no popup lateral com cliente convidado e horário preenchido">📅 Agendar</button>
+          <button type="button" class="copy" style="width:auto;margin:0;padding:6px 12px;font-size:11.5px;background:var(--fnw-accent,#0284c7);" onclick="agendarImplementacaoGoogleCal()" title="Abrir Google Calendar no popup lateral com cliente convidado e horário preenchido">📅 Agendar</button>
           <span id="slotsCalStatus" class="hint" style="margin:0;">Sincronizando horários livres...</span>
         </div>
       </div>
@@ -128,7 +130,7 @@
       <label>1. Colar direto no Painel Web / Commander AG (3 células: Cliente [TAB] Email [TAB] Chave)</label>
       <pre id="outLinha"></pre>
       <button class="copy" onclick="copiar('outLinha', this)">Copiar 3 Células</button>
-      <button class="copy" style="background:#0284c7;" onclick="abrirNoAppHtml()">Abrir direto no Painel Web (já validado)</button>
+      <button class="copy" style="background:var(--fnw-accent,#0284c7);" onclick="abrirNoAppHtml()">Abrir direto no Painel Web (já validado)</button>
       <button class="copy" style="background:#059669;" onclick="agendarImplementacaoGoogleCal()">📅 Agendar Implementação no Google Calendar</button>
     </div>
 
