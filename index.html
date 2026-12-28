@@ -687,8 +687,9 @@
         <input type="text" id="operatorNameInput" class="inp-operator" placeholder="Seu nome (ex: Alex)" title="Opcional: seu nome na saudação do WhatsApp" />
         <select id="abordagemSelect" class="select-abordagem" title="Escolher abordagem da mensagem no WhatsApp">
           <option value="curiosidade_motor" selected>1. Curiosidade — Orçamento, Momento &amp; Decisor (Campeã)</option>
-          <option value="contexto_dor_relevancia">🎯 05:50 Toque 1 — Validar Sinal &amp; Pessoa Certa</option>
-          <option value="contexto_dor_passo2">↳ 05:50 Toque 2 — Problema Vinculado à Solução</option>
+          <option value="contexto_dor_relevancia">🎯 05:50 Toque 1 — Confirmar Contato &amp; Decisor</option>
+          <option value="contexto_dor_passo2">↳ 05:50 Toque 2 — Fato/Dor &amp; Responsável B2B</option>
+          <option value="contexto_dor_passo3">↳ 05:50 Toque 3 — Alinhamento Comercial (Relevância)</option>
           <option value="selecao_parceiros_motor">2. Seleção de Parceiros — Motor de Oportunidades B2B</option>
           <option value="fu1_motor">↳ FU 1 (48h) — Retomada Curta da Pergunta</option>
           <option value="fu2_motor">↳ FU 2 (4 dias) — Bastidor do "Motor" (7 oportunidades)</option>
@@ -1463,27 +1464,34 @@ function buildMessage(lead, mode) {
         .replace(/\s+,/g, ",");
     }
   }
+  const cleanBrandName = (raw) => {
+    const s = String(raw || "").replace(/\b(interno\s*full|interno|master|demo|teste|licen[cç]a)\b/gi, "").replace(/\s{2,}/g, " ").trim();
+    return s || "";
+  };
   if (mode === "contexto_dor_relevancia") {
     const opNome = (document.getElementById("operatorNameInput")?.value || "").trim();
-    const minhaEmp = (activeLicense && activeLicense.cliente) ? activeLicense.cliente.trim() : "";
+    const minhaEmp = cleanBrandName(activeLicense && activeLicense.cliente);
     const apres = opNome
       ? ` Aqui é ${opNome}${minhaEmp ? " da " + minhaEmp : ""}.`
       : (minhaEmp ? ` Aqui é da ${minhaEmp}.` : "");
-    const fatoRaw = String(lead.fato_verificavel || "").trim().replace(/\.$/, "");
-    const fatoCurto = fatoRaw.length > 115 ? fatoRaw.slice(0, 112).replace(/\s+\S*$/, "") + "..." : fatoRaw;
-    const sinalTxt = fatoCurto
-      ? `captou um sinal sobre a ${emp} (${fatoCurto})`
-      : `captou um movimento recente sobre a ${emp}`;
-    return `Oi${nomeSaud}, ${saudacao}!${apres}\n\nNosso Radar B2B ${sinalTxt} e eu queria confirmar se essa informação é recente — quem seria a pessoa certa aí para me ajudar a validar?`;
+    const alvoTxt = (!isGenericName && firstName)
+      ? `Estou procurando falar com ${firstName} (ou quem cuida da frente comercial aí)`
+      : `Com quem eu falo aí na ${emp} sobre a frente comercial B2B?`;
+    return `Oi, ${saudacao}!${apres} Tudo bem?\n\nCom quem eu falo aí na ${emp}? ${(!isGenericName && firstName) ? alvoTxt + " para alinhar uma questão comercial rápida." : "Queria alinhar uma questão comercial rápida."}`;
   }
   if (mode === "contexto_dor_passo2") {
     const dorRaw = String(lead.dor_operacional || "").trim().replace(/\.$/, "");
-    const dorCurta = dorRaw.length > 130 ? dorRaw.slice(0, 127).replace(/\s+\S*$/, "") + "..." : dorRaw;
+    const dorCurta = dorRaw.length > 135 ? dorRaw.slice(0, 132).replace(/\s+\S*$/, "") + "..." : dorRaw;
+    const dorTxt = dorCurta || "abertura de novas oportunidades comerciais recorrentes";
+    return `Prazer! Eu queria alinhar uma questão comercial sobre ${dorTxt} para alguns clientes e parceiros que temos por aqui — você cuida dessa parte comercial B2B aí na ${emp} ou tem algum gerente/responsável com quem eu possa falar direto?`;
+  }
+  if (mode === "contexto_dor_passo3") {
     const solRaw = String(lead.argumento_roi || "").trim().replace(/\.$/, "");
-    const solCurta = solRaw.length > 110 ? solRaw.slice(0, 107).replace(/\s+\S*$/, "") + "..." : solRaw;
-    const dorTxt = dorCurta || "gerar novas oportunidades qualificadas sem depender de indicação";
-    const ganchoSol = solCurta ? `\n\nÉ exatamente onde atuamos (${solCurta}).` : "";
-    return `Obrigado por confirmar${nomeSaud}! Perguntei porque esse cenário costuma deixar em aberto o seguinte problema: ${dorTxt}.${ganchoSol}\n\nEsse ponto ainda está sem solução por aí ou já está resolvido?`;
+    const solCurta = solRaw.length > 125 ? solRaw.slice(0, 122).replace(/\s+\S*$/, "") + "..." : solRaw;
+    const gancho = solCurta
+      ? `Nosso Radar B2B sinalizou uma sinergia bem direta com vocês (${solCurta}).`
+      : `Nosso Radar B2B sinalizou uma sinergia bem direta com o momento de vocês na ${emp}.`;
+    return `Perfeito! ${gancho}\n\nEsse ponto ainda está em aberto por aí? É relevante para você olharmos isso juntos em 10 minutos?`;
   }
   if (mode === "selecao_parceiros_motor") {
     return `Olá${nomeSaud}, ${saudacao}! Talvez você possa me ajudar — estou pesquisando o que mais consome tempo aí na ${emp}: garimpar empresas que realmente combinem orçamento, momento e decisor, ou facilitar a cadência pra fechamento?\n\nEstamos selecionando parceiros para disponibilizar nosso motor de geração de oportunidades B2B.`;
