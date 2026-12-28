@@ -2399,7 +2399,8 @@
       const whats = whatsRaw ? (whatsRaw.startsWith("55") ? whatsRaw : "55" + whatsRaw) : "";
       const email = document.getElementById("pEmail").value.trim();
       const remetente = document.getElementById("pRemetente").value.trim() || "[Seu Nome]";
-      const lpUrl = document.getElementById("pLpUrl").value.trim() || "https://fnwdoc.github.io/radar-b2b-painel/demo_lp_v2.html";
+      const lpUrlRaw = document.getElementById("pLpUrl").value.trim() || "https://fnwdoc.github.io/radar-b2b-painel/demo_lp_v2.html";
+      const lpUrl = lpUrlRaw.replace(/([?&])v=\d{10,}&?/g, "$1").replace(/[?&]$/, "");
       const icp = document.getElementById("pIcp").value.trim();
       return { empresa, whats, email, remetente, lpUrl, icp };
     }
@@ -2622,7 +2623,7 @@
       const url = (c.lpUrl || "").trim();
       if (!url || /systeme\.io/i.test(url)) {
         // Systeme.io bloqueia iframe; abre no Drawer o espelho atualizado demo_lp_v2.html (mesmo dominio) mantendo a URL da Systeme.io no campo de envio
-        abrirNoDrawer(`demo_lp_v2.html?v=${Date.now()}`, "Demo LP v2 (FNW Dimensions OS)");
+        abrirNoDrawer("https://fnwdoc.github.io/radar-b2b-painel/demo_lp_v2.html", "Demo LP (Dimensions OS)");
       } else {
         abrirNoDrawer(url, "Landing Page Demo");
       }

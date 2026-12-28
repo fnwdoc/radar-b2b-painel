@@ -4,6 +4,15 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Dimensions OS — Suite Comercial de Prospecção & Conversão B2B</title>
+<script>
+  try {
+    const _u = new URL(window.location.href);
+    if (_u.searchParams.has("v") && /^\d{10,}$/.test(_u.searchParams.get("v") || "")) {
+      _u.searchParams.delete("v");
+      window.history.replaceState(null, "", _u.pathname + (_u.searchParams.toString() ? "?" + _u.searchParams.toString() : "") + (_u.hash || ""));
+    }
+  } catch {}
+</script>
 <style>
   :root {
     --bg: #070d19;
