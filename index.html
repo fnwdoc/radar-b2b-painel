@@ -1483,15 +1483,11 @@ function buildMessage(lead, mode) {
     return `Prazer! Eu queria alinhar uma questão comercial sobre novas frentes de negócio e parcerias recorrentes para alguns clientes que temos por aqui — você cuida dessa parte comercial B2B aí na ${emp} ou tem algum gerente/responsável com quem eu possa falar direto?`;
   }
   if (mode === "contexto_dor_passo3") {
-    const dorFull = String(lead.dor_operacional || "").trim().replace(/\.$/, "");
-    const roiFull = String(lead.argumento_roi || "").trim().replace(/\.$/, "");
-    const probTxt = dorFull
-      ? `Pelo que acompanhamos no momento da ${emp}, um ponto que costuma travar resultado é justamente este: ${dorFull}.`
-      : `Pelo que acompanhamos no momento da ${emp}, o maior gargalo hoje costuma ser manter novas oportunidades qualificadas avançando até o fechamento.`;
-    const pitchTxt = roiFull
-      ? `Nós resolvemos exatamente isso na prática: ${roiFull}.`
-      : `Nós estruturamos exatamente essa ponta — da identificação de oportunidades reais até apresentação personalizada e fechamento ágil.`;
-    return `Perfeito!\n\n${probTxt}\n\n${pitchTxt}\n\nFaz sentido te mostrar em 10 minutos na tela como isso rodaria para a ${emp} (ou para seus clientes)?`;
+    const isFnw = !activeLicense || /fnw|freenat/i.test((activeLicense.cliente || "") + " " + (activeLicense.email || ""));
+    if (isFnw) {
+      return `Perfeito!\n\nA gente estruturou um Sistema Operacional Comercial B2B focado em Busca Intencional, Oferta em Sinergia e Fechamento Ágil — para gerar ciclos de vendas previsíveis com menos tempo e menos custo, sem queimar credibilidade com abordagens frias.\n\nSe fizer sentido para a ${emp} (ou para seus clientes), em uma sessão rápida ao vivo eu te mostro na tela 7 oportunidades reais do seu nicho com decisores, mapa por região e apresentação pronta.\n\nFaz sentido olharmos isso juntos?`;
+    }
+    return `Perfeito!\n\nA gente ajuda empresas como a ${emp} a ganhar previsibilidade e agilidade comercial — com menos tempo perdido e menos custo operacional.\n\nSe fizer sentido, em uma conversa rápida de 15 minutos eu te mostro na tela um exemplo prático aplicado ao cenário da ${emp}.\n\nFaz sentido olharmos isso juntos?`;
   }
   if (mode === "selecao_parceiros_motor") {
     return `Olá${nomeSaud}, ${saudacao}! Talvez você possa me ajudar — estou pesquisando o que mais consome tempo aí na ${emp}: garimpar empresas que realmente combinem orçamento, momento e decisor, ou facilitar a cadência pra fechamento?\n\nEstamos selecionando parceiros para disponibilizar nosso motor de geração de oportunidades B2B.`;
