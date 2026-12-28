@@ -1386,36 +1386,7 @@
     }
 
     function baixarConectorPcWindows() {
-      const psScript = [
-        'param([string]$uri)',
-        'if (-not $uri) { exit 0 }',
-        '$m = [regex]::Match($uri, "path=([^&]+)")',
-        'if (-not $m.Success) { exit 0 }',
-        '$p = [System.Uri]::UnescapeDataString($m.Groups[1].Value).Trim(\'"\')',
-        'if (Test-Path -LiteralPath $p) { Start-Process -FilePath $p }'
-      ].join('\r\n');
-      const b64 = btoa(unescape(encodeURIComponent(psScript)));
-      const bat = [
-        '@echo off',
-        'setlocal',
-        'set "DIR=%LOCALAPPDATA%\\FNW_Launcher"',
-        'if not exist "%DIR%" mkdir "%DIR%"',
-        `powershell -NoProfile -ExecutionPolicy Bypass -Command "[IO.File]::WriteAllText('%LOCALAPPDATA%\\FNW_Launcher\\fnw_launch.ps1', [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('${b64}')), [Text.UTF8Encoding]::new($false))"`,
-        'reg add "HKCU\\Software\\Classes\\fnwlaunch" /ve /d "URL:FNW Local Launcher" /f >nul',
-        'reg add "HKCU\\Software\\Classes\\fnwlaunch" /v "URL Protocol" /d "" /f >nul',
-        'reg add "HKCU\\Software\\Classes\\fnwlaunch\\shell\\open\\command" /ve /d "powershell.exe -WindowStyle Hidden -ExecutionPolicy Bypass -File \\"%DIR%\\fnw_launch.ps1\\" \\"%%1\\"" /f >nul',
-        'echo.',
-        'echo ======================================================',
-        'echo  FNW Conector PC instalado com sucesso! (fnwlaunch://)',
-        'echo  Agora clique em "Abrir no PC" no Painel Integra.',
-        'echo ======================================================',
-        'pause'
-      ].join('\r\n');
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([bat], { type: "text/plain;charset=utf-8;" }));
-      a.download = "Instalar_Conector_FNW_PC.bat";
-      a.click();
-      alert("📥 Conector baixado (Instalar_Conector_FNW_PC.bat)!\n\nExecute esse arquivo 1 única vez no Windows (não precisa de admin). Depois disso, o botão 🚀 Abrir no PC abre qualquer .exe ou pasta direto do Painel Web!");
+      alert("🔌 Conector PC (Modo Warp — Opcional)\n\nA integração para abrir softwares instalados no computador direto do Painel Integra é configurada de forma assistida pela equipe FNW durante a sessão de onboarding.\n\nEnquanto isso, todas as suas ferramentas Web, cursos, exames (PDF/Imagem), Jornada do Paciente, WhatsApp e Pix funcionam 100% no navegador sem instalar nada!");
     }
 
     function copiarCaminho(path, btn) {
