@@ -687,9 +687,9 @@
         <input type="text" id="operatorNameInput" class="inp-operator" placeholder="Seu nome (ex: Alex)" title="Opcional: seu nome na saudação do WhatsApp" />
         <select id="abordagemSelect" class="select-abordagem" title="Escolher abordagem da mensagem no WhatsApp">
           <option value="curiosidade_motor" selected>1. Curiosidade — Orçamento, Momento &amp; Decisor (Campeã)</option>
-          <option value="contexto_dor_relevancia">🎯 SPIN 1 (S) — Confirmar Contato &amp; Situação</option>
-          <option value="contexto_dor_passo2">↳ SPIN 2 (P) — Pergunta de Problema &amp; Responsável</option>
-          <option value="contexto_dor_passo3">↳ SPIN 3 (I+N) — Implicação + Necessidade (10 min)</option>
+          <option value="contexto_dor_relevancia">🎯 Toque 1 — Confirmar Contato &amp; Decisor</option>
+          <option value="contexto_dor_passo2">↳ Toque 2 — Confirmar Problema &amp; Responsável</option>
+          <option value="contexto_dor_passo3">↳ Toque 3 — Validar Oportunidades &amp; Escalar (10 min)</option>
           <option value="selecao_parceiros_motor">2. Seleção de Parceiros — Motor de Oportunidades B2B</option>
           <option value="fu1_motor">↳ FU 1 (48h) — Retomada Curta da Pergunta</option>
           <option value="fu2_motor">↳ FU 2 (4 dias) — Bastidor do "Motor" (7 oportunidades)</option>
@@ -1488,10 +1488,11 @@ function buildMessage(lead, mode) {
   }
   if (mode === "contexto_dor_passo3") {
     const isFnw = !activeLicense || /fnw|freenat/i.test((activeLicense.cliente || "") + " " + (activeLicense.email || ""));
+    const voc = (!isGenericName && firstName) ? `${firstName}, e` : "E";
     if (isFnw) {
-      return `Perfeito! Estruturamos um Sistema Operacional Comercial B2B — busca intencional, oferta em sinergia e fechamento ágil, sem listas frias e roda direto no navegador.\n\nPosso te mostrar em 10 min na tela 7 oportunidades reais do nicho da ${emp} ou de um ICP cliente de vocês? Além de gerar as oportunidades, mostro como podemos escalar, juntos.`;
+      return `${voc}stamos enxergando algumas empresas que poderiam ser clientes de vocês e gostaria de confirmar para afinar nosso sistema.\n\nEstruturamos um Sistema Operacional Comercial B2B — busca intencional, oferta em sinergia e fechamento ágil, sem listas frias e roda direto no navegador.\n\nPosso te mostrar em 10 min na tela 7 oportunidades reais do nicho da ${emp} ou de um ICP cliente de vocês? Além de gerar as oportunidades, mostro como podemos escalar, juntos.`;
     }
-    return `Perfeito! Ajudamos empresas como a ${emp} a gerar novas oportunidades com mais previsibilidade e menos custo.\n\nPosso te mostrar em 10 min na tela um exemplo real para a ${emp}? E podemos escalar juntos.`;
+    return `${voc}stamos enxergando algumas oportunidades bem aderentes ao perfil da ${emp} e gostaria de confirmar com você.\n\nPosso te mostrar em 10 min na tela um exemplo real para a ${emp}? E podemos escalar juntos.`;
   }
   if (mode === "selecao_parceiros_motor") {
     return `Olá${nomeSaud}, ${saudacao}! Talvez você possa me ajudar — estou pesquisando o que mais consome tempo aí na ${emp}: garimpar empresas que realmente combinem orçamento, momento e decisor, ou facilitar a cadência pra fechamento?\n\nEstamos selecionando parceiros para disponibilizar nosso motor de geração de oportunidades B2B.`;
