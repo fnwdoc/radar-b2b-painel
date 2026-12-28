@@ -474,7 +474,7 @@
             if (kyEl) kyEl.value = chosen.chave || "";
           });
           btnNew?.addEventListener("click", () => {
-            window.open(resolveUrl("cockpit.html"), "fnwCockpitAdmin", "width=1280,height=840,resizable=yes,scrollbars=yes");
+            window.open(resolveUrl("gerador_licencas_fnw.html"), "fnwLicGenAdmin", "width=1180,height=840,resizable=yes,scrollbars=yes");
           });
         }
       } catch {}
