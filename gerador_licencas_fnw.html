@@ -154,7 +154,10 @@
     (function carregarTokenEParams() {
       try {
         const t = localStorage.getItem(TOKEN_KEY);
-        if (t) document.getElementById("token").value = t;
+        if (t) {
+          document.getElementById("token").value = t;
+          setTimeout(() => { if (typeof buscarLeadsDemo === "function") buscarLeadsDemo(); }, 250);
+        }
       } catch {}
       try {
         const p = new URLSearchParams(window.location.search);
@@ -318,11 +321,12 @@
           sel.style.display = "none";
           return;
         }
-        sel.innerHTML = '<option value="">-- Selecione para preencher automaticamente --</option>';
+        sel.innerHTML = '<option value="">-- Selecione quem agendou para preencher automaticamente --</option>';
         leadsCache.forEach((l, idx) => {
           const opt = document.createElement("option");
           opt.value = String(idx);
-          opt.textContent = `${l.empresa || l.nome} (${l.nome || l.email})${l.data ? " • " + l.data : ""}`;
+          const lbl = [l.empresa || l.nome, l.email ? `(${l.email})` : "", l.janela_demo || l.data || ""].filter(Boolean).join(" • ");
+          opt.textContent = "📋 " + lbl;
           sel.appendChild(opt);
         });
         sel.style.display = "block";
@@ -347,7 +351,18 @@
       if (l.nome) partes.push("Decisor: " + l.nome + (l.cargo ? " (" + l.cargo + ")" : ""));
       if (l.cnpj) partes.push("CNPJ: " + l.cnpj);
       if (l.whatsapp) partes.push("WhatsApp: " + l.whatsapp);
-      if (l.assentos) partes.push("Assentos: " + l.assentos);
+      if (l.assentos) partes.push("Modelo: " + l.assentos);
+      if (l.addons_desejados) {
+        const raw = String(l.addons_desejados);
+        const mProb = raw.match(/Problema:\s*([^|]+)/i);
+        const mIcp = raw.match(/ICP(?:_Alvo)?:\s*([^|]+)/i);
+        const mProd = raw.match(/Produto:\s*([^|]+)/i);
+        const mSite = raw.match(/Site:\s*([^|]+)/i);
+        if (mProb) partes.push("Problema: " + mProb[1].trim());
+        if (mIcp) partes.push("ICP: " + mIcp[1].trim());
+        if (mProd) partes.push("Produto/Serviço: " + mProd[1].trim());
+        if (mSite) partes.push("Site/Rede: " + mSite[1].trim());
+      }
       if (partes.length) document.getElementById("icp").value = partes.join(" | ");
     }
 

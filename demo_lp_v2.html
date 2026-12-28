@@ -972,6 +972,7 @@ async function enviarLeadDemo(e) {
       `Olá Alex! Acabei de agendar minha Demo do FNW Dimensions OS / Radar B2B:`,
       ``,
       `• Nome: ${payload.nome} (${payload.cargo})`,
+      `• E-mail: ${payload.email}`,
       `• Empresa: ${payload.empresa}${payload.cnpj ? " • CNPJ: " + payload.cnpj : ""}`,
       siteIcp ? `• Site/Rede: ${siteIcp}` : "",
       problema ? `• Problema que resolve: ${problema}` : "",
