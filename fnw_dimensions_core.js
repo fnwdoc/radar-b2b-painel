@@ -327,6 +327,32 @@
         });
         menu.appendChild(foot);
       }
+
+      // Botão universal em todas as Dimensões para trocar de Licença / Conta em 1 clique
+      const switchLicBtn = document.createElement("button");
+      switchLicBtn.type = "button";
+      switchLicBtn.className = "fnw-dim-item";
+      switchLicBtn.style.cssText = "margin-top:4px;border-top:1px solid var(--fnw-border,#334155);padding-top:8px;";
+      const curClient = (lic && lic.cliente) ? lic.cliente : "Sem conta";
+      switchLicBtn.innerHTML = `
+        <span>
+          <span class="fnw-dim-item-title">🔑 Trocar Licença / Conta</span>
+          <span class="fnw-dim-item-desc">Ativa: ${curClient}</span>
+        </span>
+        <span class="fnw-dim-badge">Trocar</span>
+      `;
+      switchLicBtn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        menu.classList.remove("open");
+        showLicenseGate({
+          slug: currentSlug,
+          showDimensionHub: true,
+          reason: ""
+        }).then(() => {
+          window.location.reload();
+        });
+      });
+      menu.appendChild(switchLicBtn);
     };
 
     renderMenuItems();
