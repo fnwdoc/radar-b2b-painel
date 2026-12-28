@@ -3814,12 +3814,19 @@
     </svg>
     <span id="copilotFabBadge" class="copilot-fab-badge">E1 • 0%</span>
   </button>
-  <script src="fnw_dimensions_core.js?v=20261228b"></script>
+  <script src="fnw_dimensions_core.js?v=20261228c"></script>
   <script>
     window.addEventListener("DOMContentLoaded", async () => {
+      const wrap = document.querySelector(".wrap");
+      if (wrap) wrap.style.visibility = "hidden";
       if (!window.FNWDimensions) return;
       try {
-        await window.FNWDimensions.boot({ slug: "cockpit-admin", requireLicense: false });
+        await window.FNWDimensions.boot({
+          slug: "cockpit-admin",
+          requireLicense: true,
+          requiredAddon: "dim:cockpit-admin"
+        });
+        if (wrap) wrap.style.visibility = "visible";
       } catch {}
     });
   </script>
