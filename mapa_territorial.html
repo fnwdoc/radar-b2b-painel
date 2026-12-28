@@ -423,9 +423,9 @@
       if (!skipBroadcast && !_syncingFromStorage && isMapSyncEnabled()) {
         const payload = { icp, query: rawQ, uf, ts: Date.now() };
         try {
-          const prev = JSON.parse(localStorage.getItem("fnw_radar_active_filter_v1") || "{}");
+          const prev = JSON.parse(localStorage.getItem("fnw_radar_active_filter_v2") || "{}");
           payload.status = prev.status || "Todos";
-          localStorage.setItem("fnw_radar_active_filter_v1", JSON.stringify(payload));
+          localStorage.setItem("fnw_radar_active_filter_v2", JSON.stringify(payload));
         } catch {}
         try {
           if (window.opener && !window.opener.closed) {
@@ -457,7 +457,7 @@
         return;
       }
       if (!isMapSyncEnabled()) return;
-      if (e.key === "fnw_radar_active_filter_v1" && e.newValue) {
+      if (e.key === "fnw_radar_active_filter_v2" && e.newValue) {
         try {
           const f = JSON.parse(e.newValue);
           _syncingFromStorage = true;
@@ -495,7 +495,7 @@
         try {
           const params = new URLSearchParams(window.location.search);
           let savedF = {};
-          try { savedF = JSON.parse(localStorage.getItem("fnw_radar_active_filter_v1") || "{}"); } catch {}
+          try { savedF = JSON.parse(localStorage.getItem("fnw_radar_active_filter_v2") || "{}"); } catch {}
           const initIcp = params.get("icp") || savedF.icp || "ALL";
           const initQ = params.get("q") || savedF.query || "";
           const icpSel = document.getElementById("fltIcp");
