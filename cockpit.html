@@ -2482,8 +2482,16 @@
       const sel = document.getElementById("cockpitCustomAbSel");
       if (!sel) return;
       const list = loadCockpitCustomAbs();
-      sel.innerHTML = '<option value="">⭐ Minhas Salvas (' + list.length + ')...</option>' +
-        list.map(a => `<option value="${a.id}">⭐ ${a.title}</option>`).join("");
+      sel.innerHTML =
+        '<option value="">⭐ Minhas Salvas &amp; SPIN (' + (list.length + 3) + ')...</option>' +
+        '<optgroup label="🎯 Cadência SPIN (Sincronizada com Painel Web)">' +
+          '<option value="contexto_dor_relevancia">🎯 SPIN 1 (S) — Confirmar Contato &amp; Situação</option>' +
+          '<option value="contexto_dor_passo2">↳ SPIN 2 (P) — Pergunta de Problema &amp; Responsável</option>' +
+          '<option value="contexto_dor_passo3">↳ SPIN 3 (I+N) — Sistema Operacional + 10 min na tela</option>' +
+        '</optgroup>' +
+        '<optgroup label="⭐ Minhas Salvas">' +
+          list.map(a => `<option value="${a.id}">⭐ ${a.title}</option>`).join("") +
+        '</optgroup>';
     }
     function aplicarAbordagemSalvaCockpit(id, fromSync = false) {
       if (!id) return;
@@ -2507,17 +2515,27 @@
         }
         return;
       }
-      // Sincroniza também abordagens padrão vindas do Painel Web
+      // Sincroniza também abordagens padrão e SPIN vindas do Painel Web
+      const rem = (c.remetente || "Alex").trim();
       const mapPreset = {
+        contexto_dor_relevancia: `Oi, ${s}! Aqui é ${rem} da FNW. Tudo bem?\n\nCom quem eu falo aí na ${emp}? Queria alinhar uma questão comercial rápida.`,
+        contexto_dor_passo2: `Prazer! Você cuida da frente comercial B2B aí na ${emp} ou tem algum gerente/responsável direto?\n\nPergunto porque hoje o que mais trava empresas do seu perfil é perder tempo com listas frias ou depender de indicação — como vocês estão lidando com isso por aí?`,
+        contexto_dor_passo3: `Perfeito! Estruturamos um Sistema Operacional Comercial B2B — busca intencional, oferta em sinergia e fechamento ágil, sem listas frias e roda direto no navegador.\n\nPosso te mostrar em 10 min na tela 7 oportunidades reais do nicho da ${emp} ou de um ICP cliente de vocês? Além de gerar as oportunidades, mostro como podemos escalar, juntos.`,
         curiosidade_motor: `Olá, ${s}! Talvez você possa me ajudar — estou pesquisando o que mais consome tempo aí na ${emp}: garimpar empresas que realmente combinem orçamento, momento e decisor, ou facilitar a cadência pra fechamento?\n\nEstamos buscando parceiros para experimentar nosso "motor" e definir nosso posicionamento.`,
         selecao_parceiros_motor: `Olá, ${s}! Talvez você possa me ajudar — estou pesquisando o que mais consome tempo aí na ${emp}: garimpar empresas que realmente combinem orçamento, momento e decisor, ou facilitar a cadência pra fechamento?\n\nEstamos selecionando parceiros para disponibilizar nosso motor de geração de oportunidades B2B.`,
-        parceiro_fnw: `Oi, ${s}! Com quem eu falo aí na ${emp}? Aqui é ${c.remetente}.\n\nQueria falar com quem cuida do comercial sobre uma oportunidade para trazer novos clientes recorrentes para vocês. Já adiantando: não somos agência.\n\nConsegue me direcionar?`,
-        compra_parceria: `Oi, ${s}! Com quem eu falo aí na ${emp}? Aqui é ${c.remetente}.\n\nQueria falar com quem toca o comercial sobre frentes de compra e contratação recorrente que estamos abrindo — o perfil de vocês parece ter sinergia.\n\nConsegue me direcionar?`,
-        solucao_b2b: `Oi, ${s}! Com quem eu falo aí na ${emp}? Aqui é ${c.remetente}.\n\nQueria falar com quem cuida do comercial sobre uma frente comercial de novos clientes recorrentes que parece ter sinergia com vocês.\n\nConsegue me direcionar?`,
-        produtos_b2b: `Oi, ${s}! Com quem eu falo aí na ${emp}? Aqui é ${c.remetente}.\n\nQueria validar com quem cuida de compras uma frente de fornecimento recorrente de produtos para vocês.\n\nConsegue me direcionar?`
+        parceiro_fnw: `Oi, ${s}! Com quem eu falo aí na ${emp}? Aqui é ${rem}.\n\nQueria falar com quem cuida do comercial sobre uma oportunidade para trazer novos clientes recorrentes para vocês. Já adiantando: não somos agência.\n\nConsegue me direcionar?`,
+        compra_parceria: `Oi, ${s}! Com quem eu falo aí na ${emp}? Aqui é ${rem}.\n\nQueria falar com quem toca o comercial sobre frentes de compra e contratação recorrente que estamos abrindo — o perfil de vocês parece ter sinergia.\n\nConsegue me direcionar?`,
+        solucao_b2b: `Oi, ${s}! Com quem eu falo aí na ${emp}? Aqui é ${rem}.\n\nQueria falar com quem cuida do comercial sobre uma frente comercial de novos clientes recorrentes que parece ter sinergia com vocês.\n\nConsegue me direcionar?`,
+        produtos_b2b: `Oi, ${s}! Com quem eu falo aí na ${emp}? Aqui é ${rem}.\n\nQueria validar com quem cuida de compras uma frente de fornecimento recorrente de produtos para vocês.\n\nConsegue me direcionar?`
       };
       if (mapPreset[id]) {
         document.getElementById("msgMdv").textContent = mapPreset[id];
+        const sel = document.getElementById("cockpitCustomAbSel");
+        if (sel && Array.from(sel.options).some(o => o.value === id)) sel.value = id;
+        if (!fromSync) {
+          try { localStorage.setItem("fnw_active_approach_mode_v1", id); } catch {}
+          try { document.getElementById("drawerFrame")?.contentWindow?.postMessage({ type: "fnw_approach_changed", mode: id }, "*"); } catch {}
+        }
       }
       // Destaca visualmente qual card de FU está ativo quando o usuário seleciona FU1/FU2/FU3 no Painel Web
       const fuHighlightMap = { fu1_motor: "msgFollow", fu2_motor: "msgFollow2", fu3_motor: "msgFollow3" };
