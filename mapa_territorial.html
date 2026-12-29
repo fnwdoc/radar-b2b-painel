@@ -259,21 +259,39 @@
       return "#0ea5e9";
     }
 
+    function getActiveLicenseKeyMap() {
+      try {
+        const cred = JSON.parse(localStorage.getItem("fnw_radar_b2b_license_cred_v1") || "null");
+        if (cred && cred.key) return String(cred.key).trim().toUpperCase();
+      } catch {}
+      return "";
+    }
+
     function carregarLeadsStorage() {
+      const activeKey = getActiveLicenseKeyMap();
       let arr = [];
+      if (activeKey) {
+        // Isolamento estrito multi-tenant: lê APENAS leads da licença ativa atual!
+        try {
+          const raw = localStorage.getItem("fnw_radar_b2b_leads_" + activeKey);
+          const p = raw ? JSON.parse(raw) : [];
+          if (Array.isArray(p) && p.length) arr = p;
+        } catch {}
+        if (!arr.length) {
+          try {
+            const sess = JSON.parse(sessionStorage.getItem("fnw_radar_b2b_active_leads_session") || "null");
+            if (sess && String(sess.key || "").toUpperCase() === activeKey && Array.isArray(sess.leads) && sess.leads.length) {
+              arr = sess.leads;
+            }
+          } catch {}
+        }
+        return arr;
+      }
+      // Fallback somente se nenhuma licença estiver salva
       try {
         const sess = JSON.parse(sessionStorage.getItem("fnw_radar_b2b_active_leads_session") || "null");
         if (sess && Array.isArray(sess.leads) && sess.leads.length) arr = sess.leads;
       } catch {}
-      if (!arr.length) {
-        try {
-          const lastKey = localStorage.getItem("fnw_radar_b2b_last_leads_key");
-          if (lastKey) {
-            const p = JSON.parse(localStorage.getItem(lastKey) || "[]");
-            if (Array.isArray(p)) arr = p;
-          }
-        } catch {}
-      }
       return arr;
     }
 
@@ -593,7 +611,7 @@
           aplicarFiltrosMapa(true);
           _syncingFromStorage = false;
         } catch { _syncingFromStorage = false; }
-      } else if (e.key.startsWith("fnw_radar_b2b_leads_v1_")) {
+      } else if (e.key.startsWith("fnw_radar_b2b_leads_") || e.key === "fnw_radar_b2b_license_cred_v1") {
         _syncingFromStorage = true;
         allLeads = carregarLeadsStorage();
         const prevIcp = document.getElementById("fltIcp")?.value || "ALL";
