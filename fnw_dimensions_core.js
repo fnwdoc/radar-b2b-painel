@@ -370,6 +370,29 @@
         menu.appendChild(govBox);
       }
 
+      // Botão universal para voltar à Landing Page oficial (LP) em 1 clique
+      const lpUrlRel = currentSlug === "mms-integra" ? "lp_saude_integrativa.html" : "demo_lp_v2.html";
+      const lpBtn = document.createElement("button");
+      lpBtn.type = "button";
+      lpBtn.className = "fnw-dim-item";
+      lpBtn.style.cssText = "margin-top:4px;border-top:1px solid var(--fnw-border,#334155);padding-top:8px;";
+      lpBtn.innerHTML = `
+        <span>
+          <span class="fnw-dim-item-title">🌐 Página Inicial (LP)</span>
+          <span class="fnw-dim-item-desc">${currentSlug === "mms-integra" ? "Landing Page Saúde Integrativa" : "Landing Page Dimensions OS"}</span>
+        </span>
+        <span class="fnw-dim-badge">LP</span>
+      `;
+      lpBtn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        menu.classList.remove("open");
+        const dest = resolveUrl(lpUrlRel);
+        playDimensionPortalIntro("lp-home", reg, "switch", "🌐 Página Inicial (LP)", 1000, () => {
+          window.location.href = dest;
+        });
+      });
+      menu.appendChild(lpBtn);
+
       // Botão universal em todas as Dimensões para trocar de Licença / Conta em 1 clique
       const switchLicBtn = document.createElement("button");
       switchLicBtn.type = "button";

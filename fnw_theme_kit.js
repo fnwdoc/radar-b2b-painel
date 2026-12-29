@@ -638,6 +638,13 @@
         let activeSlug = "";
         try { activeSlug = (localStorage.getItem("fnw_active_dimension_v1") || "").trim(); } catch {}
         homeBtn.href = slugMap[activeSlug] || "index.html";
+        const lpBtn = document.createElement("a");
+        lpBtn.className = "fnw-ap-btn fnw-lp-btn";
+        lpBtn.textContent = "🌐 LP";
+        lpBtn.title = "Ir para a Página Inicial (Landing Page)";
+        lpBtn.style.textDecoration = "none";
+        lpBtn.href = activeSlug === "mms-integra" ? "lp_saude_integrativa.html" : "demo_lp_v2.html";
+        bar.insertBefore(lpBtn, bar.firstChild);
         bar.insertBefore(homeBtn, bar.firstChild);
       }
     } catch {}
