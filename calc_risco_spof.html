@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculadora de Risco SPOF (Cabeça Única) — FNW Dimensions OS</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--fnw-bg, #0b1120);
+      color: var(--fnw-text, #f8fafc);
+      line-height: 1.5;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 80;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      padding: 10px 16px;
+      background: var(--fnw-card, #111827);
+      border-bottom: 1px solid var(--fnw-border, #263449);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand img { height: 32px; width: auto; border-radius: 7px; background: #fff; padding: 2px; }
+    .brand-title { font-size: 15px; font-weight: 800; line-height: 1.2; color: var(--fnw-text, #f8fafc); }
+    .brand-sub { font-size: 11.5px; color: var(--fnw-muted, #94a3b8); }
+    .top-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 16px; }
+    .card {
+      background: var(--fnw-card, #111827);
+      border: 1px solid var(--fnw-border, #263449);
+      border-radius: 13px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+    }
+    .card-accent { border-top: 4px solid #ef4444; }
+    h1, h2, h3 { margin: 0 0 6px; color: var(--fnw-text, #f8fafc); }
+    h2 { font-size: 17px; font-weight: 800; }
+    h3 { font-size: 14.5px; font-weight: 800; }
+    .muted { color: var(--fnw-muted, #94a3b8); font-size: 12.5px; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 640px) { .grid2 { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 12px; font-weight: 700; color: var(--fnw-text, #f8fafc); margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%; padding: 9px 10px; border-radius: 8px; font-size: 13px; font-family: inherit;
+      background: var(--fnw-in-bg, var(--fnw-input-bg, #0f172a));
+      color: var(--fnw-in-text, var(--fnw-input-text, #f8fafc));
+      border: 1px solid var(--fnw-in-border, var(--fnw-input-border, #475569));
+    }
+    input::placeholder, textarea::placeholder { color: var(--fnw-ph, var(--fnw-placeholder, #64748b)); }
+    option { background: var(--fnw-in-bg, #0f172a); color: var(--fnw-in-text, #f8fafc); }
+    .var-row {
+      display: grid; grid-template-columns: 1.45fr 1fr; gap: 10px; align-items: center;
+      padding: 10px 12px; border-radius: 10px;
+      background: var(--fnw-card2, #0f172a);
+      border: 1px solid var(--fnw-border, #263449);
+      margin-bottom: 8px;
+    }
+    @media (max-width: 640px) { .var-row { grid-template-columns: 1fr; } }
+    .var-hint { font-size: 11.5px; color: var(--fnw-muted, #94a3b8); margin-top: 2px; }
+    .inp-affix { position: relative; display: flex; align-items: center; }
+    .inp-prefix { position: absolute; left: 10px; font-size: 12.5px; font-weight: 700; color: var(--fnw-muted, #94a3b8); pointer-events: none; }
+    .inp-suffix { position: absolute; right: 10px; font-size: 12px; font-weight: 700; color: var(--fnw-muted, #94a3b8); pointer-events: none; }
+    .inp-affix input.has-prefix { padding-left: 34px; }
+    .inp-affix input.has-suffix { padding-right: 48px; }
+    .result-box {
+      border-radius: 12px; padding: 16px 18px; margin-top: 12px;
+      background: linear-gradient(135deg, #b91c1c, #dc2626);
+      color: #ffffff;
+      box-shadow: 0 12px 28px rgba(185, 28, 28, .28);
+    }
+    .result-grid { display: flex; justify-content: space-between; align-items: flex-end; gap: 14px; flex-wrap: wrap; }
+    .result-val { font-size: clamp(26px, 4vw, 38px); font-weight: 900; line-height: 1.1; margin: 4px 0 0; }
+    .risk-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 800;
+      background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.4); color: #fff;
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 14px; border-radius: 9px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+      border: 1.5px solid var(--fnw-accent, #0ea5e9);
+      background: var(--fnw-in-bg, #0f172a); color: var(--fnw-in-text, #f8fafc);
+      text-decoration: none; transition: .15s;
+    }
+    .btn:hover { filter: brightness(1.06); }
+    .btn-primary { background: var(--fnw-accent, #0284c7); border-color: var(--fnw-accent, #0284c7); color: #fff; }
+    .btn-green { background: #059669; border-color: #047857; color: #fff; }
+    .actions-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .alert-box {
+      margin-top: 12px; padding: 11px 13px; border-radius: 9px;
+      border-left: 4px solid #f59e0b;
+      background: rgba(245, 158, 11, .12);
+      color: var(--fnw-text, #f8fafc);
+      font-size: 12.5px;
+    }
+    details.spof-acc {
+      background: var(--fnw-card, #111827);
+      border: 1px solid var(--fnw-border, #263449);
+      border-radius: 12px;
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+    details.spof-acc > summary {
+      list-style: none; display: flex; align-items: center; justify-content: space-between;
+      padding: 11px 15px; cursor: pointer; font-size: 13.5px; font-weight: 800;
+      color: var(--fnw-text, #f8fafc); user-select: none;
+    }
+    details.spof-acc > summary::-webkit-details-marker { display: none; }
+    details.spof-acc > summary:hover { background: var(--fnw-card2, #0f172a); }
+    .acc-body { padding: 12px 15px 14px; border-top: 1px solid var(--fnw-border, #263449); font-size: 13px; }
+    .acc-body ul { margin: 6px 0 0 18px; padding: 0; }
+    .acc-body li { margin-bottom: 5px; }
+    .ia-out {
+      margin-top: 12px; padding: 12px 14px; border-radius: 10px;
+      background: var(--fnw-in-bg, #0f172a); color: var(--fnw-in-text, #f8fafc);
+      border: 1px solid var(--fnw-accent, #0ea5e9);
+      font-size: 12.5px; white-space: pre-wrap; display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">
+      <img src="https://d1yei2z3i6k35z.cloudfront.net/3119789/69971d1031628_FNWNEWLogo_26.png" alt="FNW" />
+      <div>
+        <div class="brand-title">⚠️ Calculadora de Risco SPOF (Cabeça Única)</div>
+        <div class="brand-sub">Dimensions OS • Diagnóstico Financeiro de Dependência Operacional &amp; Turnover</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span id="fnwThemeMount"></span>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <!-- CONTEXTO & SEGMENTO -->
+    <div class="card">
+      <div class="grid2">
+        <div>
+          <label for="spofEmpresa">Empresa / Cliente em Diagnóstico (opcional)</label>
+          <input type="text" id="spofEmpresa" placeholder="Ex.: Confecção Alfa, Distribuidora Beta..." oninput="calculateLoss()" />
+        </div>
+        <div>
+          <label for="spofSegmento">Contexto / Segmento da Operação</label>
+          <select id="spofSegmento" onchange="aplicarSegmentoSpof()">
+            <option value="b2b">🏢 Comercial &amp; Operação B2B (Geral)</option>
+            <option value="moda">🧵 Confecção, Moda &amp; Terceirização</option>
+            <option value="eventos">🎤 Eventos, Áudio &amp; Produção</option>
+            <option value="saude">🩺 Clínica &amp; Saúde Integrativa</option>
+            <option value="agencia">🚀 Agência, Consultoria &amp; Serviços</option>
+          </select>
+        </div>
+      </div>
+      <p id="spofIntroTxt" class="muted" style="margin:10px 0 0;">
+        A concentração do conhecimento crítico, carteira ou processo em uma única pessoa é o que chamamos de <strong>Ponto Único de Falha (SPOF / Cabeça Única)</strong>. Se essa pessoa se ausentar ou sair, a operação trava. Calcule abaixo o impacto financeiro real dessa dependência.
+      </p>
+    </div>
+
+    <!-- CALCULADORA PRINCIPAL -->
+    <div class="card card-accent">
+      <h2>🧮 Estimativa Financeira do Risco de Dependência (SPOF)</h2>
+      <p class="muted" style="margin:0 0 12px;">Fórmula: <strong>(A1 + A2 + A3) × B1</strong> — ajuste os valores ao vivo com o cliente.</p>
+
+      <div class="var-row">
+        <div>
+          <label for="fmd" style="margin:0;">A1 — Faturamento Médio Diário (FMD)</label>
+          <div id="hintA1" class="var-hint">Receita média que a operação gera por dia útil.</div>
+        </div>
+        <div class="inp-affix">
+          <span class="inp-prefix">R$</span>
+          <input type="number" id="fmd" class="has-prefix" min="0" value="10000" oninput="calculateLoss()" />
+        </div>
+      </div>
+
+      <div class="var-row">
+        <div>
+          <label for="cfd" style="margin:0;">A2 — Custo Fixo Diário (CFD)</label>
+          <div id="hintA2" class="var-hint">Custos fixos pagos mesmo com a operação parada ou lenta (folha, aluguel, sistemas).</div>
+        </div>
+        <div class="inp-affix">
+          <span class="inp-prefix">R$</span>
+          <input type="number" id="cfd" class="has-prefix" min="0" value="2500" oninput="calculateLoss()" />
+        </div>
+      </div>
+
+      <div class="var-row">
+        <div>
+          <label for="mcd" style="margin:0;">A3 — Multas / Perda Contratual Diária (MCD)</label>
+          <div id="hintA3" class="var-hint">Média diária de multas por atraso, cancelamentos ou retrabalho/refugo.</div>
+        </div>
+        <div class="inp-affix">
+          <span class="inp-prefix">R$</span>
+          <input type="number" id="mcd" class="has-prefix" min="0" value="500" oninput="calculateLoss()" />
+        </div>
+      </div>
+
+      <div class="var-row">
+        <div>
+          <label for="dpe" style="margin:0;">B1 — Dias de Parada / Transição Estimados (DPE)</label>
+          <div id="hintB1" class="var-hint">Tempo estimado até retomar o ritmo normal na ausência ou troca da pessoa-chave.</div>
+        </div>
+        <div class="inp-affix">
+          <input type="number" id="dpe" class="has-suffix" min="1" value="15" oninput="calculateLoss()" />
+          <span class="inp-suffix">Dias</span>
+        </div>
+      </div>
+
+      <div class="result-box">
+        <div class="result-grid">
+          <div>
+            <div style="font-size:12px;opacity:.9;">Prejuízo Total Estimado — Fórmula: (A1 + A2 + A3) × B1</div>
+            <div id="prejuizo-total" class="result-val">R$ 195.000,00</div>
+          </div>
+          <div style="text-align:right;">
+            <span id="riskLevelBadge" class="risk-badge">🔴 RISCO CRÍTICO</span>
+            <div id="prejuizo-diario" style="font-size:12px;opacity:.92;margin-top:6px;">Impacto diário: R$ 13.000,00/dia</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="actions-row">
+        <button type="button" class="btn btn-primary" onclick="exportToClipboard(this)">📋 Copiar Resumo (Planilha / CSV)</button>
+        <button type="button" class="btn btn-green" onclick="enviarDiagnosticoWhatsApp()">💬 Enviar Diagnóstico no WhatsApp</button>
+        <button type="button" class="btn" id="btnIaPlanoSpof" onclick="gerarPlanoMitigacaoIA()">✨ Gerar Parecer &amp; Plano de Mitigação</button>
+      </div>
+      <div id="iaSpofOut" class="ia-out"></div>
+
+      <div class="alert-box">
+        <strong>⚠️ Interpretação:</strong> <span id="spofInterpTxt">Este valor representa o custo mínimo que a operação perde em faturamento, custos fixos e atrasos no período estimado — sem contar a perda de clientes e o tempo de curva de aprendizado de um substituto.</span>
+      </div>
+    </div>
+
+    <!-- ACCORDION 1: RISCOS CHAVE -->
+    <details class="spof-acc">
+      <summary><span>🚨 Os 3 Riscos Chave da Cabeça Única (SPOF)</span><span style="color:var(--fnw-accent,#0ea5e9);">▾</span></summary>
+      <div class="acc-body">
+        <h3>1. Interrupção Operacional (Prejuízo Imediato)</h3>
+        <ul>
+          <li><strong>Perda de Faturamento:</strong> entregas, vendas ou produção travam imediatamente.</li>
+          <li><strong>Acúmulo de Custos Fixos:</strong> salários, estrutura e sistemas continuam sendo pagos sem receita equivalente.</li>
+        </ul>
+        <h3 style="margin-top:12px;">2. Queda de Qualidade, Retrabalho e Perda de Margem</h3>
+        <ul>
+          <li><strong>Decisões sem histórico:</strong> sem processo documentado, aumenta o retrabalho, atraso e desgaste com clientes.</li>
+          <li><strong>Dependência de memória informal:</strong> preços, fornecedores e detalhes críticos ficam presos no WhatsApp pessoal.</li>
+        </ul>
+        <h3 style="margin-top:12px;">3. Perda de Capital Intelectual (Turnover)</h3>
+        <ul>
+          <li><strong>Curva de Recuperação:</strong> meses para um novo profissional reconstruir o mesmo nível de eficiência.</li>
+          <li><strong>Risco Comercial:</strong> saída da pessoa-chave levando relacionamento com clientes e parceiros.</li>
+        </ul>
+      </div>
+    </details>
+
+    <!-- ACCORDION 2: COMO MITIGAR -->
+    <details class="spof-acc">
+      <summary><span>✅ Como Mitigar o Risco SPOF (3 Pilares Práticos)</span><span style="color:var(--fnw-accent,#0ea5e9);">▾</span></summary>
+      <div class="acc-body">
+        <h3>1. Sistematização &amp; Centralização do Processo ✍️</h3>
+        <ul>
+          <li>Tire contatos, fornecedores, cadências comerciais e histórico da "cabeça" de 1 pessoa e centralize num painel estruturado (como o <strong>Dimensions OS</strong>).</li>
+          <li>Mantenha checklists, backups e exportação livre para que o processo pertença à empresa.</li>
+        </ul>
+        <h3 style="margin-top:12px;">2. Cross-Training (Backup Operacional) 🤝</h3>
+        <ul>
+          <li>Designe um backup para acompanhar pelo menos 20% das rotinas críticas por semana com acesso estruturado aos registros.</li>
+        </ul>
+        <h3 style="margin-top:12px;">3. Padronização &amp; SLAs Claros 📑</h3>
+        <ul>
+          <li>Formalize prazos, critérios de qualidade, propostas e contratos padrão para garantir continuidade independente de quem opera.</li>
+        </ul>
+      </div>
+    </details>
+  </div>
+
+  <script>
+    const SEGMENTOS_SPOF = {
+      b2b: {
+        intro: "A concentração da gestão comercial, carteira de clientes ou operação em uma única pessoa é o que chamamos de <strong>Ponto Único de Falha (SPOF / Cabeça Única)</strong>. Se essa pessoa se ausentar ou sair (turnover), o processo para. Quantifique abaixo o impacto real.",
+        a1: "Receita média que a empresa gera por dia útil.",
+        a2: "Custos fixos pagos mesmo com a operação parada ou lenta (folha, estrutura, sistemas).",
+        a3: "Média diária de multas, cancelamentos, churn ou retrabalho por atraso.",
+        b1: "Dias estimados de parada ou queda de ritmo até substituir/estabilizar a função."
+      },
+      moda: {
+        intro: "A concentração da gestão da produção e terceirização em uma única pessoa é o que chamamos de <strong>Ponto Único de Falha (SPOF)</strong>. Se essa pessoa se ausentar, o conhecimento crítico sobre oficinas, peças e prazos é perdido. Calcule abaixo o prejuízo potencial da sua confecção.",
+        a1: "Receita média que sua confecção gera por dia.",
+        a2: "Custos fixos pagos mesmo sem produção (salários, aluguel, estrutura).",
+        a3: "Média de multas por atraso de entrega ou refugo/retrabalho em um dia.",
+        b1: "Período estimado de interrupção ou queda na produção."
+      },
+      eventos: {
+        intro: "Quando contatos de contratantes, logística técnica, riders e agenda ficam na cabeça de 1 único produtor/gestor, qualquer imprevisto trava contratos e datas. Estime o impacto financeiro abaixo.",
+        a1: "Receita média diária equivalente de shows, locações e eventos.",
+        a2: "Custos fixos diários (equipe, galpão, parcelas de equipamentos).",
+        a3: "Multas contratuais, diárias perdidas ou locações emergenciais por falha.",
+        b1: "Dias de impacto operacional ou perda de agenda em caso de ausência."
+      },
+      saude: {
+        intro: "Quando ferramentas, prontuários, protocolos e o relacionamento com pacientes ficam espalhados sem processo unificado, a clínica depende 100% de 1 pessoa. Estime o impacto financeiro abaixo.",
+        a1: "Faturamento médio diário da clínica/consultório.",
+        a2: "Custos fixos diários (sala, equipe, sistemas, insumos fixos).",
+        a3: "Remarcações, desistências ou perda de continuidade de tratamentos.",
+        b1: "Dias de impacto na agenda ou transição operacional."
+      },
+      agencia: {
+        intro: "Quando prospecção, contas-chave e entregas ficam concentrados em 1 gestor ou sócio, a ausência gera atraso, queda de entrega e churn imediato. Quantifique o risco abaixo.",
+        a1: "Receita média diária da agência/consultoria (MRR ÷ dias úteis).",
+        a2: "Custos fixos diários (folha, ferramentas, estrutura).",
+        a3: "Churn, descontos contratuais ou horas extras de retrabalho por dia.",
+        b1: "Dias de instabilidade ou transição de conta/gestão."
+      }
+    };
+
+    const formatBRL = (n) => new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(Number(n) || 0);
+
+    function aplicarSegmentoSpof() {
+      const k = document.getElementById("spofSegmento")?.value || "b2b";
+      const cfg = SEGMENTOS_SPOF[k] || SEGMENTOS_SPOF.b2b;
+      document.getElementById("spofIntroTxt").innerHTML = cfg.intro;
+      document.getElementById("hintA1").textContent = cfg.a1;
+      document.getElementById("hintA2").textContent = cfg.a2;
+      document.getElementById("hintA3").textContent = cfg.a3;
+      document.getElementById("hintB1").textContent = cfg.b1;
+    }
+
+    function getSpofValues() {
+      const A1 = Math.max(0, parseFloat(document.getElementById("fmd").value) || 0);
+      const A2 = Math.max(0, parseFloat(document.getElementById("cfd").value) || 0);
+      const A3 = Math.max(0, parseFloat(document.getElementById("mcd").value) || 0);
+      const B1 = Math.max(1, parseFloat(document.getElementById("dpe").value) || 15);
+      const diario = A1 + A2 + A3;
+      const total = diario * B1;
+      const empresa = (document.getElementById("spofEmpresa")?.value || "").trim();
+      const segSel = document.getElementById("spofSegmento");
+      const segLabel = segSel ? segSel.options[segSel.selectedIndex].text : "Operação B2B";
+      return { A1, A2, A3, B1, diario, total, empresa, segLabel };
+    }
+
+    function calculateLoss() {
+      const v = getSpofValues();
+      document.getElementById("prejuizo-total").textContent = formatBRL(v.total);
+      document.getElementById("prejuizo-diario").textContent = `Impacto diário: ${formatBRL(v.diario)}/dia`;
+      const badge = document.getElementById("riskLevelBadge");
+      if (v.total >= 100000) badge.textContent = "🔴 RISCO CRÍTICO";
+      else if (v.total >= 30000) badge.textContent = "🟠 RISCO ALTO";
+      else badge.textContent = "🟡 RISCO MODERADO";
+    }
+
+    function exportToClipboard(btn) {
+      const v = getSpofValues();
+      const csv = [
+        `Diagnóstico de Risco SPOF (Cabeça Única)${v.empresa ? " — " + v.empresa : ""}`,
+        `Segmento;${v.segLabel}`,
+        `Variável;Descrição;Valor`,
+        `A1;Faturamento Médio Diário (FMD);${formatBRL(v.A1)}`,
+        `A2;Custo Fixo Diário (CFD);${formatBRL(v.A2)}`,
+        `A3;Multa/Perda Diária (MCD);${formatBRL(v.A3)}`,
+        `B1;Dias de Parada Estimados (DPE);${v.B1} dias`,
+        `Prejuízo Diário;A1+A2+A3;${formatBRL(v.diario)}`,
+        `Prejuízo Total Estimado;(A1+A2+A3)xB1;${formatBRL(v.total)}`
+      ].join("\n");
+      const orig = btn.textContent;
+      const done = () => { btn.textContent = "✅ Copiado!"; setTimeout(() => { btn.textContent = orig; }, 1800); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(csv).then(done).catch(() => fallbackCopy(csv, done));
+      } else {
+        fallbackCopy(csv, done);
+      }
+    }
+
+    function fallbackCopy(text, cb) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); if (cb) cb(); } catch {}
+      document.body.removeChild(ta);
+    }
+
+    function enviarDiagnosticoWhatsApp() {
+      const v = getSpofValues();
+      const txt = [
+        `⚠️ *Diagnóstico de Risco SPOF (Cabeça Única)*${v.empresa ? ` — *${v.empresa}*` : ""}`,
+        `• Segmento: ${v.segLabel}`,
+        `• Faturamento Diário (A1): ${formatBRL(v.A1)}`,
+        `• Custo Fixo Diário (A2): ${formatBRL(v.A2)}`,
+        `• Multas / Perdas Diárias (A3): ${formatBRL(v.A3)}`,
+        `• Dias de Parada / Transição (B1): ${v.B1} dias`,
+        ``,
+        `💰 *Prejuízo Total Estimado: ${formatBRL(v.total)}* (${formatBRL(v.diario)}/dia)`,
+        ``,
+        `Sistematizando o processo fora da cabeça de 1 única pessoa, protegemos esse valor e eliminamos o risco de turnover.`
+      ].join("\n");
+      const url = `https://api.whatsapp.com/send?text=${encodeURIComponent(txt)}`;
+      const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || "") || window.innerWidth <= 820;
+      if (isMobile) window.location.href = url;
+      else window.open(url, "_blank");
+    }
+
+    async function gerarPlanoMitigacaoIA() {
+      const out = document.getElementById("iaSpofOut");
+      const btn = document.getElementById("btnIaPlanoSpof");
+      if (!window.FNWIAKit || typeof window.FNWIAKit.call !== "function") {
+        alert("Motor FNWIAKit indisponível. Verifique sua chave em 🔑 IA.");
+        return;
+      }
+      const v = getSpofValues();
+      btn.disabled = true;
+      btn.textContent = "⏳ Gerando parecer executivo...";
+      out.style.display = "block";
+      out.textContent = "Analisando os números de risco SPOF e montando plano prático de mitigação...";
+      const prompt = [
+        `Você é um consultor executivo B2B. Gere um parecer curto, direto e persuasivo (máximo 18 linhas, em português do Brasil) sobre o risco de Ponto Único de Falha (SPOF / Cabeça Única) abaixo:`,
+        `Empresa: ${v.empresa || "Empresa em diagnóstico"} | Segmento: ${v.segLabel}`,
+        `Faturamento diário: ${formatBRL(v.A1)} | Custo fixo diário: ${formatBRL(v.A2)} | Perda/multa diária: ${formatBRL(v.A3)} | Dias estimados: ${v.B1}`,
+        `Prejuízo Total Estimado: ${formatBRL(v.total)} (${formatBRL(v.diario)}/dia).`,
+        `Estruture em: 1) Leitura Executiva do Impacto (2 frases), 2) Plano de Mitigação em 3 Passos (15 dias), 3) Argumento de ROI para investir na sistematização agora.`
+      ].join("\n");
+      try {
+        const res = await window.FNWIAKit.call(prompt);
+        out.textContent = res;
+      } catch (e) {
+        out.textContent = "Não foi possível gerar o parecer: " + (e?.message || "verifique sua chave em 🔑 IA.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "✨ Gerar Parecer & Plano de Mitigação";
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      aplicarSegmentoSpof();
+      calculateLoss();
+    });
+  </script>
+  <script src="fnw_theme_kit.js?v=20261228c"></script>
+  <script>if (window.FNWThemeKit) window.FNWThemeKit.mount("#fnwThemeMount");</script>
+</body>
+</html>
