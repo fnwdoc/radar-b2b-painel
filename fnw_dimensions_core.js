@@ -988,8 +988,14 @@
       rightCollapsed: shell.classList.contains("right-collapsed"),
       colLeft: shell.style.getPropertyValue("--col-left") || "",
       colRight: shell.style.getPropertyValue("--col-right") || "",
+      hideVisorUrl: document.body.classList.contains("fnw-visor-hide-url"),
+      hideTopChrome: document.body.classList.contains("fnw-visor-hide-top"),
       accordions: accStates
-    } : { accordions: accStates };
+    } : {
+      hideVisorUrl: document.body.classList.contains("fnw-visor-hide-url"),
+      hideTopChrome: document.body.classList.contains("fnw-visor-hide-top"),
+      accordions: accStates
+    };
 
     let appearance = null;
     try {
@@ -1081,6 +1087,10 @@
       shell.classList.toggle("right-collapsed", !!snap.layout.rightCollapsed);
       if (snap.layout.colLeft) shell.style.setProperty("--col-left", snap.layout.colLeft);
       if (snap.layout.colRight) shell.style.setProperty("--col-right", snap.layout.colRight);
+    }
+    if (snap.layout) {
+      if (typeof snap.layout.hideVisorUrl === "boolean") setVisorChromeState("url", snap.layout.hideVisorUrl);
+      if (typeof snap.layout.hideTopChrome === "boolean") setVisorChromeState("top", snap.layout.hideTopChrome);
     }
     if (snap.layout && snap.layout.accordions) {
       Object.keys(snap.layout.accordions).forEach(k => {
@@ -1257,6 +1267,107 @@
     });
   }
 
+  // =========================================================================
+  // CONTROLES DE ALTURA MÁXIMA DO VISOR (OCULTAR BARRA URL + RECOLHER TOPO)
+  // =========================================================================
+  function setVisorChromeState(which, hide) {
+    const cls = which === "url" ? "fnw-visor-hide-url" : "fnw-visor-hide-top";
+    document.body.classList.toggle(cls, !!hide);
+    try { localStorage.setItem(`fnw_dim_${_activeSlug || "os"}_hide_${which}`, hide ? "1" : "0"); } catch {}
+    syncVisorChromeButtons();
+  }
+
+  function syncVisorChromeButtons() {
+    const hideUrl = document.body.classList.contains("fnw-visor-hide-url");
+    const hideTop = document.body.classList.contains("fnw-visor-hide-top");
+    const bUrl = document.getElementById("fnwToggleVisorUrlBtn");
+    const bTop = document.getElementById("fnwToggleTopChromeBtn");
+    const strip = document.getElementById("fnwVisorRestoreStrip");
+    const rUrl = document.getElementById("fnwRestoreUrlBtn");
+    const rTop = document.getElementById("fnwRestoreTopBtn");
+    if (bUrl) bUrl.textContent = hideUrl ? "🔽 Mostrar URL" : "🔼 Ocultar URL";
+    if (bTop) bTop.textContent = hideTop ? "⏬ Mostrar Topo" : "⏫ Recolher Topo";
+    if (rUrl) rUrl.style.display = hideUrl ? "inline-flex" : "none";
+    if (rTop) rTop.style.display = hideTop ? "inline-flex" : "none";
+    if (strip) strip.style.display = (hideUrl || hideTop) ? "flex" : "none";
+  }
+
+  function initVisorHeightControls() {
+    const vHead = document.querySelector(".visor-head");
+    const vBox = document.querySelector(".visor-box");
+    if (!vHead || !vBox) return;
+    if (!document.getElementById("fnwVisorChromeStyle")) {
+      const st = document.createElement("style");
+      st.id = "fnwVisorChromeStyle";
+      st.textContent = `
+        body.fnw-visor-hide-url .visor-head { display: none !important; }
+        body.fnw-visor-hide-top details.dim-acc,
+        body.fnw-visor-hide-top .stage-tabs { display: none !important; }
+        body.fnw-visor-hide-top .visor-frame-wrap,
+        body.fnw-visor-hide-url .visor-frame-wrap { min-height: calc(100vh - 185px) !important; }
+        body.fnw-visor-hide-top.fnw-visor-hide-url .visor-frame-wrap { min-height: calc(100vh - 135px) !important; }
+        #fnwVisorRestoreStrip {
+          display: none; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
+          padding: 4px 10px; border-bottom: 1px solid var(--fnw-border, #334155);
+          background: var(--fnw-card2, rgba(15,23,42,.4)); font-size: 11px;
+        }
+      `;
+      document.head.appendChild(st);
+    }
+
+    // Injeta botões de recolher dentro do .visor-head (antes do botão Fechar ✕)
+    if (!document.getElementById("fnwToggleVisorUrlBtn")) {
+      const btnUrl = document.createElement("button");
+      btnUrl.type = "button";
+      btnUrl.id = "fnwToggleVisorUrlBtn";
+      btnUrl.className = "btn sec sm";
+      btnUrl.title = "Ocultar barra de URL para ganhar altura no Visor";
+      btnUrl.textContent = "🔼 Ocultar URL";
+      btnUrl.onclick = () => setVisorChromeState("url", !document.body.classList.contains("fnw-visor-hide-url"));
+
+      const btnTop = document.createElement("button");
+      btnTop.type = "button";
+      btnTop.id = "fnwToggleTopChromeBtn";
+      btnTop.className = "btn sec sm";
+      btnTop.title = "Recolher todos os blocos acima do Visor (máxima altura)";
+      btnTop.textContent = "⏫ Recolher Topo";
+      btnTop.onclick = () => setVisorChromeState("top", !document.body.classList.contains("fnw-visor-hide-top"));
+
+      vHead.appendChild(btnUrl);
+      vHead.appendChild(btnTop);
+    }
+
+    // Injeta micro-faixa discreta no topo do .visor-box só quando algo está oculto (1 clique restaura)
+    if (!document.getElementById("fnwVisorRestoreStrip")) {
+      const strip = document.createElement("div");
+      strip.id = "fnwVisorRestoreStrip";
+      strip.innerHTML = `
+        <span style="opacity:.75;font-weight:700;">🖥️ Modo Altura Máxima do Visor</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" id="fnwRestoreTopBtn" class="btn sec sm" style="padding:2px 8px;font-size:11px;">⏬ Mostrar Topo</button>
+          <button type="button" id="fnwRestoreUrlBtn" class="btn sec sm" style="padding:2px 8px;font-size:11px;">🔽 Mostrar Barra URL</button>
+          <button type="button" id="fnwRestoreAllBtn" class="btn sec sm" style="padding:2px 8px;font-size:11px;">↩️ Restaurar Tudo</button>
+        </div>
+      `;
+      vBox.insertBefore(strip, vBox.firstChild);
+      strip.querySelector("#fnwRestoreTopBtn").onclick = () => setVisorChromeState("top", false);
+      strip.querySelector("#fnwRestoreUrlBtn").onclick = () => setVisorChromeState("url", false);
+      strip.querySelector("#fnwRestoreAllBtn").onclick = () => {
+        setVisorChromeState("top", false);
+        setVisorChromeState("url", false);
+      };
+    }
+
+    // Restaura preferência salva localmente
+    try {
+      const sUrl = localStorage.getItem(`fnw_dim_${_activeSlug || "os"}_hide_url`) === "1";
+      const sTop = localStorage.getItem(`fnw_dim_${_activeSlug || "os"}_hide_top`) === "1";
+      document.body.classList.toggle("fnw-visor-hide-url", sUrl);
+      document.body.classList.toggle("fnw-visor-hide-top", sTop);
+    } catch {}
+    syncVisorChromeButtons();
+  }
+
   function consumePendingRecallOnBoot() {
     try {
       const u = new URL(window.location.href);
@@ -1334,6 +1445,7 @@
       mountRecallWidget(document.querySelector("#fnwDimensionMount"));
     }
 
+    initVisorHeightControls();
     consumePendingRecallOnBoot();
 
     return { ok: true, license: lic, slug: _activeSlug, registry };
