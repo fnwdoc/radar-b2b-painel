@@ -944,6 +944,341 @@
     } catch {}
   }
 
+  // =========================================================================
+  // FNW RECALL SYSTEM (CENAS / SNAPSHOTS DE VISUALIZAÇÃO EM 1 CLIQUE)
+  // =========================================================================
+  const PENDING_RECALL_SESSION_KEY = "fnw_dim_pending_recall_v1";
+
+  function recallStoreKey() {
+    const k = (_activeLicense && _activeLicense.key) ? String(_activeLicense.key).toUpperCase() : "GLOBAL";
+    return `fnw_dim_recalls_v1::${k}`;
+  }
+
+  function listRecalls() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(recallStoreKey()) || "[]");
+      return Array.isArray(arr) ? arr : [];
+    } catch { return []; }
+  }
+
+  function saveRecallsList(arr) {
+    try { localStorage.setItem(recallStoreKey(), JSON.stringify(arr || [])); } catch {}
+  }
+
+  function captureRecallSnapshot(name) {
+    let visorState = null;
+    try {
+      if (typeof window.getVisorStateSnapshot === "function") {
+        visorState = window.getVisorStateSnapshot();
+      } else {
+        visorState = loadLocal(_activeSlug, "visorState", null);
+      }
+    } catch {}
+
+    const shell = document.querySelector(".dim-shell");
+    const accStates = {};
+    try {
+      document.querySelectorAll("details.dim-acc[data-acc-key]").forEach(det => {
+        accStates[det.getAttribute("data-acc-key")] = !!det.open;
+      });
+    } catch {}
+
+    const layout = shell ? {
+      leftCollapsed: shell.classList.contains("left-collapsed"),
+      rightCollapsed: shell.classList.contains("right-collapsed"),
+      colLeft: shell.style.getPropertyValue("--col-left") || "",
+      colRight: shell.style.getPropertyValue("--col-right") || "",
+      accordions: accStates
+    } : { accordions: accStates };
+
+    let appearance = null;
+    try {
+      const rawApp = localStorage.getItem("fnw_global_appearance_v1");
+      if (rawApp) appearance = JSON.parse(rawApp);
+    } catch {}
+
+    return {
+      schema: "fnw-recall-v1",
+      id: "rc_" + Date.now(),
+      name: String(name || ("Recall " + new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }))).trim(),
+      savedAt: new Date().toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }),
+      slug: _activeSlug || "vendas",
+      pathname: window.location.pathname || "",
+      hash: window.location.hash || "",
+      visorState,
+      layout,
+      appearance
+    };
+  }
+
+  function encodeRecallParam(snap) {
+    try {
+      const bytes = new TextEncoder().encode(JSON.stringify(snap));
+      let bin = "";
+      bytes.forEach(b => bin += String.fromCharCode(b));
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    } catch { return ""; }
+  }
+
+  function decodeRecallParam(str) {
+    try {
+      let b64 = String(str || "").replace(/-/g, "+").replace(/_/g, "/");
+      while (b64.length % 4) b64 += "=";
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return JSON.parse(new TextDecoder().decode(bytes));
+    } catch { return null; }
+  }
+
+  function showRecallToast(msg) {
+    if (typeof window.showToast === "function") {
+      window.showToast(msg);
+      return;
+    }
+    let t = document.getElementById("fnwRecallToast");
+    if (!t) {
+      t = document.createElement("div");
+      t.id = "fnwRecallToast";
+      t.style.cssText = "position:fixed;bottom:18px;right:18px;z-index:999999;padding:10px 15px;border-radius:10px;background:#0f172a;color:#f8fafc;border:1px solid #38bdf8;font-size:12.5px;font-weight:700;box-shadow:0 12px 30px rgba(0,0,0,.45);transition:opacity .25s;";
+      document.body.appendChild(t);
+    }
+    t.textContent = msg;
+    t.style.opacity = "1";
+    clearTimeout(t._tm);
+    t._tm = setTimeout(() => { t.style.opacity = "0"; }, 2800);
+  }
+
+  async function applyRecallSnapshot(snap) {
+    if (!snap || typeof snap !== "object") return false;
+    // Se for de outra Dimensão, grava pendente e navega para lá
+    if (snap.slug && _activeSlug && snap.slug !== _activeSlug) {
+      try { sessionStorage.setItem(PENDING_RECALL_SESSION_KEY, JSON.stringify(snap)); } catch {}
+      try {
+        const reg = await loadRegistry();
+        const dim = (reg.dimensions || []).find(d => d.slug === snap.slug);
+        if (dim && dim.url) {
+          window.location.href = resolveUrl(dim.url);
+          return true;
+        }
+      } catch {}
+    }
+
+    // 1. Aparência / Tema
+    if (snap.appearance) {
+      try {
+        localStorage.setItem("fnw_global_appearance_v1", JSON.stringify(snap.appearance));
+        if (window.FNWThemeKit && typeof window.FNWThemeKit.apply === "function") {
+          window.FNWThemeKit.apply(snap.appearance);
+        }
+      } catch {}
+    }
+
+    // 2. Layout (.dim-shell + accordions)
+    const shell = document.querySelector(".dim-shell");
+    if (shell && snap.layout) {
+      shell.classList.toggle("left-collapsed", !!snap.layout.leftCollapsed);
+      shell.classList.toggle("right-collapsed", !!snap.layout.rightCollapsed);
+      if (snap.layout.colLeft) shell.style.setProperty("--col-left", snap.layout.colLeft);
+      if (snap.layout.colRight) shell.style.setProperty("--col-right", snap.layout.colRight);
+    }
+    if (snap.layout && snap.layout.accordions) {
+      Object.keys(snap.layout.accordions).forEach(k => {
+        const det = document.querySelector(`details.dim-acc[data-acc-key="${k}"]`);
+        if (det) {
+          if (snap.layout.accordions[k]) det.setAttribute("open", "");
+          else det.removeAttribute("open");
+          try { localStorage.setItem("fnw_dim_acc_" + k, snap.layout.accordions[k] ? "1" : "0"); } catch {}
+        }
+      });
+    }
+
+    // 3. Visor Integrado + Painel Direito
+    if (snap.visorState) {
+      try { saveLocal(_activeSlug, "visorState", snap.visorState); } catch {}
+      if (typeof window.restoreVisorState === "function") {
+        setTimeout(() => {
+          try { window.restoreVisorState(snap.visorState); } catch {}
+        }, 120);
+      } else if (snap.visorState.col3Url && typeof window.abrirNaColuna3 === "function") {
+        window.abrirNaColuna3(snap.visorState.col3Url);
+      }
+    }
+
+    // 4. Hash / seção (se houver)
+    if (snap.hash) {
+      try { window.location.hash = snap.hash; } catch {}
+    }
+
+    showRecallToast(`📌 Recall "${snap.name || "Cena"}" restaurado!`);
+    return true;
+  }
+
+  function mountRecallWidget(hostEl) {
+    if (!hostEl) return;
+    if (hostEl.querySelector("#fnwRecallWrap")) return;
+    const wrap = document.createElement("span");
+    wrap.id = "fnwRecallWrap";
+    wrap.style.cssText = "position:relative;display:inline-flex;align-items:center;margin-left:6px;";
+    wrap.innerHTML = `
+      <button type="button" id="fnwRecallBtn" class="btn sec sm" style="padding:6px 10px;font-size:12px;font-weight:700;border-radius:999px;cursor:pointer;border:1px solid var(--fnw-border,#334155);background:var(--fnw-card2,#1e293b);color:var(--fnw-text,#f8fafc);" title="Salvar ou restaurar o estado exato da tela atual (Recall)">📌 Recall ▾</button>
+      <div id="fnwRecallMenu" style="display:none;position:fixed;min-width:300px;max-width:92vw;max-height:76vh;overflow-y:auto;background:var(--fnw-card,#0f172a);color:var(--fnw-text,#f8fafc);border:1.5px solid var(--fnw-border,#334155);border-radius:12px;padding:10px;box-shadow:0 18px 42px rgba(0,0,0,.48);z-index:99995;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+          <strong style="font-size:12.5px;">📌 Recall de Visualização</strong>
+          <button type="button" id="fnwRecallSaveBtn" style="padding:5px 10px;border-radius:8px;border:none;background:var(--fnw-accent,#0284c7);color:#fff;font-size:11.5px;font-weight:800;cursor:pointer;">+ Salvar Atual</button>
+        </div>
+        <div id="fnwRecallList" style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px;"></div>
+        <div style="display:flex;gap:6px;padding-top:8px;border-top:1px solid var(--fnw-border,#334155);">
+          <button type="button" id="fnwRecallExportBtn" style="flex:1;padding:5px 8px;border-radius:7px;border:1px solid var(--fnw-border,#334155);background:transparent;color:inherit;font-size:11px;font-weight:700;cursor:pointer;">⬇️ Exportar JSON</button>
+          <button type="button" id="fnwRecallImportBtn" style="flex:1;padding:5px 8px;border-radius:7px;border:1px solid var(--fnw-border,#334155);background:transparent;color:inherit;font-size:11px;font-weight:700;cursor:pointer;">📂 Importar JSON</button>
+          <input type="file" id="fnwRecallFileInp" accept=".json,application/json" style="display:none;" />
+        </div>
+      </div>
+    `;
+    hostEl.appendChild(wrap);
+
+    const btn = wrap.querySelector("#fnwRecallBtn");
+    const menu = wrap.querySelector("#fnwRecallMenu");
+    const listEl = wrap.querySelector("#fnwRecallList");
+
+    function renderRecallMenu() {
+      const items = listRecalls();
+      if (!items.length) {
+        listEl.innerHTML = `<div style="font-size:11.5px;color:var(--fnw-muted,#94a3b8);padding:8px 4px;line-height:1.4;">Nenhum Recall salvo ainda. Clique em <strong>+ Salvar Atual</strong> para congelar abas, painéis e tema desta tela.</div>`;
+        return;
+      }
+      listEl.innerHTML = items.map(it => {
+        const tCount = (it.visorState && Array.isArray(it.visorState.tabs)) ? it.visorState.tabs.length : 0;
+        const meta = `${it.slug || "dim"} • ${tCount} aba(s) • ${it.savedAt || ""}`;
+        return `
+          <div style="display:flex;align-items:center;gap:5px;padding:6px 8px;border-radius:9px;border:1px solid var(--fnw-border,#334155);background:var(--fnw-card2,rgba(15,23,42,.3));">
+            <button type="button" class="fnw-rc-open" data-id="${it.id}" style="flex:1;text-align:left;background:none;border:none;color:inherit;cursor:pointer;padding:0;">
+              <strong style="display:block;font-size:12px;">📌 ${String(it.name || "Recall").replace(/</g, "&lt;")}</strong>
+              <span style="display:block;font-size:10.5px;color:var(--fnw-muted,#94a3b8);">${meta}</span>
+            </button>
+            <button type="button" class="fnw-rc-upd" data-id="${it.id}" title="Atualizar com tela atual" style="padding:4px 6px;border-radius:6px;border:1px solid var(--fnw-border,#334155);background:transparent;color:inherit;font-size:11px;cursor:pointer;">🔄</button>
+            <button type="button" class="fnw-rc-link" data-id="${it.id}" title="Copiar link direto de Recall" style="padding:4px 6px;border-radius:6px;border:1px solid var(--fnw-border,#334155);background:transparent;color:inherit;font-size:11px;cursor:pointer;">🔗</button>
+            <button type="button" class="fnw-rc-del" data-id="${it.id}" title="Remover Recall" style="padding:4px 6px;border-radius:6px;border:1px solid rgba(248,113,113,.4);background:transparent;color:#f87171;font-size:11px;cursor:pointer;">✕</button>
+          </div>
+        `;
+      }).join("");
+
+      listEl.querySelectorAll(".fnw-rc-open").forEach(b => b.addEventListener("click", () => {
+        const it = listRecalls().find(x => x.id === b.dataset.id);
+        menu.style.display = "none";
+        if (it) applyRecallSnapshot(it);
+      }));
+      listEl.querySelectorAll(".fnw-rc-upd").forEach(b => b.addEventListener("click", () => {
+        const items = listRecalls();
+        const idx = items.findIndex(x => x.id === b.dataset.id);
+        if (idx >= 0) {
+          const updated = captureRecallSnapshot(items[idx].name);
+          updated.id = items[idx].id;
+          items[idx] = updated;
+          saveRecallsList(items);
+          renderRecallMenu();
+          showRecallToast(`🔄 Recall "${updated.name}" atualizado!`);
+        }
+      }));
+      listEl.querySelectorAll(".fnw-rc-link").forEach(b => b.addEventListener("click", () => {
+        const it = listRecalls().find(x => x.id === b.dataset.id);
+        if (!it) return;
+        const enc = encodeRecallParam(it);
+        const base = window.location.origin + window.location.pathname;
+        const url = `${base}?recall=${enc}`;
+        navigator.clipboard?.writeText(url).catch(() => {});
+        showRecallToast(`🔗 Link de Recall "${it.name}" copiado!`);
+      }));
+      listEl.querySelectorAll(".fnw-rc-del").forEach(b => b.addEventListener("click", () => {
+        const items = listRecalls().filter(x => x.id !== b.dataset.id);
+        saveRecallsList(items);
+        renderRecallMenu();
+      }));
+    }
+
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const willOpen = menu.style.display !== "block";
+      menu.style.display = willOpen ? "block" : "none";
+      if (willOpen) {
+        renderRecallMenu();
+        const r = btn.getBoundingClientRect();
+        const vw = window.innerWidth || 1200;
+        const left = Math.max(10, Math.min(r.left, vw - 318));
+        menu.style.top = (r.bottom + 6) + "px";
+        menu.style.left = left + "px";
+      }
+    });
+
+    wrap.querySelector("#fnwRecallSaveBtn").addEventListener("click", () => {
+      const nome = prompt("Nome deste Recall (ex: Demo KSC 15h, Operação GSB, Fechamento):", "");
+      if (!nome || !nome.trim()) return;
+      const snap = captureRecallSnapshot(nome.trim());
+      const items = listRecalls();
+      items.unshift(snap);
+      saveRecallsList(items.slice(0, 25));
+      renderRecallMenu();
+      showRecallToast(`📌 Recall "${snap.name}" salvo!`);
+    });
+
+    wrap.querySelector("#fnwRecallExportBtn").addEventListener("click", () => {
+      const items = listRecalls();
+      const blob = new Blob([JSON.stringify({ schema: "fnw-recalls-pack-v1", exportedAt: new Date().toISOString(), recalls: items }, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `fnw_recalls_${_activeSlug || "os"}.json`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 400);
+    });
+
+    const fileInp = wrap.querySelector("#fnwRecallFileInp");
+    wrap.querySelector("#fnwRecallImportBtn").addEventListener("click", () => fileInp.click());
+    fileInp.addEventListener("change", (ev) => {
+      const f = ev.target.files && ev.target.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result || "{}");
+          const incoming = Array.isArray(parsed.recalls) ? parsed.recalls : (parsed.schema === "fnw-recall-v1" ? [parsed] : []);
+          if (!incoming.length) { showRecallToast("⚠️ Arquivo sem Recalls válidos."); return; }
+          const merged = incoming.concat(listRecalls()).slice(0, 30);
+          saveRecallsList(merged);
+          renderRecallMenu();
+          showRecallToast(`✅ ${incoming.length} Recall(s) importado(s)!`);
+        } catch { showRecallToast("⚠️ Erro ao ler JSON de Recall."); }
+      };
+      reader.readAsText(f);
+      ev.target.value = "";
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!wrap.contains(e.target)) menu.style.display = "none";
+    });
+  }
+
+  function consumePendingRecallOnBoot() {
+    try {
+      const u = new URL(window.location.href);
+      const rcParam = u.searchParams.get("recall");
+      if (rcParam) {
+        const snap = decodeRecallParam(rcParam);
+        u.searchParams.delete("recall");
+        window.history.replaceState(null, "", u.pathname + (u.searchParams.toString() ? "?" + u.searchParams.toString() : "") + (u.hash || ""));
+        if (snap) {
+          setTimeout(() => applyRecallSnapshot(snap), 450);
+          return;
+        }
+      }
+      const rawPend = sessionStorage.getItem(PENDING_RECALL_SESSION_KEY);
+      if (rawPend) {
+        sessionStorage.removeItem(PENDING_RECALL_SESSION_KEY);
+        const snap = JSON.parse(rawPend);
+        if (snap) setTimeout(() => applyRecallSnapshot(snap), 450);
+      }
+    } catch {}
+  }
+
   async function boot(config) {
     cleanUrlNoise();
     // Persiste estado aberto/fechado dos accordions compactos do topo (.dim-acc[data-acc-key])
@@ -996,7 +1331,10 @@
 
     if (document.querySelector("#fnwDimensionMount")) {
       await mountPortalSwitcher("#fnwDimensionMount", { currentSlug: _activeSlug, license: lic });
+      mountRecallWidget(document.querySelector("#fnwDimensionMount"));
     }
+
+    consumePendingRecallOnBoot();
 
     return { ok: true, license: lic, slug: _activeSlug, registry };
   }
@@ -1009,6 +1347,7 @@
     boot,
     loadRegistry,
     mountPortalSwitcher,
+    recall: { capture: captureRecallSnapshot, apply: applyRecallSnapshot, list: listRecalls, mount: mountRecallWidget },
     playPortalIntro: (slug, mode, customLabel, customDurationMs, onDone) => loadRegistry().then(reg => playDimensionPortalIntro(slug || _activeSlug, reg, mode || "", customLabel || "", customDurationMs, onDone)),
     hasAddon,
     hasDimensionAccess,
