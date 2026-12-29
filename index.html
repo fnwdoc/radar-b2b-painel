@@ -548,10 +548,18 @@
     </div>
     <p style="margin:0 0 10px;font-size:12px;color:var(--muted);">Cadastre ou troque ICPs separados nesta licença. Cada <strong>⚡ Gerar Lote (7)</strong> roda <strong>1 ICP por vez</strong> (sem misturar), etiquetando os leads para você filtrar por ICP.</p>
 
-    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px;border-radius:9px;border:1px solid var(--fnw-border,#334155);background:var(--fnw-card2,rgba(15,23,42,.5));margin-bottom:10px;">
+    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px;border-radius:9px;border:1px solid var(--fnw-border,#334155);background:var(--fnw-card2,rgba(15,23,42,.5));margin-bottom:8px;">
       <select id="icpModalSelector" onchange="selectIcpInModal(this.value)" style="flex:1;min-width:190px;padding:6px 8px;border-radius:7px;font-size:12px;font-weight:700;background:var(--fnw-input-bg,#0f172a);color:var(--fnw-input-text,#f8fafc);border:1px solid var(--fnw-input-border,#334155);"></select>
-      <button type="button" class="btn btn-primary" id="btnAddNewIcp" style="padding:5px 10px;font-size:11.5px;" onclick="addNewIcpInModal()">➕ Novo ICP</button>
-      <button type="button" class="btn" id="btnDelIcp" style="padding:5px 9px;font-size:11.5px;color:#f87171;border-color:rgba(248,113,113,.45);" onclick="deleteCurrentIcpInModal()" title="Remover este ICP">🗑️</button>
+      <button type="button" class="btn btn-primary" id="btnAddNewIcp" style="padding:5px 10px;font-size:11.5px;" onclick="addNewIcpInModal()" disabled>➕ Novo ICP</button>
+      <button type="button" class="btn" id="btnDelIcp" style="padding:5px 9px;font-size:11.5px;color:#f87171;border-color:rgba(248,113,113,.45);" onclick="deleteCurrentIcpInModal()" title="Remover este ICP" disabled>🗑️</button>
+    </div>
+
+    <div id="icpLockBar" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:7px 9px;border-radius:9px;border:1px dashed var(--fnw-border,#475569);background:var(--fnw-card2,rgba(15,23,42,.35));margin-bottom:10px;">
+      <span id="icpLockLabel" style="font-size:11.5px;font-weight:700;color:var(--fnw-muted,#94a3b8);">🔒 Somente leitura — informe a chave da licença para editar:</span>
+      <div id="icpLockInputWrap" style="display:flex;gap:6px;align-items:center;flex:1;min-width:210px;">
+        <input type="password" id="icpUnlockKeyInput" placeholder="Cole a Chave da Licença (FNW-...)" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();unlockIcpModalEdit();}" style="flex:1;padding:5px 8px;border-radius:7px;font-size:12px;background:var(--fnw-input-bg,#0f172a);color:var(--fnw-input-text,#f8fafc);border:1px solid var(--fnw-input-border,#334155);" />
+        <button type="button" class="btn" style="padding:5px 10px;font-size:11.5px;white-space:nowrap;" onclick="unlockIcpModalEdit()">🔓 Liberar Edição</button>
+      </div>
     </div>
 
     <div class="field">
@@ -1432,9 +1440,62 @@ function summarizeIcp(rawIcp, clienteFallback) {
 
 let _icpModalStore = null;
 let _icpModalCurrentId = null;
+let _icpModalUnlocked = false;
+
+function _applyIcpModalLockUi() {
+  const locked = !_icpModalUnlocked;
+  ["icpEditNome", "icpEditIncluir", "icpEditRegiao", "icpEditFat", "icpEditExcluir", "icpEditObs"].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.readOnly = locked;
+    el.style.opacity = locked ? "0.82" : "1";
+  });
+  const addBtn = document.getElementById("btnAddNewIcp");
+  const delBtn = document.getElementById("btnDelIcp");
+  const saveBtn = document.getElementById("btnSaveIcpModal");
+  if (addBtn) addBtn.disabled = locked;
+  if (delBtn) delBtn.disabled = locked || (!_icpModalStore || _icpModalStore.icps.length <= 1);
+  if (saveBtn) saveBtn.disabled = locked;
+
+  const lbl = document.getElementById("icpLockLabel");
+  const wrap = document.getElementById("icpLockInputWrap");
+  const bar = document.getElementById("icpLockBar");
+  if (lbl) {
+    lbl.textContent = locked
+      ? "🔒 Somente leitura — informe a chave da licença para editar:"
+      : "🔓 Edição liberada — altere os campos e clique em Salvar ICPs na Nuvem.";
+    lbl.style.color = locked ? "var(--fnw-muted,#94a3b8)" : "var(--fnw-accent,#38bdf8)";
+  }
+  if (wrap) wrap.style.display = locked ? "flex" : "none";
+  if (bar) bar.style.borderStyle = locked ? "dashed" : "solid";
+}
+
+function unlockIcpModalEdit() {
+  const inp = document.getElementById("icpUnlockKeyInput");
+  const st = document.getElementById("icpEditStatus");
+  const typed = (inp?.value || "").trim();
+  const expectedKey = String((activeLicense && (activeLicense.key || activeLicense.chave)) || "").trim();
+  const opToken = (() => { try { return (localStorage.getItem("fnw_wormhole_operator_token") || "").trim(); } catch { return ""; } })();
+  if (!typed) {
+    if (st) { st.style.color = "#f59e0b"; st.textContent = "Informe a Chave da Licença para liberar a edição do ICP."; }
+    inp?.focus();
+    return;
+  }
+  const okKey = expectedKey && typed.toLowerCase() === expectedKey.toLowerCase();
+  const okOp = opToken && typed === opToken;
+  if (!okKey && !okOp) {
+    if (st) { st.style.color = "#f87171"; st.textContent = "❌ Chave incorreta. Use a chave desta licença para liberar a edição."; }
+    inp?.select();
+    return;
+  }
+  _icpModalUnlocked = true;
+  if (inp) inp.value = "";
+  if (st) { st.style.color = "var(--fnw-accent,#38bdf8)"; st.textContent = "✅ Edição liberada! Você já pode ajustar, criar ou salvar ICPs."; }
+  _applyIcpModalLockUi();
+}
 
 function _captureIcpModalFormIntoStore() {
-  if (!_icpModalStore || !_icpModalCurrentId) return;
+  if (!_icpModalUnlocked || !_icpModalStore || !_icpModalCurrentId) return;
   const cur = _icpModalStore.icps.find(x => x.id === _icpModalCurrentId);
   if (!cur) return;
   const splitList = (v) => String(v || "").split(",").map(x => x.trim()).filter(Boolean);
@@ -1461,8 +1522,6 @@ function _renderIcpModalState() {
       `<option value="${escHtml(it.id)}" ${it.id === _icpModalCurrentId ? "selected" : ""}>${idx + 1}. ${escHtml(it.nome || ("ICP " + (idx + 1)))}</option>`
     ).join("");
   }
-  const delBtn = document.getElementById("btnDelIcp");
-  if (delBtn) delBtn.disabled = _icpModalStore.icps.length <= 1;
 
   const cur = _icpModalStore.icps.find(x => x.id === _icpModalCurrentId) || _icpModalStore.icps[0];
   if (!cur) return;
@@ -1474,6 +1533,7 @@ function _renderIcpModalState() {
   document.getElementById("icpEditFat").value = cur.faturamento_minimo_mensal || "";
   document.getElementById("icpEditExcluir").value = (cur.excluir || []).join(", ");
   document.getElementById("icpEditObs").value = cur.observacao || "";
+  _applyIcpModalLockUi();
 }
 
 function selectIcpInModal(nextId) {
@@ -1483,7 +1543,7 @@ function selectIcpInModal(nextId) {
 }
 
 function addNewIcpInModal() {
-  if (!_icpModalStore) return;
+  if (!_icpModalUnlocked || !_icpModalStore) return;
   _captureIcpModalFormIntoStore();
   const quotas = getLicenseQuotas(activeLicense);
   const st = document.getElementById("icpEditStatus");
@@ -1512,7 +1572,7 @@ function addNewIcpInModal() {
 }
 
 function deleteCurrentIcpInModal() {
-  if (!_icpModalStore || _icpModalStore.icps.length <= 1) return;
+  if (!_icpModalUnlocked || !_icpModalStore || _icpModalStore.icps.length <= 1) return;
   const cur = _icpModalStore.icps.find(x => x.id === _icpModalCurrentId);
   if (!confirm(`Remover "${cur ? cur.nome : "este ICP"}" desta licença? (Os lotes já gerados permanecem no painel.)`)) return;
   _icpModalStore.icps = _icpModalStore.icps.filter(x => x.id !== _icpModalCurrentId);
@@ -1520,22 +1580,55 @@ function deleteCurrentIcpInModal() {
   _renderIcpModalState();
 }
 
-function openIcpModal() {
+async function openIcpModal() {
   if (!activeLicense) { showToast("Valide uma licença primeiro."); return; }
+  _icpModalUnlocked = false;
+  const inpKey = document.getElementById("icpUnlockKeyInput");
+  if (inpKey) inpKey.value = "";
   const st = document.getElementById("icpEditStatus");
-  if (st) { st.textContent = ""; st.style.color = "var(--muted)"; }
+  if (st) { st.style.color = "var(--muted)"; st.textContent = "🔄 Sincronizando ICP mais recente do banco de dados..."; }
+
+  // Exibe de imediato o estado atual em memória e abre o modal travado (somente leitura)
   _icpModalStore = parseMultiIcpStore(activeLicense.icp, activeLicense.cliente);
   const activeObj = getActiveIcpObj();
   _icpModalCurrentId = (activeObj && activeObj.id) || _icpModalStore.activeId;
   _renderIcpModalState();
   document.getElementById("icpModalBackdrop").classList.remove("hidden");
+
+  // Busca ao vivo do Google Sheets para garantir 100% de fidelidade com o banco de dados
+  if (activeLicense.key && activeLicense.email) {
+    try {
+      const r = await fetch(`${LICENSE_API}?key=${encodeURIComponent(activeLicense.key)}&email=${encodeURIComponent(activeLicense.email)}`).then(x => x.json());
+      if (r && r.valid) {
+        if (r.icp !== undefined) activeLicense.icp = r.icp;
+        if (r.codigo_config !== undefined) activeLicense.codigo_config = r.codigo_config;
+        const freshStore = parseMultiIcpStore(activeLicense.icp, activeLicense.cliente);
+        const keepId = freshStore.icps.some(x => x.id === _icpModalCurrentId) ? _icpModalCurrentId : freshStore.activeId;
+        _icpModalStore = freshStore;
+        _icpModalCurrentId = keepId;
+        _renderIcpModalState();
+        renderIcpUiControls();
+        if (st) { st.style.color = "var(--muted)"; st.textContent = "✅ ICP carregado diretamente do banco de dados (modo leitura)."; }
+      }
+    } catch {
+      if (st) { st.style.color = "var(--muted)"; st.textContent = "Exibindo ICP carregado na sessão (modo leitura)."; }
+    }
+  }
 }
 
 function closeIcpModal() {
+  _icpModalUnlocked = false;
+  const inpKey = document.getElementById("icpUnlockKeyInput");
+  if (inpKey) inpKey.value = "";
   document.getElementById("icpModalBackdrop").classList.add("hidden");
 }
 
 async function saveIcpToCloud() {
+  if (!_icpModalUnlocked) {
+    const st = document.getElementById("icpEditStatus");
+    if (st) { st.style.color = "#f59e0b"; st.textContent = "🔒 Libere a edição informando a Chave da Licença acima antes de salvar."; }
+    return;
+  }
   if (!activeLicense || !activeLicense.email || !activeLicense.key) return;
   _captureIcpModalFormIntoStore();
   const btn = document.getElementById("btnSaveIcpModal");
