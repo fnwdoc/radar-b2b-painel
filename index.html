@@ -669,9 +669,12 @@
       <!-- GRUPO 1: CAPTAÇÃO & LOTE -->
       <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
         <button class="btn btn-primary" id="btnOpenGenModal" style="background:linear-gradient(135deg,#0284c7,#6366f1);border:none;">⚡ Gerar Lote (7)</button>
+        <button type="button" class="btn" id="btnOpenManualInject" onclick="openManualInjectModal('paste')" title="Incluir cliente manualmente ou colar texto livre (Ctrl+A / Ctrl+C) para extrair automaticamente">➕ Incluir</button>
         <div style="position:relative;display:inline-block;" id="replaceMenuWrap">
           <button class="btn" id="btnReplaceMenu" onclick="toggleReplaceMenu(event)">📂 Lote &amp; CSV ▾</button>
           <div id="replaceDropdown" style="display:none;position:absolute;top:calc(100% + 6px);left:0;min-width:245px;background:#1e293b;border:1px solid #334155;border-radius:10px;padding:7px;box-shadow:0 12px 30px rgba(0,0,0,.45);z-index:200;">
+            <button type="button" class="btn" style="width:100%;text-align:left;margin-bottom:5px;justify-content:flex-start;" onclick="closeReplaceMenu();openManualInjectModal('paste')">⚡ Injetar via Colar Tudo (Ctrl+A/C)</button>
+            <button type="button" class="btn" style="width:100%;text-align:left;margin-bottom:5px;justify-content:flex-start;" onclick="closeReplaceMenu();openManualInjectModal('manual')">✏️ Cadastrar Prospect Manual</button>
             <button type="button" class="btn" id="btnAddCsv" style="width:100%;text-align:left;margin-bottom:5px;justify-content:flex-start;" onclick="closeReplaceMenu()">➕ Somar Lote (CSV)</button>
             <button type="button" class="btn" style="width:100%;text-align:left;margin-bottom:5px;justify-content:flex-start;" onclick="closeReplaceMenu();substituirGerandoNovoLote()">⚡ Substituir gerando novo (7)</button>
             <button type="button" class="btn" id="btnReplaceCsv" style="width:100%;text-align:left;margin-bottom:5px;justify-content:flex-start;" onclick="closeReplaceMenu()">📂 Substituir importando CSV</button>
@@ -824,6 +827,88 @@
         <a href="https://antigravity.google" target="_blank" rel="noopener" class="btn" style="text-decoration:none;">⬇️ Baixar Google Antigravity</a>
         <button type="button" class="btn" onclick="alert('🔌 Conector PC (Modo Warp)\n\nA integração com softwares locais do computador é configurada de forma assistida pela equipe FNW durante a sessão de onboarding.')">🔌 Conector PC (Onboarding)</button>
         <button type="button" class="btn btn-primary" onclick="closeIaActivationModal();openAddonUpsellModal('operacao-antigravity')">⚡ Ativar Modo Warp</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: INCLUIR / INJETAR PROSPECT (COLAR TUDO CTRL+A/C + MANUAL RÁPIDO) -->
+<div id="manualInjectModal" style="display:none;position:fixed;inset:0;z-index:1020;background:rgba(2,6,23,.74);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:16px;" onclick="if(event.target===this) closeManualInjectModal()">
+  <div class="modal-card" style="width:100%;max-width:650px;max-height:90vh;overflow-y:auto;background:var(--fnw-card,#1e293b);border:1.5px solid var(--fnw-border,#334155);border-radius:14px;padding:18px;color:var(--fnw-text,#e2e8f0);box-shadow:0 20px 50px rgba(0,0,0,.55);">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--fnw-border,#334155);padding-bottom:10px;margin-bottom:12px;">
+      <div>
+        <strong style="font-size:15px;">➕ Incluir / Injetar Prospect(s) no Painel</strong>
+        <div style="font-size:11.5px;color:var(--fnw-muted,#94a3b8);margin-top:2px;">Cole qualquer texto (site, LinkedIn, WhatsApp, lista) ou cadastre manualmente em segundos.</div>
+      </div>
+      <button type="button" class="btn" style="padding:4px 9px;" onclick="closeManualInjectModal()">×</button>
+    </div>
+
+    <div style="display:flex;gap:8px;margin-bottom:14px;">
+      <button type="button" id="tabInjectPaste" class="btn btn-primary" style="flex:1;justify-content:center;" onclick="switchManualInjectTab('paste')">⚡ Colar Tudo (Ctrl+A / Ctrl+C)</button>
+      <button type="button" id="tabInjectManual" class="btn" style="flex:1;justify-content:center;" onclick="switchManualInjectTab('manual')">✏️ Cadastro Manual Rápido</button>
+    </div>
+
+    <!-- ABA 1: COLAR TUDO (EXTRATOR AUTOMÁTICO) -->
+    <div id="injectPanePaste">
+      <div style="margin-bottom:10px;">
+        <label style="display:block;font-size:11.5px;font-weight:700;margin-bottom:4px;">ICP / Categoria (opcional — agrupa no filtro do painel)</label>
+        <input type="text" id="injectPasteIcp" placeholder="Ex.: Indicações, Evento SP, Bandas & Igrejas..." style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--fnw-in-border,#475569);background:var(--fnw-in-bg,#0f172a);color:var(--fnw-in-text,#f8fafc);font-size:12.5px;" />
+      </div>
+      <div style="margin-bottom:10px;">
+        <label style="display:block;font-size:11.5px;font-weight:700;margin-bottom:4px;">Cole aqui o texto bruto (Ctrl+A, Ctrl+C de site, LinkedIn, Instagram, WhatsApp ou lista):</label>
+        <textarea id="injectPasteRaw" rows="7" placeholder="Cole aqui qualquer informação da empresa ou várias empresas de uma vez...&#10;&#10;Ex.: Nome, site, telefone/WhatsApp, bio do Instagram, sobre da empresa, mensagem do cliente, etc." style="width:100%;padding:9px 10px;border-radius:8px;border:1px solid var(--fnw-in-border,#475569);background:var(--fnw-in-bg,#0f172a);color:var(--fnw-in-text,#f8fafc);font-size:12.5px;font-family:inherit;resize:vertical;"></textarea>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;">
+        <button type="button" id="btnExtractPaste" class="btn btn-primary" onclick="extrairProspectsDoTexto()">✨ Extrair &amp; Estruturar Prospect(s)</button>
+        <button type="button" class="btn" onclick="document.getElementById('injectPasteRaw').value='';document.getElementById('injectPastePreview').innerHTML='';document.getElementById('injectPasteStatus').textContent='';">🧹 Limpar</button>
+        <span id="injectPasteStatus" style="font-size:11.5px;color:var(--fnw-muted,#94a3b8);"></span>
+      </div>
+      <div id="injectPastePreview" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+
+    <!-- ABA 2: CADASTRO MANUAL RÁPIDO -->
+    <div id="injectPaneManual" style="display:none;">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;">
+        <div>
+          <label style="display:block;font-size:11.5px;font-weight:700;margin-bottom:3px;">Nome da Empresa *</label>
+          <input type="text" id="manEmpresa" placeholder="Ex.: Clínica Vida Plena" style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--fnw-in-border,#475569);background:var(--fnw-in-bg,#0f172a);color:var(--fnw-in-text,#f8fafc);font-size:12.5px;" />
+        </div>
+        <div>
+          <label style="display:block;font-size:11.5px;font-weight:700;margin-bottom:3px;">WhatsApp (com DDD)</label>
+          <input type="text" id="manWhats" placeholder="(11) 99999-9999" style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--fnw-in-border,#475569);background:var(--fnw-in-bg,#0f172a);color:var(--fnw-in-text,#f8fafc);font-size:12.5px;" />
+        </div>
+        <div>
+          <label style="display:block;font-size:11.5px;font-weight:700;margin-bottom:3px;">Decisor / Contato</label>
+          <input type="text" id="manDecisor" placeholder="Ex.: Carlos Mendes" style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--fnw-in-border,#475569);background:var(--fnw-in-bg,#0f172a);color:var(--fnw-in-text,#f8fafc);font-size:12.5px;" />
+        </div>
+        <div>
+          <label style="display:block;font-size:11.5px;font-weight:700;margin-bottom:3px;">Cargo</label>
+          <input type="text" id="manCargo" placeholder="Ex.: Sócio-Diretor" style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--fnw-in-border,#475569);background:var(--fnw-in-bg,#0f172a);color:var(--fnw-in-text,#f8fafc);font-size:12.5px;" />
+        </div>
+        <div>
+          <label style="display:block;font-size:11.5px;font-weight:700;margin-bottom:3px;">Cidade / UF</label>
+          <input type="text" id="manCidade" placeholder="Ex.: São Paulo/SP" style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--fnw-in-border,#475569);background:var(--fnw-in-bg,#0f172a);color:var(--fnw-in-text,#f8fafc);font-size:12.5px;" />
+        </div>
+        <div>
+          <label style="display:block;font-size:11.5px;font-weight:700;margin-bottom:3px;">Site ou @Instagram</label>
+          <input type="text" id="manSite" placeholder="https://... ou @empresa" style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--fnw-in-border,#475569);background:var(--fnw-in-bg,#0f172a);color:var(--fnw-in-text,#f8fafc);font-size:12.5px;" />
+        </div>
+        <div>
+          <label style="display:block;font-size:11.5px;font-weight:700;margin-bottom:3px;">CNPJ (opcional)</label>
+          <input type="text" id="manCnpj" placeholder="00.000.000/0001-00" style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--fnw-in-border,#475569);background:var(--fnw-in-bg,#0f172a);color:var(--fnw-in-text,#f8fafc);font-size:12.5px;" />
+        </div>
+        <div>
+          <label style="display:block;font-size:11.5px;font-weight:700;margin-bottom:3px;">ICP / Categoria</label>
+          <input type="text" id="manIcp" placeholder="Ex.: Indicação / Cliente Manual" style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--fnw-in-border,#475569);background:var(--fnw-in-bg,#0f172a);color:var(--fnw-in-text,#f8fafc);font-size:12.5px;" />
+        </div>
+      </div>
+      <div style="margin-top:9px;">
+        <label style="display:block;font-size:11.5px;font-weight:700;margin-bottom:3px;">Fato Verificável / Dor / Observação</label>
+        <textarea id="manObs" rows="3" placeholder="Ex.: Conhecido na reunião, buscando ampliar canais B2B..." style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--fnw-in-border,#475569);background:var(--fnw-in-bg,#0f172a);color:var(--fnw-in-text,#f8fafc);font-size:12.5px;font-family:inherit;resize:vertical;"></textarea>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
+        <button type="button" class="btn" onclick="closeManualInjectModal()">Cancelar</button>
+        <button type="button" class="btn btn-primary" onclick="salvarProspectManual()">✅ Adicionar ao Painel</button>
       </div>
     </div>
   </div>
@@ -3856,6 +3941,187 @@ function openAssistenteExecutivo() {
   window.open(execUrl, "fnwAssistenteExecutivo", `width=${w},height=${h},left=${left},top=0,resizable=yes,scrollbars=yes`);
 }
 
+// ===== INJETOR DE PROSPECTS (COLAR TUDO CTRL+A/C + CADASTRO MANUAL RÁPIDO) =====
+let _extractedPasteLeads = [];
+
+function openManualInjectModal(tab) {
+  const m = document.getElementById("manualInjectModal");
+  if (!m) return;
+  const defIcp = typeof getActiveIcpLabel === "function" ? getActiveIcpLabel() : "Manual / Direto";
+  const pIcp = document.getElementById("injectPasteIcp");
+  const mIcp = document.getElementById("manIcp");
+  if (pIcp && !pIcp.value) pIcp.value = defIcp;
+  if (mIcp && !mIcp.value) mIcp.value = defIcp;
+  switchManualInjectTab(tab || "paste");
+  m.style.display = "flex";
+}
+
+function closeManualInjectModal() {
+  const m = document.getElementById("manualInjectModal");
+  if (m) m.style.display = "none";
+}
+
+function switchManualInjectTab(tab) {
+  const isPaste = tab !== "manual";
+  document.getElementById("injectPanePaste").style.display = isPaste ? "block" : "none";
+  document.getElementById("injectPaneManual").style.display = isPaste ? "none" : "block";
+  document.getElementById("tabInjectPaste").classList.toggle("btn-primary", isPaste);
+  document.getElementById("tabInjectManual").classList.toggle("btn-primary", !isPaste);
+}
+
+function normalizarLeadInjetado(raw, fallbackIcp) {
+  const digits = String(raw.whatsapp_num || raw.whatsapp_display || raw.whatsapp || "").replace(/\D/g, "");
+  const cleanDigits = digits ? (digits.startsWith("55") ? digits : "55" + digits) : "";
+  const disp = String(raw.whatsapp_display || raw.whatsapp || "").trim() || (digits ? digits : "Sem WhatsApp");
+  const nome = String(raw.nome_fantasia || raw.razao_social || raw.empresa || "").trim() || "Empresa sem nome";
+  return {
+    id: "manual_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+    razao_social: String(raw.razao_social || nome).trim(),
+    nome_fantasia: nome,
+    cnpj: String(raw.cnpj || "").trim() || "-",
+    cidade_uf: String(raw.cidade_uf || raw.cidade || "").trim() || "-",
+    cnae_principal: String(raw.cnae_principal || raw.segmento || "").trim() || "-",
+    faturamento_estimado: String(raw.faturamento_estimado || "").trim() || "-",
+    funcionarios_estimado: String(raw.funcionarios_estimado || "").trim() || "-",
+    principais_produtos: String(raw.principais_produtos || "").trim() || "-",
+    decisor_nome: String(raw.decisor_nome || raw.decisor || "").trim() || "Responsável Comercial",
+    decisor_cargo: String(raw.decisor_cargo || raw.cargo || "").trim() || "Gestão",
+    whatsapp_display: disp,
+    whatsapp_num: cleanDigits,
+    site: String(raw.site || "").trim(),
+    fato_verificavel: String(raw.fato_verificavel || raw.observacao || "").trim() || "Prospect incluído diretamente no painel.",
+    fonte_fato: String(raw.fonte_fato || raw.site || "").trim(),
+    dor_operacional: String(raw.dor_operacional || "").trim() || "Oportunidade de otimização comercial e geração previsível de demanda.",
+    argumento_roi: String(raw.argumento_roi || "").trim() || "Aceleração de novas oportunidades qualificadas e fechamento consultivo.",
+    icp_tag: String(raw.icp_tag || fallbackIcp || "Manual / Direto").trim(),
+    crm_status: "Novo",
+    crm_followup: "",
+    crm_notes: String(raw.crm_notes || "").trim(),
+    opened_channels: []
+  };
+}
+
+function salvarProspectManual() {
+  const emp = (document.getElementById("manEmpresa")?.value || "").trim();
+  if (!emp) {
+    alert("Informe pelo menos o Nome da Empresa.");
+    document.getElementById("manEmpresa")?.focus();
+    return;
+  }
+  const icp = (document.getElementById("manIcp")?.value || "").trim() || (typeof getActiveIcpLabel === "function" ? getActiveIcpLabel() : "Manual");
+  const novo = normalizarLeadInjetado({
+    nome_fantasia: emp,
+    razao_social: emp,
+    whatsapp_display: document.getElementById("manWhats")?.value || "",
+    decisor_nome: document.getElementById("manDecisor")?.value || "",
+    decisor_cargo: document.getElementById("manCargo")?.value || "",
+    cidade_uf: document.getElementById("manCidade")?.value || "",
+    site: document.getElementById("manSite")?.value || "",
+    cnpj: document.getElementById("manCnpj")?.value || "",
+    fato_verificavel: document.getElementById("manObs")?.value || "",
+    icp_tag: icp
+  }, icp);
+
+  leads.unshift(novo);
+  saveLeads();
+  activeIcpFilter = "ALL";
+  activeFilter = "Todos";
+  render();
+  ["manEmpresa","manWhats","manDecisor","manCargo","manCidade","manSite","manCnpj","manObs"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = "";
+  });
+  closeManualInjectModal();
+  if (typeof showToast === "function") showToast(`✅ "${novo.nome_fantasia}" adicionado no topo do painel!`);
+}
+
+async function extrairProspectsDoTexto() {
+  const rawTxt = (document.getElementById("injectPasteRaw")?.value || "").trim();
+  const st = document.getElementById("injectPasteStatus");
+  const prev = document.getElementById("injectPastePreview");
+  const btn = document.getElementById("btnExtractPaste");
+  const icpTag = (document.getElementById("injectPasteIcp")?.value || "").trim() || (typeof getActiveIcpLabel === "function" ? getActiveIcpLabel() : "Extraído");
+
+  if (rawTxt.length < 10) {
+    if (st) st.textContent = "Cole algum texto (site, LinkedIn, Instagram, lista ou mensagem) antes de extrair.";
+    return;
+  }
+  if (!window.FNWIAKit || typeof window.FNWIAKit.call !== "function") {
+    if (st) st.textContent = "Motor de extração indisponível — use a aba Cadastro Manual Rápido.";
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = "⏳ Extraindo & estruturando...";
+  if (st) st.textContent = "Analisando o texto colado e estruturando no formato do Radar B2B...";
+  if (prev) prev.innerHTML = "";
+  _extractedPasteLeads = [];
+
+  const prompt = [
+    "Extraia TODOS os prospects/empresas encontrados no texto bruto abaixo (pode ser 1 empresa de um site/LinkedIn/Instagram ou várias empresas de uma lista).",
+    "Retorne APENAS um array JSON válido (sem markdown, sem comentários) onde cada objeto tenha as chaves:",
+    '{"nome_fantasia":"","razao_social":"","cnpj":"","cidade_uf":"","cnae_principal":"","principais_produtos":"","decisor_nome":"","decisor_cargo":"","whatsapp_display":"","site":"","fato_verificavel":"","dor_operacional":"","argumento_roi":""}',
+    "Regras: preencha o máximo possível com base no texto; se algum campo não existir no texto, deixe vazio (nunca invente CNPJ ou telefone); sintetize fato_verificavel, dor_operacional e argumento_roi em português claro e objetivo.",
+    "TEXTO BRUTO COLADO:",
+    rawTxt.slice(0, 14000)
+  ].join("\n\n");
+
+  try {
+    const out = await window.FNWIAKit.call(prompt, { expectJson: true });
+    const cleaned = String(out || "").replace(/^```(?:json)?/i, "").replace(/```$/i, "").trim();
+    const mArr = cleaned.match(/\[[\s\S]*\]/);
+    const parsed = JSON.parse(mArr ? mArr[0] : cleaned);
+    const arr = Array.isArray(parsed) ? parsed : (parsed && typeof parsed === "object" ? [parsed] : []);
+    _extractedPasteLeads = arr.map(item => normalizarLeadInjetado(item, icpTag));
+
+    if (!_extractedPasteLeads.length) {
+      if (st) st.textContent = "Nenhuma empresa identificada nesse texto. Tente colar mais detalhes ou use o Cadastro Manual.";
+      return;
+    }
+
+    if (st) st.textContent = `✅ ${_extractedPasteLeads.length} prospect(s) estruturado(s)! Confira abaixo e clique em Injetar.`;
+    prev.innerHTML = _extractedPasteLeads.map((l, idx) => `
+      <label style="display:flex;gap:9px;align-items:flex-start;padding:9px 11px;border-radius:9px;border:1px solid var(--fnw-border,#334155);background:var(--fnw-in-bg,#0f172a);color:var(--fnw-in-text,#f8fafc);cursor:pointer;">
+        <input type="checkbox" class="chk-paste-lead" value="${idx}" checked style="width:auto;margin-top:3px;" />
+        <div style="font-size:12px;line-height:1.4;flex:1;">
+          <strong>${escHtml(l.nome_fantasia)}</strong> ${l.cidade_uf !== "-" ? `• ${escHtml(l.cidade_uf)}` : ""} ${l.cnpj !== "-" ? `• CNPJ: ${escHtml(l.cnpj)}` : ""}
+          <div style="font-size:11px;color:var(--fnw-muted,#94a3b8);margin-top:2px;">Decisor: ${escHtml(l.decisor_nome)} (${escHtml(l.decisor_cargo)}) • WhatsApp: ${escHtml(l.whatsapp_display)} ${l.site ? `• ${escHtml(l.site)}` : ""}</div>
+          <div style="font-size:11px;margin-top:3px;"><strong>Fato:</strong> ${escHtml(l.fato_verificavel)}</div>
+        </div>
+      </label>
+    `).join("") + `
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
+        <button type="button" class="btn btn-primary" onclick="injetarExtraidosNoPainel()">✅ Injetar Selecionados no Painel</button>
+      </div>
+    `;
+  } catch (err) {
+    if (st) st.textContent = "Não foi possível extrair automaticamente (" + (err?.message || "erro de formato") + "). Verifique sua chave em 🔑 IA ou use o Cadastro Manual.";
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "✨ Extrair & Estruturar Prospect(s)";
+  }
+}
+
+function injetarExtraidosNoPainel() {
+  const checkedIdxs = Array.from(document.querySelectorAll(".chk-paste-lead:checked")).map(cb => Number(cb.value));
+  const chosen = checkedIdxs.map(i => _extractedPasteLeads[i]).filter(Boolean);
+  if (!chosen.length) {
+    alert("Marque pelo menos 1 prospect para injetar.");
+    return;
+  }
+  chosen.reverse().forEach(item => leads.unshift(item));
+  saveLeads();
+  activeIcpFilter = "ALL";
+  activeFilter = "Todos";
+  render();
+  document.getElementById("injectPasteRaw").value = "";
+  document.getElementById("injectPastePreview").innerHTML = "";
+  document.getElementById("injectPasteStatus").textContent = "";
+  _extractedPasteLeads = [];
+  closeManualInjectModal();
+  if (typeof showToast === "function") showToast(`✅ ${chosen.length} prospect(s) injetado(s) no topo do painel!`);
+}
+
 // Boot
 (function boot() {
   const params = new URLSearchParams(window.location.search);
@@ -3877,7 +4143,7 @@ function openAssistenteExecutivo() {
   } catch (e) {}
 })();
 </script>
-<script src="fnw_theme_kit.js?v=20261226a"></script>
+<script src="fnw_theme_kit.js?v=20261228c"></script>
 <script src="fnw_dimensions_core.js?v=20261229b"></script>
 <script>
 if (window.FNWThemeKit) window.FNWThemeKit.mount("#fnwThemeMount");
