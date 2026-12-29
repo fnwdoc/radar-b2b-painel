@@ -1448,6 +1448,21 @@
     initVisorHeightControls();
     consumePendingRecallOnBoot();
 
+    // Ponte Coluna 3 (Mapa Territorial) -> Visor Integrado (Coluna 2): abre Compositor de Oferta já preenchido!
+    if (!window.__fnwMapVisorBridgeBound) {
+      window.__fnwMapVisorBridgeBound = true;
+      window.addEventListener("message", (ev) => {
+        if (!ev.data || ev.data.type !== "FNW_OPEN_IN_VISOR" || !ev.data.url) return;
+        if (typeof window.setStageTab === "function") { try { window.setStageTab("visor"); } catch {} }
+        if (typeof window.abrirNoVisor === "function") {
+          window.abrirNoVisor(ev.data.url, ev.data.title || "Compositor de Oferta");
+          showRecallToast(`📦 ${ev.data.title || "Oferta"} aberto no Visor Integrado!`);
+        } else {
+          window.open(ev.data.url, "_blank", "noopener");
+        }
+      });
+    }
+
     return { ok: true, license: lic, slug: _activeSlug, registry };
   }
 
