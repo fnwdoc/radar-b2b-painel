@@ -2374,8 +2374,20 @@ function exportCsv(onlyFiltered) {
     const s = String(v ?? "").replace(/\r?\n/g, " | ");
     return (s.includes(";") || s.includes('"')) ? `"${s.replace(/"/g, '""')}"` : s;
   };
+  const licKey = (activeLicense && activeLicense.key) ? String(activeLicense.key).trim().toUpperCase() : "SEM-CHAVE";
+  const licName = (activeLicense && activeLicense.cliente) ? String(activeLicense.cliente).trim() : "Conta_FNW";
+  const acctSlug = licName.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 28) || "conta";
+  const seqKey = "fnw_radar_b2b_lote_seq_" + licKey;
+  let loteNum = 1;
+  try {
+    loteNum = (parseInt(localStorage.getItem(seqKey) || "0", 10) || 0) + 1;
+    localStorage.setItem(seqKey, String(loteNum));
+  } catch {}
+  const loteTag = "L" + String(loteNum).padStart(3, "0");
+  const loteUid = `${licKey}-${loteTag}`;
+
   const headers = [
-    "ICP / Categoria","Nome Fantasia","Razão Social","CNPJ","Cidade/UF","CNAE Principal",
+    "ID Lote","Conta / Licença","ICP / Categoria","Nome Fantasia","Razão Social","CNPJ","Cidade/UF","CNAE Principal",
     "Faturamento Estimado","Funcionários Estimado","Principais Produtos",
     "Decisor","Cargo","WhatsApp","Link WhatsApp","Site","Instagram","LinkedIn",
     "Fato Verificável","Fonte do Fato","Dor Operacional","Argumento de ROI",
@@ -2383,7 +2395,9 @@ function exportCsv(onlyFiltered) {
   ];
   const rows = [headers.join(";")];
   targetLeads.forEach(l => {
+    const lid = l.lote_id || loteUid;
     rows.push([
+      lid, `${licName} (${licKey})`,
       getLeadCategory(l),
       l.nome_fantasia, l.razao_social, l.cnpj, l.cidade_uf, l.cnae_principal,
       l.faturamento_estimado, l.funcionarios_estimado, l.principais_produtos,
@@ -2398,11 +2412,11 @@ function exportCsv(onlyFiltered) {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
   const catSlug = activeIcpFilter !== "ALL"
-    ? activeIcpFilter.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 32)
+    ? activeIcpFilter.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 28)
     : "completo";
-  a.download = `radar_b2b_${catSlug}_${targetLeads.length}_leads_${new Date().toISOString().slice(0, 10)}.csv`;
+  a.download = `radar_b2b_${acctSlug}_${loteTag}_${catSlug}_${targetLeads.length}leads_${new Date().toISOString().slice(0, 10)}.csv`;
   a.click();
-  showToast(`📥 CSV exportado (${targetLeads.length} leads • ${activeIcpFilter !== "ALL" ? activeIcpFilter : "Todos"})!`);
+  showToast(`📥 CSV exportado: ${licName} • ${loteTag} (${targetLeads.length} leads)!`);
 }
 
 // Eventos
