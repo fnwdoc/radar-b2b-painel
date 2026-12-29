@@ -1476,8 +1476,50 @@ function exportProjectJson() {
   showToast("⬇️ JSON do projeto exportado!");
 }
 
+// Trava Modo Warp: Video Pitch Studio só habilita com Modo Warp ativo (ou rodando localmente no Desktop/Warp)
+async function checkVideoStudioWarpGate() {
+  try {
+    const host = String(window.location.hostname || "").toLowerCase();
+    if (window.location.protocol === "file:" || host === "localhost" || host === "127.0.0.1") return true;
+    const raw = localStorage.getItem("fnw_radar_b2b_license_cred_v1");
+    const cred = raw ? JSON.parse(raw) : null;
+    if (cred && (/freenat\.doc@gmail\.com/i.test(cred.email || "") || /^FNW-CRM-01310$/i.test(cred.key || ""))) return true;
+    let hasWarp = false;
+    if (cred && cred.key && cred.email) {
+      const api = "https://script.google.com/macros/s/AKfycby2_Ac3uSksuJCybRcX1djvKyD2c86oX44hwrG2kNYdYNcP5giT-grBu5u8tvpz6_nU/exec";
+      const r = await fetch(`${api}?key=${encodeURIComponent(cred.key)}&email=${encodeURIComponent(cred.email)}`).then(x => x.json());
+      if (r && r.valid) {
+        const list = [].concat(r.addons || [], r.addons_free || [], r.addons_paid || []).map(s => String(s || "").trim().toLowerCase());
+        hasWarp = list.includes("modo-warp") || list.includes("antigravity") || list.includes("whitelabel") || list.includes("whitelabel-enterprise") || list.includes("*");
+      }
+    }
+    if (!hasWarp) {
+      const gate = document.createElement("div");
+      gate.id = "warpOnlyGateOverlay";
+      gate.style.cssText = "position:fixed;inset:0;z-index:99999;background:rgba(2,6,23,.88);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px;";
+      gate.innerHTML = `
+        <div style="max-width:460px;width:100%;background:var(--fnw-card,#1e293b);border:1px solid var(--fnw-border,#334155);border-radius:16px;padding:24px;color:var(--fnw-text,#f8fafc);box-shadow:0 24px 60px rgba(0,0,0,.6);text-align:center;">
+          <div style="font-size:34px;margin-bottom:8px;">⚡🎬</div>
+          <h2 style="margin:0 0 8px;font-size:18px;">Video Pitch Studio — Exclusivo no Modo Warp</h2>
+          <p style="margin:0 0 16px;font-size:13px;line-height:1.5;color:var(--fnw-muted,#94a3b8);">
+            O <strong>Video Pitch Studio</strong> (renderização de vídeo + clonagem/narração de voz) só é habilitado em licenças com o <strong>Modo Warp (Desktop / Antigravity)</strong> ativo.
+          </p>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <a href="index.html?open=ia" style="display:block;padding:10px 14px;border-radius:10px;background:var(--fnw-accent,#0ea5e9);color:#fff;font-weight:800;font-size:13px;text-decoration:none;">⚡ Habilitar Modo Warp Agora</a>
+            <a href="index.html" style="display:block;padding:8px 14px;border-radius:10px;border:1px solid var(--fnw-border,#334155);color:var(--fnw-text,#f8fafc);font-weight:700;font-size:12px;text-decoration:none;">← Voltar para o Painel Web</a>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(gate);
+      return false;
+    }
+  } catch {}
+  return true;
+}
+
 // Boot + Auto-load vindo do Painel Web (index.html)
 window.addEventListener("DOMContentLoaded", () => {
+  checkVideoStudioWarpGate();
   loadVoices();
   try {
     const raw = localStorage.getItem("fnw_video_pitch_pending");
