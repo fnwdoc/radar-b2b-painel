@@ -70,18 +70,35 @@
     return list.includes(s);
   }
 
+  function isMasterAccount(lic) {
+    try {
+      const creds = getSavedCreds() || { key: "", email: "" };
+      if (/freenat\.doc@gmail\.com/i.test(creds.email || "") || /^FNW-CRM-01310$/i.test(creds.key || "")) return true;
+      if (lic && (/freenat\.doc@gmail\.com/i.test(lic.email || "") || /^FNW-CRM-01310$/i.test(lic.key || lic.chave || ""))) return true;
+    } catch {}
+    return false;
+  }
+
+  function isAdminAccount(lic) {
+    try {
+      if (isMasterAccount(lic)) return true;
+      if (!lic) return false;
+      if (lic.is_admin === true) return true;
+      if (String(lic.operador_perfil || lic.perfil || "").trim().toLowerCase() === "admin") return true;
+    } catch {}
+    return false;
+  }
+
   function hasDimensionAccess(lic, dimSlug, requiredAddon) {
     const s = String(dimSlug || "").trim().toLowerCase();
     if (!s || s === "vendas") return true;
     if (!lic) return false;
-    const isMaster = /freenat\.doc@gmail\.com/i.test(lic.email || "") || /^FNW-CRM-01310$/i.test(lic.key || lic.chave || "");
-    if (isMaster) return true;
-    const list = extractAddonList(lic);
+    // Cockpit Operacional é ESTRITAMENTE exclusivo para contas com perfil ADMIN (aba Operadores ou Master FNW)
     if (s === "cockpit-admin") {
-      let hasOpToken = false;
-      try { hasOpToken = !!(localStorage.getItem("fnw_wormhole_operator_token") || "").trim(); } catch {}
-      return hasOpToken || list.includes("dim:cockpit-admin") || list.includes("whitelabel") || list.includes("whitelabel-enterprise") || list.includes("*");
+      return isAdminAccount(lic);
     }
+    if (isMasterAccount(lic) || isAdminAccount(lic)) return true;
+    const list = extractAddonList(lic);
     if (list.includes("whitelabel") || list.includes("whitelabel-enterprise") || list.includes("all") || list.includes("*")) return true;
     if (requiredAddon && list.includes(String(requiredAddon).toLowerCase())) return true;
     if (list.includes("dim:" + s) || list.includes(s) || list.includes("dimensions")) return true;
@@ -104,6 +121,8 @@
     lic.addons = Array.isArray(lic.addons) ? lic.addons : (Array.isArray(data.addons) ? data.addons : []);
     lic.addons_free = Array.isArray(lic.addons_free) ? lic.addons_free : (Array.isArray(data.addons_free) ? data.addons_free : []);
     lic.addons_paid = Array.isArray(lic.addons_paid) ? lic.addons_paid : (Array.isArray(data.addons_paid) ? data.addons_paid : []);
+    lic.operador_perfil = String(data.operador_perfil || lic.operador_perfil || "").trim().toLowerCase();
+    lic.is_admin = Boolean(data.is_admin === true || lic.is_admin === true || lic.operador_perfil === "admin");
     _activeLicense = lic;
     return lic;
   }
@@ -341,14 +360,14 @@
         menu.appendChild(foot);
       }
 
-      // Barra exclusiva de Governança (Admin FNW / Franqueado White-Label — invisível para clientes comuns)
-      const isGov = isAdminOrFranchisee(lic);
+      // Barra exclusiva de Governança (SOMENTE contas ADMIN — invisível para demais perfis)
+      const isGov = isAdminAccount(lic);
       if (isGov) {
         const govBox = document.createElement("div");
         govBox.style.cssText = "margin-top:6px;padding:7px 8px;border-top:1px solid var(--fnw-border,#334155);border-radius:8px;background:var(--fnw-card2,#0f172a);";
         govBox.innerHTML = `
           <div style="font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--fnw-accent,#0ea5e9);margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;">
-            <span>🧭 Governança (Admin / Franqueado)</span>
+            <span>🧭 Governança (Admin)</span>
             <span style="opacity:.7;font-weight:700;">Alt+C</span>
           </div>
           <div style="display:flex;gap:6px;">
@@ -508,12 +527,13 @@
         });
       }
 
-      // Barra exclusiva do Admin (invisível para clientes sem token operador / conta Master FNW)
+      // Barra exclusiva do Admin (invisível para contas sem perfil ADMIN)
       try {
         let opToken = (localStorage.getItem("fnw_wormhole_operator_token") || "").trim();
-        const isMasterAcc = /freenat\.doc@gmail\.com/i.test(saved.email || "") || /^FNW-CRM-01310$/i.test(saved.key || "");
+        const isMasterAcc = isMasterAccount(_activeLicense) || /freenat\.doc@gmail\.com/i.test(saved.email || "") || /^FNW-CRM-01310$/i.test(saved.key || "");
+        const isAdmAcc = isAdminAccount(_activeLicense) || isMasterAcc;
         const admBar = backdrop.querySelector("#fnwDimAdminQuickBar");
-        if ((opToken || isMasterAcc) && admBar) {
+        if (isAdmAcc && admBar) {
           admBar.style.display = "block";
           const sel = backdrop.querySelector("#fnwDimAdminSelect");
           const btnFetch = backdrop.querySelector("#fnwDimAdminFetchBtn");
@@ -578,6 +598,14 @@
         err.textContent = "";
         try {
           const lic = await validateLicense(key, email, opts.customApiUrl);
+          const targetSlug = opts.slug || _activeSlug;
+          if (!opts.showDimensionHub && !hasDimensionAccess(lic, targetSlug, opts.requiredAddon)) {
+            throw new Error(
+              targetSlug === "cockpit-admin"
+                ? "🔒 Acesso negado: somente contas com perfil ADMIN (aba Operadores) podem acessar o Cockpit."
+                : `🔒 A Dimensão "${targetSlug}" não está liberada para a chave ${key}.`
+            );
+          }
           saveCreds(key, email);
           // Se veio pelo Portal de Acesso (?login=1) ou se a chave tiver múltiplas dimensões, mostra o Hub Modal de Dimensões disponíveis!
           const reg = await loadRegistry();
@@ -919,15 +947,7 @@
   }
 
   function isAdminOrFranchisee(lic) {
-    try {
-      const opToken = (localStorage.getItem("fnw_wormhole_operator_token") || "").trim();
-      if (opToken) return true;
-      const creds = getSavedCreds() || { key: "", email: "" };
-      if (/freenat\.doc@gmail\.com/i.test(creds.email || "") || /^FNW-CRM-01310$/i.test(creds.key || "")) return true;
-      if (lic && (/freenat\.doc@gmail\.com/i.test(lic.email || "") || /^FNW-CRM-01310$/i.test(lic.key || lic.chave || ""))) return true;
-      if (lic && hasAddon(lic, "dim:cockpit-admin")) return true;
-    } catch {}
-    return false;
+    return isAdminAccount(lic);
   }
 
   function openCockpitWithPortal(reg) {
@@ -1446,8 +1466,11 @@
         try {
           lic = await validateLicense(creds.key, creds.email, cfg.customApiUrl);
           if (!hasDimensionAccess(lic, _activeSlug, cfg.requiredAddon)) {
+            const denyReason = _activeSlug === "cockpit-admin"
+              ? `🔒 Acesso restrito: o Cockpit Operacional é exclusivo para contas com perfil ADMIN (atribuído na aba Operadores ou no painel 👥 Operadores & Admins).`
+              : `🔒 A Dimensão "${_activeSlug}" ainda não está liberada para a chave ${creds.key}.`;
             lic = await showLicenseGate(Object.assign({}, cfg, {
-              reason: `🔒 A Dimensão "${_activeSlug}" ainda não está liberada para a chave ${creds.key}.`
+              reason: denyReason
             }));
           }
         } catch (e) {

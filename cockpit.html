@@ -523,6 +523,7 @@
           <button class="pill primary" onclick="buscarLeadsCockpit()">🔍 Puxar Leads &amp; Licenças (Admin)</button>
           <button class="pill" onclick="togglePainelTelemetriaAdmin()" title="Ver semáforo anti-churn e consumo de tokens IA por licença">📡 Saúde &amp; Tokens IA</button>
           <button class="pill" onclick="togglePainelAddonsGlobal()" title="Controlar Addons Globalmente (Ativo / Lista de Espera / Oculto) e chaves Beta de exceção">🌍 Global / Lista de Espera</button>
+          <button class="pill" onclick="togglePainelOperadoresAdmin()" title="Gerenciar contas de Operadores e atribuir/remover perfil ADMIN (acesso exclusivo ao Cockpit)">👥 Operadores &amp; Admins</button>
           <select id="listaLeadsCockpit" class="search-inp" style="display:none; flex:1; min-width:240px; border-color:var(--accent);" onchange="selecionarLeadCockpit(this.value)"></select>
           <span id="buscaCockpitStatus" class="small"></span>
         </div>
@@ -536,6 +537,37 @@
             </div>
           </div>
           <div id="telemetriaAdminList" style="max-height:260px;overflow-y:auto;font-size:12px;color:var(--text);">Clique em Atualizar para consultar Eventos_Uso e Tokens na nuvem.</div>
+        </div>
+        <div id="operadoresAdminBox" style="display:none;margin-bottom:12px;padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--card2);color:var(--text);">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <div>
+              <strong style="font-size:13px;color:var(--text-strong);">👥 Operadores &amp; Permissões ADMIN (Acesso Exclusivo ao Cockpit)</strong>
+              <div class="small" style="margin-top:2px;">Somente contas com perfil <strong>admin</strong> e status <strong>ativo</strong> podem visualizar e abrir o Cockpit. Alterações aqui sincronizam direto com a aba <code>Operadores</code> da planilha.</div>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <span id="operadoresAdminResumo" class="small"></span>
+              <button type="button" class="pill" style="padding:3px 9px;font-size:11px;" onclick="carregarOperadoresAdmin()">🔄 Atualizar</button>
+              <button type="button" class="pill" style="padding:3px 9px;font-size:11px;" onclick="document.getElementById('operadoresAdminBox').style.display='none'">✕</button>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1.3fr 1.2fr 0.9fr 0.7fr auto;gap:6px;align-items:center;padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--card);margin-bottom:10px;">
+            <input id="opNewEmail" type="email" class="search-inp" placeholder="E-mail da conta (ex.: operador@empresa.com)" style="background:var(--fnw-input-bg,var(--card2));color:var(--fnw-input-text,var(--text));border-color:var(--fnw-input-border,var(--border));" />
+            <input id="opNewFuncao" type="text" class="search-inp" placeholder="Nome / Função (ex.: Diretor Comercial)" style="background:var(--fnw-input-bg,var(--card2));color:var(--fnw-input-text,var(--text));border-color:var(--fnw-input-border,var(--border));" />
+            <select id="opNewPerfil" class="search-inp" style="background:var(--fnw-input-bg,var(--card2));color:var(--fnw-input-text,var(--text));border-color:var(--fnw-input-border,var(--border));">
+              <option value="admin">🛡️ admin (Cockpit)</option>
+              <option value="comercial">📈 comercial</option>
+              <option value="licenciado">🏢 licenciado</option>
+              <option value="cliente_final">👤 cliente_final</option>
+              <option value="franqueado">🌐 franqueado</option>
+            </select>
+            <select id="opNewStatus" class="search-inp" style="background:var(--fnw-input-bg,var(--card2));color:var(--fnw-input-text,var(--text));border-color:var(--fnw-input-border,var(--border));">
+              <option value="ativo">ativo</option>
+              <option value="inativo">inativo</option>
+            </select>
+            <button type="button" class="pill primary" style="padding:6px 12px;font-size:11.5px;white-space:nowrap;" onclick="salvarOperadorAdmin()">➕ Salvar / Atribuir</button>
+          </div>
+          <div id="opFeedbackBox" style="display:none;margin-bottom:8px;padding:8px 10px;border-radius:8px;border:1px solid var(--accent);background:var(--card);font-size:12px;"></div>
+          <div id="operadoresAdminList" style="max-height:270px;overflow-y:auto;font-size:12px;color:var(--text);">Clique em Atualizar para consultar a aba Operadores na nuvem.</div>
         </div>
         <div id="addonsGlobalAdminBox" style="display:none;margin-bottom:12px;padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--card2);color:var(--text);">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
@@ -1346,6 +1378,121 @@
       const opening = box.style.display === "none";
       box.style.display = opening ? "block" : "none";
       if (opening) carregarTelemetriaAdmin();
+    }
+
+    function togglePainelOperadoresAdmin() {
+      const box = document.getElementById("operadoresAdminBox");
+      if (!box) return;
+      const opening = box.style.display === "none";
+      box.style.display = opening ? "block" : "none";
+      if (opening) carregarOperadoresAdmin();
+    }
+
+    function getAdminTokenPrompt_(motivo) {
+      let token = "";
+      try { token = (localStorage.getItem(TOKEN_KEY) || "").trim(); } catch {}
+      if (!token) {
+        token = (prompt(motivo || "Cole seu Token Admin FNW (aba Operadores):") || "").trim();
+        if (token) { try { localStorage.setItem(TOKEN_KEY, token); } catch {} }
+      }
+      return token;
+    }
+
+    async function carregarOperadoresAdmin() {
+      const listEl = document.getElementById("operadoresAdminList");
+      const resEl = document.getElementById("operadoresAdminResumo");
+      const token = getAdminTokenPrompt_("Cole seu Token ADMIN FNW para gerenciar Operadores:");
+      if (!token || !listEl) return;
+      listEl.textContent = "Consultando aba Operadores na planilha...";
+      try {
+        const resp = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "listar_operadores", token })
+        }).then(r => r.json());
+        if (!resp || !resp.ok) {
+          listEl.innerHTML = `<span style="color:#f87171;">⚠️ ${(resp && resp.error) || "Implante a versão atualizada do Code.gs com a rota listar_operadores."}</span>`;
+          return;
+        }
+        const ops = Array.isArray(resp.operadores) ? resp.operadores : [];
+        const nAdmin = ops.filter(o => o.perfil === "admin" && o.status === "ativo").length;
+        if (resEl) resEl.textContent = `🛡️ ${nAdmin} ADMIN(s) ativo(s) • ${ops.length} operador(es)`;
+        if (!ops.length) { listEl.textContent = "Nenhum operador cadastrado na aba Operadores."; return; }
+        const esc = (s) => String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+        listEl.innerHTML = ops.map((o, idx) => {
+          const isAdm = o.perfil === "admin" && o.status === "ativo";
+          const badge = isAdm
+            ? `<span style="padding:2px 7px;border-radius:999px;font-size:10.5px;font-weight:800;border:1px solid var(--accent);color:var(--accent);">🛡️ ADMIN (Cockpit)</span>`
+            : `<span style="padding:2px 7px;border-radius:999px;font-size:10.5px;font-weight:700;border:1px solid var(--border);color:var(--muted);">${esc(o.perfil)}</span>`;
+          return `
+            <div style="display:grid;grid-template-columns:1.5fr 0.9fr 0.7fr auto;gap:6px;align-items:center;padding:7px 8px;border-bottom:1px solid var(--border);">
+              <div>
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <strong style="color:var(--text-strong);">${esc(o.funcao || "Operador")}</strong>
+                  ${badge}
+                  ${o.is_self ? `<span style="font-size:10px;opacity:.75;">(você)</span>` : ""}
+                </div>
+                <div class="small" style="margin-top:2px;">${esc(o.email)} • Token: <code>${esc(o.token_preview || "—")}</code></div>
+              </div>
+              <select id="opRowPerfil_${idx}" class="search-inp" style="padding:4px 6px;font-size:11.5px;background:var(--fnw-input-bg,var(--card));color:var(--fnw-input-text,var(--text));border-color:var(--fnw-input-border,var(--border));" ${o.is_self ? "disabled title='Sua conta atual'" : ""}>
+                ${["admin","comercial","licenciado","cliente_final","franqueado"].map(p => `<option value="${p}" ${o.perfil === p ? "selected" : ""}>${p === "admin" ? "🛡️ admin" : p}</option>`).join("")}
+              </select>
+              <select id="opRowStatus_${idx}" class="search-inp" style="padding:4px 6px;font-size:11.5px;background:var(--fnw-input-bg,var(--card));color:var(--fnw-input-text,var(--text));border-color:var(--fnw-input-border,var(--border));" ${o.is_self ? "disabled title='Sua conta atual'" : ""}>
+                <option value="ativo" ${o.status === "ativo" ? "selected" : ""}>ativo</option>
+                <option value="inativo" ${o.status === "inativo" ? "selected" : ""}>inativo</option>
+              </select>
+              <button type="button" class="pill" style="padding:4px 9px;font-size:11px;white-space:nowrap;" ${o.is_self ? "disabled" : ""} onclick="atualizarLinhaOperadorAdmin('${esc(o.email)}','${esc(o.funcao)}',${idx})">💾 Salvar</button>
+            </div>
+          `;
+        }).join("");
+      } catch (e) {
+        listEl.innerHTML = `<span style="color:#f87171;">Erro ao carregar operadores: ${e.message}</span>`;
+      }
+    }
+
+    async function salvarOperadorAdmin(payloadOverride) {
+      const fb = document.getElementById("opFeedbackBox");
+      const token = getAdminTokenPrompt_("Cole seu Token ADMIN FNW para salvar Operador:");
+      if (!token) return;
+      const email = payloadOverride ? payloadOverride.email : (document.getElementById("opNewEmail")?.value || "").trim().toLowerCase();
+      const funcao = payloadOverride ? payloadOverride.funcao : (document.getElementById("opNewFuncao")?.value || "").trim();
+      const perfil = payloadOverride ? payloadOverride.perfil : (document.getElementById("opNewPerfil")?.value || "admin");
+      const status = payloadOverride ? payloadOverride.status : (document.getElementById("opNewStatus")?.value || "ativo");
+      if (!email || !email.includes("@")) {
+        alert("Informe um e-mail válido para o operador.");
+        return;
+      }
+      if (fb) { fb.style.display = "block"; fb.textContent = `⏳ Salvando ${email} como ${perfil} (${status})...`; }
+      try {
+        const resp = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "salvar_operador", token, email, funcao, perfil, status })
+        }).then(r => r.json());
+        if (!resp || !resp.ok) {
+          if (fb) fb.innerHTML = `<span style="color:#f87171;">⚠️ ${(resp && resp.error) || "Erro ao salvar operador."}</span>`;
+          return;
+        }
+        const tokHtml = resp.token_gerado
+          ? ` • Token gerado: <code style="user-select:all;font-weight:800;">${resp.token_gerado}</code>`
+          : "";
+        if (fb) {
+          fb.innerHTML = `✅ <strong>${resp.email}</strong> ${resp.modo === "criado" ? "adicionado" : "atualizado"} → perfil <strong>${resp.perfil}</strong> (${resp.status})${tokHtml}`;
+        }
+        if (!payloadOverride) {
+          const eEl = document.getElementById("opNewEmail"); if (eEl) eEl.value = "";
+          const fEl = document.getElementById("opNewFuncao"); if (fEl) fEl.value = "";
+        }
+        await carregarOperadoresAdmin();
+      } catch (e) {
+        if (fb) fb.innerHTML = `<span style="color:#f87171;">Erro de rede: ${e.message}</span>`;
+      }
+    }
+
+    function atualizarLinhaOperadorAdmin(email, funcao, idx) {
+      const perfil = document.getElementById(`opRowPerfil_${idx}`)?.value || "comercial";
+      const status = document.getElementById(`opRowStatus_${idx}`)?.value || "ativo";
+      salvarOperadorAdmin({ email, funcao, perfil, status });
     }
 
     async function carregarTelemetriaAdmin() {
@@ -3869,7 +4016,7 @@
     </svg>
     <span id="copilotFabBadge" class="copilot-fab-badge">E1 • 0%</span>
   </button>
-  <script src="fnw_dimensions_core.js?v=20261229c"></script>
+  <script src="fnw_dimensions_core.js?v=20261229d"></script>
   <script>
     window.addEventListener("DOMContentLoaded", async () => {
       const wrap = document.querySelector(".wrap");
