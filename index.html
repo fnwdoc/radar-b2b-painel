@@ -2438,7 +2438,29 @@ document.getElementById("btnReplaceCsv").addEventListener("click", () => documen
 document.getElementById("fileAdd").addEventListener("change", (e) => { if (e.target.files[0]) handleCsvImport(e.target.files[0], false); e.target.value = ""; });
 document.getElementById("fileReplace").addEventListener("change", (e) => { if (e.target.files[0]) handleCsvImport(e.target.files[0], true); e.target.value = ""; });
 document.getElementById("btnExportCsv").addEventListener("click", exportCsv);
-document.getElementById("abordagemSelect").addEventListener("change", () => { render(); showToast("Abordagem do WhatsApp atualizada!"); });
+document.getElementById("abordagemSelect").addEventListener("change", () => {
+  try { localStorage.setItem("fnw_active_abordagem_v1", document.getElementById("abordagemSelect").value); } catch {}
+  render();
+  showToast("Abordagem do WhatsApp atualizada (sincronizada com o Mapa)!");
+});
+document.getElementById("operatorNameInput")?.addEventListener("input", () => {
+  try { localStorage.setItem("fnw_active_operator_v1", (document.getElementById("operatorNameInput").value || "").trim()); } catch {}
+});
+try {
+  const savedAb = localStorage.getItem("fnw_active_abordagem_v1");
+  const abSel = document.getElementById("abordagemSelect");
+  if (savedAb && abSel && Array.from(abSel.options).some(o => o.value === savedAb)) abSel.value = savedAb;
+  else if (abSel) localStorage.setItem("fnw_active_abordagem_v1", abSel.value);
+} catch {}
+window.addEventListener("storage", (ev) => {
+  if (ev.key === "fnw_active_abordagem_v1" && ev.newValue) {
+    const abSel = document.getElementById("abordagemSelect");
+    if (abSel && abSel.value !== ev.newValue && Array.from(abSel.options).some(o => o.value === ev.newValue)) {
+      abSel.value = ev.newValue;
+      render();
+    }
+  }
+});
 
 // Modal Colar Conversa
 document.getElementById("chatPasteInput").addEventListener("input", (e) => {

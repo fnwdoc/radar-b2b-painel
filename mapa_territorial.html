@@ -110,6 +110,17 @@
         </div>
         <label>ICP / Categoria</label>
         <select id="fltIcp" onchange="aplicarFiltrosMapa()" style="margin-bottom:6px;"><option value="ALL">🎯 Todos os ICPs</option></select>
+        <label>💬 Cadência / Abordagem WhatsApp (Sync Painel)</label>
+        <select id="mapAbordagemSelect" onchange="onChangeMapAbordagem(this.value)" style="margin-bottom:6px;">
+          <option value="contexto_dor_relevancia">1. Contexto &amp; Dor — Passo 1 (Abertura Direta)</option>
+          <option value="contexto_dor_passo2">↳ Passo 2 — Qualificação &amp; Decisor</option>
+          <option value="contexto_dor_passo3">↳ Passo 3 — Convite Demo Cortesia (LP)</option>
+          <option value="curiosidade_motor">4. Curiosidade — Orçamento, Momento &amp; Decisor</option>
+          <option value="selecao_parceiros_motor">5. Seleção de Parceiros — Motor B2B</option>
+          <option value="fu1_motor">↳ FU 1 (48h) — Retomada Curta</option>
+          <option value="fu2_motor">↳ FU 2 (4 dias) — Bastidor do Motor (7 opp.)</option>
+          <option value="fu3_motor">↳ FU 3 (7 dias) — Fechamento do Grupo</option>
+        </select>
         <label>Buscar Empresa ou Cidade</label>
         <input id="fltBusca" type="text" placeholder="Ex.: São Paulo, Campinas, Indústria..." oninput="aplicarFiltrosMapa()" />
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px;">
@@ -274,7 +285,101 @@
       sel.value = cur;
     }
 
+    function getGreetingByHourMap() {
+      const h = new Date().getHours();
+      return h < 12 ? "bom dia" : (h < 18 ? "boa tarde" : "boa noite");
+    }
+    function loadCustomApproachesMap() {
+      try {
+        const arr = JSON.parse(localStorage.getItem("fnw_custom_approaches_v1") || "[]");
+        return Array.isArray(arr) ? arr : [];
+      } catch { return []; }
+    }
+    function syncMapAbordagemDropdown() {
+      const sel = document.getElementById("mapAbordagemSelect");
+      if (!sel) return;
+      const oldGrp = sel.querySelector('optgroup[data-custom-ab="1"]');
+      if (oldGrp) oldGrp.remove();
+      const list = loadCustomApproachesMap();
+      if (list.length) {
+        const grp = document.createElement("optgroup");
+        grp.label = "⭐ Minhas Abordagens Salvas";
+        grp.setAttribute("data-custom-ab", "1");
+        list.forEach(it => {
+          const opt = document.createElement("option");
+          opt.value = "custom::" + it.id;
+          opt.textContent = "⭐ " + (it.title || "Personalizada");
+          grp.appendChild(opt);
+        });
+        sel.appendChild(grp);
+      }
+      try {
+        const active = localStorage.getItem("fnw_active_abordagem_v1");
+        if (active && Array.from(sel.options).some(o => o.value === active)) sel.value = active;
+      } catch {}
+    }
+    function onChangeMapAbordagem(val) {
+      try { localStorage.setItem("fnw_active_abordagem_v1", val); } catch {}
+      aplicarFiltrosMapa();
+    }
+    function buildMapWhatsMessage(l) {
+      const mode = document.getElementById("mapAbordagemSelect")?.value || localStorage.getItem("fnw_active_abordagem_v1") || "contexto_dor_relevancia";
+      const saudacao = getGreetingByHourMap();
+      const emp = String(l.nome_fantasia || l.razao_social || "sua empresa").replace(/\s+(ltda|me|epp|eireli|s\/a|s\.a\.|sa)\b\.?/gi, "").trim();
+      const firstName = String(l.decisor_nome || "").trim().split(/\s+/)[0];
+      const isGen = !firstName || /^(s[oó]cio|diretor|gestor|gerente|comercial|decisor|respons[aá]vel|o)$/i.test(firstName);
+      const nomeSaud = isGen ? "" : ` ${firstName}`;
+      let opNome = "";
+      try { opNome = (localStorage.getItem("fnw_active_operator_v1") || "").trim(); } catch {}
+      let licCli = "";
+      try { licCli = (window.FNWDimensions?.getActiveLicense?.()?.cliente || "").replace(/\b(interno\s*full|interno|master|demo|teste|licen[cç]a)\b/gi, "").trim(); } catch {}
+
+      if (String(mode).startsWith("custom::")) {
+        const found = loadCustomApproachesMap().find(x => x.id === mode.slice(8));
+        if (found && found.body) {
+          return found.body
+            .replace(/\[Nome\]/gi, isGen ? "" : firstName)
+            .replace(/\[Empresa\]/gi, emp)
+            .replace(/\[saudacao\]/gi, saudacao)
+            .replace(/\[Fato\]/gi, (l.fato_verificavel || "").trim())
+            .replace(/\[Dor\]/gi, (l.dor_operacional || "").trim())
+            .replace(/\s+,/g, ",");
+        }
+      }
+      if (mode === "contexto_dor_relevancia") {
+        const apres = opNome ? ` Aqui é ${opNome}${licCli ? " da " + licCli : ""}.` : (licCli ? ` Aqui é da ${licCli}.` : "");
+        const alvo = (!isGen && firstName) ? `Estou procurando falar com ${firstName} (ou quem cuida da frente comercial aí) para alinhar uma questão comercial rápida.` : "Queria alinhar uma questão comercial rápida.";
+        return `Oi, ${saudacao}!${apres} Tudo bem?\n\nCom quem eu falo aí na ${emp}? ${alvo}`;
+      }
+      if (mode === "contexto_dor_passo2") {
+        return `Prazer! Estamos enxergando pelo nosso sistema de Radar B2B várias empresas que poderiam ser clientes da ${emp} e gostaria de confirmar se vocês já atendem — você cuida dessa frente comercial B2B ou tem alguma outra pessoa para eu falar e mostrar?`;
+      }
+      if (mode === "contexto_dor_passo3") {
+        return `Estruturamos aqui um Sistema Operacional Comercial B2B — que agiliza busca intencional, oferta em sinergia e fechamento sem listas genéricas e roda direto no navegador.\n\nAlém de agilizar o pipeline com recursos integrados, a gente enxerga informações relevantes de momento, decisores e orçamento em vários casos.\n\nQuero te convidar para agendar uma demo cortesia com bônus para quem participa de uma sessão rápida com feedback:\nhttps://fnwdoc.github.io/radar-b2b-painel/demo_lp_v2.html`;
+      }
+      if (mode === "selecao_parceiros_motor") {
+        return `Olá${nomeSaud}, ${saudacao}! Talvez você possa me ajudar — estou pesquisando o que mais consome tempo aí na ${emp}: garimpar empresas que realmente combinem orçamento, momento e decisor, ou facilitar a cadência pra fechamento?\n\nEstamos selecionando parceiros para disponibilizar nosso motor de geração de oportunidades B2B.`;
+      }
+      if (mode === "fu1_motor") {
+        return `Oi${nomeSaud}, ${saudacao}! Passando rapidinho — conseguiu ver minha pergunta? Na prática, qual dos dois hoje pesa mais aí na ${emp}: achar quem combina orçamento + momento + decisor ou manter a cadência até o fechamento?`;
+      }
+      if (mode === "fu2_motor") {
+        return `Oi${nomeSaud}, ${saudacao}! Rodamos o "motor" hoje pra um mercado parecido com o da ${emp} e em minutos ele cruzou 7 oportunidades reais já combinando orçamento, momento e decisor. Se quiser dar uma espiada de 2 minutos pra opinar, me dá um "oi" aqui.`;
+      }
+      if (mode === "fu3_motor") {
+        return `Oi${nomeSaud}, ${saudacao}! Pra não ocupar sua caixa: vamos fechar esta semana o grupo de parceiros que estão experimentando o "motor" para definirmos o posicionamento. Se fizer sentido testar na ${emp} antes de fecharmos, me avisa por aqui. Abraço!`;
+      }
+      return `Olá${nomeSaud}, ${saudacao}! Talvez você possa me ajudar — estou pesquisando o que mais consome tempo aí na ${emp}: garimpar empresas que realmente combinem orçamento, momento e decisor, ou facilitar a cadência pra fechamento?\n\nEstamos buscando parceiros para experimentar nosso "motor" e definir nosso posicionamento.`;
+    }
+    window.addEventListener("storage", (ev) => {
+      if (ev.key === "fnw_active_abordagem_v1" || ev.key === "fnw_custom_approaches_v1" || ev.key === "fnw_active_operator_v1") {
+        syncMapAbordagemDropdown();
+        aplicarFiltrosMapa();
+      }
+    });
+
     async function plotarLeads(lista) {
+      syncMapAbordagemDropdown();
       markersLayer.clearLayers();
       plottedMarkers = [];
       const countByPraca = {};
@@ -303,7 +408,7 @@
         const nome = l.nome_fantasia || l.razao_social || "Empresa";
         const whats = (l.whatsapp_num || l.whatsapp_display || "").replace(/\D/g, "");
         const whatsFull = whats ? (whats.startsWith("55") ? whats : "55" + whats) : "";
-        const waHref = whatsFull ? `https://wa.me/${whatsFull}?text=${encodeURIComponent(`Olá! Tudo bem? Falo sobre uma oportunidade B2B para a ${nome}.`)}` : "";
+        const waHref = whatsFull ? `https://wa.me/${whatsFull}?text=${encodeURIComponent(buildMapWhatsMessage(l))}` : "";
         const safeNome = String(nome || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/"/g, "&quot;");
         const safeWhats = String(whats || "").replace(/'/g, "\\'");
         const safePraca = String(praca || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/"/g, "&quot;");
