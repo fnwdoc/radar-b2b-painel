@@ -1270,14 +1270,36 @@ function parseIcpSmart(rawIcp) {
     out.observacao = String(obj.observacao || obj.notas || "").trim();
   }
 
-  if (extraText && !out.observacao) {
+  if (extraText) {
     const cleaned = extraText
       .split(/\r?\n/)
       .map(l => l.trim())
       .filter(l => l && !/^ICP\b.*configurado com sucesso/i.test(l) && !/Prefer[eê]ncia 'auto_ia'/i.test(l) && !/ICP pronto no painel/i.test(l) && !/^[✅ℹ️⚠️]/u.test(l))
-      .join(" ")
+      .join(" | ")
       .trim();
-    if (cleaned) out.observacao = cleaned;
+    if (cleaned) {
+      // Se for texto livre estruturado com labels (ex.: "ICP: ... | Região: ... | Faturamento: ... | Exclusões: ..."), distribui nos campos
+      if (!out.incluir.length) {
+        const mSeg = cleaned.match(/(?:^|\|\s*)(?:ICP(?:_Alvo)?|Segmentos?|Nichos?|Alvo)\s*:\s*([^|]+)/i);
+        if (mSeg) out.incluir = mSeg[1].split(",").map(x => x.trim()).filter(Boolean);
+      }
+      if (!out.regiao) {
+        const mReg = cleaned.match(/(?:^|\|\s*)(?:Regi[aã]o|Cidades?|Pra[cç]a|Local)\s*:\s*([^|]+)/i);
+        if (mReg) out.regiao = mReg[1].trim();
+      }
+      if (!out.faturamento_minimo_mensal) {
+        const mFat = cleaned.match(/(?:^|\|\s*)(?:Faturamento(?:\s*m[ií]nimo)?|Fat\.?\s*m[ií]n\.?)\s*:\s*([^|]+)/i);
+        if (mFat) {
+          const fn = Number(String(mFat[1]).replace(/[^\d]/g, ""));
+          if (isFinite(fn) && fn > 0) out.faturamento_minimo_mensal = fn;
+        }
+      }
+      if (!out.excluir.length) {
+        const mExc = cleaned.match(/(?:^|\|\s*)(?:Exclus[oõ]es|Excluir|Evitar)\s*:\s*([^|]+)/i);
+        if (mExc) out.excluir = mExc[1].split(",").map(x => x.trim()).filter(Boolean);
+      }
+      if (!out.observacao) out.observacao = cleaned;
+    }
   }
   return out;
 }
