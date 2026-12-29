@@ -760,7 +760,8 @@
             const addonsTxt = [item.addons_free, item.addons_paid].filter(Boolean).join(", ");
             const stLower = String(item.status || "ativo").toLowerCase();
             const acoes = abaLicencasAtual === "lixeira"
-              ? `<button type="button" class="btn-restore" onclick="moverOuRestaurarLicenca('${escapeHtmlLic(item.chave)}','ativo','${escapeHtmlLic(item.cliente)}')">♻️ Restaurar</button>`
+              ? `<button type="button" class="btn-restore" onclick="moverOuRestaurarLicenca('${escapeHtmlLic(item.chave)}','ativo','${escapeHtmlLic(item.cliente)}')">♻️ Restaurar</button>
+                 <button type="button" class="btn-trash" onclick="moverOuRestaurarLicenca('${escapeHtmlLic(item.chave)}','excluir_definitivo','${escapeHtmlLic(item.cliente)}')">🔥 Excluir de vez</button>`
               : `
                 <button type="button" class="mini-btn" onclick="abrirLicencaDaLista('${escapeHtmlLic(item.cliente)}','${escapeHtmlLic(item.email)}','${escapeHtmlLic(item.chave)}','${escapeHtmlLic(addonsTxt)}')">🔑 Abrir</button>
                 ${item.is_master
@@ -789,11 +790,13 @@
 
     async function moverOuRestaurarLicenca(chave, novoStatus, cliente) {
       const token = document.getElementById("token")?.value.trim();
-      const acaoTxt = novoStatus === "lixeira"
-        ? `Mover a licença ${chave} (${cliente}) para a Lixeira?\n\nEla para de funcionar na hora, mas você pode restaurar quando quiser.`
-        : (novoStatus === "inativo"
-            ? `Inativar (pausar) a licença ${chave} (${cliente})?\n\nO acesso para na hora e você pode reativar quando quiser.`
-            : `Ativar a licença ${chave} (${cliente}) agora?`);
+      const acaoTxt = novoStatus === "excluir_definitivo"
+        ? `EXCLUIR DEFINITIVAMENTE a licença ${chave} (${cliente}) da planilha?\n\nEssa ação remove a linha inteira e NÃO pode ser desfeita.`
+        : (novoStatus === "lixeira"
+            ? `Mover a licença ${chave} (${cliente}) para a Lixeira?\n\nEla para de funcionar na hora, sai da lista de Ativas e pode ser restaurada depois.`
+            : (novoStatus === "inativo"
+                ? `Inativar (pausar) a licença ${chave} (${cliente})?\n\nO acesso para na hora e você pode reativar quando quiser.`
+                : `Ativar a licença ${chave} (${cliente}) agora?`));
       if (!confirm(acaoTxt)) return;
       const st = document.getElementById("licencasStatus");
       if (st) st.textContent = novoStatus === "lixeira" ? `Movendo ${chave} para Lixeira...` : (novoStatus === "inativo" ? `Inativando ${chave}...` : `Ativando ${chave}...`);
