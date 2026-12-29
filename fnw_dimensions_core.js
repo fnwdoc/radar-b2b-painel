@@ -91,7 +91,7 @@
 
   function hasDimensionAccess(lic, dimSlug, requiredAddon) {
     const s = String(dimSlug || "").trim().toLowerCase();
-    if (!s || s === "vendas") return true;
+    if (!s || s === "vendas" || s === "fnw-vendas") return true;
     if (!lic) return false;
     // Cockpit Operacional é ESTRITAMENTE exclusivo para contas com perfil ADMIN (aba Operadores ou Master FNW)
     if (s === "cockpit-admin") {
