@@ -1009,7 +1009,8 @@
     <div class="drawer-top">
       <div class="drawer-head">
         <span class="drawer-title" id="drawerTitle">Painel Web Universal</span>
-        <div style="display:flex; gap:5px;">
+        <div style="display:flex; gap:5px; align-items:center;">
+          <button class="pill" id="btnDrawerSyncMode" style="padding:4px 8px; font-size:11px;" onclick="toggleDrawerSyncMode()" title="Independente: Cockpit fica na sua conta ADMIN e o Painel Lateral roda livre. Sincronizado: Cockpit + Copilot + Painel Lateral acompanham o mesmo cliente/licença (mantendo seu acesso ADMIN).">🔓 Independente</button>
           <button class="pill" style="padding:4px 8px; font-size:11px;" onclick="abrirDrawerEmPopup()">Popup 400px</button>
           <button class="pill" style="padding:4px 8px; font-size:11px;" onclick="toggleDrawer()">×</button>
         </div>
@@ -2153,7 +2154,7 @@
         if (partes.length) document.getElementById("pIcp").value = partes.join(" | ");
       }
       atualizarContexto();
-      if (l._source === "licenca" && l.chave && l.email && String(l.status || "").toLowerCase() === "ativo") {
+      if (isDrawerSyncEnabled() && l._source === "licenca" && l.chave && l.email && String(l.status || "").toLowerCase() === "ativo") {
         const painelUrl = `https://fnwdoc.github.io/radar-b2b-painel/?email=${encodeURIComponent(l.email)}&key=${encodeURIComponent(l.chave)}`;
         abrirNoDrawer(painelUrl, `Painel Web • ${l.empresa || l.email}`);
         if (!l.icp) carregarIcpDaLicencaAoVivo(l.email, l.chave);
@@ -2767,20 +2768,112 @@
       abrirWhatsComTexto(txt, "e2a");
     }
 
+    const DRAWER_SYNC_KEY = "fnw_cockpit_drawer_sync_v1";
+    let _cockpitSyncedPanelLic = null;
+
+    function isDrawerSyncEnabled() {
+      try { return localStorage.getItem(DRAWER_SYNC_KEY) === "sync"; } catch { return false; }
+    }
+
+    function renderDrawerSyncBtn() {
+      const btn = document.getElementById("btnDrawerSyncMode");
+      const synced = isDrawerSyncEnabled();
+      if (btn) {
+        btn.textContent = synced ? "🔗 Sincronizado" : "🔓 Independente";
+        btn.classList.toggle("primary", synced);
+        btn.title = synced
+          ? "Modo SINCRONIZADO ativo: Cockpit + Copilot IA + Painel Lateral acompanham a mesma licença/cliente (seu acesso ADMIN permanece intacto). Clique para voltar ao modo Independente."
+          : "Modo INDEPENDENTE ativo: Cockpit fica na sua conta ADMIN e o Painel Lateral roda qualquer licença sem interferir no Cockpit. Clique para sincronizar Cockpit + Copilot + Painel Lateral.";
+      }
+      const badge = document.getElementById("iaSyncStatusBadge");
+      if (badge) {
+        if (synced) {
+          const alvo = (_cockpitSyncedPanelLic && (_cockpitSyncedPanelLic.cliente || _cockpitSyncedPanelLic.email)) || (document.getElementById("pEmpresa")?.value || "").trim() || "Painel Lateral";
+          badge.textContent = `🔗 Sincronizado com: ${alvo}`;
+          badge.style.display = "block";
+        } else {
+          badge.textContent = "🔓 Modo Independente (Cockpit ADMIN isolado do Painel Lateral)";
+          badge.style.display = "block";
+        }
+      }
+    }
+
+    async function syncCockpitFromPanelCreds(silent) {
+      if (!isDrawerSyncEnabled()) return;
+      try {
+        const raw = localStorage.getItem("fnw_radar_b2b_license_cred_v1");
+        if (!raw) return;
+        const cred = JSON.parse(raw);
+        if (!cred || !cred.key || !cred.email) return;
+        const resp = await fetch(`${API_URL}?email=${encodeURIComponent(cred.email)}&key=${encodeURIComponent(cred.key)}`).then(r => r.json());
+        if (!resp || !resp.valid) return;
+        _cockpitSyncedPanelLic = {
+          key: cred.key,
+          email: cred.email,
+          cliente: resp.cliente || cred.email,
+          icp: resp.icp || ""
+        };
+        const pEmp = document.getElementById("pEmpresa");
+        const pEm = document.getElementById("pEmail");
+        const pIcp = document.getElementById("pIcp");
+        if (pEmp && resp.cliente) pEmp.value = resp.cliente;
+        if (pEm) pEm.value = cred.email;
+        if (pIcp && resp.icp) pIcp.value = resp.icp;
+        atualizarContexto();
+        renderDrawerSyncBtn();
+        if (!silent && typeof fnwIaChat !== "undefined" && Array.isArray(fnwIaChat.msgs)) {
+          fnwIaChat.msgs.push({
+            role: "assistant",
+            content: `🔗 **Sincronizado com o Painel Lateral:** agora estou acompanhando **${resp.cliente || cred.email}** (\`${cred.key}\`) junto com o Cockpit — mantendo seu controle **ADMIN**.`
+          });
+          fnwIaChat.renderMsgs();
+        }
+      } catch {}
+    }
+
+    function toggleDrawerSyncMode() {
+      const next = isDrawerSyncEnabled() ? "independent" : "sync";
+      try { localStorage.setItem(DRAWER_SYNC_KEY, next); } catch {}
+      renderDrawerSyncBtn();
+      if (next === "sync") {
+        // Se já existe um lead/licença selecionado no Cockpit, sincroniza o Drawer com ele; senão puxa do Painel Lateral
+        if (_cockpitSelectedLead && _cockpitSelectedLead._source === "licenca" && _cockpitSelectedLead.chave && _cockpitSelectedLead.email) {
+          const painelUrl = `https://fnwdoc.github.io/radar-b2b-painel/?email=${encodeURIComponent(_cockpitSelectedLead.email)}&key=${encodeURIComponent(_cockpitSelectedLead.chave)}`;
+          abrirNoDrawer(painelUrl, `Painel Web • ${_cockpitSelectedLead.empresa || _cockpitSelectedLead.email}`);
+        } else {
+          syncCockpitFromPanelCreds(false);
+        }
+      }
+    }
+
+    window.addEventListener("storage", (ev) => {
+      if (ev.key === "fnw_radar_b2b_license_cred_v1" && isDrawerSyncEnabled()) {
+        syncCockpitFromPanelCreds(true);
+      }
+    });
+
     function abrirNoDrawer(url, titulo) {
       const drawer = document.getElementById("sideDrawer");
       const frame = document.getElementById("drawerFrame");
       const urlInput = document.getElementById("drawerUrl");
       const titleEl = document.getElementById("drawerTitle");
+      let finalUrl = url;
+      // Em modo Sincronizado, se abrir Painel Web sem credenciais explícitas e houver licença selecionada no Cockpit, propaga
+      if (isDrawerSyncEnabled() && finalUrl && /radar-b2b-painel\/?(\?|$)|^index\.html(\?|$)/i.test(finalUrl) && !/[?&]key=/i.test(finalUrl)) {
+        if (_cockpitSelectedLead && _cockpitSelectedLead.chave && _cockpitSelectedLead.email) {
+          const sep = finalUrl.includes("?") ? "&" : "?";
+          finalUrl = `${finalUrl}${sep}email=${encodeURIComponent(_cockpitSelectedLead.email)}&key=${encodeURIComponent(_cockpitSelectedLead.chave)}`;
+        }
+      }
       if (drawer && window.innerWidth > 960) {
         drawer.classList.remove("collapsed");
         document.getElementById("btnToggleDrawer").textContent = "Ocultar Drawer";
         if (titleEl) titleEl.textContent = titulo || "Ferramenta FNW";
-        if (urlInput) urlInput.value = url;
-        if (frame) frame.src = url;
+        if (urlInput) urlInput.value = finalUrl;
+        if (frame) frame.src = finalUrl;
         return false;
       }
-      return abrirPopup(url, "fnw_drawer_popup");
+      return abrirPopup(finalUrl, "fnw_drawer_popup");
     }
 
     function toggleDrawer() {
@@ -3466,6 +3559,7 @@
               </select>
               <button type="button" class="pill" style="padding:4px 8px; font-size:11px;" onclick="fnwIaChat.limpar()" title="Limpar conversa">Limpar</button>
             </div>
+            <button type="button" id="iaSyncStatusBadge" onclick="toggleDrawerSyncMode()" style="margin:5px 0 4px;padding:4px 8px;border-radius:7px;border:1px solid var(--border);background:var(--card2);color:var(--muted);font-size:11px;text-align:left;cursor:pointer;width:100%;" title="Clique para alternar entre Modo Independente e Sincronizado com o Painel Lateral">${isDrawerSyncEnabled() ? ("🔗 Sincronizado com: " + (((_cockpitSyncedPanelLic && (_cockpitSyncedPanelLic.cliente || _cockpitSyncedPanelLic.email)) || (document.getElementById("pEmpresa")?.value || "").trim() || "Painel Lateral"))) : "🔓 Modo Independente (Cockpit ADMIN isolado do Painel Lateral)"}</button>
             <div id="iaChatMsgs" class="ia-chat-msgs"></div>
             <div style="display:flex;gap:5px;flex-wrap:wrap;margin:6px 0 4px;">
               <button type="button" class="pill primary" style="flex:1;padding:5px 8px;font-size:11px;" onclick="fnwIaChat.escolherModoIcp('auto_ia')" title="Deixar a IA estruturar e salvar o ICP na planilha + registrar modo auto_ia na aba Operadores">⚡ Configurar ICP (IA)</button>
@@ -3843,6 +3937,7 @@
           "EXEMPLO CAMPEAO (FEW-SHOT): 'Ola [Nome]! Talvez voce possa me ajudar — estou pesquisando o que mais consome tempo ai na [Empresa]: garimpar empresas que realmente combinem orcamento, momento e decisor, ou facilitar a cadencia pra fechamento? Estamos buscando parceiros para experimentar nosso motor e definir nosso posicionamento.'",
           "ORIENTACAO POR PERFIL (CRITICO): Se o perfil for 'licenciado' ou 'cliente_final' (ou se o usuario acabou de configurar o proprio ICP e pergunta 'o que faco agora?'), NAO mande ele enviar Demo LP para si mesmo! Guie-o direto para a execucao: 1) Abrir 'Painel Web' na barra direita, 2) Validar/ativar licenca (ou solicitar na barra de status), 3) Clicar em '⚡ Gerar Lote (7)' e abordar os decisores no WhatsApp + usar os Addons (SmartCloser, Video Pitch, Assistente Executivo). Se for 'admin' ou 'expansao', guie pelas 5 etapas MDV (E1 Abordagem -> E2 Demo LP -> E3 LicGen -> E4 Demo 15 min -> E5 Oferta).",
           "POSTURA ACIONAVEL: Sempre que faltar detalhe de ICP (ou quando o operador citar um cliente final da agencia), NAO mande o usuario ir manualmente na planilha sem perguntar antes. Pergunte objetivamente: 'Voce quer que eu configure e salve o ICP automaticamente agora ou prefere preencher manualmente?' e ja entregue uma mensagem curta de WhatsApp pronta se precisar coletar os 4 pontos (segmento, regiao, porte e exclusoes).",
+          `Modo Cockpit-Drawer: ${isDrawerSyncEnabled() ? "SINCRONIZADO (Cockpit ADMIN + Painel Lateral + Copilot operando juntos na mesma conta/licença: " + ((_cockpitSyncedPanelLic && (_cockpitSyncedPanelLic.cliente + " / " + _cockpitSyncedPanelLic.key)) || c.empresa) + ")" : "INDEPENDENTE (Cockpit ADMIN isolado do Painel Lateral)"}.`,
           `Contexto vivo na tela: Etapa atual = ${etapaInfo.titulo}; Agencia/Prospecto = ${c.empresa}; Email = ${c.email || 'nao informado'}; WhatsApp = ${c.whats || 'nao informado'}; Briefing/ICP na tela = ${c.icp || 'nao informado'}; Lead da Planilha = ${leadSelecionado || 'nao selecionado'}.`,
           `Playbook completo do painel: ${JSON.stringify(COPILOT_PLAYBOOK)}`,
           "Seja direto, pratico e conciso (em portugues)."
@@ -4020,7 +4115,7 @@
     </svg>
     <span id="copilotFabBadge" class="copilot-fab-badge">E1 • 0%</span>
   </button>
-  <script src="fnw_dimensions_core.js?v=20261229d"></script>
+  <script src="fnw_dimensions_core.js?v=20261229e"></script>
   <script>
     window.addEventListener("DOMContentLoaded", async () => {
       const wrap = document.querySelector(".wrap");
@@ -4032,6 +4127,8 @@
           requireLicense: true,
           requiredAddon: "dim:cockpit-admin"
         });
+        renderDrawerSyncBtn();
+        if (isDrawerSyncEnabled()) syncCockpitFromPanelCreds(true);
         if (wrap) wrap.style.visibility = "visible";
       } catch {}
     });

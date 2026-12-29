@@ -6,6 +6,7 @@
   const DIMENSIONS_OS_VERSION = "2.0";
   const LICENSE_API = "https://script.google.com/macros/s/AKfycby2_Ac3uSksuJCybRcX1djvKyD2c86oX44hwrG2kNYdYNcP5giT-grBu5u8tvpz6_nU/exec";
   const CRED_STORAGE_KEY = "fnw_radar_b2b_license_cred_v1";
+  const ADMIN_CRED_STORAGE_KEY = "fnw_cockpit_admin_cred_v1";
   const ACTIVE_DIM_KEY = "fnw_dimensions_active_slug_v1";
   const FNW_LOGO_URL = "https://d1yei2z3i6k35z.cloudfront.net/3119789/69971d1031628_FNWNEWLogo_26.png";
 
@@ -29,11 +30,21 @@
     return rootPrefix() + clean;
   }
 
-  function getSavedCreds() {
+  function getSavedCreds(slugOverride) {
+    const slug = String(slugOverride || _activeSlug || "").toLowerCase();
     const p = new URLSearchParams(window.location.search);
     const qKey = (p.get("key") || "").trim();
     const qEmail = (p.get("email") || "").trim();
     if (qKey && qEmail) return { key: qKey, email: qEmail };
+    // Cockpit Admin usa sessão própria isolada para nunca perder acesso quando o Painel Web troca de cliente
+    if (slug === "cockpit-admin") {
+      try {
+        const adm = JSON.parse(localStorage.getItem(ADMIN_CRED_STORAGE_KEY) || "null");
+        if (adm && adm.key && adm.email) {
+          return { key: String(adm.key).trim(), email: String(adm.email).trim() };
+        }
+      } catch {}
+    }
     try {
       const saved = JSON.parse(localStorage.getItem(CRED_STORAGE_KEY) || "null");
       if (saved && saved.key && saved.email) {
@@ -43,12 +54,22 @@
     return null;
   }
 
-  function saveCreds(key, email) {
+  function saveCreds(key, email, slugOverride) {
+    const slug = String(slugOverride || _activeSlug || "").toLowerCase();
+    const payload = JSON.stringify({
+      key: String(key || "").trim(),
+      email: String(email || "").trim()
+    });
     try {
-      localStorage.setItem(CRED_STORAGE_KEY, JSON.stringify({
-        key: String(key || "").trim(),
-        email: String(email || "").trim()
-      }));
+      if (slug === "cockpit-admin") {
+        // Salva na sessão isolada do Cockpit ADMIN sem sobrescrever a licença do cliente no Painel Web
+        localStorage.setItem(ADMIN_CRED_STORAGE_KEY, payload);
+        if (!localStorage.getItem(CRED_STORAGE_KEY)) {
+          localStorage.setItem(CRED_STORAGE_KEY, payload);
+        }
+      } else {
+        localStorage.setItem(CRED_STORAGE_KEY, payload);
+      }
     } catch {}
   }
 
@@ -606,7 +627,7 @@
                 : `🔒 A Dimensão "${targetSlug}" não está liberada para a chave ${key}.`
             );
           }
-          saveCreds(key, email);
+          saveCreds(key, email, targetSlug);
           // Se veio pelo Portal de Acesso (?login=1) ou se a chave tiver múltiplas dimensões, mostra o Hub Modal de Dimensões disponíveis!
           const reg = await loadRegistry();
           const avail = (reg.dimensions || []).filter(d =>
@@ -1472,6 +1493,9 @@
             lic = await showLicenseGate(Object.assign({}, cfg, {
               reason: denyReason
             }));
+          } else if (_activeSlug === "cockpit-admin") {
+            // Garante que a sessão ADMIN validada fique salva de forma isolada
+            saveCreds(creds.key, creds.email, "cockpit-admin");
           }
         } catch (e) {
           lic = await showLicenseGate(Object.assign({}, cfg, { reason: e.message }));
