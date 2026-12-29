@@ -133,12 +133,22 @@
         <input id="validadeAte" type="date" title="Define exatamente até qual data esta licença fica ativa (sem precisar editar na planilha)" />
         <div id="vigenciaHint" class="hint">Calculado automaticamente (você pode ajustar livremente).</div>
         <div id="prodFields" style="display:none;margin-top:6px;">
-          <label style="margin-top:4px;">Nichos Ativos / Validade (dias)</label>
-          <div class="grid2">
-            <input id="nichos" type="number" value="5" min="1" max="30" title="Quantidade de nichos" />
-            <input id="validadeDias" type="number" value="30" min="7" max="1825" title="Validade em dias" />
-          </div>
+          <label style="margin-top:4px;">Validade (dias)</label>
+          <input id="validadeDias" type="number" value="30" min="7" max="1825" title="Validade em dias" />
         </div>
+      </div>
+    </div>
+
+    <div class="grid2" style="margin-top:6px;">
+      <div>
+        <label>🎯 Limite de ICPs / Nichos (0 = Ilimitado)</label>
+        <input id="nichos" type="number" value="3" min="0" max="99" title="Quantos ICPs diferentes esta licença pode criar e alternar (0 = Ilimitado)" />
+        <div class="hint" style="margin-top:3px;">Ex.: 1 (Start), 3 (Growth), 5 (Pack 5N) ou 0 (Ilimitado).</div>
+      </div>
+      <div>
+        <label>📦 Cota de Lotes (Lote 7) — 0 = Ilimitado</label>
+        <input id="lotesMes" type="number" value="0" min="0" max="999" title="Quantidade de lotes de 7 empresas liberados na licença (0 = Ilimitado na conta BYOK / Warp)" />
+        <div class="hint" style="margin-top:3px;">0 = Ilimitado (Web BYOK / Warp) ou defina pacote fechado (ex.: 3, 5, 10, 20).</div>
       </div>
     </div>
 
@@ -255,8 +265,9 @@
     let liveCalSlotsMap = {};
 
     const CATALOGO_DIMENSOES = [
+      { id: "dim:fnw-vendas", label: "🚀 Dimensão FNW (Vendas & Operação — 3 Colunas)", url: "dimensions/fnw-vendas.html", exclusive: false, includedCore: true },
       { id: "dim:geriah-fractal", label: "🧬 GERIAH Fractal (Diagnóstico & ICP)", url: "dimensions/geriah-fractal.html", exclusive: false },
-      { id: "dim:cockpit-admin", label: "🎛️ Cockpit de Governança (Admin / Franqueado)", url: "cockpit.html", exclusive: true },
+      { id: "dim:cockpit-admin", label: "🎛️ Cockpit (Somente Franqueado / Full • requer ADMIN)", url: "cockpit.html", exclusive: true },
       { id: "dim:gsb-eventos", label: "🎤 GSB — Eventos, Bandas & Igrejas", url: "dimensions/gsb-eventos.html", exclusive: true },
       { id: "dim:mms-integra", label: "🩺 Painel Integra (MMS)", url: "dimensions/mms-integra.html", exclusive: true },
       { id: "dim:acores-artesaos", label: "🧶 Artesãos & Comércio Local", url: "dimensions/acores-artesaos.html", exclusive: true }
@@ -281,9 +292,9 @@
       if (dimsEl) {
         dimsEl.innerHTML = CATALOGO_DIMENSOES.map(d => `
           <label class="chk-item" data-item-id="${d.id}">
-            <input type="checkbox" name="fnw_dim" value="${d.id}" onchange="atualizarResumoAddons()" />
+            <input type="checkbox" name="fnw_dim" value="${d.id}" ${d.includedCore ? "checked" : ""} onchange="atualizarResumoAddons()" />
             <span>${d.label}</span>
-            ${d.exclusive ? '<span class="tag-mini">Exclusiva</span>' : ''}
+            ${d.includedCore ? '<span class="tag-mini">Core</span>' : (d.exclusive ? '<span class="tag-mini">Exclusiva</span>' : '')}
           </label>
         `).join("");
       }
@@ -640,6 +651,7 @@
         responsavel: document.getElementById("responsavel").value,
         horario: document.getElementById("horario").value,
         nichos_ativos: document.getElementById("nichos").value,
+        lotes_mes: document.getElementById("lotesMes")?.value ?? "0",
         validade_dias: document.getElementById("validadeDias").value,
         validade_ate: document.getElementById("validadeAte")?.value || "",
         icp: document.getElementById("icp").value.trim(),

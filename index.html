@@ -539,11 +539,25 @@
   </div>
 </div>
 
-<!-- MODAL VER / EDITAR ICP DA LICENÇA -->
+<!-- MODAL VER / EDITAR ICP DA LICENÇA (MULTI-ICP) -->
 <div class="modal-overlay hidden" id="icpModalBackdrop" onclick="if(event.target===this) closeIcpModal()">
-  <div class="modal-card" style="max-width:560px;">
-    <h2 style="margin:0 0 6px;font-size:17px;">🎯 ICP Ativo da Licença (Nuvem)</h2>
-    <p style="margin:0 0 12px;font-size:12px;color:var(--muted);">Ajuste o Perfil de Cliente Ideal desta licença. Ao salvar, atualiza direto no Google Sheets e já vale para o próximo <strong>⚡ Gerar Lote (7)</strong> e para o <strong>Assistente Executivo</strong>.</p>
+  <div class="modal-card" style="max-width:600px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+      <h2 style="margin:0;font-size:17px;">🎯 Calibrador Multi-ICP da Licença (Nuvem)</h2>
+      <span id="icpQuotaBadge" style="font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;border:1px solid var(--fnw-border,#334155);color:var(--fnw-accent,#38bdf8);">1 / ∞ ICPs</span>
+    </div>
+    <p style="margin:0 0 10px;font-size:12px;color:var(--muted);">Cadastre ou troque ICPs separados nesta licença. Cada <strong>⚡ Gerar Lote (7)</strong> roda <strong>1 ICP por vez</strong> (sem misturar), etiquetando os leads para você filtrar por ICP.</p>
+
+    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px;border-radius:9px;border:1px solid var(--fnw-border,#334155);background:var(--fnw-card2,rgba(15,23,42,.5));margin-bottom:10px;">
+      <select id="icpModalSelector" onchange="selectIcpInModal(this.value)" style="flex:1;min-width:190px;padding:6px 8px;border-radius:7px;font-size:12px;font-weight:700;background:var(--fnw-input-bg,#0f172a);color:var(--fnw-input-text,#f8fafc);border:1px solid var(--fnw-input-border,#334155);"></select>
+      <button type="button" class="btn btn-primary" id="btnAddNewIcp" style="padding:5px 10px;font-size:11.5px;" onclick="addNewIcpInModal()">➕ Novo ICP</button>
+      <button type="button" class="btn" id="btnDelIcp" style="padding:5px 9px;font-size:11.5px;color:#f87171;border-color:rgba(248,113,113,.45);" onclick="deleteCurrentIcpInModal()" title="Remover este ICP">🗑️</button>
+    </div>
+
+    <div class="field">
+      <label for="icpEditNome">Nome / Etiqueta deste ICP (identifica os lotes gerados)</label>
+      <input type="text" id="icpEditNome" placeholder="Ex: ICP 1 — Clínicas Odonto SP / Indústrias Metalúrgicas MG" />
+    </div>
     <div class="field">
       <label for="icpEditIncluir">Segmentos / Nichos Alvo (separados por vírgula)</label>
       <input type="text" id="icpEditIncluir" placeholder="Ex: Locadoras de áudio, Produtoras de eventos, Indústrias de alimentos" />
@@ -569,7 +583,7 @@
     <div id="icpEditStatus" style="font-size:12px;color:var(--muted);min-height:18px;margin-bottom:8px;"></div>
     <div class="modal-actions">
       <button type="button" class="btn" onclick="closeIcpModal()">Cancelar</button>
-      <button type="button" class="btn btn-primary" id="btnSaveIcpModal" onclick="saveIcpToCloud()">💾 Salvar ICP na Nuvem</button>
+      <button type="button" class="btn btn-primary" id="btnSaveIcpModal" onclick="saveIcpToCloud()">💾 Salvar ICPs na Nuvem</button>
     </div>
   </div>
 </div>
@@ -716,9 +730,13 @@
 
   <main id="dropZone">
     <div class="icp-bar">
-      <div id="icpSummary" style="flex:1;min-width:220px;"><strong>ICP Ativo:</strong> Carregando...</div>
-      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-        <button type="button" class="btn" id="btnEditIcp" style="padding:5px 10px;font-size:11.5px;" onclick="openIcpModal()">🎯 Ver / Editar ICP</button>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:1;min-width:240px;">
+        <select id="activeIcpSwitcher" onchange="switchActiveIcpQuick(this.value)" title="Selecionar qual ICP será usado no próximo Lote (sem misturar ICPs)" style="padding:5px 9px;border-radius:8px;font-size:12px;font-weight:700;background:var(--fnw-input-bg,#0f172a);color:var(--fnw-input-text,#f8fafc);border:1px solid var(--fnw-input-border,#334155);max-width:240px;"></select>
+        <div id="icpSummary" style="flex:1;min-width:180px;"><strong>ICP Ativo:</strong> Carregando...</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span id="batchQuotaPill" title="Cota de lotes (Lote 7) desta licença" style="font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:999px;border:1px solid var(--fnw-border,#334155);color:var(--fnw-muted,#94a3b8);">📦 Lotes: ∞</span>
+        <button type="button" class="btn" id="btnEditIcp" style="padding:5px 10px;font-size:11.5px;" onclick="openIcpModal()">🎯 Gerenciar ICPs</button>
         <div id="countBadge"><strong>0</strong> oportunidades</div>
       </div>
     </div>
@@ -775,6 +793,13 @@
         <button type="button" style="background:none;border:none;color:#38bdf8;font-size:11px;font-weight:700;cursor:pointer;padding:0;text-decoration:underline;" onclick="closeGenModal();openIaActivationModal()">Abrir Ativação IA →</button>
       </div>
     </div>
+
+    <label style="display:block;font-size:12px;color:#cbd5e1;margin-bottom:4px;">🎯 ICP deste Lote (1 ICP por lote — sem misturar)</label>
+    <div style="display:flex;gap:6px;align-items:center;margin-bottom:10px;">
+      <select id="webGenIcpSelect" onchange="switchActiveIcpQuick(this.value)" style="flex:1;padding:8px;border-radius:6px;border:1px solid #475569;background:#0f172a;color:#f8fafc;font-size:12.5px;"></select>
+      <button type="button" class="btn" style="padding:7px 9px;font-size:11.5px;white-space:nowrap;" onclick="closeGenModal();openIcpModal()">+ ICPs</button>
+    </div>
+    <div id="webGenQuotaInfo" style="font-size:11.5px;color:#94a3b8;margin-bottom:10px;padding:6px 9px;border-radius:7px;background:#0f172a;border:1px solid #334155;"></div>
 
     <label style="display:block;font-size:12px;color:#cbd5e1;margin-bottom:4px;">Eixo da Busca</label>
     <select id="webGenEixo" style="width:100%;padding:8px;border-radius:6px;border:1px solid #475569;background:#0f172a;color:#f8fafc;font-size:12.5px;margin-bottom:10px;">
@@ -1249,30 +1274,260 @@ function parseIcpSmart(rawIcp) {
   return out;
 }
 
+function getLicenseQuotas(lic) {
+  const out = { maxIcps: 0, maxLotes: 0 };
+  if (!lic) return out;
+  try {
+    const raw = lic.codigo_config;
+    const cfg = typeof raw === "string" ? JSON.parse(raw || "{}") : (raw || {});
+    if (cfg && typeof cfg === "object") {
+      const mIcp = cfg.max_icps !== undefined ? Number(cfg.max_icps) : (cfg.nichos_ativos !== undefined ? Number(cfg.nichos_ativos) : 0);
+      const mLot = cfg.max_lotes !== undefined ? Number(cfg.max_lotes) : (cfg.lotes_mes !== undefined ? Number(cfg.lotes_mes) : 0);
+      out.maxIcps = isFinite(mIcp) && mIcp >= 0 ? mIcp : 0;
+      out.maxLotes = isFinite(mLot) && mLot >= 0 ? mLot : 0;
+    }
+  } catch {}
+  return out;
+}
+
+function getBatchUsageKey(lic) {
+  const k = (lic && (lic.key || lic.chave) || "GLOBAL").toUpperCase();
+  return `fnw_batches_used_v1::${k}`;
+}
+
+function getUsedBatchesCount(lic) {
+  try { return Math.max(0, parseInt(localStorage.getItem(getBatchUsageKey(lic || activeLicense)) || "0", 10) || 0); } catch { return 0; }
+}
+
+function incrementUsedBatchesCount(lic) {
+  try {
+    const next = getUsedBatchesCount(lic || activeLicense) + 1;
+    localStorage.setItem(getBatchUsageKey(lic || activeLicense), String(next));
+    return next;
+  } catch { return 0; }
+}
+
+function parseMultiIcpStore(rawIcp, clienteFallback) {
+  const fallbackName = (clienteFallback || "ICP Principal").trim();
+  const makeItem = (id, nome, base) => ({
+    id: id || ("icp_" + Date.now() + "_" + Math.floor(Math.random() * 999)),
+    nome: String(nome || "").trim() || (base.incluir && base.incluir[0]) || fallbackName,
+    cliente: base.cliente || clienteFallback || "",
+    incluir: Array.isArray(base.incluir) ? base.incluir : [],
+    regiao: String(base.regiao || "").trim(),
+    faturamento_minimo_mensal: Number(base.faturamento_minimo_mensal) || 0,
+    excluir: Array.isArray(base.excluir) ? base.excluir : [],
+    observacao: String(base.observacao || "").trim()
+  });
+
+  if (rawIcp) {
+    try {
+      const parsed = typeof rawIcp === "object" ? rawIcp : JSON.parse(String(rawIcp).trim());
+      if (parsed && parsed.version === 2 && Array.isArray(parsed.icps) && parsed.icps.length) {
+        const icps = parsed.icps.map((it, idx) => makeItem(it.id || ("icp_" + (idx + 1)), it.nome || ("ICP " + (idx + 1)), parseIcpSmart(it)));
+        const activeId = icps.some(x => x.id === parsed.activeId) ? parsed.activeId : icps[0].id;
+        return { version: 2, activeId, icps };
+      }
+    } catch {}
+  }
+
+  const single = parseIcpSmart(rawIcp);
+  const firstLabel = (single.incluir && single.incluir[0]) ? `ICP 1 — ${single.incluir[0].slice(0, 32)}` : `ICP 1 — ${fallbackName.slice(0, 32)}`;
+  const item = makeItem("icp_1", firstLabel, single);
+  return { version: 2, activeId: item.id, icps: [item] };
+}
+
+function getActiveIcpObj() {
+  const store = parseMultiIcpStore(activeLicense && activeLicense.icp, activeLicense && activeLicense.cliente);
+  // Permite sobrescrever o activeId localmente para troca instantânea sem esperar nuvem
+  try {
+    const k = activeLicense && activeLicense.key ? `fnw_active_icp_id_v1::${activeLicense.key.toUpperCase()}` : "";
+    const localId = k ? localStorage.getItem(k) : "";
+    if (localId && store.icps.some(x => x.id === localId)) {
+      store.activeId = localId;
+    }
+  } catch {}
+  return store.icps.find(x => x.id === store.activeId) || store.icps[0];
+}
+
+function renderIcpUiControls() {
+  if (!activeLicense) return;
+  const store = parseMultiIcpStore(activeLicense.icp, activeLicense.cliente);
+  const activeObj = getActiveIcpObj();
+  const quotas = getLicenseQuotas(activeLicense);
+  const usedLotes = getUsedBatchesCount(activeLicense);
+
+  const switcher = document.getElementById("activeIcpSwitcher");
+  if (switcher) {
+    switcher.innerHTML = store.icps.map((it, idx) =>
+      `<option value="${escHtml(it.id)}" ${it.id === activeObj.id ? "selected" : ""}>🎯 ${escHtml(it.nome || ("ICP " + (idx + 1)))}</option>`
+    ).join("");
+  }
+
+  const genSel = document.getElementById("webGenIcpSelect");
+  if (genSel) {
+    genSel.innerHTML = store.icps.map((it, idx) =>
+      `<option value="${escHtml(it.id)}" ${it.id === activeObj.id ? "selected" : ""}>${escHtml(it.nome || ("ICP " + (idx + 1)))}${it.regiao ? " • " + escHtml(it.regiao) : ""}</option>`
+    ).join("");
+  }
+
+  const quotaPill = document.getElementById("batchQuotaPill");
+  if (quotaPill) {
+    if (quotas.maxLotes > 0) {
+      const rem = Math.max(0, quotas.maxLotes - usedLotes);
+      quotaPill.textContent = `📦 Lotes: ${usedLotes}/${quotas.maxLotes}`;
+      quotaPill.style.color = rem === 0 ? "#f87171" : "var(--fnw-accent,#38bdf8)";
+      quotaPill.style.borderColor = rem === 0 ? "rgba(248,113,113,.55)" : "var(--fnw-border,#334155)";
+    } else {
+      quotaPill.textContent = `📦 Lotes: ∞ Ilimitado`;
+      quotaPill.style.color = "var(--fnw-muted,#94a3b8)";
+      quotaPill.style.borderColor = "var(--fnw-border,#334155)";
+    }
+  }
+
+  const genQuotaInfo = document.getElementById("webGenQuotaInfo");
+  if (genQuotaInfo) {
+    const icpTxt = quotas.maxIcps > 0 ? `${store.icps.length}/${quotas.maxIcps} ICP(s)` : `${store.icps.length} ICP(s) (Ilimitado)`;
+    const loteTxt = quotas.maxLotes > 0
+      ? (usedLotes >= quotas.maxLotes
+          ? `<span style="color:#f87171;font-weight:700;">Cota atingida (${usedLotes}/${quotas.maxLotes} lotes)</span>`
+          : `<strong>${usedLotes}/${quotas.maxLotes} lotes usados</strong>`)
+      : `<strong>∞ Ilimitado</strong> (conta BYOK / Modo Warp)`;
+    genQuotaInfo.innerHTML = `🎯 ${icpTxt} &nbsp;•&nbsp; 📦 Cota de Lotes: ${loteTxt}`;
+  }
+
+  const sumEl = document.getElementById("icpSummary");
+  if (sumEl) sumEl.innerHTML = summarizeIcp(activeObj, activeLicense.cliente);
+}
+
+function switchActiveIcpQuick(icpId) {
+  if (!activeLicense || !icpId) return;
+  try {
+    if (activeLicense.key) {
+      localStorage.setItem(`fnw_active_icp_id_v1::${activeLicense.key.toUpperCase()}`, icpId);
+    }
+    const store = parseMultiIcpStore(activeLicense.icp, activeLicense.cliente);
+    if (store.icps.some(x => x.id === icpId)) {
+      store.activeId = icpId;
+      activeLicense.icp = JSON.stringify(store);
+    }
+  } catch {}
+  renderIcpUiControls();
+}
+
 function summarizeIcp(rawIcp, clienteFallback) {
   if (!rawIcp) return `<strong>ICP Ativo:</strong> ${escHtml(clienteFallback || "Licença Ativa")}`;
-  const obj = parseIcpSmart(rawIcp);
+  const obj = (typeof rawIcp === "object" && rawIcp && rawIcp.id && Array.isArray(rawIcp.incluir))
+    ? rawIcp
+    : parseMultiIcpStore(rawIcp, clienteFallback).icps.find(x => x.id === (getActiveIcpObj()?.id)) || parseIcpSmart(rawIcp);
   const parts = [];
-  if (obj.cliente) parts.push(escHtml(obj.cliente));
-  if (obj.incluir.length) parts.push("Alvo: " + escHtml(obj.incluir.slice(0, 3).join(", ").slice(0, 64)));
+  if (obj.incluir && obj.incluir.length) parts.push("Alvo: " + escHtml(obj.incluir.slice(0, 3).join(", ").slice(0, 64)));
   if (obj.regiao) parts.push("Região: " + escHtml(obj.regiao.slice(0, 40)));
   if (obj.faturamento_minimo_mensal > 0) {
     parts.push("Fat. mín.: R$ " + obj.faturamento_minimo_mensal.toLocaleString("pt-BR") + "/mês");
   }
   if (!parts.length && obj.observacao) parts.push(escHtml(obj.observacao.slice(0, 90)));
-  return `<strong>ICP Ativo:</strong> ${parts.join(" • ") || escHtml(clienteFallback || "Configurado na licença")}`;
+  return `<strong>Resumo:</strong> ${parts.join(" • ") || escHtml(obj.nome || clienteFallback || "Configurado na licença")}`;
+}
+
+let _icpModalStore = null;
+let _icpModalCurrentId = null;
+
+function _captureIcpModalFormIntoStore() {
+  if (!_icpModalStore || !_icpModalCurrentId) return;
+  const cur = _icpModalStore.icps.find(x => x.id === _icpModalCurrentId);
+  if (!cur) return;
+  const splitList = (v) => String(v || "").split(",").map(x => x.trim()).filter(Boolean);
+  cur.nome = (document.getElementById("icpEditNome")?.value || "").trim() || cur.nome || "ICP";
+  cur.incluir = splitList(document.getElementById("icpEditIncluir")?.value || "");
+  cur.regiao = (document.getElementById("icpEditRegiao")?.value || "").trim();
+  cur.faturamento_minimo_mensal = Number(document.getElementById("icpEditFat")?.value) || 0;
+  cur.excluir = splitList(document.getElementById("icpEditExcluir")?.value || "");
+  cur.observacao = (document.getElementById("icpEditObs")?.value || "").trim();
+}
+
+function _renderIcpModalState() {
+  if (!_icpModalStore) return;
+  const quotas = getLicenseQuotas(activeLicense);
+  const badge = document.getElementById("icpQuotaBadge");
+  if (badge) {
+    badge.textContent = quotas.maxIcps > 0
+      ? `${_icpModalStore.icps.length} / ${quotas.maxIcps} ICPs`
+      : `${_icpModalStore.icps.length} / ∞ ICPs`;
+  }
+  const sel = document.getElementById("icpModalSelector");
+  if (sel) {
+    sel.innerHTML = _icpModalStore.icps.map((it, idx) =>
+      `<option value="${escHtml(it.id)}" ${it.id === _icpModalCurrentId ? "selected" : ""}>${idx + 1}. ${escHtml(it.nome || ("ICP " + (idx + 1)))}</option>`
+    ).join("");
+  }
+  const delBtn = document.getElementById("btnDelIcp");
+  if (delBtn) delBtn.disabled = _icpModalStore.icps.length <= 1;
+
+  const cur = _icpModalStore.icps.find(x => x.id === _icpModalCurrentId) || _icpModalStore.icps[0];
+  if (!cur) return;
+  _icpModalCurrentId = cur.id;
+  _icpModalStore.activeId = cur.id;
+  const nEl = document.getElementById("icpEditNome"); if (nEl) nEl.value = cur.nome || "";
+  document.getElementById("icpEditIncluir").value = (cur.incluir || []).join(", ");
+  document.getElementById("icpEditRegiao").value = cur.regiao || "";
+  document.getElementById("icpEditFat").value = cur.faturamento_minimo_mensal || "";
+  document.getElementById("icpEditExcluir").value = (cur.excluir || []).join(", ");
+  document.getElementById("icpEditObs").value = cur.observacao || "";
+}
+
+function selectIcpInModal(nextId) {
+  _captureIcpModalFormIntoStore();
+  _icpModalCurrentId = nextId;
+  _renderIcpModalState();
+}
+
+function addNewIcpInModal() {
+  if (!_icpModalStore) return;
+  _captureIcpModalFormIntoStore();
+  const quotas = getLicenseQuotas(activeLicense);
+  const st = document.getElementById("icpEditStatus");
+  if (quotas.maxIcps > 0 && _icpModalStore.icps.length >= quotas.maxIcps) {
+    if (st) {
+      st.style.color = "#f59e0b";
+      st.textContent = `⚠️ Esta licença permite até ${quotas.maxIcps} ICP(s). Edite um ICP existente ou faça upgrade para mais nichos.`;
+    }
+    return;
+  }
+  const nextNum = _icpModalStore.icps.length + 1;
+  const newItem = {
+    id: "icp_" + Date.now(),
+    nome: `ICP ${nextNum} — Novo Nicho`,
+    cliente: (activeLicense && activeLicense.cliente) || "",
+    incluir: [],
+    regiao: "",
+    faturamento_minimo_mensal: 0,
+    excluir: [],
+    observacao: ""
+  };
+  _icpModalStore.icps.push(newItem);
+  _icpModalCurrentId = newItem.id;
+  if (st) { st.style.color = "var(--fnw-accent,#38bdf8)"; st.textContent = `Novo slot criado (${newItem.nome}). Preencha abaixo e clique em Salvar ICPs na Nuvem.`; }
+  _renderIcpModalState();
+}
+
+function deleteCurrentIcpInModal() {
+  if (!_icpModalStore || _icpModalStore.icps.length <= 1) return;
+  const cur = _icpModalStore.icps.find(x => x.id === _icpModalCurrentId);
+  if (!confirm(`Remover "${cur ? cur.nome : "este ICP"}" desta licença? (Os lotes já gerados permanecem no painel.)`)) return;
+  _icpModalStore.icps = _icpModalStore.icps.filter(x => x.id !== _icpModalCurrentId);
+  _icpModalCurrentId = _icpModalStore.icps[0].id;
+  _renderIcpModalState();
 }
 
 function openIcpModal() {
   if (!activeLicense) { showToast("Valide uma licença primeiro."); return; }
   const st = document.getElementById("icpEditStatus");
   if (st) { st.textContent = ""; st.style.color = "var(--muted)"; }
-  const obj = parseIcpSmart(activeLicense.icp);
-  document.getElementById("icpEditIncluir").value = obj.incluir.join(", ");
-  document.getElementById("icpEditRegiao").value = obj.regiao || "";
-  document.getElementById("icpEditFat").value = obj.faturamento_minimo_mensal || "";
-  document.getElementById("icpEditExcluir").value = obj.excluir.join(", ");
-  document.getElementById("icpEditObs").value = obj.observacao || "";
+  _icpModalStore = parseMultiIcpStore(activeLicense.icp, activeLicense.cliente);
+  const activeObj = getActiveIcpObj();
+  _icpModalCurrentId = (activeObj && activeObj.id) || _icpModalStore.activeId;
+  _renderIcpModalState();
   document.getElementById("icpModalBackdrop").classList.remove("hidden");
 }
 
@@ -1282,23 +1537,17 @@ function closeIcpModal() {
 
 async function saveIcpToCloud() {
   if (!activeLicense || !activeLicense.email || !activeLicense.key) return;
+  _captureIcpModalFormIntoStore();
   const btn = document.getElementById("btnSaveIcpModal");
   const st = document.getElementById("icpEditStatus");
-  const splitList = (v) => String(v || "").split(",").map(x => x.trim()).filter(Boolean);
-  const icpObj = {
-    cliente: activeLicense.cliente || "",
-    incluir: splitList(document.getElementById("icpEditIncluir").value),
-    regiao: document.getElementById("icpEditRegiao").value.trim(),
-    faturamento_minimo_mensal: Number(document.getElementById("icpEditFat").value) || 0,
-    excluir: splitList(document.getElementById("icpEditExcluir").value),
-    observacao: document.getElementById("icpEditObs").value.trim()
-  };
-  const icpJson = JSON.stringify(icpObj);
+  if (!_icpModalStore) return;
+  _icpModalStore.activeId = _icpModalCurrentId || (_icpModalStore.icps[0] && _icpModalStore.icps[0].id);
+  const icpJson = JSON.stringify(_icpModalStore);
 
   btn.disabled = true;
   btn.textContent = "Salvando na nuvem...";
   st.style.color = "var(--muted)";
-  st.textContent = "Sincronizando ICP na planilha Licencas...";
+  st.textContent = "Sincronizando Multi-ICP na planilha Licencas...";
   try {
     const res = await fetch(LICENSE_API, {
       method: "POST",
@@ -1315,16 +1564,17 @@ async function saveIcpToCloud() {
       throw new Error((data && data.error) || "Atualize o Code.gs para habilitar o salvamento na nuvem.");
     }
     activeLicense.icp = icpJson;
-    document.getElementById("icpSummary").innerHTML = summarizeIcp(activeLicense.icp, activeLicense.cliente);
+    try { localStorage.setItem(`fnw_active_icp_id_v1::${activeLicense.key.toUpperCase()}`, _icpModalStore.activeId); } catch {}
+    renderIcpUiControls();
     saveLeads();
     closeIcpModal();
-    showToast("✅ ICP atualizado na nuvem! Próximo lote já usará este perfil.");
+    showToast(`✅ ${_icpModalStore.icps.length} ICP(s) salvos na nuvem! Próximo lote usará o ICP selecionado.`);
   } catch (err) {
     st.style.color = "#f87171";
     st.textContent = "⚠️ " + (err.message || "Erro ao salvar ICP.");
   } finally {
     btn.disabled = false;
-    btn.textContent = "💾 Salvar ICP na Nuvem";
+    btn.textContent = "💾 Salvar ICPs na Nuvem";
   }
 }
 
@@ -1383,7 +1633,7 @@ async function validateLicense(email, key, saveOnSuccess = true) {
         `● Licença Ativa • ${activeLicense.cliente}` + (activeLicense.validade ? ` • Validade ${formatDateBr(activeLicense.validade)}` : "");
       const shortPill = document.getElementById("licenseShortPill");
       if (shortPill) shortPill.textContent = `● ${activeLicense.cliente}`;
-      document.getElementById("icpSummary").innerHTML = summarizeIcp(activeLicense.icp, activeLicense.cliente);
+      renderIcpUiControls();
       document.getElementById("gateOverlay").classList.add("hidden");
       document.getElementById("appShell").style.display = "block";
       loadLeads();
@@ -1931,14 +2181,9 @@ let activeSearchQuery = "";
 
 function getActiveIcpLabel() {
   try {
-    const raw = activeLicense && activeLicense.icp ? String(activeLicense.icp).trim() : "";
-    if (!raw) return (activeLicense && activeLicense.cliente) || "Geral";
-    try {
-      const obj = JSON.parse(raw);
-      const cand = obj.vertical_foco || obj.alvo || obj.segmento || obj.nicho || (Array.isArray(obj.incluir) && obj.incluir[0]) || obj.foco || obj.cliente || "";
-      if (cand) return String(cand).replace(/\s+/g, " ").trim().slice(0, 44);
-    } catch {}
-    return raw.replace(/\s+/g, " ").trim().slice(0, 44);
+    const activeObj = getActiveIcpObj();
+    if (activeObj && activeObj.nome) return String(activeObj.nome).replace(/\s+/g, " ").trim().slice(0, 48);
+    return (activeLicense && activeLicense.cliente) || "Geral";
   } catch {
     return "Geral";
   }
@@ -2624,6 +2869,7 @@ function saveIaActivationKeys() {
 
 function openGenModal() {
   loadWebIaKeys();
+  renderIcpUiControls();
   document.getElementById("webGenStatus").style.display = "none";
   document.getElementById("genModal").style.display = "flex";
 }
@@ -2673,11 +2919,31 @@ async function runWebBatchGeneration() {
       throw new Error(licData?.error || "Licença inativa ou expirada. Contate o suporte FNW.");
     }
 
+    // Atualiza codigo_config ao vivo e verifica Cota de Lotes (0 = Ilimitado BYOK/Warp)
+    if (licData.codigo_config) activeLicense.codigo_config = licData.codigo_config;
+    const liveQuotas = getLicenseQuotas(activeLicense);
+    const usedLotesNow = getUsedBatchesCount(activeLicense);
+    if (liveQuotas.maxLotes > 0 && usedLotesNow >= liveQuotas.maxLotes) {
+      renderIcpUiControls();
+      throw new Error(`Cota de lotes atingida (${usedLotesNow}/${liveQuotas.maxLotes} lotes nesta licença). Faça upgrade do pacote de lotes ou libere o modo Ilimitado BYOK / Warp.`);
+    }
+
+    // Usa ESTRITAMENTE o ICP selecionado (1 ICP por lote — nunca mistura ICPs)
+    const activeIcpObj = getActiveIcpObj();
+    const icpPromptPayload = JSON.stringify({
+      nome_icp: activeIcpObj.nome,
+      incluir: activeIcpObj.incluir,
+      regiao: activeIcpObj.regiao,
+      faturamento_minimo_mensal: activeIcpObj.faturamento_minimo_mensal,
+      excluir: activeIcpObj.excluir,
+      observacao: activeIcpObj.observacao
+    });
+
     const existingCnpjs = leads.map(l => l.cnpj).filter(Boolean).join(", ");
     const prompt = [
       "MASTER PROMPT:", licData.master_prompt || activeLicense.master_prompt || "",
       "\nREGRAS:", licData.skill_md || activeLicense.skill_md || "",
-      "\nICP DO CLIENTE:", licData.icp || activeLicense.icp || "",
+      `\nICP SELECIONADO PARA ESTE LOTE (${activeIcpObj.nome} — NAO MISTURAR COM OUTROS ICPS):`, icpPromptPayload,
       `\nEIXO: ${eixo}`,
       extra ? `\nFILTRO/REGIAO EXTRA: ${extra}` : "",
       existingCnpjs ? `\nNAO REPETIR ESTES CNPJS JA EXISTENTES: ${existingCnpjs}` : "",
@@ -2805,11 +3071,13 @@ async function runWebBatchGeneration() {
       added++;
     });
 
+    incrementUsedBatchesCount(activeLicense);
+    renderIcpUiControls();
     saveLeads();
     render();
     closeGenModal();
-    trackUsageEvent("gerou_lote", "", "", `+${added} empresas | Eixo: ${eixo}${extra ? " | Filtro: " + extra : ""}`);
-    showToast(`⚡ ${added} novas empresas adicionadas ao painel!`);
+    trackUsageEvent("gerou_lote", "", "", `+${added} empresas | ICP: ${getActiveIcpLabel()} | Eixo: ${eixo}${extra ? " | Filtro: " + extra : ""}`);
+    showToast(`⚡ ${added} novas empresas adicionadas (ICP: ${getActiveIcpLabel()})!`);
   } catch (err) {
     statusEl.style.color = "#fca5a5";
     statusEl.textContent = "Erro: " + err.message;
