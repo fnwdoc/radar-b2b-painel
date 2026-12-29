@@ -615,6 +615,32 @@
 
     applyTheme(loadState());
     refreshIaBadges();
+
+    // Botão universal "🏠 Início" nos Addons abertos em aba própria (nunca aparece dentro de iframe/Visor nem nas LPs/Dimensões principais)
+    try {
+      const isTopWin = window.self === window.top;
+      const pathLow = (window.location.pathname || "").toLowerCase();
+      const isExcluded = /\/(index\.html)?$|demo_lp|lp_saude|\/dimensions\//.test(pathLow);
+      if (isTopWin && !isExcluded && !bar.querySelector(".fnw-home-btn")) {
+        const homeBtn = document.createElement("a");
+        homeBtn.className = "fnw-ap-btn fnw-home-btn";
+        homeBtn.textContent = "🏠 Início";
+        homeBtn.title = "Voltar para sua Dimensão / Página Inicial";
+        homeBtn.style.textDecoration = "none";
+        const slugMap = {
+          "fnw-vendas": "dimensions/fnw-vendas.html",
+          "mms-integra": "dimensions/mms-integra.html",
+          "gsb-eventos": "dimensions/gsb-eventos.html",
+          "geriah-fractal": "dimensions/geriah-fractal.html",
+          "cockpit-admin": "cockpit.html",
+          "vendas": "index.html"
+        };
+        let activeSlug = "";
+        try { activeSlug = (localStorage.getItem("fnw_active_dimension_v1") || "").trim(); } catch {}
+        homeBtn.href = slugMap[activeSlug] || "index.html";
+        bar.insertBefore(homeBtn, bar.firstChild);
+      }
+    } catch {}
   }
 
   window.addEventListener("storage", (e) => {
