@@ -314,7 +314,7 @@
         <input id="resDesc" type="text" placeholder="Resumo rápido..." style="padding:6px 8px;font-size:12px;" />
         <div style="display:flex;gap:6px;margin-top:8px;">
           <button type="button" class="btn sm" onclick="salvarRecurso()">💾 Salvar</button>
-          <button type="button" class="btn sec sm" onclick="toggleFormRecurso(false)">Cancelar</button>
+          <button type="button" class="btn sec sm" onclick="toggleFormRecurso(false)">Cancelar</button><button type="button" id="btnDelRecurso" class="btn sm" style="display:none;margin-left:auto;background:#dc2626;border-color:#b91c1c;color:#fff;" onclick="excluirRecursoAtual()">🗑️ Excluir</button>
         </div>
       </div>
 
@@ -864,14 +864,14 @@
       } else {
         editingResId = null;
         ["resName", "resCat", "resUrl", "resDesc"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
-        document.getElementById("resFormTitle").textContent = "➕ Adicionar Link / Ferramenta";
+        document.getElementById("resFormTitle").textContent = "➕ Adicionar Link / Ferramenta"; const delBtn = document.getElementById("btnDelRecurso"); if (delBtn) delBtn.style.display = "none";
       }
     }
 
     function editarRecurso(id) {
       const r = resources.find(x => x.id === id);
       if (!r) return;
-      editingResId = id;
+      editingResId = id; const delBtn = document.getElementById("btnDelRecurso"); if (delBtn) delBtn.style.display = "inline-flex";
       document.getElementById("resFormTitle").textContent = "✏️ Editar: " + r.name;
       document.getElementById("resName").value = r.name || "";
       document.getElementById("resType").value = r.type || "WEB";
@@ -879,6 +879,17 @@
       document.getElementById("resUrl").value = r.url || "";
       document.getElementById("resDesc").value = r.desc || "";
       toggleFormRecurso(true);
+    }
+
+    function excluirRecursoAtual() {
+      if (!editingResId) return;
+      const r = resources.find(x => x.id === editingResId);
+      const nome = r ? r.name : "esta ferramenta";
+      if (!confirm(`Excluir "${nome}" da sua lista de Ferramentas & Acessos?`)) return;
+      resources = resources.filter(x => x.id !== editingResId);
+      saveResources();
+      renderResources();
+      toggleFormRecurso(false);
     }
 
     function salvarRecurso() {
