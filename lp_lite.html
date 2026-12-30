@@ -307,6 +307,37 @@ const LITE_DEMO_KEY = "FNW-DEMO-LPLITE-024";
 const LITE_DEMO_EMAIL = "demo@fnw.com.br";
 
 const STORAGE_DONE_KEY = "fnw_lp_lite_session_v1";
+const STORAGE_DRAFT_KEY = "fnw_lp_lite_draft_v1";
+const DRAFT_FIELDS = ["fNome", "fEmpresa", "fEmail", "fWhats", "fSite", "fRegiao"];
+
+function salvarRascunhoForm() {
+  try {
+    const obj = {};
+    DRAFT_FIELDS.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) obj[id] = el.value;
+    });
+    localStorage.setItem(STORAGE_DRAFT_KEY, JSON.stringify(obj));
+  } catch (e) {}
+}
+
+function restaurarRascunhoForm() {
+  try {
+    const obj = JSON.parse(localStorage.getItem(STORAGE_DRAFT_KEY) || "null");
+    if (!obj) return;
+    DRAFT_FIELDS.forEach(id => {
+      const el = document.getElementById(id);
+      if (el && obj[id] && !el.value) el.value = obj[id];
+    });
+  } catch (e) {}
+}
+
+function ligarAutoSaveForm() {
+  DRAFT_FIELDS.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener("input", salvarRascunhoForm);
+  });
+}
 
 let _liteUser = null;
 let _liteLeads = [];
@@ -343,6 +374,8 @@ function validarCodigoManual() {
 }
 
 function liberarConteudoLite() {
+  restaurarRascunhoForm();
+  ligarAutoSaveForm();
   document.getElementById("secInviteGate").style.display = "none";
   document.getElementById("mainLiteContent").style.display = "block";
   restaurarSessaoAnteriorSeHouver();
