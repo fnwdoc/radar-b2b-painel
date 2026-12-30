@@ -1084,6 +1084,13 @@
           <input type="text" id="urlPropRegiao" placeholder="Ex.: Startups e PMEs em São Paulo" style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--fnw-in-border,#475569);background:var(--fnw-in-bg,#0f172a);color:var(--fnw-in-text,#f8fafc);font-size:12.5px;" />
         </div>
       </div>
+        <label style="display:flex;align-items:flex-start;gap:8px;padding:8px 10px;border-radius:8px;background:var(--fnw-card,var(--fnw-input-bg,#ffffff));border:1px solid var(--fnw-border,var(--fnw-input-border,#cbd5e1));margin-bottom:10px;cursor:pointer;font-size:11.5px;color:var(--fnw-text,#0f172a);" title="Marcado = busca empresas reais direto no Google Maps (WhatsApp real) + cruzamento de CNPJ e Sócio (QSA) na Receita Federal. Desmarcado = usa busca IA web tradicional.">
+          <input type="checkbox" id="chkUrlUseMapsQsa" checked onchange="syncMapsQsaPreference(this.checked)" style="width:15px;height:15px;margin-top:1px;accent-color:var(--fnw-accent,#0284c7);cursor:pointer;flex-shrink:0;" />
+          <span style="line-height:1.35;color:var(--fnw-text,#0f172a);">
+            <strong style="color:var(--fnw-text,#0f172a);">📍 Usar Google Maps + Receita QSA</strong> ⓘ
+            <span style="color:var(--fnw-muted,#64748b);"> — desmarque para usar a busca tradicional por IA</span>
+          </span>
+        </label>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;">
         <button type="button" id="btnAnalisarUrlProp" class="btn btn-primary" onclick="analisarUrlParaProporIcp()">⚡ 1. Ler URL &amp; Propor Oferta + ICP + Mensagem</button>
         <span id="urlPropStatus" style="font-size:11.5px;color:var(--fnw-muted,#94a3b8);"></span>
@@ -1116,13 +1123,6 @@
           </div>
           <textarea id="urlPropMsg" rows="3" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--fnw-in-border,#475569);background:var(--fnw-in-bg,#0f172a);color:var(--fnw-in-text,#f8fafc);font-size:12px;font-family:inherit;resize:vertical;"></textarea>
         </div>
-        <label style="display:flex;align-items:flex-start;gap:8px;padding:8px 10px;border-radius:8px;background:var(--fnw-card,var(--fnw-input-bg,#ffffff));border:1px solid var(--fnw-border,var(--fnw-input-border,#cbd5e1));margin-bottom:10px;cursor:pointer;font-size:11.5px;color:var(--fnw-text,#0f172a);" title="Marcado = busca empresas reais direto no Google Maps (WhatsApp real) + cruzamento de CNPJ e Sócio (QSA) na Receita Federal. Desmarcado = usa busca IA web tradicional.">
-          <input type="checkbox" id="chkUrlUseMapsQsa" checked onchange="syncMapsQsaPreference(this.checked)" style="width:15px;height:15px;margin-top:1px;accent-color:var(--fnw-accent,#0284c7);cursor:pointer;flex-shrink:0;" />
-          <span style="line-height:1.35;color:var(--fnw-text,#0f172a);">
-            <strong style="color:var(--fnw-text,#0f172a);">📍 Usar Google Maps + Receita QSA</strong> ⓘ
-            <span style="color:var(--fnw-muted,#64748b);"> — desmarque para usar a busca tradicional por IA</span>
-          </span>
-        </label>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
           <button type="button" id="btnUrlGen3" class="btn btn-primary" onclick="gerarLotePorUrlMapsQsa(3)" title="Maps = puxa 3 empresas reais do Google Maps com site e WhatsApp cadastrados pela própria empresa. Receita QSA = cruza o CNPJ na Receita Federal para trazer o nome real do Sócio-Administrador.">🚀 Gerar 3 Leads (Maps + Receita QSA) ⓘ</button>
           <button type="button" id="btnUrlGen7" class="btn btn-primary" onclick="gerarLotePorUrlMapsQsa(7)" title="Gera lote completo de 7 empresas reais validadas no Google Maps (site + WhatsApp real) + cruzamento oficial na Receita Federal (CNPJ, CNAE e Quadro de Sócios / QSA).">🔥 Gerar 7 Leads (Maps + QSA) ⓘ</button>
