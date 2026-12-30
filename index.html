@@ -3331,6 +3331,2077 @@ async function runWebBatchGeneration() {
     });
 
     const existingCnpjs = leads.map(l => l.cnpj).filter(Boolean).join(", ");
+    const prompt = [
+      "MASTER PROMPT:", licData.master_prompt || activeLicense.master_prompt || "",
+      "\nREGRAS:", licData.skill_md || activeLicense.skill_md || "",
+      `\nICP SELECIONADO PARA ESTE LOTE (${activeIcpObj.nome} — NAO MISTURAR COM OUTROS ICPS):`, icpPromptPayload,
+      `\nEIXO: ${eixo}`,
+      extra ? `\nFILTRO/REGIAO EXTRA: ${extra}` : "",
+      existingCnpjs ? `\nNAO REPETIR ESTES CNPJS JA EXISTENTES: ${existingCnpjs}` : "",
+      "\nTAREFA: Use OBRIGATORIAMENTE o Google Search para pesquisar e retornar EXATAMENTE 7 empresas B2B REAIS e ATIVAS (PROIBIDO inventar empresas, CNPJs, telefones como 98123-4567 ou nomes de pessoas). FILTRO ANTI-CONCORRENCIA: DESCARTE plataformas SaaS de listas de leads/CNPJ ou concorrentes diretos que vendam software proprio de prospeccao B2B. Classifique fit_status como 'fit_limpo' (sem sobreposicao) ou 'stack_proprio' (se a empresa ja anunciar ferramentas proprias de IA/ICP, para alertar o operador). Para cada empresa, informe a URL real em fonte_fato de onde veio o fato verificavel (noticia, vaga, Instagram, site ou Google Maps). Para decisor_nome, use APENAS nome real confirmado em QSA/CNPJ, site oficial ou LinkedIn — senao use 'Socio / Diretoria'. Preencha instagram e linkedin apenas com URLs reais confirmadas (senao deixe '').",
+      'FORMATO DE SAIDA OBRIGATORIO: Retorne APENAS um array JSON valido (sem texto fora do JSON) com objetos contendo exatamente estas chaves: [{"nome_fantasia":"","razao_social":"","cnpj":"","cidade_uf":"","cnae_principal":"","faturamento_estimado":"","funcionarios_estimado":"","principais_produtos":"","decisor_nome":"","decisor_cargo":"","whatsapp_display":"(XX) 9XXXX-XXXX","whatsapp_num":"55XX9XXXXXXXX","site":"https://...","instagram":"https://instagram.com/...","linkedin":"https://linkedin.com/company/...","fit_status":"fit_limpo","fato_verificavel":"","fonte_fato":"https://...","dor_operacional":"","argumento_roi":""}]'
+    ].join("\n");
+
+    statusEl.textContent = "2/2 — Buscando e auditando 7 empresas reais no Google Search (aguarde ~20-45s)...";
+    let rawText = "";
+    let groundingUrls = [];
+
+    if (geminiKey) {
+      // Descobre automaticamente os modelos reais mais recentes (3.x / 2.5) disponiveis para a chave do usuario via ListModels (exclui legados 2.0/1.5)
+      let candidates = [];
+      try {
+        const lmRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(geminiKey)}`);
+        const lmData = await lmRes.json();
+        if (Array.isArray(lmData.models)) {
+          const validModels = lmData.models
+            .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
+            .map(m => m.name.replace(/^models\//, ""))
+            .filter(n => n.includes("gemini") && !/gemini-(1\.|2\.0)/i.test(n) && !/(embedding|vision|image|tts|audio|omni|robotics|computer-use)/i.test(n));
+          const verScore = (name) => {
+            const m = name.match(/gemini-(\d+(?:\.\d+)?)/i);
+            const v = m ? parseFloat(m[1]) : 0;
+            // Prioriza linha Flash econômica (flash-lite / flash estável) antes de modelos Pro/experimentais caros
+            const isLite = name.includes("flash-lite");
+            const isFlash = name.includes("flash");
+            const isStable = !/(exp|preview|carbon|ultra)/i.test(name);
+            return (isFlash ? 10 : 0) + (isLite ? 1.5 : 0) + (isStable ? 2 : 0) + (v * 0.1);
+          };
+          validModels.sort((a, b) => verScore(b) - verScore(a));
+          const selModel = document.getElementById("webGeminiModel")?.value || "auto";
+          const ordered = [];
+          if (selModel && selModel !== "auto" && validModels.includes(selModel)) ordered.push(selModel);
+          validModels.forEach(n => { if (!ordered.includes(n)) ordered.push(n); });
+          candidates = ordered.slice(0, 4);
+        }
+      } catch {}
+      if (!candidates.length) {
+        candidates = ["gemini-2.5-flash", "gemini-2.5-flash-lite"];
+      }
+
+      let lastErr = "Nenhum modelo Gemini conseguiu executar pesquisa real no Google Search.";
+      for (const mdl of candidates) {
+        statusEl.textContent = `2/2 — Pesquisando empresas reais no Google Search (${mdl})...`;
+        const payload = {
+          contents: [{ parts: [{ text: prompt }] }],
+          tools: [{ google_search: {} }],
+          generationConfig: { temperature: 0.2 }
+        };
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${mdl}:generateContent?key=${encodeURIComponent(geminiKey)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const j = await res.json();
+        if (!j.error) {
+          rawText = j?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("\n") || "";
+          const chunks = j?.candidates?.[0]?.groundingMetadata?.groundingChunks || [];
+          groundingUrls = chunks.map(c => c?.web?.uri).filter(Boolean);
+          const tok = Number(j?.usageMetadata?.totalTokenCount || 0);
+          if (tok > 0) trackUsageEvent("consumo_ia_lote", "", "", `${mdl} (Search) | ${tok} tokens`, tok);
+          if (rawText) break;
+        } else {
+          lastErr = `${mdl} (Google Search): ${j.error.message || lastErr}`;
+        }
+      }
+      if (!rawText && !openRouterKey) throw new Error(lastErr);
+      if (!rawText && openRouterKey) {
+        statusEl.textContent = "2/2 — Gemini sem cota agora; pesquisando empresas reais via OpenRouter Online...";
+      }
+    }
+    if (!rawText && openRouterKey) {
+      const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${openRouterKey}`, "HTTP-Referer": location.href, "X-Title": "FNW Radar B2B Web" },
+        body: JSON.stringify({ model: "openai/gpt-4o-mini:online", messages: [{ role: "user", content: prompt }] })
+      });
+      const j = await res.json();
+      if (j.error) throw new Error(j.error.message || "Erro na API OpenRouter.");
+      rawText = j?.choices?.[0]?.message?.content || "";
+    }
+
+    const generated = parseJsonArrayRobust(rawText);
+    if (!generated.length) throw new Error("A IA não retornou o JSON estruturado esperado. Tente novamente.");
+
+    const existingSet = new Set(leads.map(l => String(l.cnpj || "").replace(/\D/g, "")));
+    let added = 0;
+    generated.forEach(item => {
+      const cleanCnpj = String(item.cnpj || "").replace(/\D/g, "");
+      if (cleanCnpj && existingSet.has(cleanCnpj)) return;
+      if (cleanCnpj) existingSet.add(cleanCnpj);
+      const rawWaDigits = String(item.whatsapp_num || item.whatsapp_display || "").replace(/\D/g, "");
+      const isFakePhone = /(1234567|2345678|9876543|0000000|1111111|9999999|12345678)/.test(rawWaDigits);
+      const waDigits = isFakePhone ? "" : rawWaDigits;
+      const batchIcpTag = getActiveIcpLabel();
+      leads.push({
+        icp_tag: batchIcpTag,
+        nome_fantasia: item.nome_fantasia || "",
+        razao_social: item.razao_social || "",
+        cnpj: item.cnpj || "",
+        cidade_uf: item.cidade_uf || "",
+        cnae_principal: item.cnae_principal || "",
+        faturamento_estimado: item.faturamento_estimado || "",
+        funcionarios_estimado: item.funcionarios_estimado || "",
+        principais_produtos: item.principais_produtos || "",
+        decisor_nome: item.decisor_nome || "",
+        decisor_cargo: item.decisor_cargo || "",
+        whatsapp_display: isFakePhone ? "Verificar no Site/Maps" : (item.whatsapp_display || ""),
+        whatsapp_num: waDigits.startsWith("55") ? waDigits : (waDigits ? "55" + waDigits : ""),
+        site: item.site || "",
+        instagram: item.instagram || "",
+        linkedin: item.linkedin || "",
+        opened_channels: [],
+        fit_status: (item.fit_status === "stack_proprio" ? "stack_proprio" : "fit_limpo"),
+        fato_verificavel: item.fato_verificavel || "",
+        fonte_fato: item.fonte_fato || (groundingUrls[added] || ""),
+        dor_operacional: item.dor_operacional || "",
+        argumento_roi: item.argumento_roi || "",
+        crm_status: "Novo",
+        crm_followup: "",
+        crm_notes: ""
+      });
+      added++;
+    });
+
+    incrementUsedBatchesCount(activeLicense);
+    renderIcpUiControls();
+    saveLeads();
+    render();
+    closeGenModal();
+    trackUsageEvent("gerou_lote", "", "", `+${added} empresas | ICP: ${getActiveIcpLabel()} | Eixo: ${eixo}${extra ? " | Filtro: " + extra : ""}`);
+    showToast(`⚡ ${added} novas empresas adicionadas (ICP: ${getActiveIcpLabel()})!`);
+  } catch (err) {
+    statusEl.style.color = "#fca5a5";
+    statusEl.textContent = "Erro: " + err.message;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "⚡ Gerar 7 Oportunidades Agora";
+  }
+}
+
+// Addons Licenciados no Web App (controlados por addons_free / addons_paid da planilha)
+const ADDONS_VIEW_STORE = "fnw_addons_view_mode_v1";
+function setAddonsViewMode(mode, ev) {
+  if (ev) ev.stopPropagation();
+  const m = mode === "pipeline" ? "pipeline" : "estrutura";
+  try { localStorage.setItem(ADDONS_VIEW_STORE, m); } catch {}
+  const vEst = document.getElementById("addonsViewEstrutura");
+  const vPip = document.getElementById("addonsViewPipeline");
+  const bEst = document.getElementById("btnAddonsModeEst");
+  const bPip = document.getElementById("btnAddonsModePipe");
+  if (vEst) vEst.style.display = m === "estrutura" ? "block" : "none";
+  if (vPip) vPip.style.display = m === "pipeline" ? "block" : "none";
+  const activeStyle = "background:var(--fnw-accent,#0284c7);color:#fff;";
+  const idleStyle = "background:transparent;color:var(--fnw-muted,#94a3b8);";
+  if (bPip) bPip.setAttribute("style", "flex:1;padding:5px 8px;border-radius:6px;border:none;font-size:11px;font-weight:700;cursor:pointer;" + (m === "pipeline" ? activeStyle : idleStyle));
+  if (bEst) bEst.setAttribute("style", "flex:1;padding:5px 8px;border-radius:6px;border:none;font-size:11px;font-weight:700;cursor:pointer;" + (m === "estrutura" ? activeStyle : idleStyle));
+}
+try { setAddonsViewMode(localStorage.getItem(ADDONS_VIEW_STORE) || "estrutura"); } catch {}
+
+function openCompositorOferta(extraParams) {
+  const p = new URLSearchParams(extraParams || {});
+  if (activeLicense) {
+    if (activeLicense.cliente && !p.has("cliente")) p.set("cliente", activeLicense.cliente);
+    if (activeLicense.email && !p.has("email")) p.set("email", activeLicense.email);
+    if (!p.has("origem")) p.set("origem", "conta_atual");
+  }
+  p.set("v", String(Date.now()));
+  const url = "compositor_oferta_fnw.html?" + p.toString();
+  window.open(url, "fnwOferta", "width=1240,height=840,resizable=yes,scrollbars=yes");
+}
+
+const FNW_UPSELL_CATALOG = [
+  { slug: "video-studio", name: "🎬 Video Pitch Studio", price: 197, type: "mensal", desc: "Estúdio de vídeo comercial 9:16 com narração IA (Gemini TTS) ou microfone." },
+  { slug: "assistente-executivo", name: "🧠 Assistente Executivo & BI", price: 297, type: "mensal", desc: "Fila de prioridades, cruzamento BI entre oportunidades e biblioteca de abordagens na nuvem." },
+  { slug: "smartcloser-deck", name: "🎯 SmartCloser Deck", price: 197, type: "mensal", desc: "Apresentação comercial personalizada por prospecto com IA." },
+  { slug: "cobranca-pix", name: "💳 Cobrança & Pix Express", price: 147, type: "mensal", desc: "Gerador de Pix Copia e Cola + QR Code oficial + link de checkout para seus clientes." },
+  { slug: "operacao-antigravity", name: "🚀 Operação via Antigravity (AG)", price: 397, type: "mensal", desc: "Libera operação desktop local via Google Antigravity com agentes autônomos e lotes avançados." },
+  { slug: "assessoria-fnw", name: "🤝 Assessoria FNW - Equipe", price: 1450, type: "30dias", desc: "Acompanhamento e orientações personalizadas com a equipe FNW. Aquisição válida por 30 dias.", tiers: [
+    { key: "semanal", label: "Semanal (4 encontros / 30 dias)", price: 1890 },
+    { key: "quinzenal", label: "Quinzenal (2 encontros / 30 dias)", price: 1450 },
+    { key: "mensal", label: "Mensal (1 encontro / 30 dias)", price: 1170 }
+  ]},
+  { slug: "whitelabel-enterprise", name: "👑 WhiteLabel FNW Enterprise (Anual)", price: 6600, type: "mensal", desc: "Contrato Anual (12x R$ 6.600/mês ou R$ 71.280 à vista com 10% OFF • Setup ISENTO). Inclui todos os recursos e addons atuais e futuros no 1º ano + Cockpit ADMIN + Branding próprio." }
+];
+
+let upsellSelected = new Set();
+let upsellAssessoriaTier = "quinzenal";
+
+function getAddonGlobalStatus(slug) {
+  if (!activeLicense || !activeLicense.addons_global_map) return "ativo";
+  const target = normalizeAddonSlug(slug);
+  const map = activeLicense.addons_global_map;
+  if (map[target]) return String(map[target]).toLowerCase();
+  if (target === "video-studio" && map["video-pitch"]) return String(map["video-pitch"]).toLowerCase();
+  if (target === "video-pitch" && map["video-studio"]) return String(map["video-studio"]).toLowerCase();
+  return "ativo";
+}
+
+function openWaitlistModal(slug, customTitle) {
+  const names = {
+    "refinar-texto": "✨ Refinar Texto",
+    "termos-contrato": "📄 Termos & Contrato",
+    "smartcloser-deck": "🎯 SmartCloser Deck",
+    "video-pitch": "🎬 Video Pitch Studio",
+    "video-studio": "🎬 Video Pitch Studio",
+    "assistente-executivo": "🧠 Assistente Executivo & BI",
+    "cobranca-pix": "💳 Cobrança & Pix Express",
+    "mapa-territorial": "🗺️ Mapa Territorial"
+  };
+  const label = customTitle || names[normalizeAddonSlug(slug)] || slug;
+  const old = document.getElementById("fnwWaitlistBackdrop");
+  if (old) old.remove();
+  const bd = document.createElement("div");
+  bd.id = "fnwWaitlistBackdrop";
+  bd.style.cssText = "position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:rgba(5,7,13,.76);backdrop-filter:blur(5px);padding:16px;";
+  bd.onclick = (e) => { if (e.target === bd) bd.remove(); };
+  bd.innerHTML = `
+    <div style="width:100%;max-width:440px;border-radius:14px;padding:20px;background:var(--fnw-card,#111827);border:1px solid var(--fnw-border,#334155);color:var(--fnw-text,#f8fafc);box-shadow:0 24px 60px rgba(0,0,0,.5);">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <strong style="font-size:15px;">⏳ Acesso Antecipado — Lista de Espera</strong>
+        <button type="button" onclick="document.getElementById('fnwWaitlistBackdrop').remove()" style="background:transparent;border:none;color:var(--fnw-muted,#94a3b8);cursor:pointer;font-size:16px;">✕</button>
+      </div>
+      <div style="font-size:13px;line-height:1.5;margin-bottom:14px;color:var(--fnw-muted,#94a3b8);">
+        O módulo <strong style="color:var(--fnw-text,#f8fafc);">${label}</strong> está em fase final de liberação controlada.<br>
+        Entre na <strong>Lista de Espera VIP</strong> para receber aviso em primeira mão e condição especial de lançamento na sua licença!
+      </div>
+      <div id="fnwWaitlistStatus" style="font-size:12px;min-height:18px;margin-bottom:10px;color:#10b981;"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button type="button" class="btn btn-ghost" onclick="document.getElementById('fnwWaitlistBackdrop').remove()">Fechar</button>
+        <button type="button" class="btn btn-primary" id="btnConfirmWaitlist">🚀 Quero Entrar na Lista de Espera</button>
+      </div>
+    </div>`;
+  document.body.appendChild(bd);
+  document.getElementById("btnConfirmWaitlist").onclick = async () => {
+    const btn = document.getElementById("btnConfirmWaitlist");
+    const st = document.getElementById("fnwWaitlistStatus");
+    btn.disabled = true;
+    btn.textContent = "Registrando...";
+    try {
+      await fetch(LICENSE_API, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "registrar_upgrade",
+          nome: (activeLicense && activeLicense.cliente) || "",
+          email: (activeLicense && activeLicense.email) || "",
+          current_tier: (activeLicense && activeLicense.key) || "licenciado",
+          next_tier: "lista_espera",
+          recurso: `Lista de Espera: ${label} (${slug})`
+        })
+      });
+      st.textContent = "✅ Presença confirmada na Lista de Espera VIP! Avisaremos você primeiro.";
+      btn.textContent = "✅ Inscrito!";
+    } catch {
+      st.style.color = "#f87171";
+      st.textContent = "Não foi possível registrar agora. Tente novamente.";
+      btn.disabled = false;
+      btn.textContent = "🚀 Quero Entrar na Lista de Espera";
+    }
+  };
+}
+
+function openAddonUpsellModal(preselectSlug) {
+  if (preselectSlug && getAddonGlobalStatus(preselectSlug) === "lista_espera") {
+    openWaitlistModal(preselectSlug);
+    return;
+  }
+  upsellSelected = new Set();
+  if (preselectSlug) upsellSelected.add(preselectSlug);
+  renderUpsellAddons();
+  const m = document.getElementById("addonUpsellPanelModal");
+  if (m) m.style.display = "flex";
+}
+function closeAddonUpsellModal() {
+  const m = document.getElementById("addonUpsellPanelModal");
+  if (m) m.style.display = "none";
+}
+function toggleUpsellItem(slug) {
+  if (upsellSelected.has(slug)) upsellSelected.delete(slug);
+  else upsellSelected.add(slug);
+  renderUpsellAddons();
+}
+function changeUpsellAssessoriaTier(val) {
+  upsellAssessoriaTier = val;
+  upsellSelected.add("assessoria-fnw");
+  renderUpsellAddons();
+}
+function renderUpsellAddons() {
+  const list = document.getElementById("upsellAddonsList");
+  const totEl = document.getElementById("upsellTotalDisplay");
+  if (!list || !totEl) return;
+  const hasWL = upsellSelected.has("whitelabel-enterprise");
+  let totalMensal = 0;
+  let total30d = 0;
+
+  list.innerHTML = FNW_UPSELL_CATALOG.map(item => {
+    const checked = upsellSelected.has(item.slug);
+    const activeInLicense = hasAddon(item.slug);
+    let itemPrice = item.price;
+    if (item.tiers) {
+      const t = item.tiers.find(x => x.key === upsellAssessoriaTier) || item.tiers[1];
+      itemPrice = t.price;
+    }
+    if (checked) {
+      if (item.type === "30dias") total30d += itemPrice;
+      else if (item.slug === "whitelabel-enterprise") totalMensal += itemPrice;
+      else if (!hasWL) totalMensal += itemPrice;
+    }
+    const priceLabel = item.type === "30dias"
+      ? `R$ ${itemPrice.toLocaleString("pt-BR")} (30 dias)`
+      : (hasWL && item.slug !== "whitelabel-enterprise" ? "Incluso no WhiteLabel" : `R$ ${itemPrice.toLocaleString("pt-BR")}/mês`);
+
+    return `
+      <div style="border:1px solid ${checked ? "var(--fnw-accent,#0284c7)" : "var(--fnw-border,#334155)"};border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;">
+        <label style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;cursor:pointer;margin:0;">
+          <div style="display:flex;align-items:flex-start;gap:9px;">
+            <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleUpsellItem('${item.slug}')" style="margin-top:3px;width:16px;height:16px;cursor:pointer;" />
+            <div>
+              <div style="font-size:13px;font-weight:700;">${item.name} ${activeInLicense ? '<span style="font-size:10px;font-weight:700;padding:1px 6px;border-radius:999px;border:1px solid #10b981;color:#10b981;margin-left:4px;">Ativo</span>' : ''}</div>
+              <div style="font-size:11.5px;color:var(--fnw-muted,#94a3b8);margin-top:2px;line-height:1.35;">${item.desc}</div>
+            </div>
+          </div>
+          <div style="font-size:12.5px;font-weight:800;white-space:nowrap;">${priceLabel}</div>
+        </label>
+        ${item.tiers ? `
+          <div style="padding-left:25px;">
+            <select onchange="changeUpsellAssessoriaTier(this.value)" style="width:100%;padding:6px 8px;border-radius:6px;font-size:12px;">
+              ${item.tiers.map(t => `<option value="${t.key}" ${t.key === upsellAssessoriaTier ? "selected" : ""}>${t.label} — R$ ${t.price.toLocaleString("pt-BR")}</option>`).join("")}
+            </select>
+          </div>
+        ` : ""}
+      </div>
+    `;
+  }).join("");
+
+  const parts = [];
+  if (totalMensal > 0) parts.push(`R$ ${totalMensal.toLocaleString("pt-BR")}/mês`);
+  if (total30d > 0) parts.push(`+ R$ ${total30d.toLocaleString("pt-BR")} (Assessoria 30 dias)`);
+  totEl.textContent = parts.length ? parts.join(" ") : "Selecione 1 ou mais addons acima";
+}
+
+function openCompositorFromUpsell() {
+  const slugs = Array.from(upsellSelected);
+  const p = { origem: "conta_atual" };
+  if (slugs.length) p.addons = slugs.join(",");
+  if (upsellSelected.has("assessoria-fnw")) p.assessoria_tier = upsellAssessoriaTier;
+  closeAddonUpsellModal();
+  openCompositorOferta(p);
+}
+
+function requestSelectedAddonsWhatsApp() {
+  const slugs = Array.from(upsellSelected);
+  if (!slugs.length) { showToast("Marque pelo menos 1 addon para solicitar."); return; }
+  const cli = (activeLicense && activeLicense.cliente) || "Cliente FNW";
+  const lines = slugs.map(s => {
+    const item = FNW_UPSELL_CATALOG.find(x => x.slug === s);
+    if (!item) return `• ${s}`;
+    if (item.tiers) {
+      const t = item.tiers.find(x => x.key === upsellAssessoriaTier) || item.tiers[1];
+      return `• ${item.name} — ${t.label}: R$ ${t.price.toLocaleString("pt-BR")} (30 dias)`;
+    }
+    return `• ${item.name}: R$ ${item.price.toLocaleString("pt-BR")}/mês`;
+  });
+  const totalTxt = document.getElementById("upsellTotalDisplay")?.textContent || "";
+  const msg = `Olá FNW! Quero ativar os seguintes Addons na licença *${cli}*:\n\n${lines.join("\n")}\n\n💰 Composição estimada: *${totalTxt}*\n\nPode liberar o acesso / link de pagamento?`;
+  window.open("https://wa.me/5511911595028?text=" + encodeURIComponent(msg), "_blank");
+}
+
+function toggleAddonsMenu(ev) {
+  if (ev) ev.stopPropagation();
+  closeConfigMenu();
+  const dd = document.getElementById("addonsDropdown");
+  if (dd) dd.style.display = dd.style.display === "block" ? "none" : "block";
+}
+function closeAddonsMenu() {
+  const dd = document.getElementById("addonsDropdown");
+  if (dd) dd.style.display = "none";
+}
+function toggleConfigMenu(ev) {
+  if (ev) ev.stopPropagation();
+  closeAddonsMenu();
+  const dd = document.getElementById("configDropdown");
+  if (dd) dd.style.display = dd.style.display === "block" ? "none" : "block";
+}
+function closeConfigMenu() {
+  const dd = document.getElementById("configDropdown");
+  if (dd) dd.style.display = "none";
+}
+document.addEventListener("click", (e) => {
+  const wrap = document.getElementById("addonsMenuWrap");
+  if (wrap && !wrap.contains(e.target)) closeAddonsMenu();
+  const cfgWrap = document.getElementById("configMenuWrap");
+  const shortPill = document.getElementById("licenseShortPill");
+  const inThemePop = e.target && e.target.closest && (e.target.closest(".fnw-ia-menu") || e.target.closest(".fnw-ap-menu"));
+  if (cfgWrap && !cfgWrap.contains(e.target) && e.target !== shortPill && !inThemePop) closeConfigMenu();
+});
+
+function normalizeAddonSlug(s) {
+  return String(s || "").trim().toLowerCase().replace(/[\s_]+/g, "-");
+}
+
+function hasAddon(slug) {
+  if (!activeLicense) return false;
+  const gSt = getAddonGlobalStatus(slug);
+  if (gSt === "lista_espera" || gSt === "oculto") return false;
+  const target = normalizeAddonSlug(slug);
+  const all = [].concat(activeLicense.addons || [], activeLicense.addons_free || [], activeLicense.addons_paid || [])
+    .map(normalizeAddonSlug);
+  return all.includes("*") || all.includes(target);
+}
+
+function applyAddonBtnState(btn, slug, okLabel, lockedLabel, okCheck) {
+  if (!btn) return;
+  const gSt = getAddonGlobalStatus(slug);
+  if (gSt === "oculto") {
+    btn.style.display = "none";
+    return;
+  }
+  btn.style.display = "";
+  if (gSt === "lista_espera") {
+    btn.textContent = "⏳ " + okLabel.replace(/^[^\w\sÀ-ú]+\s*/, "") + " (Lista de Espera)";
+    btn.style.opacity = "0.78";
+    return;
+  }
+  const ok = typeof okCheck === "boolean" ? okCheck : hasAddon(slug);
+  btn.textContent = ok ? okLabel : lockedLabel;
+  btn.style.opacity = ok ? "1" : "0.65";
+}
+
+function updateAddonButtons() {
+  applyAddonBtnState(document.getElementById("btnAddonRefinar"), "refinar-texto", "✨ Refinar Texto", "🔒 Refinar Texto");
+  applyAddonBtnState(document.getElementById("btnAddonContrato"), "termos-contrato", "📄 Termos & Contrato", "🔒 Termos & Contrato");
+  applyAddonBtnState(document.getElementById("btnAddonDeck"), "smartcloser-deck", "🎯 SmartCloser Deck", "🔒 SmartCloser Deck (Pro)");
+  applyAddonBtnState(
+    document.getElementById("btnAddonVideo"),
+    "video-pitch",
+    "🎬 Video Pitch Studio",
+    "🔒 Video Pitch Studio (Pro)",
+    hasAddon("video-studio") || hasAddon("video-pitch") || hasAddon("gerar-video")
+  );
+  applyAddonBtnState(
+    document.getElementById("btnAddonExec"),
+    "assistente-executivo",
+    "🧠 Assistente Executivo",
+    "🔒 Assistente Executivo (Pro)",
+    hasAddon("assistente-executivo") || hasAddon("executivo") || hasAddon("chief-of-staff")
+  );
+  applyAddonBtnState(
+    document.getElementById("btnAddonCobranca"),
+    "cobranca-pix",
+    "💳 Cobrança & Pix Express",
+    "🔒 Cobrança & Pix Express (Pro)",
+    hasAddon("cobranca-pix") || hasAddon("cobranca") || hasAddon("pix")
+  );
+  applyAddonBtnState(
+    document.getElementById("btnAddonMapa"),
+    "mapa-territorial",
+    "🗺️ Mapa Territorial",
+    "🔒 Mapa Territorial (Pro)",
+    hasAddon("mapa-territorial") || hasAddon("mapa")
+  );
+}
+
+function openMapaTerritorial() {
+  if (!(hasAddon("mapa-territorial") || hasAddon("mapa"))) {
+    openAddonUpsellModal("mapa-territorial");
+    return;
+  }
+  saveLeads();
+  if (typeof trackUsageEvent === "function") {
+    trackUsageEvent("abriu_mapa_territorial", "", "", `${leads.length} leads no mapa`);
+  }
+  const qs = new URLSearchParams({ v: String(Date.now()) });
+  if (activeIcpFilter && activeIcpFilter !== "ALL") qs.set("icp", activeIcpFilter);
+  if (activeSearchQuery && activeSearchQuery.trim()) qs.set("q", activeSearchQuery.trim());
+  window.open(`mapa_territorial.html?${qs.toString()}`, "fnwMapaTerritorial", "width=1320,height=840,resizable=yes,scrollbars=yes");
+}
+
+function openCobrancaPix() {
+  if (!(hasAddon("cobranca-pix") || hasAddon("cobranca") || hasAddon("pix"))) {
+    openAddonUpsellModal("cobranca-pix");
+    return;
+  }
+  const p = new URLSearchParams();
+  if (activeLicense && activeLicense.cliente) p.set("cliente", activeLicense.cliente);
+  if (activeLicense && activeLicense.email) p.set("email", activeLicense.email);
+  const url = "cobranca_fnw.html" + (p.toString() ? "?" + p.toString() : "");
+  window.open(url, "fnwCobrancaPix", "width=1240,height=820,resizable=yes,scrollbars=yes");
+}
+
+async function callSharedWebIa(prompt, expectJson = false) {
+  loadWebIaKeys();
+  const stored = getStoredIaKeys();
+  const geminiKey = (document.getElementById("webGeminiKey")?.value || stored.gemini || "").trim();
+  const openRouterKey = (stored.openrouter || "").trim();
+  if (!geminiKey && !openRouterKey) {
+    openIaActivationModal("🔑 <strong>Chave de IA não configurada.</strong> Cole sua chave Google Gemini abaixo (100% web) para liberar imediatamente este recurso.");
+    throw new Error("Configure sua chave Gemini na janela 'Ativação IA' que acabou de abrir.");
+  }
+  if (geminiKey) {
+    let candidates = [];
+    try {
+      const lmRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(geminiKey)}`);
+      const lmData = await lmRes.json();
+      if (Array.isArray(lmData.models)) {
+        const allValid = lmData.models
+          .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
+          .map(m => m.name.replace(/^models\//, ""))
+          .filter(n => n.includes("gemini") && n.includes("flash") && !/gemini-(1\.|2\.0)/i.test(n) && !/(omni|image|tts|audio)/i.test(n));
+        const verScore = (name) => {
+          const m = name.match(/gemini-(\d+(?:\.\d+)?)/i);
+          const v = m ? parseFloat(m[1]) : 0;
+          // Tarefas de texto (Refinar, Deck): prioriza flash-lite mais econômico primeiro, depois flash estável
+          const isLite = name.includes("flash-lite");
+          const isStable = !/(exp|preview|carbon|ultra)/i.test(name);
+          return (isLite ? 10 : 5) + (isStable ? 2 : 0) + (v * 0.1);
+        };
+        allValid.sort((a, b) => verScore(b) - verScore(a));
+        const sel = document.getElementById("webGeminiModel")?.value || "auto";
+        if (sel && sel !== "auto" && allValid.includes(sel)) candidates.push(sel);
+        allValid.forEach(n => { if (!candidates.includes(n)) candidates.push(n); });
+        candidates = candidates.slice(0, 4);
+      }
+    } catch {}
+    if (!candidates.length) candidates = ["gemini-2.5-flash-lite", "gemini-2.5-flash"];
+    let lastErr = "Erro na API Gemini.";
+    for (const mdl of candidates) {
+      const bodyObj = { contents: [{ parts: [{ text: prompt }] }] };
+      if (expectJson) bodyObj.generationConfig = { responseMimeType: "application/json", temperature: 0.35, maxOutputTokens: 4096 };
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${mdl}:generateContent?key=${encodeURIComponent(geminiKey)}`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(bodyObj)
+      });
+      const j = await res.json();
+      if (!j.error) {
+        const tok = Number(j?.usageMetadata?.totalTokenCount || 0);
+        if (tok > 0) trackUsageEvent("consumo_ia_texto", "", "", `${mdl} | ${tok} tokens`, tok);
+        const txt = j?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("\n") || "";
+        if (txt) return txt.trim();
+      } else lastErr = `${mdl}: ${j.error.message || lastErr}`;
+    }
+    if (!openRouterKey) throw new Error(lastErr);
+  }
+  const orBody = { model: "openai/gpt-4o-mini", messages: [{ role: "user", content: prompt }] };
+  if (expectJson) orBody.response_format = { type: "json_object" };
+  const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Authorization": `Bearer ${openRouterKey}`, "HTTP-Referer": location.href, "X-Title": "FNW Addon" },
+    body: JSON.stringify(orBody)
+  });
+  const j = await res.json();
+  if (j.error) throw new Error(j.error.message || "Erro na API OpenRouter.");
+  return (j?.choices?.[0]?.message?.content || "").trim();
+}
+
+function parseJsonObjectRobust(raw) {
+  const cleaned = String(raw || "").replace(/```json|```/gi, "").trim();
+  const m = cleaned.match(/\{[\s\S]*\}/);
+  if (!m) throw new Error("A IA não retornou JSON válido. Tente novamente.");
+  let s = m[0];
+  try { return JSON.parse(s); } catch (_) {}
+  // Saneia vírgulas sobrando antes de } ou ] e caracteres de controle
+  s = s.replace(/,\s*([}\]])/g, "$1").replace(/[\u0000-\u0019]+/g, " ");
+  return JSON.parse(s);
+}
+
+function copyPre(id, btn) {
+  const txt = document.getElementById(id)?.textContent || "";
+  navigator.clipboard.writeText(txt).then(() => {
+    const orig = btn.textContent;
+    btn.textContent = "✅ Copiado!";
+    setTimeout(() => { btn.textContent = orig; }, 1600);
+  });
+}
+
+function openRefinarModal() {
+  if (!hasAddon("refinar-texto")) {
+    showToast("🔒 O addon Refinar Texto não está liberado no seu plano atual. Fale com o suporte FNW.");
+    return;
+  }
+  document.getElementById("refinarModal").style.display = "flex";
+}
+
+function pullCurrentApproachToRefinar() {
+  const mode = getAbordagem();
+  let templateTxt = "";
+  if (String(mode || "").startsWith("custom::")) {
+    const found = loadCustomApproachesPanel().find(x => x.id === mode.slice(8));
+    if (found && found.body) templateTxt = found.body;
+  }
+  if (!templateTxt) {
+    templateTxt = buildMessage({ decisor_nome: "[Nome]", nome_fantasia: "[Empresa]" }, mode)
+      .replace(/bom dia|boa tarde|boa noite/gi, "[saudacao]");
+  }
+  const inp = document.getElementById("refinarInput");
+  if (inp) inp.value = templateTxt;
+  const selModo = document.getElementById("refinarModo");
+  if (selModo) selModo.value = "abordagem_b2b";
+  showToast("📥 Abordagem atual carregada no Refinar Texto!");
+}
+
+function saveRefinedAsApproach() {
+  const txt = (document.getElementById("refinarOut")?.textContent || "").trim();
+  if (!txt) return;
+  const selLabel = document.getElementById("abordagemSelect")?.selectedOptions?.[0]?.textContent || "Abordagem Refinada";
+  const defaultTitle = selLabel.replace(/^[0-9.\s↳⭐]+/, "").slice(0, 40) + " (Refinada)";
+  const title = (prompt("Título para salvar esta abordagem refinada:", defaultTitle) || "").trim();
+  if (!title) return;
+  const list = loadCustomApproachesPanel();
+  const id = "custom_" + Date.now();
+  list.unshift({ id, title, note: "Refinada via Addon ✨ Refinar Texto", body: txt, updated_at: new Date().toISOString(), history: [] });
+  try { localStorage.setItem(CUSTOM_AB_KEY, JSON.stringify(list)); } catch {}
+  if (activeLicense && activeLicense.email && activeLicense.key) {
+    fetch(LICENSE_API, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        action: "atualizar_scripts_licenca",
+        email: activeLicense.email,
+        key: activeLicense.key,
+        scripts_json: JSON.stringify({ approaches: list })
+      })
+    }).catch(() => {});
+  }
+  syncCustomApproachesDropdown();
+  const sel = document.getElementById("abordagemSelect");
+  if (sel) sel.value = "custom::" + id;
+  broadcastActiveApproach();
+  render();
+  document.getElementById("refinarModal").style.display = "none";
+  showToast(`⭐ "${title}" salva na nuvem e ativada no Painel Web, Cockpit e Assistente Executivo!`);
+}
+
+async function runRefinarTexto() {
+  const raw = (document.getElementById("refinarInput")?.value || "").trim();
+  const modo = document.getElementById("refinarModo")?.value || "abordagem_b2b";
+  const btn = document.getElementById("btnRunRefinar");
+  const out = document.getElementById("refinarOut");
+  const actionsWrap = document.getElementById("refinarOutActions");
+  if (!raw) return;
+  btn.disabled = true; btn.textContent = "Lapidando texto...";
+  out.style.display = "none"; if (actionsWrap) actionsWrap.style.display = "none";
+  const prompt = modo === "abordagem_b2b"
+    ? `Reescreva e lapide a mensagem de abordagem B2B abaixo para ficar curta, natural, gerar curiosidade (sem cara de pitch chato) e pronta para enviar no WhatsApp/LinkedIn. MANTENHA exatamente as variaveis [Nome], [Empresa] e [saudacao] se existirem. Retorne APENAS o texto final da mensagem (sem titulos nem explicacoes):\n\n${raw}`
+    : (modo === "rapido"
+      ? `Extraia o cerne objetivo do texto abaixo e entregue 1 versão refinada, clara e persuasiva pronta para envio (em português):\n\n${raw}`
+      : `Execute o Loop de Lapidação em 4 Passos (1. Cerne, 2. Reescrita, 3. Auditoria Crítica, 4. Versão Definitiva pronta para envio) em português para o texto abaixo:\n\n${raw}`);
+  try {
+    const res = await callSharedWebIa(prompt);
+    out.textContent = res;
+    out.style.display = "block";
+    if (actionsWrap) actionsWrap.style.display = "flex";
+  } catch (err) {
+    out.textContent = "Erro: " + err.message;
+    out.style.display = "block";
+  } finally {
+    btn.disabled = false; btn.textContent = "✨ Refinar Agora";
+  }
+}
+
+function openContratoModal() {
+  if (!hasAddon("termos-contrato")) {
+    showToast("🔒 O addon Termos & Contrato não está liberado no seu plano atual. Fale com o suporte FNW.");
+    return;
+  }
+  const modFree = (activeLicense.addons_free || []).join(", ") || "Nenhum";
+  const modPaid = (activeLicense.addons_paid || []).join(", ") || "Nenhum";
+  document.getElementById("contratoPane1").innerHTML = `
+    <div style="color:#38bdf8;font-weight:700;margin-bottom:6px;">CONTRATO VIGENTE — LICENÇA RADAR B2B FNW (SOMENTE LEITURA)</div>
+    <div><strong>Licenciada:</strong> ${activeLicense.cliente} • <strong>E-mail:</strong> ${activeLicense.email}</div>
+    <div><strong>Chave:</strong> ${activeLicense.key} • <strong>Validade:</strong> ${formatDateBr(activeLicense.validade)}</div>
+    <div style="margin-top:6px;"><strong>Módulos Gratuitos:</strong> ${modFree} | <strong>Módulos Pagos:</strong> ${modPaid}</div>
+    <hr style="border:0;border-top:1px solid #334155;margin:10px 0;"/>
+    <ul style="margin:0;padding-left:18px;">
+      <li><strong>Distribuição Regional:</strong> autorizada a operar para clientes finais, vedado compartilhamento/revenda direta da chave.</li>
+      <li><strong>LGPD (Lei 13.709/2018):</strong> uso exclusivo de dados empresariais públicos para prospecção B2B legítima; vedado spam.</li>
+      <li><strong>Continuidade &amp; Reativação:</strong> pausa/cancelamento suspende a chave; retorno sujeito a nova taxa de Setup/Reativação.</li>
+      <li><strong>Propriedade Intelectual:</strong> código, prompts de servidor e marca pertencem exclusivamente à FNW.</li>
+    </ul>`;
+  switchContratoTab(1);
+  document.getElementById("contratoModal").style.display = "flex";
+}
+
+function switchContratoTab(n) {
+  document.getElementById("contratoPane1").style.display = n === 1 ? "block" : "none";
+  document.getElementById("contratoPane2").style.display = n === 2 ? "block" : "none";
+  document.getElementById("tabContrato1").className = n === 1 ? "btn btn-primary" : "btn";
+  document.getElementById("tabContrato2").className = n === 2 ? "btn btn-primary" : "btn";
+}
+
+async function runGerarContrato() {
+  const c1 = document.getElementById("ctContratada").value.trim();
+  const c2 = document.getElementById("ctContratante").value.trim();
+  const val = document.getElementById("ctValores").value.trim();
+  const prz = document.getElementById("ctPrazo").value.trim();
+  const esc = document.getElementById("ctEscopo").value.trim();
+  const btn = document.getElementById("btnRunContrato");
+  const out = document.getElementById("contratoOut");
+  const btns = document.getElementById("contratoOutBtns");
+  if (!c1 || !c2) { showToast("Preencha Contratada e Cliente Final."); return; }
+  btn.disabled = true; btn.textContent = "Gerando proposta e minuta...";
+  const prompt = `Gere em português claro e executivo:\nBLOCO A — Resumo curto da proposta pronto para WhatsApp.\nBLOCO B — Minuta completa de Termo & Contrato Comercial (Partes, Objeto, Investimento, Regras de Continuidade/Cancelamento, Conformidade LGPD e Aceite Eletrônico).\nDados:\n- Contratada: ${c1}\n- Contratante: ${c2}\n- Escopo: ${esc || 'Prospecção B2B e geração de demanda qualificada'}\n- Investimento: ${val || 'A combinar'}\n- Prazo: ${prz || 'Indeterminado / 30 dias aviso prévio'}\nInclua ao final o aviso: "Minuta comercial de referência; recomenda-se revisão jurídica para contratos de alto valor."`;
+  try {
+    const res = await callSharedWebIa(prompt);
+    out.textContent = res;
+    out.style.display = "block";
+    btns.style.display = "flex";
+  } catch (err) {
+    out.textContent = "Erro: " + err.message;
+    out.style.display = "block";
+  } finally {
+    btn.disabled = false; btn.textContent = "📄 Gerar Proposta WhatsApp + Minuta";
+  }
+}
+
+function printContratoPdf() {
+  const txt = document.getElementById("contratoOut")?.textContent || "";
+  const w = window.open("", "fnwContratoPrint", "width=800,height=900");
+  w.document.write(`<html><head>  <link rel="icon" type="image/png" href="https://d1yei2z3i6k35z.cloudfront.net/3119789/69971d1031628_FNWNEWLogo_26.png" />
+  <link rel="apple-touch-icon" href="https://d1yei2z3i6k35z.cloudfront.net/3119789/69971d1031628_FNWNEWLogo_26.png" />
+<title>Proposta & Contrato</title><style>body{font-family:Arial,sans-serif;padding:32px;line-height:1.55;color:#111;white-space:pre-wrap;font-size:13px;}</style></head><body>${txt.replace(/</g,'&lt;')}</body></html>`);
+  w.document.close();
+  w.print();
+}
+
+// Addon Pro: SmartCloser Deck (JSON compativel com STUDIO_V3.1 + Player Web)
+let lastGeneratedDeck = null;
+
+function getDefaultOfferFromLicense() {
+  if (!activeLicense) return "";
+  const tryParse = (v) => {
+    if (!v) return null;
+    if (typeof v === "object") return v;
+    try { return JSON.parse(v); } catch { return null; }
+  };
+  const icp = tryParse(activeLicense.icp);
+  const cfg = tryParse(activeLicense.codigo_config);
+  const scr = tryParse(activeLicense.scripts_json);
+  const addCfg = tryParse(activeLicense.addons_config);
+
+  const direct =
+    icp?.oferta_comercial || icp?.oferta_padrao || icp?.oferta || icp?.oferta_principal || icp?.proposta ||
+    cfg?.oferta_comercial || cfg?.oferta_padrao || cfg?.oferta ||
+    scr?.smartcloser_oferta || scr?.oferta_padrao || scr?.oferta ||
+    addCfg?.smartcloser_oferta || addCfg?.oferta_padrao;
+  if (direct) return String(direct).trim();
+
+  // Fallback automático vindo da nuvem (ICP da licença)
+  const nome = icp?.cliente || activeLicense.cliente || "";
+  const insumo = Array.isArray(icp?.insumos) ? icp.insumos[0] : (icp?.insumos || "");
+  if (nome && insumo) return `${nome} — ${String(insumo).slice(0, 160)}`;
+  if (nome) return `Licença / Proposta ${nome}`;
+  return "";
+}
+
+function getOfferPresetsFromLicense() {
+  const cloudOffer = getDefaultOfferFromLicense();
+  const presets = [];
+  if (cloudOffer) {
+    presets.push({ label: "☁️ Oferta Padrão da Licença (Nuvem)", value: cloudOffer });
+  }
+  presets.push(
+    {
+      label: "🤝 Parceria Regional — Agência Distribuidora (FNW)",
+      value: "Parceria Regional Radar B2B: Licença gratuita para a agência (repassada ao cliente final por R$ 2.400/mês) + Onboarding assistido com 2 clientes"
+    },
+    {
+      label: "🏢 Licença Autônoma — Cliente Final Direto (FNW)",
+      value: "Licença Autônoma Radar B2B — R$ 2.400/mês + Setup de ICP e Onboarding assistido"
+    },
+    {
+      label: "🚀 Assessoria + Motor B2B — Agência → Cliente Final",
+      value: "Assessoria Comercial + Motor de Prospecção B2B — R$ 3.500/mês (contrato trimestral)"
+    }
+  );
+  // Permite presets extras vindos da planilha (icp.ofertas_presets ou scripts_json.ofertas_presets)
+  try {
+    const icp = typeof activeLicense?.icp === "string" ? JSON.parse(activeLicense.icp) : activeLicense?.icp;
+    const extra = Array.isArray(icp?.ofertas_presets) ? icp.ofertas_presets : [];
+    extra.forEach(p => {
+      if (p && p.label && p.value) presets.push({ label: p.label, value: p.value });
+    });
+  } catch {}
+  presets.push({ label: "✏️ Personalizar manualmente abaixo", value: "__CUSTOM__" });
+  return presets;
+}
+
+function applyDeckOfferPreset() {
+  const sel = document.getElementById("deckOfertaPreset");
+  const inp = document.getElementById("deckOferta");
+  if (!sel || !inp) return;
+  if (sel.value === "__CUSTOM__") {
+    inp.value = "";
+    inp.focus();
+  } else {
+    inp.value = sel.value;
+  }
+}
+
+function openDeckModal() {
+  if (!hasAddon("smartcloser-deck")) {
+    openAddonUpsellModal("smartcloser-deck");
+    return;
+  }
+  const sel = document.getElementById("deckLeadSelect");
+  sel.innerHTML = '<option value="">— Preencher prospecto manualmente —</option>' +
+    leads.map((l, i) => `<option value="${i}">${l.nome_fantasia || l.razao_social} (${l.cidade_uf || ""})</option>`).join("");
+  const presetSel = document.getElementById("deckOfertaPreset");
+  const ofertaEl = document.getElementById("deckOferta");
+  if (presetSel) {
+    const presets = getOfferPresetsFromLicense();
+    presetSel.innerHTML = presets.map(p => `<option value="${escHtml(p.value)}">${escHtml(p.label)}</option>`).join("");
+    if (ofertaEl && !ofertaEl.value.trim() && presets.length) {
+      presetSel.selectedIndex = 0;
+      ofertaEl.value = presets[0].value === "__CUSTOM__" ? "" : presets[0].value;
+    }
+  }
+  const apresEl = document.getElementById("deckApresentador");
+  if (apresEl && !apresEl.value.trim() && activeLicense && activeLicense.cliente) {
+    apresEl.value = activeLicense.cliente;
+  }
+  document.getElementById("deckStatus").style.display = "none";
+  document.getElementById("deckReadyBtns").style.display = lastGeneratedDeck ? "flex" : "none";
+  document.getElementById("deckModal").style.display = "flex";
+}
+
+function fillDeckFromLead() {
+  const idx = document.getElementById("deckLeadSelect").value;
+  if (idx === "") return;
+  const l = leads[Number(idx)];
+  if (!l) return;
+  document.getElementById("deckEmpresa").value = l.nome_fantasia || l.razao_social || "";
+  document.getElementById("deckDecisor").value = l.decisor_nome || "";
+  document.getElementById("deckContexto").value =
+    `Fato/Momento: ${l.fato_verificavel || ""}\nDor: ${l.dor_operacional || ""}\nROI: ${l.argumento_roi || ""}`.trim();
+}
+
+async function runGerarSmartCloserDeck() {
+  const emp = document.getElementById("deckEmpresa").value.trim();
+  const dec = document.getElementById("deckDecisor").value.trim();
+  const presenter = (document.getElementById("deckApresentador")?.value || "").trim() || (activeLicense && activeLicense.cliente) || "Sua Empresa";
+  let clientMediaUrl = (document.getElementById("deckMediaUrl")?.value || "").trim();
+  if (clientMediaUrl && !/^https?:\/\//i.test(clientMediaUrl) && clientMediaUrl.includes(".")) {
+    clientMediaUrl = "https://" + clientMediaUrl;
+  }
+  const ofe = document.getElementById("deckOferta").value.trim() || "Proposta personalizada sob medida";
+  const ctx = document.getElementById("deckContexto").value.trim();
+  const isFnwOffer = /\bfnw\b|radar b2b|pack 5 nichos|whitelabel/i.test(ofe);
+  const st = document.getElementById("deckStatus");
+  const btn = document.getElementById("btnRunDeck");
+  const btns = document.getElementById("deckReadyBtns");
+  if (!emp) { showToast("Informe o nome da empresa prospecto."); return; }
+
+  btn.disabled = true; btn.textContent = "Gerando 5 slides comerciais...";
+  st.style.display = "block"; st.style.color = "#93c5fd"; st.textContent = "Montando deck personalizado com notas de fechamento...";
+  btns.style.display = "none";
+
+  // Abre a janela do Studio sincronamente no clique (evita bloqueio de popup) com tela de carregamento
+  let studioWin = null;
+  try {
+    studioWin = window.open("", "fnwSmartCloserStudio", "width=1280,height=800,resizable=yes,scrollbars=yes");
+    if (studioWin) {
+      studioWin.document.open();
+      studioWin.document.write(`<!DOCTYPE html><html lang="pt-BR"><head>  <link rel="icon" type="image/png" href="https://d1yei2z3i6k35z.cloudfront.net/3119789/69971d1031628_FNWNEWLogo_26.png" />
+  <link rel="apple-touch-icon" href="https://d1yei2z3i6k35z.cloudfront.net/3119789/69971d1031628_FNWNEWLogo_26.png" />
+<meta charset="UTF-8"><title>Gerando SmartCloser Deck...</title><style>body{margin:0;height:100vh;background:#0b1120;color:#e2e8f0;font-family:'Segoe UI',sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}.sp{width:44px;height:44px;border:4px solid #1e293b;border-top-color:#38bdf8;border-radius:50%;animation:r .85s linear infinite}@keyframes r{to{transform:rotate(360deg)}}</style></head><body><div class="sp"></div><div style="font-size:19px;font-weight:700;color:#f8fafc;">🎯 Montando SmartCloser Deck</div><div style="font-size:13.5px;color:#94a3b8;max-width:420px;">Criando 5 slides comerciais de <strong style="color:#fbbf24;">${escHtml(presenter)}</strong> para <strong style="color:#38bdf8;">${escHtml(emp)}</strong>...</div></body></html>`);
+      studioWin.document.close();
+    }
+  } catch (e) {}
+
+  const prompt = [
+    `Crie uma apresentação comercial de 5 slides em português feita pela empresa "${presenter}" para apresentar sua solução/produto à empresa prospecto "${emp}" (Decisor: ${dec || "Responsável Comercial"}).`,
+    `Produto / Serviço & Condição Comercial de "${presenter}": ${ofe}.`,
+    clientMediaUrl ? `Site/Catálogo de "${presenter}" (será exibido ao vivo no Slide 3): ${clientMediaUrl}.` : "",
+    `Contexto / Dor / ROI da empresa prospecto "${emp}": ${ctx || "Aceleração de resultados com foco em eficiência, qualidade e ROI"}.`,
+    isFnwOffer ? "" : `IMPORTANTE: Esta apresentação é 100% da empresa "${presenter}" vendendo o produto/serviço dela ("${ofe}") para "${emp}". NÃO mencione FNW, Radar B2B nem ferramentas de prospecção a menos que o próprio produto acima seja isso.`,
+    'Retorne APENAS um objeto JSON válido (sem texto fora do JSON e sem usar aspas duplas dentro dos valores de texto — use aspas simples se precisar) no formato exato: {"deckTitle":"Proposta · ' + emp + '","slides":[{"num":1,"topic":"","title":"","subtitle":"","leadText":"","bullets":["","",""],"notes":{"fala":"","acao":"","pergunta":"","tempo":"02 min"}}]} com exatamente 5 slides objetivos e persuasivos (1: Oportunidade, 2: Gargalo Atual, 3: Solução / Produto, 4: Conta a Favor / ROI, 5: Condição & Próximos Passos).'
+  ].filter(Boolean).join("\n");
+
+  try {
+    let parsed = null;
+    let lastParseErr = null;
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      if (attempt === 2) st.textContent = "Refinando estrutura JSON (tentativa 2/2)...";
+      const raw = await callSharedWebIa(prompt, true);
+      try {
+        parsed = parseJsonObjectRobust(raw);
+        if (parsed && Array.isArray(parsed.slides) && parsed.slides.length) break;
+      } catch (pe) {
+        lastParseErr = pe;
+      }
+    }
+    if (!parsed || !Array.isArray(parsed.slides) || !parsed.slides.length) {
+      throw lastParseErr || new Error("A IA não retornou os 5 slides em JSON válido. Tente novamente.");
+    }
+function buildDynamicPanelDeckSvgs(emp, dec, ofe, ctx, presenter) {
+  const esc = (s, n = 56) => {
+    let t = String(s || "").replace(/\s+/g, " ").trim();
+    if (n && t.length > n) t = t.slice(0, n - 1) + "…";
+    return t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  };
+  const uri = (s) => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(s.trim());
+  const frame = (bar, badge, body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640" font-family="Segoe UI, Inter, Arial, sans-serif">
+    <defs>
+      <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0b1220"/><stop offset="100%" stop-color="#111c33"/></linearGradient>
+      <linearGradient id="acc" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#6366f1"/></linearGradient>
+      <linearGradient id="em" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#059669"/><stop offset="100%" stop-color="#10b981"/></linearGradient>
+    </defs>
+    <rect width="960" height="640" rx="22" fill="url(#bg)"/>
+    <rect x="24" y="24" width="912" height="592" rx="16" fill="#0f172a" stroke="#1e293b" stroke-width="2"/>
+    <rect x="24" y="24" width="912" height="44" rx="16" fill="#1e293b"/><rect x="24" y="52" width="912" height="16" fill="#1e293b"/>
+    <circle cx="52" cy="46" r="6" fill="#ef4444" opacity="0.85"/><circle cx="72" cy="46" r="6" fill="#f59e0b" opacity="0.85"/><circle cx="92" cy="46" r="6" fill="#10b981" opacity="0.85"/>
+    <rect x="128" y="34" width="490" height="24" rx="6" fill="#0f172a"/>
+    <text x="142" y="50" fill="#94a3b8" font-size="12" font-weight="600">${esc(bar, 64)}</text>
+    <rect x="738" y="34" width="178" height="24" rx="12" fill="rgba(16,185,129,0.16)" stroke="#10b981"/>
+    <text x="827" y="50" text-anchor="middle" fill="#34d399" font-size="11" font-weight="700">${esc(badge, 24)}</text>
+    ${body}
+  </svg>`;
+  const ctxClean = String(ctx || "Oportunidade B2B qualificada com orçamento, momento e decisor.").replace(/\s+/g, " ").trim();
+  const c1 = esc(ctxClean.slice(0, 68), 70), c2 = esc(ctxClean.slice(68, 136), 70);
+
+  const s1 = frame(`Painel Web Radar B2B — Dossiê ${emp}`, `● ${presenter}`, `
+    <rect x="48" y="92" width="864" height="64" rx="12" fill="#162033" stroke="#263449"/>
+    <text x="72" y="122" fill="#38bdf8" font-size="12" font-weight="800">PROSPECTO IDENTIFICADO NO RADAR B2B</text>
+    <text x="72" y="146" fill="#f8fafc" font-size="19" font-weight="900">${esc(emp, 42)}</text>
+    <rect x="748" y="108" width="144" height="30" rx="15" fill="rgba(16,185,129,0.18)" stroke="#10b981"/>
+    <text x="820" y="128" text-anchor="middle" fill="#34d399" font-size="12" font-weight="800">🟢 Fit Verificado</text>
+    <rect x="48" y="176" width="864" height="96" rx="12" fill="#162033" stroke="#334155"/>
+    <text x="72" y="206" fill="#38bdf8" font-size="11.5" font-weight="800">DECISOR PRINCIPAL</text>
+    <text x="72" y="238" fill="#f8fafc" font-size="22" font-weight="800">${esc(dec || "Responsável Comercial / Diretoria", 48)}</text>
+    <rect x="48" y="290" width="864" height="142" rx="12" fill="#162033" stroke="#10b981"/>
+    <text x="72" y="322" fill="#34d399" font-size="12" font-weight="800">CONTEXTO &amp; FATO VERIFICÁVEL</text>
+    <text x="72" y="356" fill="#e2e8f0" font-size="15">${c1}</text>
+    <text x="72" y="384" fill="#e2e8f0" font-size="15">${c2 || "Validado em tempo real via Google Search Grounding."}</text>
+    <text x="72" y="414" fill="#38bdf8" font-size="12" font-weight="700">🔗 Fonte verificável + Canais rastreados (LinkedIn / Site / WhatsApp)</text>
+    <rect x="48" y="454" width="276" height="122" rx="12" fill="#162033" stroke="#263449"/>
+    <text x="70" y="492" fill="#94a3b8" font-size="11.5" font-weight="700">APRESENTAÇÃO PREPARADA POR</text>
+    <text x="70" y="528" fill="#f8fafc" font-size="18" font-weight="800">${esc(presenter, 24)}</text>
+    <rect x="342" y="454" width="570" height="122" rx="12" fill="rgba(2,132,199,0.14)" stroke="#0284c7"/>
+    <text x="366" y="492" fill="#38bdf8" font-size="11.5" font-weight="800">OFERTA SOB MEDIDA</text>
+    <text x="366" y="528" fill="#f8fafc" font-size="17" font-weight="800">${esc(ofe, 48)}</text>
+  `);
+
+  const s2 = frame(`Diagnóstico Operacional — ${emp}`, `Gargalo vs Escala`, `
+    <text x="480" y="116" text-anchor="middle" fill="#f8fafc" font-size="22" font-weight="800">O Gargalo Atual em ${esc(emp, 30)}</text>
+    <rect x="52" y="150" width="414" height="426" rx="14" fill="#162033" stroke="#ef4444" stroke-opacity="0.5"/>
+    <text x="76" y="188" fill="#f87171" font-size="13" font-weight="800">✕ MODELO TRADICIONAL (MANUAL)</text>
+    <text x="76" y="232" fill="#e2e8f0" font-size="14">• Horas perdidas garimpando listas frias</text>
+    <text x="76" y="272" fill="#e2e8f0" font-size="14">• Contato sem saber o momento real</text>
+    <text x="76" y="312" fill="#e2e8f0" font-size="14">• Abordagem genérica ignorada pelo decisor</text>
+    <text x="76" y="352" fill="#e2e8f0" font-size="14">• Falta de cadência até o fechamento</text>
+    <rect x="76" y="410" width="366" height="130" rx="10" fill="#0f172a" stroke="#263449"/>
+    <text x="94" y="444" fill="#f87171" font-size="12" font-weight="800">CUSTO OCULTO</text>
+    <text x="94" y="476" fill="#cbd5e1" font-size="13.5">Reuniões desqualificadas e pipeline</text>
+    <text x="94" y="502" fill="#cbd5e1" font-size="13.5">imprevisível mês a mês.</text>
+    <rect x="494" y="150" width="414" height="426" rx="14" fill="#162033" stroke="#10b981" stroke-width="2"/>
+    <text x="518" y="188" fill="#34d399" font-size="13" font-weight="800">✓ MOTOR DE INTELIGÊNCIA FNW</text>
+    <text x="518" y="232" fill="#f8fafc" font-size="14" font-weight="700">• 7 oportunidades reais em minutos</text>
+    <text x="518" y="272" fill="#f8fafc" font-size="14" font-weight="700">• Orçamento + Momento + Decisor validado</text>
+    <text x="518" y="312" fill="#f8fafc" font-size="14" font-weight="700">• Abordagem de curiosidade + 3 Follow-ups</text>
+    <text x="518" y="352" fill="#f8fafc" font-size="14" font-weight="700">• Deck, Vídeo Pitch, Contrato e Pix em 1 lugar</text>
+    <rect x="518" y="410" width="366" height="130" rx="10" fill="rgba(16,185,129,0.14)" stroke="#10b981"/>
+    <text x="536" y="444" fill="#34d399" font-size="12" font-weight="800">RESULTADO ESPERADO</text>
+    <text x="536" y="476" fill="#f8fafc" font-size="14" font-weight="700">Conversas diretas com decisores prontos</text>
+    <text x="536" y="502" fill="#f8fafc" font-size="14" font-weight="700">e previsibilidade comercial para ${esc(emp, 18)}.</text>
+  `);
+
+  const s3 = frame(`Arquitetura FNW para ${emp}`, `4 Máquinas + Pipeline`, `
+    <text x="480" y="114" text-anchor="middle" fill="#f8fafc" font-size="21" font-weight="800">Solução Integrada para ${esc(emp, 28)}</text>
+    <text x="480" y="140" text-anchor="middle" fill="#94a3b8" font-size="13">Operação 100% Web • Sem instalar nada • Sincronizado na Nuvem FNW</text>
+    <rect x="52" y="170" width="204" height="250" rx="12" fill="#162033" stroke="#10b981"/><text x="70" y="202" fill="#38bdf8" font-size="12" font-weight="800">1. PRODUTO</text><text x="70" y="240" fill="#f8fafc" font-size="13">✓ Ativação IA &amp; AG</text><text x="70" y="274" fill="#f8fafc" font-size="13">✓ Calibrador de ICP</text><text x="70" y="308" fill="#f8fafc" font-size="13">✓ Compositor Oferta</text><text x="70" y="342" fill="#f8fafc" font-size="13">✓ WhiteLabel Anual</text>
+    <rect x="272" y="170" width="204" height="250" rx="12" fill="#162033" stroke="#10b981"/><text x="290" y="202" fill="#38bdf8" font-size="12" font-weight="800">2. MARKETING</text><text x="290" y="240" fill="#f8fafc" font-size="13">✓ Refinar Texto</text><text x="290" y="274" fill="#f8fafc" font-size="13">✓ Abordagens Nuvem</text><text x="290" y="308" fill="#f8fafc" font-size="13">✓ Video Pitch 9:16</text>
+    <rect x="492" y="170" width="204" height="250" rx="12" fill="#162033" stroke="#10b981"/><text x="510" y="202" fill="#38bdf8" font-size="12" font-weight="800">3. VENDAS</text><text x="510" y="240" fill="#f8fafc" font-size="13">✓ SmartCloser Deck</text><text x="510" y="274" fill="#f8fafc" font-size="13">✓ Cobrança &amp; Pix</text><text x="510" y="308" fill="#f8fafc" font-size="13">✓ Agenda Google</text>
+    <rect x="712" y="170" width="204" height="250" rx="12" fill="#162033" stroke="#10b981"/><text x="730" y="202" fill="#38bdf8" font-size="12" font-weight="800">4. OPERAÇÕES</text><text x="730" y="240" fill="#f8fafc" font-size="13">✓ Busca Lote (7)</text><text x="730" y="274" fill="#f8fafc" font-size="13">✓ Assistente &amp; BI</text><text x="730" y="308" fill="#f8fafc" font-size="13">✓ Termos &amp; Contrato</text><text x="730" y="342" fill="#f8fafc" font-size="13">✓ Assessoria 30d</text>
+    <rect x="52" y="446" width="864" height="134" rx="12" fill="#162033" stroke="#0284c7" stroke-width="1.5"/>
+    <text x="76" y="484" fill="#38bdf8" font-size="13" font-weight="800">🔄 FLUXO COMPLETO EM 1 PAINEL</text>
+    <text x="76" y="522" fill="#f8fafc" font-size="15.5" font-weight="800">ICP → Lote Real (7) → BI → Refinar → SmartCloser Deck → Video Pitch → Oferta &amp; Pix</text>
+    <text x="76" y="554" fill="#34d399" font-size="12.5" font-weight="700">Operação estruturada por ${esc(presenter, 28)} para ${esc(emp, 28)}</text>
+  `);
+
+  const initials = (String(presenter || "PRO").replace(/[^A-Za-z0-9]/g, "").slice(0, 3) || "PRO").toUpperCase();
+  const s4 = isFnwOffer ? frame(`Conta a Favor & ROI — ${emp}`, `Escada GTM FNW`, `
+    <text x="480" y="114" text-anchor="middle" fill="#f8fafc" font-size="21" font-weight="800">Conta a Favor · ${esc(emp, 28)}</text>
+    <rect x="52" y="148" width="856" height="118" rx="14" fill="rgba(2,132,199,0.14)" stroke="#0284c7" stroke-width="2"/>
+    <text x="78" y="182" fill="#38bdf8" font-size="12" font-weight="800">CONDIÇÃO APRESENTADA</text>
+    <text x="78" y="218" fill="#f8fafc" font-size="20" font-weight="900">${esc(ofe, 56)}</text>
+    <text x="78" y="246" fill="#cbd5e1" font-size="13">Infraestrutura Enterprise inclusa • Atualizações contínuas na nuvem</text>
+    <rect x="52" y="290" width="272" height="160" rx="12" fill="#162033" stroke="#334155"/>
+    <text x="74" y="324" fill="#94a3b8" font-size="11.5" font-weight="800">START · 1 NICHO</text><text x="74" y="366" fill="#38bdf8" font-size="26" font-weight="900">R$ 1.990/mês</text><text x="74" y="400" fill="#cbd5e1" font-size="12">Oferta Especial GTM</text>
+    <rect x="344" y="290" width="272" height="160" rx="12" fill="#162033" stroke="#10b981" stroke-width="2"/>
+    <text x="366" y="324" fill="#34d399" font-size="11.5" font-weight="800">PACK AGÊNCIAS · 5 NICHOS ⭐</text><text x="366" y="366" fill="#34d399" font-size="26" font-weight="900">R$ 2.990/mês</text><text x="366" y="400" fill="#f8fafc" font-size="12" font-weight="700">Setup ISENTO (R$ 0) no 6m+</text>
+    <rect x="636" y="290" width="272" height="160" rx="12" fill="#162033" stroke="#0284c7"/>
+    <text x="658" y="324" fill="#38bdf8" font-size="11.5" font-weight="800">👑 WHITELABEL ANUAL</text><text x="658" y="366" fill="#f8fafc" font-size="24" font-weight="900">12x R$ 6.600</text><text x="658" y="400" fill="#34d399" font-size="12" font-weight="700">ou R$ 71.280 à vista (-10%)</text>
+    <rect x="52" y="472" width="856" height="110" rx="12" fill="rgba(16,185,129,0.14)" stroke="#10b981"/>
+    <text x="78" y="510" fill="#34d399" font-size="13" font-weight="800">📈 PAYBACK IMEDIATO</text>
+    <text x="78" y="546" fill="#f8fafc" font-size="16" font-weight="700">1 a 2 novos contratos fechados pelo motor já pagam todo o ciclo de ${esc(emp, 20)}.</text>
+  `) : frame(`Proposta de Valor & ROI — ${emp}`, `${presenter}`, `
+    <text x="480" y="114" text-anchor="middle" fill="#f8fafc" font-size="21" font-weight="800">Retorno Esperado · ${esc(emp, 28)}</text>
+    <rect x="52" y="148" width="856" height="118" rx="14" fill="rgba(2,132,199,0.14)" stroke="#0284c7" stroke-width="2"/>
+    <text x="78" y="182" fill="#38bdf8" font-size="12" font-weight="800">SOLUÇÃO &amp; CONDIÇÃO APRESENTADA POR ${esc(presenter.toUpperCase(), 26)}</text>
+    <text x="78" y="218" fill="#f8fafc" font-size="19" font-weight="900">${esc(ofe, 58)}</text>
+    <text x="78" y="246" fill="#cbd5e1" font-size="13">Escopo sob medida para o momento e objetivos de ${esc(emp, 34)}</text>
+    <rect x="52" y="290" width="272" height="160" rx="12" fill="#162033" stroke="#334155"/>
+    <text x="74" y="324" fill="#38bdf8" font-size="11.5" font-weight="800">1. EFICIÊNCIA OPERACIONAL</text><text x="74" y="366" fill="#f8fafc" font-size="20" font-weight="900">Menos Atrito</text><text x="74" y="400" fill="#cbd5e1" font-size="12">Elimina gargalos críticos</text>
+    <rect x="344" y="290" width="272" height="160" rx="12" fill="#162033" stroke="#10b981" stroke-width="2"/>
+    <text x="366" y="324" fill="#34d399" font-size="11.5" font-weight="800">2. PREVISIBILIDADE ⭐</text><text x="366" y="366" fill="#34d399" font-size="20" font-weight="900">Escala Real</text><text x="366" y="400" fill="#f8fafc" font-size="12" font-weight="700">Processo mensurável</text>
+    <rect x="636" y="290" width="272" height="160" rx="12" fill="#162033" stroke="#0284c7"/>
+    <text x="658" y="324" fill="#38bdf8" font-size="11.5" font-weight="800">3. PARCERIA DIRETA</text><text x="658" y="366" fill="#f8fafc" font-size="20" font-weight="900">Suporte Ágil</text><text x="658" y="400" fill="#34d399" font-size="12" font-weight="700">Acompanhamento dedicado</text>
+    <rect x="52" y="472" width="856" height="110" rx="12" fill="rgba(16,185,129,0.14)" stroke="#10b981"/>
+    <text x="78" y="510" fill="#34d399" font-size="13" font-weight="800">📈 CONTA A FAVOR</text>
+    <text x="78" y="546" fill="#f8fafc" font-size="16" font-weight="700">Proposta desenhada por ${esc(presenter, 22)} com foco em retorno rápido para ${esc(emp, 20)}.</text>
+  `);
+
+  const s5 = frame(`Próximos Passos & Ativação — ${emp}`, `${presenter}`, `
+    <rect x="52" y="96" width="500" height="486" rx="14" fill="#162033" stroke="#334155"/>
+    <text x="78" y="136" fill="#38bdf8" font-size="13.5" font-weight="800">⚡ PRÓXIMOS PASSOS PARA ${esc(emp.toUpperCase(), 22)}</text>
+    <rect x="78" y="164" width="448" height="106" rx="10" fill="#0f172a" stroke="#263449"/>
+    <text x="102" y="200" fill="#f8fafc" font-size="15.5" font-weight="800">1. Aprovação da Proposta no WhatsApp</text>
+    <text x="102" y="226" fill="#34d399" font-size="13" font-weight="700">"DE ACORDO — ${esc(emp, 26)}"</text>
+    <rect x="78" y="288" width="448" height="106" rx="10" fill="#0f172a" stroke="#263449"/>
+    <text x="102" y="324" fill="#f8fafc" font-size="15.5" font-weight="800">2. Formalização &amp; Condição Comercial</text>
+    <text x="102" y="350" fill="#cbd5e1" font-size="13">Contrato / Pedido + pagamento via Pix ou Faturamento</text>
+    <rect x="78" y="412" width="448" height="106" rx="10" fill="#0f172a" stroke="#10b981"/>
+    <text x="102" y="448" fill="#f8fafc" font-size="15.5" font-weight="800">3. Kick-off &amp; Início da Entrega</text>
+    <text x="102" y="474" fill="#34d399" font-size="13.5" font-weight="700">Alinhamento imediato com o time ${esc(presenter, 20)}</text>
+    <rect x="574" y="96" width="334" height="486" rx="14" fill="#162033" stroke="#0284c7" stroke-width="1.5"/>
+    <text x="741" y="136" text-anchor="middle" fill="#f8fafc" font-size="16" font-weight="800">🤝 Fechamento Ágil</text>
+    <text x="741" y="160" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="700">${esc(emp, 26)}</text>
+    <rect x="651" y="190" width="180" height="180" rx="12" fill="#ffffff"/>
+    <rect x="667" y="206" width="42" height="42" rx="5" fill="#0f172a"/><rect x="675" y="214" width="26" height="26" fill="#fff"/><rect x="682" y="221" width="12" height="12" fill="#0f172a"/>
+    <rect x="773" y="206" width="42" height="42" rx="5" fill="#0f172a"/><rect x="781" y="214" width="26" height="26" fill="#fff"/><rect x="788" y="221" width="12" height="12" fill="#0f172a"/>
+    <rect x="667" y="312" width="42" height="42" rx="5" fill="#0f172a"/><rect x="675" y="320" width="26" height="26" fill="#fff"/><rect x="682" y="327" width="12" height="12" fill="#0f172a"/>
+    <rect x="723" y="262" width="36" height="36" rx="6" fill="#0284c7"/><text x="741" y="284" text-anchor="middle" fill="#fff" font-size="11" font-weight="900">${esc(initials, 3)}</text>
+    <rect x="723" y="210" width="34" height="14" fill="#0f172a"/><rect x="671" y="262" width="38" height="16" fill="#0f172a"/><rect x="773" y="262" width="38" height="16" fill="#0f172a"/><rect x="723" y="312" width="60" height="34" fill="#0f172a"/>
+    <rect x="606" y="400" width="270" height="44" rx="10" fill="url(#em)"/>
+    <text x="741" y="427" text-anchor="middle" fill="#fff" font-size="13" font-weight="800">✅ Confirmar no WhatsApp</text>
+    <rect x="606" y="458" width="270" height="40" rx="10" fill="#0f172a" stroke="#334155"/>
+    <text x="741" y="483" text-anchor="middle" fill="#cbd5e1" font-size="12" font-weight="700">📅 Agendar Kick-off</text>
+    <text x="741" y="544" text-anchor="middle" fill="#34d399" font-size="12" font-weight="700">● Preparado por ${esc(presenter, 20)}</text>
+  `);
+
+  return [s1, s2, s3, s4, s5].map(uri);
+}
+
+    const imgs = buildDynamicPanelDeckSvgs(emp, dec, ofe, ctx, presenter);
+    lastGeneratedDeck = {
+      deckSettings: {
+        mode: "dark", brightness: 100, contrast: 100, backgroundDim: 40, spotlightDim: 80, vignette: false,
+        aspectRatio: "16/9", borderRadius: 14, transition: "fade", slideTransition: "fade", slideTransitionDuration: 0.45,
+        fontPairing: "playfair_jakarta", deckTitle: parsed.deckTitle || ("Proposta · " + emp),
+        presenterName: presenter, footerEvent: `${presenter} → ${emp} • Proposta Comercial`,
+        logoPosition: "top-right", topbarBrandLogo: "", topbarLogoHeight: 30, topbarWordmark: presenter.slice(0, 18).toUpperCase(), topbarShowWordmark: true
+      },
+      activeThemeId: "deepnavy",
+      customLogoHeight: 36,
+      slides: (parsed.slides || []).map((s, i) => {
+        const useClientEmbed = Boolean(clientMediaUrl && i === 2);
+        return {
+          id: "sc-" + (i + 1), num: i + 1, topic: s.topic || "", title: s.title || "", subtitle: s.subtitle || "",
+          leadText: s.leadText || "", bullets: Array.isArray(s.bullets) ? s.bullets : [],
+          showText: true,
+          showImage: true,
+          imageSize: useClientEmbed ? 54 : 48,
+          media: useClientEmbed
+            ? { type: "embed", url: clientMediaUrl, size: 54, height: 92, posX: 0, posY: 0, container: "boxed" }
+            : { type: "image", url: imgs[i % imgs.length], size: 48, height: 95, posX: 0, posY: 0, container: "boxed" },
+          mediaContainer: "boxed", layoutAlign: i % 2 === 0 ? "media-right" : "media-left",
+          notes: s.notes || { fala: "", acao: "", pergunta: "", tempo: "02 min" },
+          image: useClientEmbed ? null : imgs[i % imgs.length]
+        };
+      })
+    };
+    st.style.color = "#6ee7b7";
+    st.textContent = `✅ Deck de ${lastGeneratedDeck.slides.length} slides pronto para ${emp}! Abrindo SmartCloser Studio...`;
+    trackUsageEvent("gerou_deck", emp, "", `${lastGeneratedDeck.slides.length} slides`);
+    btns.style.display = "flex";
+    try {
+      localStorage.setItem("whitelabel_studio_v3_slides", JSON.stringify(lastGeneratedDeck.slides));
+      localStorage.setItem("whitelabel_studio_v3_deck_settings", JSON.stringify(lastGeneratedDeck.deckSettings));
+      localStorage.setItem("studio_v3_active_theme", lastGeneratedDeck.activeThemeId || "deepnavy");
+      localStorage.setItem("fnw_smartcloser_pending_deck", JSON.stringify(lastGeneratedDeck));
+    } catch (e) {}
+    const studioUrl = "studio.html?autoload=1&v=" + Date.now();
+    if (studioWin && !studioWin.closed) {
+      studioWin.location.href = studioUrl;
+      studioWin.focus();
+      [600, 1400, 2600].forEach(ms => setTimeout(() => {
+        try { if (studioWin && !studioWin.closed) studioWin.postMessage({ type: "FNW_IMPORT_DECK", deck: lastGeneratedDeck }, "*"); } catch (e) {}
+      }, ms));
+    } else {
+      abrirNoStudio();
+    }
+  } catch (err) {
+    if (studioWin && !studioWin.closed) {
+      try { studioWin.close(); } catch (e) {}
+    }
+    st.style.color = "#fca5a5";
+    st.textContent = "Erro: " + err.message;
+  } finally {
+    btn.disabled = false; btn.textContent = "🎯 Gerar Apresentação SmartCloser (5 Slides)";
+  }
+}
+
+function baixarDeckJson() {
+  if (!lastGeneratedDeck) return;
+  const slug = (document.getElementById("deckEmpresa").value.trim() || "proposta").replace(/[^a-zA-Z0-9_-]/g, "_");
+  const blob = new Blob([JSON.stringify(lastGeneratedDeck, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `smartcloser_${slug}.json`;
+  a.click();
+}
+
+function abrirNoStudio() {
+  if (lastGeneratedDeck) {
+    try {
+      localStorage.setItem("whitelabel_studio_v3_slides", JSON.stringify(lastGeneratedDeck.slides));
+      localStorage.setItem("whitelabel_studio_v3_deck_settings", JSON.stringify(lastGeneratedDeck.deckSettings));
+      localStorage.setItem("studio_v3_active_theme", lastGeneratedDeck.activeThemeId || "deepnavy");
+      localStorage.setItem("fnw_smartcloser_pending_deck", JSON.stringify(lastGeneratedDeck));
+    } catch (e) {}
+  }
+  const w = window.open("studio.html?autoload=1&v=" + Date.now(), "fnwSmartCloserStudio", "width=1280,height=800,resizable=yes,scrollbars=yes");
+  if (w && lastGeneratedDeck) {
+    [600, 1400, 2600].forEach(ms => setTimeout(() => {
+      try { if (w && !w.closed) w.postMessage({ type: "FNW_IMPORT_DECK", deck: lastGeneratedDeck }, "*"); } catch (e) {}
+    }, ms));
+  }
+}
+window.addEventListener("message", (e) => {
+  if (e.data && e.data.type === "FNW_STUDIO_READY" && lastGeneratedDeck && e.source) {
+    try { e.source.postMessage({ type: "FNW_IMPORT_DECK", deck: lastGeneratedDeck }, "*"); } catch (err) {}
+  }
+});
+
+function enviarDeckParaVideoStudio() {
+  if (!lastGeneratedDeck) return;
+  try {
+    localStorage.setItem("fnw_video_pitch_pending", JSON.stringify(lastGeneratedDeck));
+  } catch (e) {}
+  window.open("video_studio.html?autoload=1", "fnwVideoPitchStudio", "width=1280,height=820,resizable=yes,scrollbars=yes");
+}
+
+function apresentarDeckGerado() {
+  if (!lastGeneratedDeck) return;
+  const w = window.open("", "smartCloserPlayer", "width=1100,height=720");
+  const safeJson = JSON.stringify(lastGeneratedDeck).replace(/<\//g, "<\\/");
+  w.document.write(`<!DOCTYPE html><html lang="pt-BR"><head>  <link rel="icon" type="image/png" href="https://d1yei2z3i6k35z.cloudfront.net/3119789/69971d1031628_FNWNEWLogo_26.png" />
+  <link rel="apple-touch-icon" href="https://d1yei2z3i6k35z.cloudfront.net/3119789/69971d1031628_FNWNEWLogo_26.png" />
+<meta charset="UTF-8"><title>${lastGeneratedDeck.deckSettings.deckTitle}</title><style>body{margin:0;background:#0b1120;color:#e2e8f0;font-family:'Segoe UI',sans-serif;display:flex;flex-direction:column;height:100vh}.top{padding:12px 24px;background:#0f172a;border-bottom:1px solid #1e293b;display:flex;justify-content:space-between;align-items:center}.slide{flex:1;display:flex;gap:28px;align-items:center;padding:36px 48px;max-width:1180px;margin:0 auto}.txt{flex:1.2}.topic{color:#38bdf8;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em}h1{font-size:32px;margin:8px 0 6px;color:#f8fafc}h2{font-size:17px;font-weight:500;color:#94a3b8;margin:0 0 16px}p{font-size:15px;line-height:1.55;color:#cbd5e1}ul{padding-left:20px;font-size:15px;line-height:1.6}li{margin-bottom:8px}.img{flex:0.85}.img img{width:100%;border-radius:14px;box-shadow:0 20px 45px rgba(0,0,0,.5)}.notes{background:#0f172a;border-top:1px solid #1e293b;padding:12px 24px;font-size:12.5px;color:#94a3b8;display:flex;justify-content:space-between;align-items:center;gap:16px}button{background:#0284c7;color:#fff;border:none;padding:8px 14px;border-radius:7px;font-weight:600;cursor:pointer}</style></head><body><div class="top"><strong id="dTitle"></strong><div id="dCounter"></div></div><div class="slide" id="dSlide"></div><div class="notes"><div id="dNotes"></div><div style="display:flex;gap:8px;flex-shrink:0;"><button onclick="go(-1)">← Anterior</button><button onclick="go(1)">Próximo →</button></div></div><script>const DECK=${safeJson};let idx=0;function render(){const s=DECK.slides[idx];document.getElementById("dTitle").textContent=DECK.deckSettings.deckTitle;document.getElementById("dCounter").textContent=(idx+1)+" / "+DECK.slides.length;document.getElementById("dSlide").innerHTML='<div class="txt"><div class="topic">'+s.topic+'</div><h1>'+s.title+'</h1><h2>'+s.subtitle+'</h2><p>'+s.leadText+'</p><ul>'+s.bullets.map(b=>'<li>'+b+'</li>').join('')+'</ul></div><div class="img"><img src="'+s.image+'"/></div>';document.getElementById("dNotes").innerHTML='<strong>Fala:</strong> '+(s.notes?.fala||'')+' &nbsp;|&nbsp; <strong>Pergunta:</strong> '+(s.notes?.pergunta||'');}function go(d){idx=Math.max(0,Math.min(DECK.slides.length-1,idx+d));render();}document.addEventListener("keydown",e=>{if(e.key==="ArrowRight")go(1);if(e.key==="ArrowLeft")go(-1);});render();<\/script></body></html>`);
+  w.document.close();
+}
+
+// Addon Pro: Video Pitch Studio (4 cenas + Video Studio Web com exportacao MP4/WebM)
+let lastGeneratedVideo = null;
+
+function openVideoModal() {
+  const hasWarp = hasAddon("modo-warp") || hasAddon("antigravity") || hasAddon("whitelabel") || hasAddon("whitelabel-enterprise") || hasAddon("*");
+  if (!hasWarp) {
+    openIaActivationModal("⚡ <strong>Video Pitch Studio — Exclusivo no Modo Warp (Desktop / Antigravity):</strong> este recurso só é habilitado com o <strong>Modo Warp</strong> ativo na sua licença. Habilite o Modo Warp abaixo para liberar o Video Pitch Studio.");
+    return;
+  }
+  const ok = hasAddon("video-studio") || hasAddon("video-pitch") || hasAddon("gerar-video");
+  if (!ok) {
+    openAddonUpsellModal("video-studio");
+    return;
+  }
+  const sel = document.getElementById("videoLeadSelect");
+  sel.innerHTML = '<option value="">— Preencher prospecto manualmente —</option>' +
+    leads.map((l, i) => `<option value="${i}">${l.nome_fantasia || l.razao_social} (${l.cidade_uf || ""})</option>`).join("");
+  const presetSel = document.getElementById("videoOfertaPreset");
+  const ofertaEl = document.getElementById("videoOferta");
+  if (presetSel) {
+    const presets = getOfferPresetsFromLicense();
+    presetSel.innerHTML = presets.map(p => `<option value="${escHtml(p.value)}">${escHtml(p.label)}</option>`).join("");
+    if (ofertaEl && !ofertaEl.value.trim() && presets.length) {
+      presetSel.selectedIndex = 0;
+      ofertaEl.value = presets[0].value === "__CUSTOM__" ? "" : presets[0].value;
+    }
+  }
+  document.getElementById("videoStatus").style.display = "none";
+  document.getElementById("videoReadyBtns").style.display = lastGeneratedVideo ? "flex" : "none";
+  document.getElementById("videoModal").style.display = "flex";
+}
+
+function applyVideoOfferPreset() {
+  const sel = document.getElementById("videoOfertaPreset");
+  const inp = document.getElementById("videoOferta");
+  if (!sel || !inp) return;
+  if (sel.value === "__CUSTOM__") { inp.value = ""; inp.focus(); }
+  else inp.value = sel.value;
+}
+
+function fillVideoFromLead() {
+  const idx = document.getElementById("videoLeadSelect").value;
+  if (idx === "") return;
+  const l = leads[Number(idx)];
+  if (!l) return;
+  document.getElementById("videoEmpresa").value = l.nome_fantasia || l.razao_social || "";
+  document.getElementById("videoDecisor").value = l.decisor_nome || "";
+  document.getElementById("videoContexto").value =
+    `Fato/Momento: ${l.fato_verificavel || ""}\nDor: ${l.dor_operacional || ""}\nROI: ${l.argumento_roi || ""}`.trim();
+}
+
+function abrirNoVideoStudio() {
+  if (lastGeneratedVideo) {
+    try { localStorage.setItem("fnw_video_pitch_pending", JSON.stringify(lastGeneratedVideo)); } catch (e) {}
+  }
+  window.open("video_studio.html?autoload=1", "fnwVideoPitchStudio", "width=1280,height=820,resizable=yes,scrollbars=yes");
+}
+
+async function runGerarVideoPitch() {
+  const emp = document.getElementById("videoEmpresa").value.trim();
+  const dec = document.getElementById("videoDecisor").value.trim();
+  const ofe = document.getElementById("videoOferta").value.trim() || "Proposta personalizada sob medida";
+  const fmt = document.getElementById("videoFormato").value || "9:16";
+  const ctx = document.getElementById("videoContexto").value.trim();
+  const st = document.getElementById("videoStatus");
+  const btn = document.getElementById("btnRunVideo");
+  const btns = document.getElementById("videoReadyBtns");
+  if (!emp) { showToast("Informe o nome da empresa prospecto."); return; }
+
+  btn.disabled = true; btn.textContent = "Gerando roteiro de vídeo (4 cenas)...";
+  st.style.display = "block"; st.style.color = "#93c5fd"; st.textContent = "Montando roteiro, legendas e teleprompter personalizado...";
+  btns.style.display = "none";
+
+  let vidWin = null;
+  try {
+    vidWin = window.open("", "fnwVideoPitchStudio", "width=1280,height=820,resizable=yes,scrollbars=yes");
+    if (vidWin) {
+      vidWin.document.open();
+      vidWin.document.write(`<!DOCTYPE html><html lang="pt-BR"><head>  <link rel="icon" type="image/png" href="https://d1yei2z3i6k35z.cloudfront.net/3119789/69971d1031628_FNWNEWLogo_26.png" />
+  <link rel="apple-touch-icon" href="https://d1yei2z3i6k35z.cloudfront.net/3119789/69971d1031628_FNWNEWLogo_26.png" />
+<meta charset="UTF-8"><title>Gerando Vídeo Pitch...</title><style>body{margin:0;height:100vh;background:#070d19;color:#e2e8f0;font-family:'Segoe UI',sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}.sp{width:44px;height:44px;border:4px solid #1e293b;border-top-color:#fb7185;border-radius:50%;animation:r .85s linear infinite}@keyframes r{to{transform:rotate(360deg)}}</style></head><body><div class="sp"></div><div style="font-size:19px;font-weight:700;color:#f8fafc;">🎬 Montando Vídeo Pitch Studio</div><div style="font-size:13.5px;color:#94a3b8;max-width:420px;">Criando 4 cenas animadas + teleprompter personalizado para <strong style="color:#fb7185;">${escHtml(emp)}</strong>...</div></body></html>`);
+      vidWin.document.close();
+    }
+  } catch (e) {}
+
+  const prompt = [
+    `Crie um roteiro curto de vídeo comercial personalizado (~28 segundos, 4 cenas) em português do Brasil para enviar no WhatsApp para "${emp}" (Decisor: ${dec || "Responsável Comercial"}).`,
+    `Remetente/Licenciado: ${activeLicense.cliente}.`,
+    `Oferta & Condição: ${ofe}.`,
+    `Contexto / Momento / Dor / ROI: ${ctx || "Geração previsível de oportunidades B2B qualificadas"}.`,
+    'Retorne APENAS um objeto JSON válido (sem texto fora do JSON e sem usar aspas duplas dentro dos textos — use aspas simples se precisar) no formato exato: {"scenes":[{"tag":"1. GANCHO","headline":"título curto até 7 palavras","highlight":"destaque objetivo até 12 palavras","caption":"rodapé curto","script":"fala natural de 1-2 frases para teleprompter","duration":7}]} com exatamente 4 cenas: 1. GANCHO (chamar decisor pelo nome + fato real), 2. GARGALO (dor concreta), 3. SOLUÇÃO & ROI (oferta e retorno), 4. PRÓXIMO PASSO (CTA direto para responder no WhatsApp).'
+  ].join("\n");
+
+  try {
+    let parsed = null;
+    let lastErr = null;
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      if (attempt === 2) st.textContent = "Refinando estrutura JSON (tentativa 2/2)...";
+      const raw = await callSharedWebIa(prompt, true);
+      try {
+        parsed = parseJsonObjectRobust(raw);
+        if (parsed && Array.isArray(parsed.scenes) && parsed.scenes.length) break;
+      } catch (pe) { lastErr = pe; }
+    }
+    if (!parsed || !Array.isArray(parsed.scenes) || !parsed.scenes.length) {
+      throw lastErr || new Error("A IA não retornou as 4 cenas em JSON válido. Tente novamente.");
+    }
+    lastGeneratedVideo = {
+      empresa: emp,
+      decisor: dec,
+      brand: activeLicense.cliente || "FNW Radar B2B",
+      format: fmt,
+      theme: "navy",
+      scenes: parsed.scenes.map((s, i) => ({
+        tag: s.tag || `CENA ${i + 1}`,
+        headline: s.headline || "",
+        highlight: s.highlight || "",
+        caption: s.caption || "",
+        script: s.script || "",
+        duration: Number(s.duration) || 7
+      }))
+    };
+    st.style.color = "#6ee7b7";
+    st.textContent = `✅ Vídeo de ${lastGeneratedVideo.scenes.length} cenas pronto para ${emp}! Abrindo Video Studio...`;
+    trackUsageEvent("gerou_video", emp, "", `Formato ${fmt} | ${lastGeneratedVideo.scenes.length} cenas`);
+    btns.style.display = "flex";
+    try { localStorage.setItem("fnw_video_pitch_pending", JSON.stringify(lastGeneratedVideo)); } catch (e) {}
+    if (vidWin && !vidWin.closed) {
+      vidWin.location.href = "video_studio.html?autoload=1";
+      vidWin.focus();
+    } else {
+      abrirNoVideoStudio();
+    }
+  } catch (err) {
+    if (vidWin && !vidWin.closed) { try { vidWin.close(); } catch (e) {} }
+    st.style.color = "#fca5a5";
+    st.textContent = "Erro: " + err.message;
+  } finally {
+    btn.disabled = false; btn.textContent = "🎬 Gerar Vídeo Pitch & Abrir Studio (4 Cenas)";
+  }
+}
+
+function openAssistenteExecutivo() {
+  const ok = hasAddon("assistente-executivo") || hasAddon("executivo") || hasAddon("chief-of-staff");
+  if (!ok) {
+    openAddonUpsellModal("assistente-executivo");
+    return;
+  }
+  // Garante flush imediato dos leads + ICP ativos antes de abrir o Assistente Executivo
+  saveLeads();
+  trackUsageEvent("abriu_executivo", "", "", `${leads.length} leads no painel`);
+  const execUrl = `assistente_executivo.html?key=${encodeURIComponent(activeLicense?.key || "")}&v=${Date.now()}`;
+  if (window.self !== window.top) {
+    window.location.href = execUrl;
+    return;
+  }
+  const w = Math.max(540, Math.round(window.screen.availWidth * 0.48));
+  const h = window.screen.availHeight;
+  const left = Math.max(0, window.screen.availWidth - w);
+  window.open(execUrl, "fnwAssistenteExecutivo", `width=${w},height=${h},left=${left},top=0,resizable=yes,scrollbars=yes`);
+}
+
+// ===== INJETOR DE PROSPECTS (COLAR TUDO CTRL+A/C + CADASTRO MANUAL RÁPIDO) =====
+let _extractedPasteLeads = [];
+
+function openManualInjectModal(tab) {
+  const m = document.getElementById("manualInjectModal");
+  if (!m) return;
+  const defIcp = typeof getActiveIcpLabel === "function" ? getActiveIcpLabel() : "Manual / Direto";
+  const pIcp = document.getElementById("injectPasteIcp");
+  const mIcp = document.getElementById("manIcp");
+  if (pIcp && !pIcp.value) pIcp.value = defIcp;
+  if (mIcp && !mIcp.value) mIcp.value = defIcp;
+  switchManualInjectTab(tab || "paste");
+  m.style.display = "flex";
+}
+
+function closeManualInjectModal() {
+  const m = document.getElementById("manualInjectModal");
+  if (m) m.style.display = "none";
+}
+
+function switchManualInjectTab(tab) {
+  const isPaste = tab !== "manual";
+  document.getElementById("injectPanePaste").style.display = isPaste ? "block" : "none";
+  document.getElementById("injectPaneManual").style.display = isPaste ? "none" : "block";
+  document.getElementById("tabInjectPaste").classList.toggle("btn-primary", isPaste);
+  document.getElementById("tabInjectManual").classList.toggle("btn-primary", !isPaste);
+}
+
+function normalizarLeadInjetado(raw, fallbackIcp) {
+  const digits = String(raw.whatsapp_num || raw.whatsapp_display || raw.whatsapp || "").replace(/\D/g, "");
+  const cleanDigits = digits ? (digits.startsWith("55") ? digits : "55" + digits) : "";
+  const disp = String(raw.whatsapp_display || raw.whatsapp || "").trim() || (digits ? digits : "Sem WhatsApp");
+  const nome = String(raw.nome_fantasia || raw.razao_social || raw.empresa || "").trim() || "Empresa sem nome";
+  return {
+    id: "manual_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+    razao_social: String(raw.razao_social || nome).trim(),
+    nome_fantasia: nome,
+    cnpj: String(raw.cnpj || "").trim() || "-",
+    cidade_uf: String(raw.cidade_uf || raw.cidade || "").trim() || "-",
+    cnae_principal: String(raw.cnae_principal || raw.segmento || "").trim() || "-",
+    faturamento_estimado: String(raw.faturamento_estimado || "").trim() || "-",
+    funcionarios_estimado: String(raw.funcionarios_estimado || "").trim() || "-",
+    principais_produtos: String(raw.principais_produtos || "").trim() || "-",
+    decisor_nome: String(raw.decisor_nome || raw.decisor || "").trim() || "Responsável Comercial",
+    decisor_cargo: String(raw.decisor_cargo || raw.cargo || "").trim() || "Gestão",
+    whatsapp_display: disp,
+    whatsapp_num: cleanDigits,
+    site: String(raw.site || "").trim(),
+    fato_verificavel: String(raw.fato_verificavel || raw.observacao || "").trim() || "Prospect incluído diretamente no painel.",
+    fonte_fato: String(raw.fonte_fato || raw.site || "").trim(),
+    dor_operacional: String(raw.dor_operacional || "").trim() || "Oportunidade de otimização comercial e geração previsível de demanda.",
+    argumento_roi: String(raw.argumento_roi || "").trim() || "Aceleração de novas oportunidades qualificadas e fechamento consultivo.",
+    icp_tag: String(raw.icp_tag || fallbackIcp || "Manual / Direto").trim(),
+    crm_status: "Novo",
+    crm_followup: "",
+    crm_notes: String(raw.crm_notes || "").trim(),
+    opened_channels: []
+  };
+}
+
+function salvarProspectManual() {
+  const emp = (document.getElementById("manEmpresa")?.value || "").trim();
+  if (!emp) {
+    alert("Informe pelo menos o Nome da Empresa.");
+    document.getElementById("manEmpresa")?.focus();
+    return;
+  }
+  const icp = (document.getElementById("manIcp")?.value || "").trim() || (typeof getActiveIcpLabel === "function" ? getActiveIcpLabel() : "Manual");
+  const novo = normalizarLeadInjetado({
+    nome_fantasia: emp,
+    razao_social: emp,
+    whatsapp_display: document.getElementById("manWhats")?.value || "",
+    decisor_nome: document.getElementById("manDecisor")?.value || "",
+    decisor_cargo: document.getElementById("manCargo")?.value || "",
+    cidade_uf: document.getElementById("manCidade")?.value || "",
+    site: document.getElementById("manSite")?.value || "",
+    cnpj: document.getElementById("manCnpj")?.value || "",
+    fato_verificavel: document.getElementById("manObs")?.value || "",
+    icp_tag: icp
+  }, icp);
+
+  leads.unshift(novo);
+  saveLeads();
+  activeIcpFilter = "ALL";
+  activeFilter = "Todos";
+  render();
+  ["manEmpresa","manWhats","manDecisor","manCargo","manCidade","manSite","manCnpj","manObs"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = "";
+  });
+  closeManualInjectModal();
+  if (typeof showToast === "function") showToast(`✅ "${novo.nome_fantasia}" adicionado no topo do painel!`);
+}
+
+async function extrairProspectsDoTexto() {
+  const rawTxt = (document.getElementById("injectPasteRaw")?.value || "").trim();
+  const st = document.getElementById("injectPasteStatus");
+  const prev = document.getElementById("injectPastePreview");
+  const btn = document.getElementById("btnExtractPaste");
+  const icpTag = (document.getElementById("injectPasteIcp")?.value || "").trim() || (typeof getActiveIcpLabel === "function" ? getActiveIcpLabel() : "Extraído");
+
+  if (rawTxt.length < 10) {
+    if (st) st.textContent = "Cole algum texto (site, LinkedIn, Instagram, lista ou mensagem) antes de extrair.";
+    return;
+  }
+  if (!window.FNWIAKit || typeof window.FNWIAKit.call !== "function") {
+    if (st) st.textContent = "Motor de extração indisponível — use a aba Cadastro Manual Rápido.";
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = "⏳ Extraindo & estruturando...";
+  if (st) st.textContent = "Analisando o texto colado e estruturando no formato do Radar B2B...";
+  if (prev) prev.innerHTML = "";
+  _extractedPasteLeads = [];
+
+  const prompt = [
+    "Extraia TODOS os prospects/empresas encontrados no texto bruto abaixo (pode ser 1 empresa de um site/LinkedIn/Instagram ou várias empresas de uma lista).",
+    "Retorne APENAS um array JSON válido (sem markdown, sem comentários) onde cada objeto tenha as chaves:",
+    '{"nome_fantasia":"","razao_social":"","cnpj":"","cidade_uf":"","cnae_principal":"","principais_produtos":"","decisor_nome":"","decisor_cargo":"","whatsapp_display":"","site":"","fato_verificavel":"","dor_operacional":"","argumento_roi":""}',
+    "Regras: preencha o máximo possível com base no texto; se algum campo não existir no texto, deixe vazio (nunca invente CNPJ ou telefone); sintetize fato_verificavel, dor_operacional e argumento_roi em português claro e objetivo.",
+    "TEXTO BRUTO COLADO:",
+    rawTxt.slice(0, 14000)
+  ].join("\n\n");
+
+  try {
+    const out = await window.FNWIAKit.call(prompt, { expectJson: true });
+    const cleaned = String(out || "").replace(/^```(?:json)?/i, "").replace(/```$/i, "").trim();
+    const mArr = cleaned.match(/\[[\s\S]*\]/);
+    const parsed = JSON.parse(mArr ? mArr[0] : cleaned);
+    const arr = Array.isArray(parsed) ? parsed : (parsed && typeof parsed === "object" ? [parsed] : []);
+    _extractedPasteLeads = arr.map(item => normalizarLeadInjetado(item, icpTag));
+
+    if (!_extractedPasteLeads.length) {
+      if (st) st.textContent = "Nenhuma empresa identificada nesse texto. Tente colar mais detalhes ou use o Cadastro Manual.";
+      return;
+    }
+
+    if (st) st.textContent = `✅ ${_extractedPasteLeads.length} prospect(s) estruturado(s)! Confira abaixo e clique em Injetar.`;
+    prev.innerHTML = _extractedPasteLeads.map((l, idx) => `
+      <label style="display:flex;gap:9px;align-items:flex-start;padding:9px 11px;border-radius:9px;border:1px solid var(--fnw-border,#334155);background:var(--fnw-in-bg,#0f172a);color:var(--fnw-in-text,#f8fafc);cursor:pointer;">
+        <input type="checkbox" class="chk-paste-lead" value="${idx}" checked style="width:auto;margin-top:3px;" />
+        <div style="font-size:12px;line-height:1.4;flex:1;">
+          <strong>${escHtml(l.nome_fantasia)}</strong> ${l.cidade_uf !== "-" ? `• ${escHtml(l.cidade_uf)}` : ""} ${l.cnpj !== "-" ? `• CNPJ: ${escHtml(l.cnpj)}` : ""}
+          <div style="font-size:11px;color:var(--fnw-muted,#94a3b8);margin-top:2px;">Decisor: ${escHtml(l.decisor_nome)} (${escHtml(l.decisor_cargo)}) • WhatsApp: ${escHtml(l.whatsapp_display)} ${l.site ? `• ${escHtml(l.site)}` : ""}</div>
+          <div style="font-size:11px;margin-top:3px;"><strong>Fato:</strong> ${escHtml(l.fato_verificavel)}</div>
+        </div>
+      </label>
+    `).join("") + `
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
+        <button type="button" class="btn btn-primary" onclick="injetarExtraidosNoPainel()">✅ Injetar Selecionados no Painel</button>
+      </div>
+    `;
+  } catch (err) {
+    if (st) st.textContent = "Não foi possível extrair automaticamente (" + (err?.message || "erro de formato") + "). Verifique sua chave em 🔑 IA ou use o Cadastro Manual.";
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "✨ Extrair & Estruturar Prospect(s)";
+  }
+}
+
+function injetarExtraidosNoPainel() {
+  const checkedIdxs = Array.from(document.querySelectorAll(".chk-paste-lead:checked")).map(cb => Number(cb.value));
+  const chosen = checkedIdxs.map(i => _extractedPasteLeads[i]).filter(Boolean);
+  if (!chosen.length) {
+    alert("Marque pelo menos 1 prospect para injetar.");
+    return;
+  }
+  chosen.reverse().forEach(item => leads.unshift(item));
+  saveLeads();
+  activeIcpFilter = "ALL";
+  activeFilter = "Todos";
+  render();
+  document.getElementById("injectPasteRaw").value = "";
+  document.getElementById("injectPastePreview").innerHTML = "";
+  document.getElementById("injectPasteStatus").textContent = "";
+  _extractedPasteLeads = [];
+  closeManualInjectModal();
+  if (typeof showToast === "function") showToast(`✅ ${chosen.length} prospect(s) injetado(s) no topo do painel!`);
+}
+
+// ===================== AMOSTRA AIDA PERSONALIZADA (PRINT PNG + LINK LP) =====================
+let _aidaSampleIdx = -1;
+let _aidaSlideMode = 1; // 1 = Capa LP (sem botões), 2 = Para quem É/NÃO É, 3 = Amostra da Empresa
+
+function _buildAidaLpUrl(l) {
+  const base = "https://fnwdoc.github.io/radar-b2b-painel/demo_lp_v2.html";
+  const p = new URLSearchParams();
+  const emp = (l.nome_fantasia || l.razao_social || "").trim();
+  const dec = (l.decisor_nome || "").trim();
+  const cid = (l.cidade_uf || "").trim();
+  const fat = (l.fato_verificavel || "").trim().slice(0, 180);
+  if (emp) p.set("para", emp);
+  if (dec && !/^diretoria|^gerencia|^comercial/i.test(dec)) p.set("decisor", dec);
+  if (cid) p.set("cidade", cid);
+  if (fat) p.set("fato", fat);
+  return base + "?" + p.toString();
+}
+
+function _buildAidaWhatsMsg(l, lpUrl) {
+  const emp = (l.nome_fantasia || l.razao_social || "sua empresa").trim();
+  const dec = (l.decisor_nome || "").trim();
+  const firstName = dec && !/^diretoria|^gerencia|^comercial/i.test(dec) ? dec.split(/\s+/)[0] : "";
+  const saud = firstName ? `Olá ${firstName}, tudo bem?` : `Olá, tudo bem?`;
+  return [
+    `${saud}`,
+    `Estruturamos aqui um Sistema Operacional Comercial B2B — que agiliza busca intencional, oferta em sinergia e fechamento sem listas genéricas e roda direto no navegador.`,
+    `Já mapeamos oportunidades reais do nicho da ${emp}. Quero te convidar para uma demo cortesia rápida (com bônus de 7 oportunidades reais na tela):`,
+    `${lpUrl}`
+  ].join("\n\n");
+}
+
+function _wrapCanvasLines(ctx, text, x, y, maxW, lineH, maxLines) {
+  const clean = String(text || "").replace(/\s+/g, " ").trim();
+  if (!clean) return y;
+  const words = clean.split(" ");
+  let line = "";
+  let lineCount = 0;
+  for (let i = 0; i < words.length; i++) {
+    const test = line ? (line + " " + words[i]) : words[i];
+    if (ctx.measureText(test).width > maxW && line) {
+      lineCount++;
+      if (lineCount >= maxLines) {
+        let trimmed = line;
+        while (ctx.measureText(trimmed + "…").width > maxW && trimmed.length > 4) {
+          trimmed = trimmed.slice(0, -1).trim();
+        }
+        ctx.fillText(trimmed + "…", x, y);
+        return y + lineH;
+      }
+      ctx.fillText(line, x, y);
+      y += lineH;
+      line = words[i];
+    } else {
+      line = test;
+    }
+  }
+  if (line && lineCount < maxLines) {
+    ctx.fillText(line, x, y);
+    y += lineH;
+  }
+  return y;
+}
+
+function _roundRectPath(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+function setAidaSlideMode(mode) {
+  _aidaSlideMode = mode;
+  [1, 2, 3].forEach(n => {
+    const b = document.getElementById("btnAidaSlide" + n);
+    if (!b) return;
+    if (n === mode) {
+      b.style.background = "var(--fnw-accent,#1e249b)";
+      b.style.color = "#ffffff";
+      b.style.borderColor = "var(--fnw-accent,#1e249b)";
+    } else {
+      b.style.background = "transparent";
+      b.style.color = "var(--fnw-text,#f8fafc)";
+      b.style.borderColor = "var(--fnw-border,#334155)";
+    }
+  });
+  const l = leads[_aidaSampleIdx];
+  if (l) renderAidaSampleCanvas(l);
+}
+
+function renderAidaSampleCanvas(l) {
+  const canvas = document.getElementById("aidaSampleCanvas");
+  if (!canvas || !l) return;
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width;
+  const H = canvas.height;
+
+  // Fundo claro oficial da LP (#f2f2ee)
+  ctx.fillStyle = "#f2f2ee";
+  ctx.fillRect(0, 0, W, H);
+
+  if (_aidaSlideMode === 1) {
+    // LÂMINA 1: CAPA LIMPA DA LP (SEM BOTÕES NO MEIO)
+    ctx.fillStyle = "#0f172a";
+    ctx.font = "900 58px 'Segoe UI', system-ui, sans-serif";
+    ctx.fillText("Seu Próximo Cliente:", 54, 118);
+
+    ctx.fillStyle = "#1e249b";
+    ctx.font = "900 58px 'Segoe UI', system-ui, sans-serif";
+    ctx.fillText("Menos tempo. Menos custo.", 54, 186);
+
+    ctx.fillStyle = "#0f172a";
+    ctx.font = "700 22px 'Segoe UI', system-ui, sans-serif";
+    ctx.fillText("Não é lista de leads. É um Sistema Operacional Comercial.", 54, 248);
+    ctx.fillText("Desde a busca de oportunidades, passando pelo construtor de oferta, até o contrato e o pagamento.", 54, 282);
+
+    ctx.fillStyle = "#475569";
+    ctx.font = "500 20px 'Segoe UI', system-ui, sans-serif";
+    ctx.fillText("Em 30 minutos ao vivo, veja na tela empresas reais do seu nicho como oportunidades imediatas,", 54, 338);
+
+    ctx.fillStyle = "#1e293b";
+    ctx.font = "700 20px 'Segoe UI', system-ui, sans-serif";
+    ctx.fillText("Canais de Contato, Decisores, mapa por região, apresentação personalizada e muitos outros \"opcionais de fábrica\".", 54, 370);
+
+    // Caixa Verde do Bônus Cortesia (igual à LP, sem botões acima!)
+    _roundRectPath(ctx, 54, 424, W - 108, 122, 16);
+    ctx.fillStyle = "#d9eee4";
+    ctx.fill();
+    ctx.strokeStyle = "#86cca8";
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+
+    ctx.fillStyle = "#047857";
+    ctx.font = "800 23px 'Segoe UI', system-ui, sans-serif";
+    ctx.fillText("🎁 Bônus Cortesia da Sessão: Simulação ao vivo + 7 novos prospects reais", 82, 476);
+    ctx.fillText("+ 2 bônus para 2 ICPs que você trouxer + Licença Demo por 4 dias!", 82, 514);
+
+    // Rodapé discreto
+    ctx.fillStyle = "#64748b";
+    ctx.font = "600 14px 'Segoe UI', system-ui, sans-serif";
+    ctx.fillText("FNW Dimensions OS • Suite Comercial B2B", 54, H - 24);
+    return;
+  }
+
+  if (_aidaSlideMode === 2) {
+    // LÂMINA 2: PARA QUEM É / PARA QUEM NÃO É (TEXTO ATUALIZADO)
+    ctx.fillStyle = "#0f172a";
+    ctx.font = "900 32px 'Segoe UI', system-ui, sans-serif";
+    ctx.fillText("Para quem é — e para quem NÃO é o Motor FNW", 48, 66);
+
+    ctx.fillStyle = "#475569";
+    ctx.font = "500 16px 'Segoe UI', system-ui, sans-serif";
+    ctx.fillText("Transparência antes da demonstração: infraestrutura de inteligência comercial B2B.", 48, 96);
+
+    const cardW = 482;
+    const cardH = 468;
+    const topY = 118;
+
+    // Card Esquerdo: Para quem É
+    _roundRectPath(ctx, 48, topY, cardW, cardH, 14);
+    ctx.fillStyle = "#ffffff";
+    ctx.fill();
+    ctx.strokeStyle = "#d6d6ce";
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    ctx.fillStyle = "#10b981";
+    ctx.fillRect(48, topY, cardW, 5);
+
+    ctx.fillStyle = "#0f172a";
+    ctx.font = "800 19px 'Segoe UI', system-ui, sans-serif";
+    ctx.fillText("✅ Para quem É o Motor FNW", 68, topY + 38);
+
+    const forItems = [
+      "• Quem quer aproveitar melhor o tempo focando em empresas com orçamento, momento e decisor.",
+      "• Agências, consultorias e assessorias que querem escalar captação B2B própria ou de clientes.",
+      "• Operações B2B de ticket médio/alto que falam com decisores usando fatos verificáveis.",
+      "• Quem exige Humano no Loop: você valida e aprova antes de cada envio.",
+      "• Quem busca continuidade e método para construir pipeline previsível.",
+      "• Decisores práticos que preferem ver oportunidades reais ao vivo antes de decidir."
+    ];
+    ctx.fillStyle = "#334155";
+    ctx.font = "500 14.5px 'Segoe UI', system-ui, sans-serif";
+    let cy = topY + 72;
+    forItems.forEach(item => {
+      cy = _wrapCanvasLines(ctx, item, 68, cy, cardW - 40, 20, 3) + 10;
+    });
+
+    // Card Direito: Para quem NÃO É (texto revisado pelo Alex)
+    const rx = 48 + cardW + 20;
+    _roundRectPath(ctx, rx, topY, cardW, cardH, 14);
+    ctx.fillStyle = "#ffffff";
+    ctx.fill();
+    ctx.strokeStyle = "#d6d6ce";
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    ctx.fillStyle = "#ef4444";
+    ctx.fillRect(rx, topY, cardW, 5);
+
+    ctx.fillStyle = "#0f172a";
+    ctx.font = "800 19px 'Segoe UI', system-ui, sans-serif";
+    ctx.fillText("❌ Para quem NÃO É", rx + 20, topY + 38);
+
+    const notItems = [
+      "• Quem prioriza disparo massivo sem critério: nosso modelo prioriza abordagem consultiva com momento e decisor validados, não automação cega de volume.",
+      "• Quem opera focado em varejo B2C de massa, pois toda a inteligência da plataforma é dedicada a vendas B2B, parcerias comerciais e contas corporativas.",
+      "• Quem pretende fazer extrações isoladas de uma semana, sem intenção de gerar previsibilidade recorrente ou sem maturidade comercial.",
+      "• Quem prefere modelos que dispensam supervisão humana na abordagem antes de cada contato e proposta.",
+      "• Quem ainda está sem uma oferta de solução de um problema real no seu mercado."
+    ];
+    ctx.fillStyle = "#334155";
+    ctx.font = "500 14.5px 'Segoe UI', system-ui, sans-serif";
+    let ry = topY + 72;
+    notItems.forEach(item => {
+      ry = _wrapCanvasLines(ctx, item, rx + 20, ry, cardW - 40, 20, 4) + 10;
+    });
+    return;
+  }
+
+  // LÂMINA 3: AMOSTRA LIMPA DA EMPRESA DO DECISOR (ESTILO PRINT DO RADAR CLARO)
+  const emp = (l.nome_fantasia || l.razao_social || "Empresa Prospectada").trim();
+  const dec = (l.decisor_nome || "").trim();
+  const cargo = (l.decisor_cargo || "").trim();
+
+  ctx.fillStyle = "#1e249b";
+  ctx.font = "800 15px 'Segoe UI', system-ui, sans-serif";
+  ctx.fillText("FNW RADAR B2B • AMOSTRA DE MAPEAMENTO REAL", 54, 58);
+
+  ctx.fillStyle = "#0f172a";
+  ctx.font = "900 38px 'Segoe UI', system-ui, sans-serif";
+  _wrapCanvasLines(ctx, emp, 54, 112, W - 108, 42, 1);
+
+  const metaLine = [
+    l.cidade_uf ? ("📍 " + l.cidade_uf) : "",
+    l.cnpj ? ("CNPJ: " + l.cnpj) : "",
+    dec ? ("👤 " + dec + (cargo ? " (" + cargo + ")" : "")) : ""
+  ].filter(Boolean).join("   •   ");
+  ctx.fillStyle = "#475569";
+  ctx.font = "600 17px 'Segoe UI', system-ui, sans-serif";
+  _wrapCanvasLines(ctx, metaLine || "Leitura de mercado & oportunidades do nicho", 54, 148, W - 108, 22, 1);
+
+  // Card branco principal (igual à ficha do Radar)
+  _roundRectPath(ctx, 54, 178, W - 108, 260, 16);
+  ctx.fillStyle = "#ffffff";
+  ctx.fill();
+  ctx.strokeStyle = "#d6d6ce";
+  ctx.lineWidth = 1.4;
+  ctx.stroke();
+
+  ctx.fillStyle = "#1e249b";
+  ctx.font = "800 15px 'Segoe UI', system-ui, sans-serif";
+  ctx.fillText("📌 O QUE NOSSO SISTEMA ENXERGOU", 82, 218);
+
+  ctx.fillStyle = "#0f172a";
+  ctx.font = "500 19px 'Segoe UI', system-ui, sans-serif";
+  const fatoTxt = l.fato_verificavel || ("Empresas com aderência direta ao perfil da " + emp + " já mapeadas com decisor e canais ativos.");
+  _wrapCanvasLines(ctx, fatoTxt, 82, 250, W - 164, 28, 3);
+
+  ctx.fillStyle = "#1e249b";
+  ctx.font = "800 15px 'Segoe UI', system-ui, sans-serif";
+  ctx.fillText("🎯 OPORTUNIDADE PRONTA PARA VALIDAR JUNTOS", 82, 356);
+
+  ctx.fillStyle = "#334155";
+  ctx.font = "500 18px 'Segoe UI', system-ui, sans-serif";
+  const roiTxt = l.argumento_roi || ("Na demonstração ao vivo, mostramos 7 empresas reais do nicho da " + emp + " com decisor e contato comercial prontos.");
+  _wrapCanvasLines(ctx, roiTxt, 82, 386, W - 164, 26, 2);
+
+  // Rodapé verde convite
+  _roundRectPath(ctx, 54, 462, W - 108, 102, 16);
+  ctx.fillStyle = "#d9eee4";
+  ctx.fill();
+  ctx.strokeStyle = "#86cca8";
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  ctx.fillStyle = "#047857";
+  ctx.font = "800 21px 'Segoe UI', system-ui, sans-serif";
+  ctx.fillText("🎁 Demo Cortesia (10 min na tela): 7 oportunidades reais do seu nicho", 82, 506);
+  ctx.font = "600 16px 'Segoe UI', system-ui, sans-serif";
+  ctx.fillText("Sem listas frias • Roda direto no navegador • Acesso teste de 4 dias incluso", 82, 538);
+}
+
+function openAidaSampleModal(idx) {
+  const l = leads[idx];
+  if (!l) return;
+  _aidaSampleIdx = idx;
+  const modal = document.getElementById("aidaSampleModal");
+  const title = document.getElementById("aidaModalTitle");
+  const linkInp = document.getElementById("aidaModalLpUrl");
+  const msgTa = document.getElementById("aidaModalWhatsMsg");
+  const lpUrl = _buildAidaLpUrl(l);
+
+  if (title) title.textContent = "🎁 Prints & Amostra — " + (l.nome_fantasia || l.razao_social || "Prospect");
+  if (linkInp) linkInp.value = lpUrl;
+  if (msgTa) msgTa.value = _buildAidaWhatsMsg(l, lpUrl);
+  if (modal) modal.style.display = "flex";
+  setAidaSlideMode(1);
+}
+
+function closeAidaSampleModal() {
+  const modal = document.getElementById("aidaSampleModal");
+  if (modal) modal.style.display = "none";
+}
+
+function downloadAidaSamplePng() {
+  const canvas = document.getElementById("aidaSampleCanvas");
+  const l = leads[_aidaSampleIdx];
+  if (!canvas || !l) return;
+  const slug = String(l.nome_fantasia || l.razao_social || "prospect")
+    .toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 28) || "prospect";
+  const names = { 1: "01_capa_lp", 2: "02_para_quem", 3: "03_amostra_" + slug };
+  const a = document.createElement("a");
+  a.download = `fnw_${names[_aidaSlideMode] || "amostra"}.png`;
+  a.href = canvas.toDataURL("image/png");
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => a.remove(), 200);
+  showToast(`📥 Print ${a.download} baixado!`);
+}
+
+async function copyAidaSampleUrl() {
+  const inp = document.getElementById("aidaModalLpUrl");
+  if (!inp || !inp.value) return;
+  try {
+    await navigator.clipboard.writeText(inp.value);
+  } catch {
+    inp.select();
+    document.execCommand("copy");
+  }
+  showToast("📋 Link personalizado da LP copiado!");
+}
+
+function openAidaSampleLpPreview() {
+  const inp = document.getElementById("aidaModalLpUrl");
+  if (!inp || !inp.value) return;
+  window.open(inp.value, "_blank", "noopener,noreferrer");
+}
+
+function sendAidaSampleWhats() {
+  const l = leads[_aidaSampleIdx];
+  if (!l) return;
+  const msg = (document.getElementById("aidaModalWhatsMsg")?.value || "").trim();
+  let phone = String(l.whatsapp_num || l.whatsapp_numero || l.whatsapp_display || "").replace(/\D/g, "");
+  if (phone && !phone.startsWith("55") && phone.length <= 11) phone = "55" + phone;
+  const url = phone
+    ? `https://api.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(msg)}`
+    : `https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`;
+  const isMob = window.innerWidth <= 820 || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+  if (isMob) {
+    window.location.href = url;
+  } else {
+    window.open(url, "_blank", "noopener,noreferrer");
+  }
+}
+// ===================== MODO RADAR B2B LITE NATIVO (?mode=lite) =====================
+const _liteQs = new URLSearchParams(window.location.search);
+const IS_LITE_MODE = _liteQs.get("mode") === "lite";
+const LITE_VALID_VIPS = ["fnw26", "demo26", "vipfnw", "teste3"];
+const LITE_DEMO_KEY = "FNW-DEMO-LPLITE-024";
+const LITE_DEMO_EMAIL = "demo@fnw.com.br";
+const LITE_MAX_FREE_ROUNDS = 3;
+const LITE_FREE_PER_ROUND = 3;
+const LITE_PAID_ROUNDS = 3;
+const LITE_PAID_PER_ROUND = 7;
+const LITE_PIX_CHAVE = "sobral.pessoal@gmail.com";
+const LITE_PIX_VALOR = "R$ 97,00";
+const LITE_WHATS_FNW = "5511911595028";
+const LITE_RECHARGE_CODES = ["pix7", "fnw97", "lote21", "pix5", "bonus7"];
+const LITE_SESS_KEY = "fnw_radar_lite_native_sess_v1";
+const LITE_DRAFT_KEY = "fnw_lp_lite_draft_v1";
+const LITE_DRAFT_MAP = { fNome: "lfNome", fEmpresa: "lfEmpresa", fEmail: "lfEmail", fWhats: "lfWhats", fSite: "lfSite", fRegiao: "lfRegiao" };
+
+let _liteState = {
+  user: null,
+  roundsUsed: 0,
+  maxRounds: LITE_MAX_FREE_ROUNDS,
+  leadsPerRound: LITE_FREE_PER_ROUND,
+  nps: {},
+  npsSent: false,
+  seen: [],
+  approved: [],
+  rejected: [],
+  lastHint: "",
+  totalGenerated: 0
+};
+
+function _saveLiteState() {
+  try {
+    localStorage.setItem(LITE_SESS_KEY, JSON.stringify({ state: _liteState, leads: leads }));
+  } catch (e) {}
+}
+
+function _saveLiteDraft() {
+  try {
+    const d = {};
+    Object.keys(LITE_DRAFT_MAP).forEach(k => {
+      const el = document.getElementById(LITE_DRAFT_MAP[k]);
+      if (el) d[k] = el.value;
+    });
+    localStorage.setItem(LITE_DRAFT_KEY, JSON.stringify(d));
+  } catch (e) {}
+}
+
+function _restoreLiteDraft() {
+  try {
+    const d = JSON.parse(localStorage.getItem(LITE_DRAFT_KEY) || "null");
+    if (!d) return;
+    Object.keys(LITE_DRAFT_MAP).forEach(k => {
+      const el = document.getElementById(LITE_DRAFT_MAP[k]);
+      if (el && d[k] && !el.value) el.value = d[k];
+    });
+  } catch (e) {}
+}
+
+function liteValidarConviteManual() {
+  const code = (document.getElementById("liteVipInp")?.value || "").trim().toLowerCase();
+  const err = document.getElementById("liteVipErr");
+  if (LITE_VALID_VIPS.includes(code)) {
+    const u = new URL(window.location.href);
+    u.searchParams.set("vip", code);
+    window.history.replaceState({}, "", u.toString());
+    initRadarLiteMode();
+  } else if (err) {
+    err.style.display = "block";
+    err.textContent = "Código de convite inválido. Solicite seu link com a equipe FNW.";
+  }
+}
+
+function _updateLiteUiBadges() {
+  const rest = Math.max(0, _liteState.maxRounds - _liteState.roundsUsed);
+  const perRound = _liteState.roundsUsed >= LITE_MAX_FREE_ROUNDS ? LITE_PAID_PER_ROUND : _liteState.leadsPerRound;
+  const pill = document.getElementById("liteRoundPill");
+  const btn = document.getElementById("btnLiteRun");
+  if (pill) {
+    pill.textContent = rest > 0
+      ? `🎁 ${rest} de ${_liteState.maxRounds} rodada(s) disponível(is) (${perRound} leads/rodada)`
+      : `⚡ Rodadas concluídas — recarregue Pack 3×7 no Pix`;
+  }
+  if (btn && !btn.disabled) {
+    btn.textContent = `🚀 Gerar minhas ${perRound} Oportunidades Reais Agora`;
+  }
+  const cal = document.getElementById("liteCalibBanner");
+  if (cal) {
+    const pts = [];
+    if (_liteState.approved.length) pts.push(`${_liteState.approved.length} perfil(is) aprovado(s)`);
+    if (_liteState.rejected.length) pts.push(`${_liteState.rejected.length} perfil(is) excluído(s)`);
+    if (_liteState.lastHint) pts.push(`ajuste: "${_liteState.lastHint}"`);
+    if (pts.length) { cal.style.display = "block"; cal.textContent = "🎯 Calibragem ativa do seu NPS: " + pts.join(" • "); }
+    else { cal.style.display = "none"; }
+  }
+}
+
+function appendLiteNpsToCard(card, idx) {
+  const score = Number(_liteState.nps[idx] || 0);
+  const box = document.createElement("div");
+  box.className = "lite-nps-box";
+  box.addEventListener("click", (e) => e.stopPropagation());
+
+  let fb = "";
+  if (score >= 1 && score <= 2) fb = `<div style="margin-top:6px;font-size:11.5px;font-weight:700;color:#ef4444;">🔧 Anotado! Vamos evitar esse perfil e corrigir a precisão na próxima rodada.</div>`;
+  else if (score === 3) fb = `<div style="margin-top:6px;font-size:11.5px;font-weight:700;color:#f59e0b;">⚖️ Parcial — conte abaixo o que ajustaria para chegar em 5/5.</div>`;
+  else if (score >= 4) fb = `<div style="margin-top:6px;font-size:11.5px;font-weight:700;color:#10b981;">🎯 Excelente! Usaremos este perfil como referência positiva.</div>`;
+
+  const btnsHtml = [1, 2, 3, 4, 5].map(n => {
+    let cls = "lite-nps-btn";
+    if (score === n) cls += (n <= 2 ? " act-low" : (n === 3 ? " act-mid" : " act-high"));
+    return `<button type="button" class="${cls}" data-nps-val="${n}">${n}</button>`;
+  }).join("");
+
+  box.innerHTML = `
+    <div style="font-size:11.5px;font-weight:800;">Avalie este lead (calibra a próxima rodada):</div>
+    <div class="lite-nps-scale">${btnsHtml}</div>
+    <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--fnw-muted,#94a3b8);margin-top:3px;">
+      <span>1 • Fora do esperado</span><span>5 • Dentro do esperado</span>
+    </div>
+    ${fb}
+  `;
+  box.querySelectorAll(".lite-nps-btn").forEach(b => {
+    b.addEventListener("click", (e) => {
+      e.stopPropagation();
+      _liteState.nps[idx] = Number(b.dataset.npsVal);
+      _saveLiteState();
+      render();
+      _updateLiteNpsProgress();
+    });
+  });
+  card.appendChild(box);
+}
+
+function _updateLiteNpsProgress() {
+  const tot = leads.length || 3;
+  const done = Object.keys(_liteState.nps).filter(k => Number(_liteState.nps[k]) >= 1).length;
+  const el = document.getElementById("liteNpsProgress");
+  if (el) {
+    el.textContent = done >= tot
+      ? `✅ Todos os ${tot} leads avaliados — clique para calibrar e continuar!`
+      : `Avalie os ${tot} leads acima (${done}/${tot} marcados)`;
+  }
+}
+
+async function _lerSiteLiteNative(url) {
+  let clean = String(url || "").trim();
+  if (!clean) return "";
+  if (!/^https?:\/\//i.test(clean)) clean = "https://" + clean;
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), 9000);
+  try {
+    const r = await fetch("https://r.jina.ai/" + clean, { signal: ctrl.signal, headers: { "Accept": "text/plain" } });
+    if (!r.ok) return "";
+    const txt = await r.text();
+    return txt && txt.length > 100 ? txt.slice(0, 2400) : "";
+  } catch { return ""; } finally { clearTimeout(t); }
+}
+
+async function liteIniciarRodada(e) {
+  e.preventDefault();
+  const nome = (document.getElementById("lfNome")?.value || "").trim();
+  const empresa = (document.getElementById("lfEmpresa")?.value || "").trim();
+  const email = (document.getElementById("lfEmail")?.value || "").trim();
+  const whats = (document.getElementById("lfWhats")?.value || "").trim();
+  const site = (document.getElementById("lfSite")?.value || "").trim();
+  const regiao = (document.getElementById("lfRegiao")?.value || "").trim();
+  const btn = document.getElementById("btnLiteRun");
+  const st = document.getElementById("liteRunStatus");
+
+  if (!nome || !empresa || !email || !whats) {
+    if (st) { st.style.display = "block"; st.style.color = "#ef4444"; st.textContent = "Preencha Nome, Empresa, E-mail e WhatsApp."; }
+    return;
+  }
+  if (_liteState.roundsUsed >= _liteState.maxRounds) {
+    document.getElementById("liteAfterGridWrap").style.display = "block";
+    document.getElementById("litePixCard").style.display = "block";
+    return;
+  }
+
+  _liteState.user = { nome, empresa, email, whats, site, regiao };
+  const qtd = _liteState.roundsUsed >= LITE_MAX_FREE_ROUNDS ? LITE_PAID_PER_ROUND : _liteState.leadsPerRound;
+
+  btn.disabled = true;
+  btn.textContent = `⏳ Buscando ${qtd} oportunidades reais no Radar B2B...`;
+  if (st) { st.style.display = "block"; st.style.color = "var(--fnw-accent,#38bdf8)"; st.textContent = "1/3 • Registrando acesso na aba LP_Lite_NPS..."; }
+
+  if (_liteState.roundsUsed === 0) {
+    fetch(LICENSE_API, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        action: "registrar_lp_lite",
+        tipo_registro: "CADASTRO",
+        nome, empresa, email, whatsapp: whats, site, regiao, rodada: "1"
+      })
+    }).catch(() => {});
+  }
+
+  try {
+    let siteTxt = "";
+    if (site) {
+      if (st) st.textContent = "2/3 • Lendo a oferta real do site " + site + "...";
+      siteTxt = await _lerSiteLiteNative(site);
+    }
+    if (st) st.textContent = `3/3 • Mapeando ${qtd} empresas B2B reais (Gemini 3.x)...`;
+
     function _parseLiteJsonSafe(raw) {
       let s = String(raw || "").replace(/```(?:json)?/gi, "").replace(/```/g, "").trim();
       const mArr = s.match(/\[[\s\S]*\]/);
@@ -3339,13 +5410,11 @@ async function runWebBatchGeneration() {
         const parsed = JSON.parse(s);
         if (Array.isArray(parsed) && parsed.length) return parsed;
       } catch (e1) {}
-      // Tenta limpar quebras de linha literais dentro de strings e vírgulas sobrando
       try {
         const fixed = s.replace(/\r?\n/g, " ").replace(/,\s*([}\]])/g, "$1");
         const parsed2 = JSON.parse(fixed);
         if (Array.isArray(parsed2) && parsed2.length) return parsed2;
       } catch (e2) {}
-      // Recuperação parcial: extrai cada objeto JSON completo {...} mesmo se o último truncou
       const objs = [];
       const reObj = /\{[^{}]*"nome_fantasia"\s*:\s*"[^"]+"[^{}]*\}/g;
       let m;
