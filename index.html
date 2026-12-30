@@ -6431,13 +6431,36 @@ function liteResgatarCodigo() {
 }
 
 const LITE_RULES_ACK_KEY = "fnw_lite_rules_accepted_v1";
+let _liteRulesDelayDone = false;
+let _liteRulesTimer = null;
 
-function toggleLiteRulesProceed(checked) {
+function _refreshLiteRulesCtas() {
+  const chk = document.getElementById("chkLiteRulesAgree");
   const btn = document.getElementById("btnLiteRulesProceed");
-  if (!btn) return;
-  btn.disabled = !checked;
-  btn.style.opacity = checked ? "1" : ".5";
-  btn.style.cursor = checked ? "pointer" : "not-allowed";
+  const goDim = document.getElementById("btnLiteRulesGoDim");
+  const checked = Boolean(chk && chk.checked);
+
+  if (goDim) {
+    goDim.style.opacity = _liteRulesDelayDone ? "1" : ".45";
+    goDim.style.pointerEvents = _liteRulesDelayDone ? "auto" : "none";
+    goDim.setAttribute("aria-disabled", _liteRulesDelayDone ? "false" : "true");
+  }
+  if (btn) {
+    const canProceed = _liteRulesDelayDone && checked;
+    btn.disabled = !canProceed;
+    btn.style.opacity = canProceed ? "1" : ".45";
+    btn.style.cursor = canProceed ? "pointer" : "not-allowed";
+  }
+}
+
+function toggleLiteRulesProceed() {
+  _refreshLiteRulesCtas();
+}
+
+function fecharLiteRulesModal() {
+  clearInterval(_liteRulesTimer);
+  const m = document.getElementById("liteRulesModal");
+  if (m) m.style.display = "none";
 }
 
 function abrirLiteRulesModal(forceShow) {
@@ -6445,22 +6468,37 @@ function abrirLiteRulesModal(forceShow) {
   if (!m) return;
   const already = localStorage.getItem(LITE_RULES_ACK_KEY) === "1";
   if (!forceShow && already) return;
+
   const chk = document.getElementById("chkLiteRulesAgree");
-  if (chk) {
-    chk.checked = Boolean(already && forceShow);
-    toggleLiteRulesProceed(chk.checked);
-  }
+  const cdTxt = document.getElementById("liteRulesCountdownTxt");
+  if (chk) chk.checked = Boolean(already && forceShow);
+
+  clearInterval(_liteRulesTimer);
+  _liteRulesDelayDone = false;
+  let secs = 3;
+  if (cdTxt) { cdTxt.style.display = "block"; cdTxt.textContent = `⏳ Leia as regras — botões liberam em ${secs}s...`; }
+  _refreshLiteRulesCtas();
   m.style.display = "flex";
+
+  _liteRulesTimer = setInterval(() => {
+    secs -= 1;
+    if (secs <= 0) {
+      clearInterval(_liteRulesTimer);
+      _liteRulesDelayDone = true;
+      if (cdTxt) cdTxt.style.display = "none";
+      _refreshLiteRulesCtas();
+    } else if (cdTxt) {
+      cdTxt.textContent = `⏳ Leia as regras — botões liberam em ${secs}s...`;
+    }
+  }, 1000);
 }
 
 function confirmarLiteRulesModal() {
   const chk = document.getElementById("chkLiteRulesAgree");
-  if (chk && !chk.checked) return;
+  if (!_liteRulesDelayDone || (chk && !chk.checked)) return;
   try { localStorage.setItem(LITE_RULES_ACK_KEY, "1"); } catch (e) {}
-  const m = document.getElementById("liteRulesModal");
-  if (m) m.style.display = "none";
+  fecharLiteRulesModal();
 }
-
 function initRadarLiteMode() {
   document.body.classList.add("fnw-lite-mode");
   const app = document.getElementById("appShell");
@@ -6592,12 +6630,15 @@ if (window.FNWDimensions) {
 </div><!-- MODAL DE REGRAS & ONBOARDING DA LP LITE -->
 <div id="liteRulesModal" style="display:none;position:fixed;inset:0;z-index:10050;background:rgba(2,6,23,.76);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:16px;">
   <div style="width:min(620px,96vw);max-height:92vh;overflow-y:auto;background:var(--fnw-card,#ffffff);color:var(--fnw-text,#0f172a);border:1.5px solid var(--fnw-accent,#1e249b);border-radius:16px;padding:22px 24px;box-shadow:0 24px 60px rgba(0,0,0,.45);">
-    <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
-      <img src="https://d1yei2z3i6k35z.cloudfront.net/3119789/69971d1031628_FNWNEWLogo_26.png" alt="FNW" style="height:28px;border-radius:6px;" />
-      <div>
-        <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--fnw-accent,#1e249b);">FNW Dimensions OS • Radar B2B Lite</div>
-        <h3 style="margin:0;font-size:18px;font-weight:900;color:var(--fnw-text,#0f172a);">Como funciona este teste ao vivo</h3>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <img src="https://d1yei2z3i6k35z.cloudfront.net/3119789/69971d1031628_FNWNEWLogo_26.png" alt="FNW" style="height:28px;border-radius:6px;" />
+        <div>
+          <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--fnw-accent,#1e249b);">FNW Dimensions OS • Radar B2B Lite</div>
+          <h3 style="margin:0;font-size:18px;font-weight:900;color:var(--fnw-text,#0f172a);">Como funciona este teste ao vivo</h3>
+        </div>
       </div>
+      <button type="button" class="btn" style="padding:4px 10px;font-size:15px;line-height:1.1;" onclick="fecharLiteRulesModal()" aria-label="Fechar" title="Fechar janela">✕</button>
     </div>
 
     <div style="display:flex;flex-direction:column;gap:9px;margin-bottom:16px;font-size:13px;line-height:1.45;">
@@ -6624,9 +6665,10 @@ if (window.FNWDimensions) {
       <span>Li e entendi as regras do teste (3 rodadas gratuitas + avaliação NPS para calibrar).</span>
     </label>
 
+    <div id="liteRulesCountdownTxt" style="font-size:11.5px;font-weight:700;color:var(--fnw-muted,#64748b);margin-bottom:8px;text-align:right;">⏳ Liberando botões em 3s...</div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:center;">
-      <a href="demo_lp_v2.html" class="btn" style="font-size:13px;padding:9px 14px;">🌀 Conhecer o Dimensions OS</a>
-      <button type="button" id="btnLiteRulesProceed" class="btn btn-primary" disabled style="font-size:13.5px;padding:10px 18px;opacity:.5;cursor:not-allowed;" onclick="confirmarLiteRulesModal()">✅ Entendi e Prosseguir →</button>
+      <a id="btnLiteRulesGoDim" href="demo_lp_v2.html" class="btn" style="font-size:13px;padding:9px 14px;opacity:.45;pointer-events:none;transition:opacity .25s;" aria-disabled="true">🌀 Conhecer o Dimensions OS</a>
+      <button type="button" id="btnLiteRulesProceed" class="btn btn-primary" disabled style="font-size:13.5px;padding:10px 18px;opacity:.45;cursor:not-allowed;transition:opacity .25s;" onclick="confirmarLiteRulesModal()">✅ Entendi e Prosseguir →</button>
     </div>
   </div>
 </div>
