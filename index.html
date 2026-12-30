@@ -1048,13 +1048,58 @@
       <button type="button" class="btn" style="padding:4px 9px;" onclick="closeManualInjectModal()">×</button>
     </div>
 
-    <div style="display:flex;gap:8px;margin-bottom:14px;">
-      <button type="button" id="tabInjectPaste" class="btn btn-primary" style="flex:1;justify-content:center;" onclick="switchManualInjectTab('paste')">⚡ Colar Tudo (Ctrl+A / Ctrl+C)</button>
-      <button type="button" id="tabInjectManual" class="btn" style="flex:1;justify-content:center;" onclick="switchManualInjectTab('manual')">✏️ Cadastro Manual Rápido</button>
+    <div style="display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap;">
+      <button type="button" id="tabInjectUrl" class="btn btn-primary" style="flex:1;min-width:165px;justify-content:center;" onclick="switchManualInjectTab('url')">🌐 Propor por URL (Maps+QSA)</button>
+      <button type="button" id="tabInjectPaste" class="btn" style="flex:1;min-width:165px;justify-content:center;" onclick="switchManualInjectTab('paste')">⚡ Colar Tudo (Ctrl+A/C)</button>
+      <button type="button" id="tabInjectManual" class="btn" style="flex:1;min-width:140px;justify-content:center;" onclick="switchManualInjectTab('manual')">✏️ Manual Rápido</button>
+    </div>
+
+    <!-- ABA 0: PROPOR POR URL (AUTO-GERIAH + ABORDAGEM SINCRONIZADA + LOTE MAPS/QSA) -->
+    <div id="injectPaneUrl">
+      <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:9px;margin-bottom:10px;">
+        <div>
+          <label style="display:block;font-size:11.5px;font-weight:700;margin-bottom:3px;">🌐 URL do Potencial Cliente / Parceiro *</label>
+          <input type="url" id="urlPropSite" placeholder="https://layerup.com.br/" style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--fnw-in-border,#475569);background:var(--fnw-in-bg,#0f172a);color:var(--fnw-in-text,#f8fafc);font-size:12.5px;" />
+        </div>
+        <div>
+          <label style="display:block;font-size:11.5px;font-weight:700;margin-bottom:3px;">📍 Região / Foco (opcional)</label>
+          <input type="text" id="urlPropRegiao" placeholder="Ex.: Startups e PMEs em São Paulo" style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--fnw-in-border,#475569);background:var(--fnw-in-bg,#0f172a);color:var(--fnw-in-text,#f8fafc);font-size:12.5px;" />
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;">
+        <button type="button" id="btnAnalisarUrlProp" class="btn btn-primary" onclick="analisarUrlParaProporIcp()">⚡ 1. Ler URL &amp; Propor Oferta + ICP + Mensagem</button>
+        <span id="urlPropStatus" style="font-size:11.5px;color:var(--fnw-muted,#94a3b8);"></span>
+      </div>
+
+      <div id="urlPropResultBox" style="display:none;border:1px solid var(--fnw-accent,#38bdf8);border-radius:11px;padding:12px;background:var(--fnw-card2,rgba(15,23,42,.35));">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+          <div>
+            <label style="display:block;font-size:11px;font-weight:700;margin-bottom:2px;">Empresa Detectada</label>
+            <input type="text" id="urlPropEmpresa" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--fnw-in-border,#475569);background:var(--fnw-in-bg,#0f172a);color:var(--fnw-in-text,#f8fafc);font-size:12px;" />
+          </div>
+          <div>
+            <label style="display:block;font-size:11px;font-weight:700;margin-bottom:2px;">Busca Alvo no Google Maps (ICP Sugerido)</label>
+            <input type="text" id="urlPropQueryMaps" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--fnw-in-border,#475569);background:var(--fnw-in-bg,#0f172a);color:var(--fnw-in-text,#f8fafc);font-size:12px;" />
+          </div>
+        </div>
+        <div style="margin-bottom:8px;">
+          <label style="display:block;font-size:11px;font-weight:700;margin-bottom:2px;">📦 Oferta Real Extraída (Penúltima Coluna GERIAH)</label>
+          <textarea id="urlPropOferta" rows="2" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--fnw-in-border,#475569);background:var(--fnw-in-bg,#0f172a);color:var(--fnw-in-text,#f8fafc);font-size:12px;font-family:inherit;resize:vertical;"></textarea>
+        </div>
+        <div style="margin-bottom:10px;">
+          <label style="display:block;font-size:11px;font-weight:700;margin-bottom:2px;">💬 Mensagem WhatsApp Sincronizada (já na voz dessa URL — usa [Nome] e [Empresa])</label>
+          <textarea id="urlPropMsg" rows="3" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--fnw-in-border,#475569);background:var(--fnw-in-bg,#0f172a);color:var(--fnw-in-text,#f8fafc);font-size:12px;font-family:inherit;resize:vertical;"></textarea>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <button type="button" id="btnUrlGen3" class="btn btn-primary" onclick="gerarLotePorUrlMapsQsa(3)">🚀 Gerar 3 Leads (Maps + Receita QSA)</button>
+          <button type="button" id="btnUrlGen7" class="btn btn-primary" onclick="gerarLotePorUrlMapsQsa(7)">🔥 Gerar 7 Leads (Maps + QSA)</button>
+          <button type="button" class="btn" onclick="salvarAbordagemSincronizadaDaUrl(true)">⭐ Só Salvar Abordagem</button>
+        </div>
+      </div>
     </div>
 
     <!-- ABA 1: COLAR TUDO (EXTRATOR AUTOMÁTICO) -->
-    <div id="injectPanePaste">
+    <div id="injectPanePaste" style="display:none;">
       <div style="margin-bottom:10px;">
         <label style="display:block;font-size:11.5px;font-weight:700;margin-bottom:4px;">ICP / Categoria (opcional — agrupa no filtro do painel)</label>
         <input type="text" id="injectPasteIcp" placeholder="Ex.: Indicações, Evento SP, Bandas & Igrejas..." style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--fnw-in-border,#475569);background:var(--fnw-in-bg,#0f172a);color:var(--fnw-in-text,#f8fafc);font-size:12.5px;" />
@@ -4693,11 +4738,18 @@ function closeManualInjectModal() {
 }
 
 function switchManualInjectTab(tab) {
-  const isPaste = tab !== "manual";
-  document.getElementById("injectPanePaste").style.display = isPaste ? "block" : "none";
-  document.getElementById("injectPaneManual").style.display = isPaste ? "none" : "block";
-  document.getElementById("tabInjectPaste").classList.toggle("btn-primary", isPaste);
-  document.getElementById("tabInjectManual").classList.toggle("btn-primary", !isPaste);
+  const pUrl = document.getElementById("injectPaneUrl");
+  const pPaste = document.getElementById("injectPanePaste");
+  const pMan = document.getElementById("injectPaneManual");
+  const bUrl = document.getElementById("tabInjectUrl");
+  const bPaste = document.getElementById("tabInjectPaste");
+  const bMan = document.getElementById("tabInjectManual");
+  if (pUrl) pUrl.style.display = (tab === "url") ? "block" : "none";
+  if (pPaste) pPaste.style.display = (tab === "paste") ? "block" : "none";
+  if (pMan) pMan.style.display = (tab === "manual") ? "block" : "none";
+  if (bUrl) bUrl.classList.toggle("btn-primary", tab === "url");
+  if (bPaste) bPaste.classList.toggle("btn-primary", tab === "paste");
+  if (bMan) bMan.classList.toggle("btn-primary", tab === "manual");
 }
 
 function normalizarLeadInjetado(raw, fallbackIcp) {
@@ -4830,6 +4882,182 @@ async function extrairProspectsDoTexto() {
   } finally {
     btn.disabled = false;
     btn.textContent = "✨ Extrair & Estruturar Prospect(s)";
+  }
+}
+
+let _urlPropSiteResumo = "";
+
+async function analisarUrlParaProporIcp() {
+  let site = (document.getElementById("urlPropSite")?.value || "").trim();
+  const reg = (document.getElementById("urlPropRegiao")?.value || "").trim();
+  const st = document.getElementById("urlPropStatus");
+  const btn = document.getElementById("btnAnalisarUrlProp");
+  if (!site) {
+    if (st) st.textContent = "Informe a URL do site do cliente/parceiro.";
+    return;
+  }
+  if (!/^https?:\/\//i.test(site)) {
+    site = "https://" + site;
+    document.getElementById("urlPropSite").value = site;
+  }
+
+  btn.disabled = true;
+  btn.textContent = "⏳ Lendo URL e estruturando ICP...";
+  if (st) { st.style.color = "var(--fnw-accent,#38bdf8)"; st.textContent = "1/2 • Lendo conteúdo real do site..."; }
+
+  try {
+    _urlPropSiteResumo = await _lerSiteLiteNative(site, false);
+    if (st) st.textContent = "2/2 • Montando Oferta (GERIAH), Busca Maps e Mensagem Sincronizada...";
+
+    const prompt = [
+      `Analise a URL "${site}" e extraia a oferta real e o perfil comprador ideal para prospecção B2B no Brasil.`,
+      "Retorne APENAS um JSON válido (sem markdown) com exatamente estas chaves:",
+      JSON.stringify({
+        empresa: "Nome comercial da empresa dona da URL",
+        oferta_resumo: "O que ela vende, diferenciais e dor que resolve (2-3 frases objetivas)",
+        query_maps: "Query curta e direta para buscar empresas compradoras no Google Maps Brasil (ex: startups e empresas de tecnologia em Sao Paulo)",
+        mensagem_whatsapp: "Mensagem curta e natural de 1o toque no WhatsApp NA VOZ dessa empresa (usando [Nome] e [Empresa] como placeholders para o prospect alvo, citando a empresa dona da URL e o site dela; NUNCA cite FNW ou Radar B2B)"
+      }),
+      reg ? `REGIÃO / FOCO INFORMADO: ${reg}` : "",
+      _urlPropSiteResumo ? `CONTEÚDO REAL DO SITE:\n${_urlPropSiteResumo.slice(0, 2600)}` : `URL: ${site}`
+    ].filter(Boolean).join("\n\n");
+
+    let rawOut = "";
+    if (window.FNWIAKit && typeof window.FNWIAKit.call === "function" && localStorage.getItem("fnw_radar_web_ia_keys_v1")) {
+      rawOut = await window.FNWIAKit.call(prompt, { expectJson: true });
+    } else if (activeLicense && activeLicense.key && activeLicense.email) {
+      const r = await fetch(LICENSE_API, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "proxy_ia_licenciado", key: activeLicense.key, email: activeLicense.email, prompt, pedido: prompt, expectJson: true, useSearch: !_urlPropSiteResumo })
+      });
+      const d = await r.json();
+      rawOut = (d && (d.resultado || d.text)) || "";
+    } else {
+      throw new Error("Configure sua chave em 🔑 IA ou faça login com sua licença.");
+    }
+
+    const cl = String(rawOut || "").replace(/```(?:json)?/gi, "").replace(/```/g, "").trim();
+    const m = cl.match(/\{[\s\S]*\}/);
+    const obj = JSON.parse(m ? m[0] : cl);
+
+    document.getElementById("urlPropEmpresa").value = obj.empresa || site.replace(/^https?:\/\/(www\.)?/i, "").split("/")[0];
+    document.getElementById("urlPropOferta").value = obj.oferta_resumo || "";
+    document.getElementById("urlPropQueryMaps").value = obj.query_maps || reg || "empresas B2B em São Paulo";
+    document.getElementById("urlPropMsg").value = obj.mensagem_whatsapp || `Olá [Nome], tudo bem? Aqui é da ${obj.empresa || "nossa equipe"} (${site}) — estou falando com o responsável comercial da [Empresa]?`;
+    document.getElementById("urlPropResultBox").style.display = "block";
+    if (st) { st.style.color = "#10b981"; st.textContent = "✅ Proposta pronta! Revise abaixo e gere os leads reais (Maps + Receita QSA)."; }
+  } catch (err) {
+    if (st) { st.style.color = "#ef4444"; st.textContent = "Erro ao analisar URL: " + (err?.message || "tente novamente."); }
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "⚡ 1. Ler URL & Propor Oferta + ICP + Mensagem";
+  }
+}
+
+function salvarAbordagemSincronizadaDaUrl(showFeedback) {
+  const emp = (document.getElementById("urlPropEmpresa")?.value || "Cliente URL").trim();
+  const body = (document.getElementById("urlPropMsg")?.value || "").trim();
+  if (!body) return null;
+  const title = `URL: ${emp}`;
+  const list = loadCustomApproachesPanel();
+  const existingIdx = list.findIndex(x => x.title === title);
+  const id = existingIdx >= 0 ? list[existingIdx].id : ("url_" + Date.now());
+  const item = { id, title, note: "Gerada via Propor por URL", body, updated_at: new Date().toISOString(), history: [] };
+  if (existingIdx >= 0) list[existingIdx] = item;
+  else list.unshift(item);
+
+  try { localStorage.setItem(CUSTOM_AB_KEY, JSON.stringify(list)); } catch {}
+  if (activeLicense && activeLicense.email && activeLicense.key) {
+    fetch(LICENSE_API, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        action: "atualizar_scripts_licenca",
+        email: activeLicense.email,
+        key: activeLicense.key,
+        scripts_json: JSON.stringify({ approaches: list })
+      })
+    }).catch(() => {});
+  }
+  syncCustomApproachesDropdown();
+  const sel = document.getElementById("abordagemSelect");
+  if (sel) sel.value = "custom::" + id;
+  if (showFeedback && typeof showToast === "function") showToast(`⭐ Abordagem "${title}" salva e selecionada no Radar!`);
+  return id;
+}
+
+async function gerarLotePorUrlMapsQsa(qtd) {
+  const emp = (document.getElementById("urlPropEmpresa")?.value || "").trim();
+  const site = (document.getElementById("urlPropSite")?.value || "").trim();
+  const oferta = (document.getElementById("urlPropOferta")?.value || "").trim();
+  const queryMaps = (document.getElementById("urlPropQueryMaps")?.value || "").trim();
+  const st = document.getElementById("urlPropStatus");
+  const b3 = document.getElementById("btnUrlGen3");
+  const b7 = document.getElementById("btnUrlGen7");
+
+  if (!emp || !queryMaps) {
+    if (st) { st.style.color = "#ef4444"; st.textContent = "Analise uma URL primeiro ou preencha Empresa e Busca Maps."; }
+    return;
+  }
+  const licKey = (activeLicense && activeLicense.key) || LITE_DEMO_KEY;
+  const licEmail = (activeLicense && activeLicense.email) || LITE_DEMO_EMAIL;
+
+  if (b3) b3.disabled = true;
+  if (b7) b7.disabled = true;
+  if (st) { st.style.color = "var(--fnw-accent,#38bdf8)"; st.textContent = `⏳ Buscando ${qtd} empresas reais no Google Maps + cruzando Receita Federal (QSA)...`; }
+
+  try {
+    // 1. Já salva e ativa a mensagem sincronizada dessa URL no dropdown de abordagem!
+    salvarAbordagemSincronizadaDaUrl(false);
+
+    const existingNames = leads.map(l => l.nome_fantasia || l.razao_social).filter(Boolean).slice(0, 40);
+    const res = await fetch(LICENSE_API, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        action: "gerar_lote_places_lite",
+        key: licKey,
+        email: licEmail,
+        empresa: emp,
+        site: site,
+        site_resumo: [oferta, _urlPropSiteResumo].filter(Boolean).join("\n").slice(0, 2600),
+        perfil_alvo: queryMaps,
+        qtd: qtd,
+        seen: existingNames
+      })
+    });
+    const data = await res.json();
+    if (!data || !data.ok || !Array.isArray(data.leads) || !data.leads.length) {
+      throw new Error((data && data.error) || "Nenhuma empresa encontrada para esta busca no Google Maps.");
+    }
+
+    const icpTag = `URL: ${emp}`;
+    const novos = data.leads.map(x => {
+      const n = normalizarLeadInjetado(x, icpTag);
+      if (x.whatsapp_num) n.whatsapp_num = x.whatsapp_num;
+      if (x.whatsapp_display) n.whatsapp_display = x.whatsapp_display;
+      if (x.fonte_fato) n.fonte_fato = x.fonte_fato;
+      if (x.instagram) n.instagram = x.instagram;
+      if (x.linkedin) n.linkedin = x.linkedin;
+      if (x.porte_estimado) n.faturamento_est = x.porte_estimado;
+      return n;
+    });
+
+    novos.reverse().forEach(item => leads.unshift(item));
+    saveLeads();
+    activeFilter = "Todos";
+    activeIcpFilter = icpTag;
+    render();
+    closeManualInjectModal();
+    if (typeof showToast === "function") {
+      showToast(`✅ ${novos.length} leads reais (Maps+QSA) injetados para "${emp}" com mensagem WhatsApp já sincronizada!`);
+    }
+  } catch (err) {
+    if (st) { st.style.color = "#ef4444"; st.textContent = "Erro: " + (err?.message || "tente novamente."); }
+  } finally {
+    if (b3) b3.disabled = false;
+    if (b7) b7.disabled = false;
   }
 }
 
