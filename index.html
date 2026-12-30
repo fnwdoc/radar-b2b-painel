@@ -5350,7 +5350,15 @@ async function _lerSiteLiteNative(url) {
     const r = await fetch("https://r.jina.ai/" + clean, { signal: ctrl.signal, headers: { "Accept": "text/plain" } });
     if (!r.ok) return "";
     const txt = await r.text();
-    return txt && txt.length > 100 ? txt.slice(0, 2400) : "";
+    if (!txt || txt.length < 100) return "";
+    // Remove ruído de imagens/links longos do markdown para preservar o texto real da oferta
+    const cleanedTxt = txt
+      .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
+      .replace(/\[([^\]]{1,80})\]\([^)]*\)/g, "$1")
+      .replace(/https?:\/\/\S+/g, " ")
+      .replace(/\s{2,}/g, " ")
+      .trim();
+    return cleanedTxt.slice(0, 3600);
   } catch { return ""; } finally { clearTimeout(t); }
 }
 
@@ -5442,7 +5450,7 @@ async function liteIniciarRodada(e) {
       _liteState.approved.length ? `PERFIS APROVADOS (traga semelhantes): ${_liteState.approved.slice(-4).join(" | ")}` : "",
       _liteState.rejected.length ? `PERFIS REJEITADOS (EVITE): ${_liteState.rejected.slice(-4).join(" | ")}` : "",
       _liteState.lastHint ? `AJUSTE DO CLIENTE: ${_liteState.lastHint}` : "",
-      (!compact && siteTxt) ? `RESUMO DO SITE:\n${siteTxt.slice(0, 1800)}` : ""
+      siteTxt ? `OFERTA REAL DA EMPRESA PROSPECTADORA (EXTRAÍDA DO SITE — USE ESTA OFERTA EXATA PARA CONECTAR DOR E ARGUMENTO DE ROI):\n${siteTxt.slice(0, compact ? 1600 : 3200)}` : ""
     ].filter(Boolean).join("\n\n");
 
     let arr = null;
