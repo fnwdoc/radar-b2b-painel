@@ -986,11 +986,11 @@
     <label style="display:block;font-size:12px;color:#cbd5e1;margin-bottom:4px;">Região / Filtro Extra (opcional)</label>
     <input type="text" id="webGenExtra" placeholder="Ex: Focar em Campinas/SP, Curitiba/PR ou deixe vazio p/ usar ICP" style="width:100%;padding:8px;border-radius:6px;border:1px solid #475569;background:#0f172a;color:#f8fafc;font-size:12.5px;margin-bottom:10px;" />
 
-    <label style="display:flex;align-items:flex-start;gap:8px;padding:9px 11px;border-radius:8px;background:#0f172a;border:1px solid #334155;margin-bottom:12px;cursor:pointer;font-size:12px;color:#e2e8f0;" title="Desmarcado = motor tradicional do Radar (padrão). Marcado = busca empresas reais direto no Google Maps priorizando WhatsApp cadastrado pela própria empresa + cruzamento oficial de CNPJ e Sócio-Administrador (QSA) na Receita Federal.">
-      <input type="checkbox" id="chkGenUseMapsQsa" style="width:auto;margin-top:2px;accent-color:#38bdf8;cursor:pointer;" />
-      <span style="line-height:1.35;">
-        <strong>📍 Usar Google Maps + Receita QSA</strong> <span style="opacity:.75;" title="Maps = empresas com site e WhatsApp reais do Google Maps. Receita QSA = Quadro de Sócios e Administradores da Receita Federal.">ⓘ</span><br />
-        <span style="font-size:11px;color:#94a3b8;">Opcional (desmarcado = motor tradicional). Marque para priorizar WhatsApps reais do Google Maps + cruzamento de sócio/CNPJ na Receita.</span>
+    <label style="display:flex;align-items:flex-start;gap:9px;padding:10px 12px;border-radius:9px;background:var(--fnw-card2,var(--fnw-input-bg,#f1f5f9));border:1px solid var(--fnw-border,var(--fnw-input-border,#cbd5e1));margin-bottom:12px;cursor:pointer;font-size:12px;color:var(--fnw-text,var(--fnw-input-text,#0f172a));" title="Desmarcado = motor tradicional do Radar (padrão). Marcado = busca empresas reais direto no Google Maps priorizando WhatsApp cadastrado pela própria empresa + cruzamento oficial de CNPJ e Sócio-Administrador (QSA) na Receita Federal.">
+      <input type="checkbox" id="chkGenUseMapsQsa" onchange="syncMapsQsaPreference(this.checked)" style="width:16px;height:16px;margin-top:2px;accent-color:var(--fnw-accent,#0284c7);cursor:pointer;flex-shrink:0;" />
+      <span style="line-height:1.4;color:var(--fnw-text,var(--fnw-input-text,#0f172a));">
+        <strong style="color:var(--fnw-text,var(--fnw-input-text,#0f172a));">📍 Usar Google Maps + Receita QSA</strong> <span style="opacity:.75;" title="Maps = empresas com site e WhatsApp reais do Google Maps. Receita QSA = Quadro de Sócios e Administradores da Receita Federal.">ⓘ</span><br />
+        <span style="font-size:11px;color:var(--fnw-muted,#64748b);">Opcional (desmarcado = motor tradicional). Marque para priorizar WhatsApps reais do Google Maps + cruzamento de sócio/CNPJ na Receita.</span>
       </span>
     </label>
 
@@ -1116,6 +1116,13 @@
           </div>
           <textarea id="urlPropMsg" rows="3" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--fnw-in-border,#475569);background:var(--fnw-in-bg,#0f172a);color:var(--fnw-in-text,#f8fafc);font-size:12px;font-family:inherit;resize:vertical;"></textarea>
         </div>
+        <label style="display:flex;align-items:flex-start;gap:8px;padding:8px 10px;border-radius:8px;background:var(--fnw-card,var(--fnw-input-bg,#ffffff));border:1px solid var(--fnw-border,var(--fnw-input-border,#cbd5e1));margin-bottom:10px;cursor:pointer;font-size:11.5px;color:var(--fnw-text,#0f172a);" title="Marcado = busca empresas reais direto no Google Maps (WhatsApp real) + cruzamento de CNPJ e Sócio (QSA) na Receita Federal. Desmarcado = usa busca IA web tradicional.">
+          <input type="checkbox" id="chkUrlUseMapsQsa" checked onchange="syncMapsQsaPreference(this.checked)" style="width:15px;height:15px;margin-top:1px;accent-color:var(--fnw-accent,#0284c7);cursor:pointer;flex-shrink:0;" />
+          <span style="line-height:1.35;color:var(--fnw-text,#0f172a);">
+            <strong style="color:var(--fnw-text,#0f172a);">📍 Usar Google Maps + Receita QSA</strong> ⓘ
+            <span style="color:var(--fnw-muted,#64748b);"> — desmarque para usar a busca tradicional por IA</span>
+          </span>
+        </label>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
           <button type="button" id="btnUrlGen3" class="btn btn-primary" onclick="gerarLotePorUrlMapsQsa(3)" title="Maps = puxa 3 empresas reais do Google Maps com site e WhatsApp cadastrados pela própria empresa. Receita QSA = cruza o CNPJ na Receita Federal para trazer o nome real do Sócio-Administrador.">🚀 Gerar 3 Leads (Maps + Receita QSA) ⓘ</button>
           <button type="button" id="btnUrlGen7" class="btn btn-primary" onclick="gerarLotePorUrlMapsQsa(7)" title="Gera lote completo de 7 empresas reais validadas no Google Maps (site + WhatsApp real) + cruzamento oficial na Receita Federal (CNPJ, CNAE e Quadro de Sócios / QSA).">🔥 Gerar 7 Leads (Maps + QSA) ⓘ</button>
@@ -4979,6 +4986,24 @@ async function extrairProspectsDoTexto() {
   }
 }
 
+function syncMapsQsaPreference(checked) {
+  try { localStorage.setItem("fnw_radar_use_maps_qsa_v1", checked ? "1" : "0"); } catch (e) {}
+  const c1 = document.getElementById("chkGenUseMapsQsa");
+  const c2 = document.getElementById("chkUrlUseMapsQsa");
+  if (c1) c1.checked = Boolean(checked);
+  if (c2) c2.checked = Boolean(checked);
+}
+
+(function initMapsQsaSwitchState() {
+  try {
+    const saved = localStorage.getItem("fnw_radar_use_maps_qsa_v1");
+    if (saved === "1") {
+      const c1 = document.getElementById("chkGenUseMapsQsa");
+      if (c1) c1.checked = true;
+    }
+  } catch (e) {}
+})();
+
 let _urlPropSiteResumo = "";
 let _urlPropIaMsg = "";
 let _urlPropTargetMode = "self"; // "self" = para minha empresa | "client" = para um cliente / demo
@@ -5182,7 +5207,10 @@ async function gerarLotePorUrlMapsQsa(qtd) {
     salvarAbordagemSincronizadaDaUrl(false);
 
     const existingNames = leads.map(l => l.nome_fantasia || l.razao_social).filter(Boolean).slice(0, 40);
-    const res = await fetch(LICENSE_API, {
+    const useMapsHere = Boolean(document.getElementById("chkUrlUseMapsQsa")?.checked);
+    let data = null;
+    if (useMapsHere) {
+      const res = await fetch(LICENSE_API, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify({
@@ -5197,7 +5225,26 @@ async function gerarLotePorUrlMapsQsa(qtd) {
         seen: existingNames
       })
     });
-    const data = await res.json();
+      data = await res.json();
+    } else {
+      if (st) st.textContent = `⏳ Buscando ${qtd} empresas no motor IA tradicional para "${emp}"...`;
+      const prmTrad = [
+        `Gere EXATAMENTE ${qtd} empresas B2B REAIS no Brasil aderentes a: ${queryMaps}.`,
+        `Oferta/Contexto: ${oferta || emp}. Não repetir: ${existingNames.join(", ")}.`,
+        `Retorne APENAS array JSON válido com: [{"nome_fantasia":"","razao_social":"","cnpj":"","cidade_uf":"","cnae_principal":"","principais_produtos":"","decisor_nome":"","decisor_cargo":"","whatsapp_display":"","site":"","fato_verificavel":"","dor_operacional":"","argumento_roi":""}]`
+      ].join("\n");
+      const rTrad = await fetch(LICENSE_API, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "proxy_ia_licenciado", key: licKey, email: licEmail, prompt: prmTrad, pedido: prmTrad, expectJson: true, useSearch: true })
+      });
+      const dTrad = await rTrad.json();
+      const rawT = dTrad && (dTrad.resultado || dTrad.text || "");
+      const clT = String(rawT).replace(/```(?:json)?/gi, "").replace(/```/g, "").trim();
+      const mT = clT.match(/\[[\s\S]*\]/);
+      const arrT = JSON.parse((mT ? mT[0] : clT).replace(/,\s*([}\]])/g, "$1"));
+      data = { ok: true, leads: Array.isArray(arrT) ? arrT : [] };
+    }
     if (!data || !data.ok || !Array.isArray(data.leads) || !data.leads.length) {
       throw new Error((data && data.error) || "Nenhuma empresa encontrada para esta busca no Google Maps.");
     }
