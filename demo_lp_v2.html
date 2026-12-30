@@ -309,6 +309,21 @@
 
 <!-- 1. O QUE FAZ + PARA QUEM (HERO DIRETO E CLARO) -->
 <section class="sec hero">
+  <div id="aidaProspectBanner" style="display:none;margin:0 0 22px;padding:18px 20px;border-radius:14px;border:1.5px solid var(--fnw-accent,#0284c7);background:linear-gradient(135deg,color-mix(in srgb,var(--fnw-accent,#0284c7) 13%,var(--card)),var(--card));text-align:left;box-shadow:0 12px 30px rgba(0,0,0,.18);">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+      <span style="display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;background:color-mix(in srgb,var(--fnw-accent,#0284c7) 18%,transparent);border:1px solid var(--fnw-accent,#0284c7);color:var(--fnw-accent,#0284c7);font-size:11.5px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;">🎯 Amostra Exclusiva • FNW Dimensions OS</span>
+      <span id="aidaBannerMeta" style="font-size:12px;color:var(--muted);font-weight:600;"></span>
+    </div>
+    <h2 id="aidaBannerTitle" style="margin:0 0 6px;font-size:clamp(18px,2.2vw,24px);line-height:1.25;color:var(--text);text-align:left;"></h2>
+    <p id="aidaBannerDesc" style="margin:0 0 12px;font-size:14px;line-height:1.55;color:var(--muted);text-align:left;max-width:100%;"></p>
+    <div id="aidaBannerFatoBox" style="display:none;margin:0 0 14px;padding:10px 13px;border-radius:10px;border-left:3px solid var(--fnw-accent,#0284c7);background:var(--card2);font-size:13px;line-height:1.5;color:var(--text);text-align:left;">
+      <strong style="color:var(--fnw-accent,#0284c7);">📌 Sinal de Momento Identificado:</strong> <span id="aidaBannerFatoTxt"></span>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+      <a href="#demo" id="aidaBannerCta" class="btn btn-primary" style="padding:9px 16px;font-size:13px;">🚀 Agendar Demo Cortesia com 7 Oportunidades</a>
+      <a href="#addons" class="btn" style="padding:9px 14px;font-size:12.5px;">Ver Recursos Integrados ↓</a>
+    </div>
+  </div>
   <span class="eyebrow">FNW Dimensions OS • Para Agências B2B, Assessorias e Times Comerciais</span>
   <h1>Seu Próximo Cliente:<br /><span>Menos tempo. Menos custo.</span></h1>
   <p style="font-size:clamp(16px,2vw,21px);font-weight:700;color:var(--text);max-width:100%;margin:0 0 12px;text-align:left;">
@@ -1631,7 +1646,46 @@ window.addEventListener("DOMContentLoaded", () => {
   atualizarDuracaoDemoUI();
   recalcSimLp();
   initOperadorAutoBarLp();
+  initAidaProspectBanner();
 });
+
+function initAidaProspectBanner() {
+  try {
+    const qs = new URLSearchParams(window.location.search);
+    const para = (qs.get("para") || qs.get("empresa") || "").trim();
+    const decisor = (qs.get("decisor") || "").trim();
+    const cidade = (qs.get("cidade") || "").trim();
+    const fato = (qs.get("fato") || qs.get("sinal") || "").trim();
+    if (!para) return;
+
+    const banner = document.getElementById("aidaProspectBanner");
+    const meta = document.getElementById("aidaBannerMeta");
+    const title = document.getElementById("aidaBannerTitle");
+    const desc = document.getElementById("aidaBannerDesc");
+    const fatoBox = document.getElementById("aidaBannerFatoBox");
+    const fatoTxt = document.getElementById("aidaBannerFatoTxt");
+    const cta = document.getElementById("aidaBannerCta");
+
+    if (meta) meta.textContent = [cidade, decisor ? ("Decisor: " + decisor) : ""].filter(Boolean).join(" • ");
+    if (title) title.textContent = "Amostra Executiva preparada para " + para;
+    if (desc) {
+      desc.textContent = (decisor ? ("Olá, " + decisor + "! ") : "") +
+        "Nosso Sistema de Radar B2B mapeou oportunidades reais com aderência ao perfil da " + para +
+        ". Abaixo você conhece o Sistema Operacional Comercial e pode agendar 10 minutos na tela com 7 oportunidades prontas do seu nicho.";
+    }
+    if (fato && fatoBox && fatoTxt) {
+      fatoTxt.textContent = fato;
+      fatoBox.style.display = "block";
+    }
+    if (cta) cta.textContent = "🚀 Ver 7 Oportunidades ao Vivo para " + para;
+    if (banner) banner.style.display = "block";
+
+    const fEmp = document.getElementById("fEmpresa");
+    const fNom = document.getElementById("fNome");
+    if (fEmp && !fEmp.value.trim()) fEmp.value = para;
+    if (fNom && decisor && !fNom.value.trim()) fNom.value = decisor;
+  } catch (e) {}
+}
 </script>
 <script src="fnw_theme_kit.js?v=20261226d"></script>
 <script src="fnw_dimensions_core.js?v=20261229d"></script>
