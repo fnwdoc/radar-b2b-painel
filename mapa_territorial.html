@@ -114,7 +114,8 @@
         <select id="mapAbordagemSelect" onchange="onChangeMapAbordagem(this.value)" style="margin-bottom:6px;">
           <option value="contexto_dor_relevancia">1. Contexto &amp; Dor — Passo 1 (Abertura Direta)</option>
           <option value="contexto_dor_passo2">↳ Passo 2 — Qualificação &amp; Decisor</option>
-          <option value="contexto_dor_passo3">↳ Passo 3 — Convite Demo Cortesia (LP)</option>
+          <option value="contexto_dor_passo3">↳ Toque 3 — Convite Demo Cortesia FNW (LP)</option>
+          <option value="contexto_dor_passo3_neutro">↳ Toque 3b — Alinhamento Direto (10 min • Neutro)</option>
           <option value="curiosidade_motor">4. Curiosidade — Orçamento, Momento &amp; Decisor</option>
           <option value="selecao_parceiros_motor">5. Seleção de Parceiros — Motor B2B</option>
           <option value="fu1_motor">↳ FU 1 (48h) — Retomada Curta</option>
@@ -374,6 +375,9 @@
       }
       if (mode === "contexto_dor_passo3") {
         return `Estruturamos aqui um Sistema Operacional Comercial B2B — que agiliza busca intencional, oferta em sinergia e fechamento sem listas genéricas e roda direto no navegador.\n\nAlém de agilizar o pipeline com recursos integrados, a gente enxerga informações relevantes de momento, decisores e orçamento em vários casos.\n\nQuero te convidar para agendar uma demo cortesia com bônus para quem participa de uma sessão rápida com feedback:\nhttps://fnwdoc.github.io/radar-b2b-painel/demo_lp_v2.html`;
+      }
+      if (mode === "contexto_dor_passo3_neutro") {
+        return `Estruturamos um formato prático para acelerar novas oportunidades para a ${emp}, já olhando momento e decisores juntos.\n\nPosso te mandar mais detalhes ou agendar 10 min na tela?`;
       }
       if (mode === "selecao_parceiros_motor") {
         return `Olá${nomeSaud}, ${saudacao}! Talvez você possa me ajudar — estou pesquisando o que mais consome tempo aí na ${emp}: garimpar empresas que realmente combinem orçamento, momento e decisor, ou facilitar a cadência pra fechamento?\n\nEstamos selecionando parceiros para disponibilizar nosso motor de geração de oportunidades B2B.`;
