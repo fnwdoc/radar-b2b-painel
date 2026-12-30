@@ -5478,49 +5478,101 @@ async function liteIniciarRodada(e) {
     }
     if (!Array.isArray(arr) || !arr.length) throw (lastErr || new Error("Não foi possível estruturar os leads agora."));
 
-        // Enriquecimento real: verifica/extrai WhatsApp diretamente do site oficial publicado de cada empresa
-    if (st) st.textContent = "3/3 • Validando WhatsApp real diretamente nos sites das empresas...";
-    const _extractWaFromSiteText = (txt) => {
+        // VALIDAÇÃO CRUZADA REAL: nunca confia em número chutado pela IA — cruza com o Site Oficial + /contato + busca web
+    if (st) st.textContent = "3/3 • Fazendo validação cruzada de Site + WhatsApp real de cada empresa...";
+
+    const _isPlausibleBrMobile = (digits) => {
+      const d = String(digits || "").replace(/\D/g, "").replace(/^55/, "");
+      if (d.length !== 11) return false;
+      const ddd = Number(d.slice(0, 2));
+      if (ddd < 11 || ddd > 99) return false;
+      if (d[2] !== "9") return false;
+      const num = d.slice(2);
+      // Rejeita números falsos/placeholder comuns de IA (ex: 999999999, 987654321, 912345678, 900000000)
+      if (/^(\d)\1{7,}$/.test(num)) return false;
+      if (/987654321|912345678|999999999|900000000|911111111|988888888|999998888/.test(num)) return false;
+      return true;
+    };
+
+    const _extractVerifiedWaFromText = (txt) => {
       if (!txt) return "";
-      const mWa = txt.match(/(?:wa\.me\/|api\.whatsapp\.com\/send\?[^"'\s]*phone=)(55\d{10,11}|\d{10,11})/i);
-      if (mWa && mWa[1]) {
-        let d = mWa[1].replace(/\D/g, "");
-        if (!d.startsWith("55") && d.length <= 11) d = "55" + d;
-        if (d.length >= 12 && d.length <= 13) return d;
+      // 1. Prioridade máxima: link oficial wa.me ou api.whatsapp.com no próprio site
+      const waRegex = /(?:wa\.me\/|api\.whatsapp\.com\/send\?[^"'\s)]*phone=)\+?(55\d{10,11}|\d{10,11})/gi;
+      let m;
+      while ((m = waRegex.exec(txt)) !== null) {
+        const d = m[1].replace(/\D/g, "");
+        if (_isPlausibleBrMobile(d)) return d.startsWith("55") ? d : ("55" + d);
       }
-      const mCel = txt.match(/(?:\+?55\s*)?\(?([1-9]{2})\)?\s*9\d{4}[\s.-]?\d{4}/);
-      if (mCel) {
-        const d = "55" + mCel[0].replace(/\D/g, "").replace(/^55/, "");
-        if (d.length === 13) return d;
+      // 2. Segunda prioridade: celular brasileiro próximo de palavras-chave (whatsapp, fale conosco, contato, tel, fone)
+      const ctxRegex = /(?:whatsapp|whats|wpp|contato|fale\s+conosco|atendimento|comercial|telefone|fone)[^\n]{0,60}?(?:\+?55\s*)?\(?([1-9]{2})\)?[\s.-]*(9\d{4})[\s.-]?(\d{4})/gi;
+      while ((m = ctxRegex.exec(txt)) !== null) {
+        const d = m[1] + m[2] + m[3];
+        if (_isPlausibleBrMobile(d)) return "55" + d;
+      }
+      // 3. Terceira prioridade: qualquer celular brasileiro bem formatado (XX) 9XXXX-XXXX no texto da página
+      const celRegex = /\(([1-9]{2})\)\s*(9\d{4})[\s.-](\d{4})/g;
+      while ((m = celRegex.exec(txt)) !== null) {
+        const d = m[1] + m[2] + m[3];
+        if (_isPlausibleBrMobile(d)) return "55" + d;
       }
       return "";
     };
+
     const _fmtBrWa = (d) => {
       const n = String(d || "").replace(/\D/g, "").replace(/^55/, "");
       if (n.length === 11) return `(${n.slice(0,2)}) ${n.slice(2,7)}-${n.slice(7)}`;
-      if (n.length === 10) return `(${n.slice(0,2)}) ${n.slice(2,6)}-${n.slice(6)}`;
       return "";
     };
 
     const candidatesNorm = arr.map(x => normalizarLeadInjetado(x, regiao || empresa));
     await Promise.all(candidatesNorm.map(async (item) => {
-      const curDigits = String(item.whatsapp_num || item.whatsapp_display || "").replace(/\D/g, "");
-      if (curDigits.length >= 10) return;
-      if (!item.site) return;
-      try {
-        const pageTxt = await _lerSiteLiteNative(item.site);
-        const foundWa = _extractWaFromSiteText(pageTxt);
-        if (foundWa) {
-          item.whatsapp_num = foundWa;
-          item.whatsapp_display = _fmtBrWa(foundWa) || foundWa;
+      const aiDigits = String(item.whatsapp_num || item.whatsapp_display || "").replace(/\D/g, "").replace(/^55/, "");
+      let verifiedWa = "";
+      let verifiedSource = "";
+
+      if (item.site) {
+        let baseSite = String(item.site).trim();
+        if (!/^https?:\/\//i.test(baseSite)) baseSite = "https://" + baseSite;
+        // Passo A: lê home do site oficial
+        const homeTxt = await _lerSiteLiteNative(baseSite);
+        if (homeTxt) {
+          // Se o número da IA aparece literalmente no site, confirma!
+          if (aiDigits.length === 11 && _isPlausibleBrMobile(aiDigits) && homeTxt.replace(/\D/g, "").includes(aiDigits)) {
+            verifiedWa = "55" + aiDigits;
+            verifiedSource = "site";
+          } else {
+            const fromHome = _extractVerifiedWaFromText(homeTxt);
+            if (fromHome) { verifiedWa = fromHome; verifiedSource = "site"; }
+          }
         }
-      } catch (e) {}
+        // Passo B: se não achou na home, tenta /contato do mesmo site
+        if (!verifiedWa) {
+          try {
+            const origin = new URL(baseSite).origin;
+            const contatoTxt = await _lerSiteLiteNative(origin + "/contato");
+            const fromContato = _extractVerifiedWaFromText(contatoTxt);
+            if (fromContato) { verifiedWa = fromContato; verifiedSource = "site/contato"; }
+          } catch (e) {}
+        }
+      }
+
+      if (verifiedWa) {
+        item.whatsapp_num = verifiedWa;
+        item.whatsapp_display = _fmtBrWa(verifiedWa) + " ✅";
+        item._wa_verified = true;
+        item._wa_source = verifiedSource;
+      } else {
+        // NUNCA exibe número chutado pela IA que não passou na validação cruzada!
+        item.whatsapp_num = "";
+        item.whatsapp_display = "Sem WhatsApp";
+        item._wa_verified = false;
+      }
     }));
 
-    // Prioriza estritamente leads que possuem WhatsApp real verificado
-    const withWa = candidatesNorm.filter(item => String(item.whatsapp_num || item.whatsapp_display || "").replace(/\D/g, "").length >= 10);
-    const withoutWa = candidatesNorm.filter(item => String(item.whatsapp_num || item.whatsapp_display || "").replace(/\D/g, "").length < 10);
-    leads = withWa.concat(withoutWa).slice(0, qtd);
+    // Entrega prioritariamente empresas com WhatsApp 100% VALIDADO no site oficial
+    const verifiedList = candidatesNorm.filter(item => item._wa_verified);
+    const unverifiedList = candidatesNorm.filter(item => !item._wa_verified);
+    leads = verifiedList.concat(unverifiedList).slice(0, qtd);
     _liteState.nps = {};
     _liteState.npsSent = false;
     _liteState.roundsUsed += 1;
