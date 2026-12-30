@@ -397,12 +397,14 @@ async function chamarMotorLite(prompt) {
         key: LITE_DEMO_KEY,
         email: LITE_DEMO_EMAIL,
         prompt: prompt,
+        pedido: prompt,
         expectJson: true
       })
     });
     const data = await res.json();
-    if (data && data.ok && (data.text || data.result || data.output)) {
-      return data.text || data.result || data.output;
+    const outTxt = data && (data.resultado || data.text || data.result || data.output || data.resposta);
+    if (data && data.ok && outTxt) {
+      return outTxt;
     }
     if (data && data.error) {
       // Fallback silencioso apenas se o operador admin estiver testando localmente com FNWIAKit
