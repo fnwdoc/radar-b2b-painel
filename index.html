@@ -1087,7 +1087,15 @@
           <textarea id="urlPropOferta" rows="2" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--fnw-in-border,#475569);background:var(--fnw-in-bg,#0f172a);color:var(--fnw-in-text,#f8fafc);font-size:12px;font-family:inherit;resize:vertical;"></textarea>
         </div>
         <div style="margin-bottom:10px;">
-          <label style="display:block;font-size:11px;font-weight:700;margin-bottom:2px;">💬 Mensagem WhatsApp Sincronizada (já na voz dessa URL — usa [Nome] e [Empresa])</label>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
+            <label style="font-size:11px;font-weight:700;margin:0;">💬 Mensagem WhatsApp (escolha um Template ou edite)</label>
+            <select id="urlPropTemplateSel" onchange="aplicarTemplateUrlProp(this.value)" style="padding:4px 8px;border-radius:7px;font-size:11.5px;font-weight:700;border:1px solid var(--fnw-in-border,#475569);background:var(--fnw-in-bg,#0f172a);color:var(--fnw-in-text,#f8fafc);max-width:290px;">
+              <option value="ia_url">✨ Sugestão IA (voz da URL → clientes dela)</option>
+              <option value="toque1">1️⃣ Toque 1 — Confirmar Contato (Curto)</option>
+              <option value="toque2_fnw">2️⃣ Toque 2 — FNW p/ esta Empresa (enxergamos clientes)</option>
+              <option value="toque3_fnw">3️⃣ Toque 3 — FNW Convite Demo Cortesia + LP</option>
+            </select>
+          </div>
           <textarea id="urlPropMsg" rows="3" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--fnw-in-border,#475569);background:var(--fnw-in-bg,#0f172a);color:var(--fnw-in-text,#f8fafc);font-size:12px;font-family:inherit;resize:vertical;"></textarea>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
@@ -4886,6 +4894,58 @@ async function extrairProspectsDoTexto() {
 }
 
 let _urlPropSiteResumo = "";
+let _urlPropIaMsg = "";
+
+function popularTemplatesUrlProp() {
+  const sel = document.getElementById("urlPropTemplateSel");
+  if (!sel) return;
+  const oldGrp = sel.querySelector('optgroup[data-saved-tpl="1"]');
+  if (oldGrp) oldGrp.remove();
+  const saved = typeof loadCustomApproachesPanel === "function" ? loadCustomApproachesPanel() : [];
+  if (saved.length) {
+    const grp = document.createElement("optgroup");
+    grp.label = "⭐ Meus Templates Salvos";
+    grp.setAttribute("data-saved-tpl", "1");
+    saved.forEach(a => {
+      const opt = document.createElement("option");
+      opt.value = "saved::" + a.id;
+      opt.textContent = "⭐ " + a.title;
+      grp.appendChild(opt);
+    });
+    sel.appendChild(grp);
+  }
+}
+
+function aplicarTemplateUrlProp(val) {
+  const emp = (document.getElementById("urlPropEmpresa")?.value || "[Empresa]").trim();
+  const site = (document.getElementById("urlPropSite")?.value || "").trim();
+  const ta = document.getElementById("urlPropMsg");
+  if (!ta) return;
+  const opNome = (typeof getOperatorName === "function" ? getOperatorName() : "") || "Alex";
+
+  if (val === "ia_url") {
+    ta.value = _urlPropIaMsg || ta.value;
+    return;
+  }
+  if (val === "toque1") {
+    ta.value = `Olá [Nome], tudo bem? Aqui é ${opNome}, da ${emp}${site ? ` (${site})` : ""} — estou falando com o responsável comercial da [Empresa]?`;
+    return;
+  }
+  if (val === "toque2_fnw") {
+    ta.value = `Olá [Nome], tudo bem? Estamos enxergando pelo nosso sistema de Radar B2B várias empresas que poderiam ser clientes da ${emp} e gostaria de confirmar se vocês já atendem esse perfil — você mesmo cuida dessa parte comercial por aí ou tem alguma outra pessoa para eu falar e mostrar?`;
+    return;
+  }
+  if (val === "toque3_fnw") {
+    ta.value = `Estruturamos aqui um Sistema Operacional Comercial B2B — que agiliza busca intencional, oferta em sinergia e fechamento sem listas genéricas e roda direto no navegador.\nAlém de agilizar o pipeline com recursos integrados, a gente enxerga informações relevantes de momento, decisores e orçamento em vários casos.\n\nQuero te convidar para agendar uma demo cortesia com Bônus, para quem participa de uma sessão rápida com feedback:\nhttps://fnwdoc.github.io/radar-b2b-painel/demo_lp_v2.html?para=${encodeURIComponent(emp)}`;
+    return;
+  }
+  if (String(val || "").startsWith("saved::")) {
+    const id = val.slice(7);
+    const saved = typeof loadCustomApproachesPanel === "function" ? loadCustomApproachesPanel() : [];
+    const found = saved.find(x => x.id === id);
+    if (found && found.body) ta.value = found.body;
+  }
+}
 
 async function analisarUrlParaProporIcp() {
   let site = (document.getElementById("urlPropSite")?.value || "").trim();
@@ -4944,7 +5004,11 @@ async function analisarUrlParaProporIcp() {
     document.getElementById("urlPropEmpresa").value = obj.empresa || site.replace(/^https?:\/\/(www\.)?/i, "").split("/")[0];
     document.getElementById("urlPropOferta").value = obj.oferta_resumo || "";
     document.getElementById("urlPropQueryMaps").value = obj.query_maps || reg || "empresas B2B em São Paulo";
-    document.getElementById("urlPropMsg").value = obj.mensagem_whatsapp || `Olá [Nome], tudo bem? Aqui é da ${obj.empresa || "nossa equipe"} (${site}) — estou falando com o responsável comercial da [Empresa]?`;
+    _urlPropIaMsg = obj.mensagem_whatsapp || `Olá [Nome], tudo bem? Aqui é da ${obj.empresa || "nossa equipe"} (${site}) — estou falando com o responsável comercial da [Empresa]?`;
+    document.getElementById("urlPropMsg").value = _urlPropIaMsg;
+    popularTemplatesUrlProp();
+    const tSel = document.getElementById("urlPropTemplateSel");
+    if (tSel) tSel.value = "ia_url";
     document.getElementById("urlPropResultBox").style.display = "block";
     if (st) { st.style.color = "#10b981"; st.textContent = "✅ Proposta pronta! Revise abaixo e gere os leads reais (Maps + Receita QSA)."; }
   } catch (err) {
