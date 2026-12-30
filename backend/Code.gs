@@ -400,6 +400,46 @@ function buscarEmpresasGooglePlaces_(textQuery, maxCount, excludeNames) {
   return { ok: true, places: parsed };
 }
 
+function consultarCnpjBrasilApi_(cnpjRaw) {
+  const digits = String(cnpjRaw || "").replace(/\D/g, "");
+  if (digits.length !== 14) return null;
+  try {
+    const resp = UrlFetchApp.fetch(`https://brasilapi.com.br/api/cnpj/v1/${digits}`, {
+      method: "get",
+      muteHttpExceptions: true
+    });
+    if (resp.getResponseCode() !== 200) return null;
+    const d = safeParseJson_(resp.getContentText(), null);
+    if (!d || !d.cnpj) return null;
+    const fmtCnpj = `${digits.slice(0,2)}.${digits.slice(2,5)}.${digits.slice(5,8)}/${digits.slice(8,12)}-${digits.slice(12)}`;
+    const qsa = Array.isArray(d.qsa) ? d.qsa : [];
+    const socioAdm = qsa.find(s => /adm|diretor|presid|titular/i.test(String(s.qualificacao_socio || ""))) || qsa[0];
+    const socioNome = socioAdm && socioAdm.nome_socio
+      ? String(socioAdm.nome_socio).toLowerCase().replace(/\b\w/g, c => c.toUpperCase()).trim()
+      : "";
+    const socioCargo = socioAdm && socioAdm.qualificacao_socio
+      ? String(socioAdm.qualificacao_socio).trim()
+      : "Sócio-Administrador";
+    const cnae = d.cnae_fiscal && d.cnae_fiscal_descricao
+      ? `${d.cnae_fiscal} - ${d.cnae_fiscal_descricao}`
+      : (d.cnae_fiscal_descricao || "");
+    const porte = d.porte || d.descricao_porte || "";
+    const capSoc = d.capital_social ? `Capital Social R$ ${Number(d.capital_social).toLocaleString("pt-BR")}` : "";
+    return {
+      cnpj: fmtCnpj,
+      razao_social: String(d.razao_social || "").trim(),
+      nome_fantasia: String(d.nome_fantasia || "").trim(),
+      situacao: String(d.descricao_situacao_cadastral || "").trim(),
+      cnae: cnae,
+      porte: [porte, capSoc].filter(Boolean).join(" • "),
+      socio_nome: socioNome,
+      socio_cargo: socioCargo
+    };
+  } catch (e) {
+    return null;
+  }
+}
+
 function gerarLotePlacesLite_(body) {
   const key = String(body.key || "").trim();
   const email = String(body.email || "").trim().toLowerCase();
@@ -435,19 +475,21 @@ function gerarLotePlacesLite_(body) {
     return { ok: false, error: "Nenhuma empresa encontrada no Google Maps para este perfil/regiao. Tente especificar a cidade e o nicho." };
   }
 
-  // Passo 2: Gemini (Flash/Pro) APENAS enriquece as empresas 100% REAIS vindas do Google Maps com Dor, Gatilho e ROI conectados à oferta real do cliente!
+  // Passo 2: Gemini 3.x COM Google Search Grounding (useSearch=true) pesquisa CNPJ, Sócio/Decisor real, LinkedIn e Instagram de cada empresa real do Maps!
   const enrichPrompt = [
-    `Você é um estrategista comercial B2B. A empresa "${empresaCli}" (site: ${siteCli || "não informado"}) quer vender a SUA oferta real para as ${escolhidos.length} empresas REAIS listadas abaixo (já validadas no Google Maps).`,
-    "REGRAS OBRIGATÓRIAS:",
+    `Você é um investigador comercial B2B com acesso ao Google Search ao vivo. A empresa "${empresaCli}" (site: ${siteCli || "não informado"}) quer vender a SUA oferta real para as ${escolhidos.length} empresas REAIS listadas abaixo (já validadas no Google Maps).`,
+    "SUA MISSÃO PARA CADA EMPRESA (USE O GOOGLE SEARCH PARA VERIFICAR):",
+    "- Pesquise o CNPJ real da empresa (rodapé do site, cnpj.biz, casa dos dados, econodata) — preencha apenas se encontrar o CNPJ real de 14 dígitos.",
+    "- Pesquise o NOME REAL do sócio, fundador, CEO ou diretor comercial (LinkedIn, QSA ou página Sobre do site).",
+    "- Pesquise o @Instagram oficial e o LinkedIn oficial (da empresa ou do decisor).",
     `- Baseie Dor Operacional e Argumento de ROI EXCLUSIVAMENTE na oferta real de "${empresaCli}". NUNCA fale de software de prospecção/radar a menos que o site de "${empresaCli}" venda isso.`,
-    "- Mantenha exatamente os nomes, cidades, sites e telefones recebidos — NÃO altere telefones nem sites.",
-    "- Retorne APENAS um array JSON válido com exatamente a mesma quantidade de objetos na mesma ordem, contendo:",
-    '[{"nome_fantasia":"","cnae_principal":"Segmento B2B objetivo","principais_produtos":"Principais serviços/produtos","decisor_nome":"Área ou Cargo Decisor","decisor_cargo":"Cargo decisor","fato_verificavel":"Fato concreto usando a presença no Google Maps/avaliações/atuação da empresa (1-2 frases)","dor_operacional":"Dor específica que a oferta da empresa cliente resolve (1-2 frases)","argumento_roi":"Argumento objetivo de ROI conectando a oferta da empresa cliente (1-2 frases)"}]',
+    "- Retorne APENAS um array JSON válido (sem markdown) com exatamente a mesma quantidade de objetos na mesma ordem:",
+    '[{"nome_fantasia":"","razao_social":"","cnpj":"00.000.000/0001-00 ou vazio","cnae_principal":"","porte_estimado":"Ex: PME • 20-80 pessoas","principais_produtos":"","decisor_nome":"Nome real do Sócio/Diretor encontrado","decisor_cargo":"Cargo real","instagram":"@perfil ou vazio","linkedin":"https://linkedin.com/... ou vazio","fato_verificavel":"Fato real verificável combinando Google Maps/atuação/notícias (1-2 frases)","dor_operacional":"Dor específica que a oferta da empresa cliente resolve (1-2 frases)","argumento_roi":"Argumento objetivo de ROI conectando a oferta da empresa cliente (1-2 frases)"}]',
     siteResumo ? `OFERTA REAL DA EMPRESA "${empresaCli}" (extraída do site):\n${siteResumo}` : `EMPRESA CLIENTE: ${empresaCli} | ALVO: ${perfilAlvo}`,
     approved.length ? `PERFIS APROVADOS PELO CLIENTE (nota 4-5): ${approved.slice(-4).join(" | ")}` : "",
     rejected.length ? `PERFIS REJEITADOS PELO CLIENTE (nota 1-2): ${rejected.slice(-4).join(" | ")}` : "",
     hint ? `AJUSTE PEDIDO PELO CLIENTE: ${hint}` : "",
-    "EMPRESAS REAIS VINDAS DO GOOGLE MAPS (NÃO INVENTE OUTRAS):",
+    "EMPRESAS REAIS VINDAS DO GOOGLE MAPS (PESQUISE ESTAS EXATAS EMPRESAS):",
     JSON.stringify(escolhidos.map(e => ({
       nome_fantasia: e.nome_fantasia,
       cidade_uf: e.cidade_uf,
@@ -457,44 +499,56 @@ function gerarLotePlacesLite_(body) {
     })))
   ].filter(Boolean).join("\n\n");
 
-  const iaRes = chamarGeminiComMedidor_(enrichPrompt, true, ctx, false);
+  const iaRes = chamarGeminiComMedidor_(enrichPrompt, false, ctx, true);
   let enrichedArr = [];
   if (iaRes && iaRes.ok && iaRes.resultado) {
     try {
       const cl = String(iaRes.resultado).replace(/```(?:json)?/gi, "").replace(/```/g, "").trim();
       const m = cl.match(/\[[\s\S]*\]/);
-      const parsed = JSON.parse(m ? m[0] : cl);
+      const parsed = JSON.parse((m ? m[0] : cl).replace(/,\s*([}\]])/g, "$1"));
       if (Array.isArray(parsed)) enrichedArr = parsed;
     } catch (e) {}
   }
 
-  // Mescla os dados 100% REAIS do Google Maps com a inteligência comercial do Gemini
+  // Passo 3: Cruzamento oficial na Receita Federal (BrasilAPI) para validar CNPJ, Razão Social, CNAE e Sócio-Administrador (QSA)!
   const leadsFinais = escolhidos.map((p, i) => {
     const enr = enrichedArr[i] || {};
+    const rf = enr.cnpj ? consultarCnpjBrasilApi_(enr.cnpj) : null;
+
     const mapsFact = p.rating
       ? `Empresa ativa e verificada no Google Maps (${p.rating}/5 com ${p.reviews} avaliações) em ${p.cidade_uf}.`
       : `Empresa ativa e verificada no Google Maps em ${p.cidade_uf}.`;
+
+    const enrDec = String(enr.decisor_nome || "").trim();
+    const isGenericDec = !enrDec || /^(diretoria|gerencia|gerência|comercial|marketing|gestão|gestao|sócio|socio|decisor|área|area)/i.test(enrDec);
+    const decisorFinal = (!isGenericDec ? enrDec : (rf && rf.socio_nome ? rf.socio_nome : (enrDec || "Diretoria / Comercial")));
+    const cargoFinal = (!isGenericDec && enr.decisor_cargo)
+      ? enr.decisor_cargo
+      : (rf && rf.socio_nome ? `${rf.socio_cargo} (QSA Receita)` : (enr.decisor_cargo || "Decisor"));
+
     return {
       nome_fantasia: p.nome_fantasia,
-      razao_social: p.razao_social,
-      cnpj: "",
+      razao_social: (rf && rf.razao_social) || enr.razao_social || p.razao_social,
+      cnpj: (rf && rf.cnpj) || enr.cnpj || "",
       cidade_uf: p.cidade_uf,
-      cnae_principal: enr.cnae_principal || p.segmento,
+      cnae_principal: (rf && rf.cnae) || enr.cnae_principal || p.segmento,
+      porte_estimado: (rf && rf.porte) || enr.porte_estimado || "",
       principais_produtos: enr.principais_produtos || p.segmento,
-      decisor_nome: enr.decisor_nome || "Diretoria / Comercial",
-      decisor_cargo: enr.decisor_cargo || "Decisor",
+      decisor_nome: decisorFinal,
+      decisor_cargo: cargoFinal,
       whatsapp_num: p.whatsapp_num,
       whatsapp_display: p.whatsapp_display,
       site: p.site,
+      instagram: String(enr.instagram || "").trim(),
+      linkedin: String(enr.linkedin || "").trim(),
       fonte_fato: p.maps_url || p.site,
       fato_verificavel: enr.fato_verificavel || mapsFact,
       dor_operacional: enr.dor_operacional || `Oportunidade de aplicar as soluções da ${empresaCli} para acelerar resultados comerciais.`,
       argumento_roi: enr.argumento_roi || `Sinergia direta entre a atuação da ${p.nome_fantasia} e a oferta da ${empresaCli}.`,
       fit_status: "fit_limpo",
-      origem_verificada: "google_places"
+      origem_verificada: rf ? "google_places+receita_qsa" : "google_places+search"
     };
   });
-
   return {
     ok: true,
     fonte: "google_places_api",
