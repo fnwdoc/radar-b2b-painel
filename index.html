@@ -5766,6 +5766,12 @@ function initRadarLiteMode() {
 
   if (uNow.get("reset") === "1") {
     localStorage.removeItem(LITE_SESS_KEY);
+    // Remove reset=1 da URL imediatamente para o próximo F5 não zerar as rodadas novamente
+    try {
+      const cleanU = new URL(window.location.href);
+      cleanU.searchParams.delete("reset");
+      window.history.replaceState({}, "", cleanU.toString());
+    } catch (e) {}
     leads = [];
     render();
     _updateLiteUiBadges();
