@@ -5340,7 +5340,7 @@ function _updateLiteNpsProgress() {
   }
 }
 
-async function _lerSiteLiteNative(url) {
+async function _lerSiteLiteNative(url, keepUrls) {
   let clean = String(url || "").trim();
   if (!clean) return "";
   if (!/^https?:\/\//i.test(clean)) clean = "https://" + clean;
@@ -5351,6 +5351,7 @@ async function _lerSiteLiteNative(url) {
     if (!r.ok) return "";
     const txt = await r.text();
     if (!txt || txt.length < 100) return "";
+    if (keepUrls) return txt.slice(0, 12000);
     // Remove ruído de imagens/links longos do markdown para preservar o texto real da oferta
     const cleanedTxt = txt
       .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
@@ -5542,7 +5543,7 @@ async function liteIniciarRodada(e) {
         let baseSite = String(item.site).trim();
         if (!/^https?:\/\//i.test(baseSite)) baseSite = "https://" + baseSite;
         // Passo A: lê home do site oficial
-        const homeTxt = await _lerSiteLiteNative(baseSite);
+        const homeTxt = await _lerSiteLiteNative(baseSite, true);
         if (homeTxt) {
           // Se o número da IA aparece literalmente no site, confirma!
           if (aiDigits.length === 11 && _isPlausibleBrMobile(aiDigits) && homeTxt.replace(/\D/g, "").includes(aiDigits)) {
@@ -5558,8 +5559,8 @@ async function liteIniciarRodada(e) {
           try {
             const origin = new URL(baseSite).origin;
             const [contatoTxt, faleTxt] = await Promise.all([
-              _lerSiteLiteNative(origin + "/contato"),
-              _lerSiteLiteNative(origin + "/fale-conosco")
+              _lerSiteLiteNative(origin + "/contato", true),
+              _lerSiteLiteNative(origin + "/fale-conosco", true)
             ]);
             const fromContato = _extractVerifiedWaFromText(contatoTxt) || _extractVerifiedWaFromText(faleTxt);
             if (fromContato) { verifiedWa = fromContato; verifiedSource = "site/contato"; }
