@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Auto-GERIAH → ICP &amp; Amostra • FNW Dimensions OS</title>
+<style>
+  :root {
+    --bg: #f4f5f0;
+    --card: #ffffff;
+    --card2: #f8fafc;
+    --text: #0f172a;
+    --muted: #475569;
+    --border: #d8dce3;
+    --accent: #1e249b;
+    --ok: #047857;
+    --warn: #b45309;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--fnw-bg, var(--bg));
+    color: var(--fnw-text, var(--text));
+    line-height: 1.5;
+  }
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    background: var(--fnw-card, var(--card));
+    border-bottom: 1px solid var(--fnw-border, var(--border));
+    padding: 10px 18px;
+  }
+  .topbar-inner {
+    max-width: 1140px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 15px; }
+  .brand img { height: 30px; border-radius: 6px; }
+  .badge-beta {
+    font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px;
+    background: rgba(30, 36, 155, 0.12); color: var(--fnw-accent, var(--accent));
+    border: 1px solid var(--fnw-accent, var(--accent));
+  }
+  .wrap { max-width: 1140px; margin: 0 auto; padding: 20px 18px 48px; }
+  .card {
+    background: var(--fnw-card, var(--card));
+    border: 1px solid var(--fnw-border, var(--border));
+    border-radius: 14px;
+    padding: 18px 20px;
+    margin-bottom: 16px;
+  }
+  .card h2 { margin: 0 0 6px; font-size: 17px; }
+  .card p.sub { margin: 0 0 14px; font-size: 13px; color: var(--fnw-muted, var(--muted)); }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+  .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  label {
+    display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px;
+    color: var(--fnw-muted, var(--muted));
+  }
+  input, textarea, select {
+    width: 100%;
+    padding: 9px 11px;
+    border-radius: 9px;
+    border: 1px solid var(--fnw-input-border, var(--fnw-border, var(--border)));
+    background: var(--fnw-input-bg, #ffffff);
+    color: var(--fnw-input-text, #0f172a);
+    font-family: inherit;
+    font-size: 13.5px;
+    outline: none;
+  }
+  input::placeholder, textarea::placeholder { color: var(--fnw-placeholder, #64748b); opacity: 0.85; }
+  input:focus, textarea:focus, select:focus { border-color: var(--fnw-accent, var(--accent)); }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 9px 15px; border-radius: 10px; font-size: 13px; font-weight: 700;
+    cursor: pointer; border: 1px solid var(--fnw-border, var(--border));
+    background: var(--fnw-card, var(--card)); color: var(--fnw-text, var(--text));
+    text-decoration: none; transition: opacity .15s, transform .1s;
+  }
+  .btn:hover { opacity: .92; }
+  .btn:disabled { opacity: .55; cursor: not-allowed; }
+  .btn-primary {
+    background: var(--fnw-accent, var(--accent));
+    color: #ffffff;
+    border-color: var(--fnw-accent, var(--accent));
+  }
+  .btn-ok {
+    background: #047857; color: #ffffff; border-color: #047857;
+  }
+  .actions { display: flex; gap: 9px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+  .status-bar {
+    margin-top: 10px; padding: 10px 13px; border-radius: 10px; font-size: 13px; font-weight: 600;
+    background: var(--fnw-card2, var(--card2)); border: 1px solid var(--fnw-border, var(--border));
+    display: none;
+  }
+  .pill {
+    display: inline-block; font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  .pill-oferta { background: rgba(30, 36, 155, 0.12); color: var(--fnw-accent, var(--accent)); }
+  .pill-mercado { background: rgba(4, 120, 87, 0.12); color: #047857; }
+  .sample-card {
+    border: 1px solid var(--fnw-border, var(--border));
+    background: var(--fnw-card2, var(--card2));
+    border-radius: 12px;
+    padding: 13px 15px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .sample-card strong { font-size: 14.5px; }
+  .sample-meta { font-size: 12px; color: var(--fnw-muted, var(--muted)); }
+  .toast {
+    position: fixed; bottom: 20px; right: 20px; z-index: 9999;
+    background: #0f172a; color: #f8fafc; padding: 10px 16px; border-radius: 10px;
+    font-size: 13px; font-weight: 600; box-shadow: 0 12px 30px rgba(0,0,0,.35);
+    display: none;
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <img src="https://d1yei2z3i6k35z.cloudfront.net/3119789/69971d1031628_FNWNEWLogo_26.png" alt="FNW" />
+      <span>Auto-GERIAH → ICP &amp; Amostra</span>
+      <span class="badge-beta">🧪 Módulo Isolado</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <span id="fnwThemeMount"></span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- ETAPA 1: ENTRADA (SITE OU CTRL+V) -->
+  <section class="card">
+    <h2>1. Empresa &amp; Leitura do Site (Automática ou Ctrl+A / Ctrl+C)</h2>
+    <p class="sub">Informe o site da empresa prospectada (ou cole o conteúdo com Ctrl+A / Ctrl+C). O motor faz a leitura no padrão GERIAH Fractal, separa <strong>Oferta / Proposta de Valor</strong> e <strong>Mercado</strong> e gera o <strong>ICP pronto para busca</strong> — 100% isolado, sem mexer no seu Radar ou no Code.gs.</p>
+
+    <div class="grid3">
+      <div>
+        <label for="inpEmpresa">Nome da Empresa Prospectada</label>
+        <input id="inpEmpresa" type="text" placeholder="Ex.: BGCOM Martech" />
+      </div>
+      <div>
+        <label for="inpSite">URL do Site (para varredura automática)</label>
+        <input id="inpSite" type="url" placeholder="https://empresa.com.br" />
+      </div>
+      <div>
+        <label for="inpCidade">Cidade / Região (opcional)</label>
+        <input id="inpCidade" type="text" placeholder="Ex.: Sorocaba / SP" />
+      </div>
+    </div>
+
+    <div class="grid2" style="margin-top:10px;">
+      <div>
+        <label for="inpDecisor">Decisor (opcional — para personalizar abordagem)</label>
+        <input id="inpDecisor" type="text" placeholder="Ex.: Bruno (Diretor Comercial)" />
+      </div>
+      <div>
+        <label for="inpWhats">WhatsApp do Decisor (opcional — só números com DDD)</label>
+        <input id="inpWhats" type="text" placeholder="Ex.: 15999998888" />
+      </div>
+    </div>
+
+    <div style="margin-top:12px;">
+      <label for="inpRawText">📋 Conteúdo do Site (opcional — se quiser colar Ctrl+A / Ctrl+C direto, ou deixar vazio para varrer a URL automaticamente)</label>
+      <textarea id="inpRawText" rows="4" placeholder="Deixe vazio para o sistema tentar ler o site automaticamente pela URL acima — ou cole aqui o Ctrl+A / Ctrl+C do site da empresa para análise instantânea..."></textarea>
+    </div>
+
+    <div class="actions">
+      <button type="button" id="btnRunAutoGeriah" class="btn btn-primary" onclick="rodarAutoGeriah()">⚡ 1. Varrer Site &amp; Gerar Oferta + Mercado + ICP</button>
+      <button type="button" class="btn" onclick="abrirSiteEmNovaAba()">🌐 Abrir Site p/ Ctrl+A</button>
+      <button type="button" class="btn" onclick="limparTudo()">🧹 Limpar</button>
+    </div>
+    <div id="statusAutoGeriah" class="status-bar"></div>
+  </section>
+
+  <!-- ETAPA 2: COLUNAS GERIAH FRACTAL (OFERTA + MERCADO) & ICP GERADO -->
+  <section class="card" id="secResultado" style="display:none;">
+    <h2>2. Resultado GERIAH Fractal → ICP Pronto para Busca</h2>
+    <p class="sub">Baseado na realidade do site da empresa: revise livremente antes de gerar a amostra de clientes para ela ou exportar o JSON do ICP.</p>
+
+    <div class="grid2">
+      <div>
+        <span class="pill pill-oferta">Penúltima Coluna • Oferta &amp; Proposta de Valor</span>
+        <label for="outOferta">O que a empresa vende e qual problema real resolve</label>
+        <textarea id="outOferta" rows="5"></textarea>
+      </div>
+      <div>
+        <span class="pill pill-mercado">Última Coluna • Mercado &amp; Clientes-Alvo</span>
+        <label for="outMercado">Quem compra dela hoje e onde está a expansão</label>
+        <textarea id="outMercado" rows="5"></textarea>
+      </div>
+    </div>
+
+    <hr style="border:none;border-top:1px solid var(--fnw-border,var(--border));margin:16px 0;" />
+
+    <h3 style="margin:0 0 10px;font-size:15px;">🎯 ICP Gerado para Buscar Clientes PARA esta Empresa</h3>
+    <div class="grid2">
+      <div>
+        <label for="outIcpNome">Nome do ICP</label>
+        <input id="outIcpNome" type="text" />
+      </div>
+      <div>
+        <label for="outIcpRegiao">Região / Praças</label>
+        <input id="outIcpRegiao" type="text" />
+      </div>
+    </div>
+    <div class="grid2" style="margin-top:10px;">
+      <div>
+        <label for="outIcpIncluir">Segmentos / Perfis a Incluir (separados por vírgula)</label>
+        <textarea id="outIcpIncluir" rows="2"></textarea>
+      </div>
+      <div>
+        <label for="outIcpExcluir">Exclusões (o que evitar na busca)</label>
+        <textarea id="outIcpExcluir" rows="2"></textarea>
+      </div>
+    </div>
+    <div style="margin-top:10px;">
+      <label for="outIcpObs">Síntese Estratégica / Gatilho de Abordagem</label>
+      <textarea id="outIcpObs" rows="2"></textarea>
+    </div>
+
+    <div class="actions">
+      <button type="button" id="btnGenSampleLeads" class="btn btn-ok" onclick="gerarAmostraClientesParaProspect()">🚀 2. Gerar 3 Empresas-Alvo (Amostra Real p/ Decisor)</button>
+      <button type="button" class="btn" onclick="exportarIcpJsonCompativel()">⬇️ Exportar JSON do ICP (p/ Radar)</button>
+      <button type="button" class="btn" onclick="copiarBriefingIcp()">📋 Copiar Briefing do ICP</button>
+    </div>
+    <div id="statusAmostra" class="status-bar"></div>
+  </section>
+
+  <!-- ETAPA 3: AMOSTRA DE 3 EMPRESAS QUE PODEM COMPRAR DO PROSPECT -->
+  <section class="card" id="secAmostra" style="display:none;">
+    <h2>3. Amostra Pronta: Empresas que Podem Comprar deste Prospect</h2>
+    <p class="sub">Use estes exemplos concretos na conversa com o decisor para mostrar que o sistema já enxerga oportunidades reais do mercado dele.</p>
+
+    <div id="sampleLeadsGrid" class="grid3"></div>
+
+    <div style="margin-top:16px;">
+      <label for="outWhatsMsg">💬 Mensagem Pronta para Enviar ao Decisor (editável)</label>
+      <textarea id="outWhatsMsg" rows="6"></textarea>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn btn-ok" onclick="enviarAmostraWhats()">💬 Enviar no WhatsApp</button>
+      <button type="button" class="btn" onclick="copiarMensagemWhats()">📋 Copiar Mensagem</button>
+    </div>
+  </section>
+</main>
+
+<div id="toast" class="toast"></div>
+
+<script src="fnw_theme_kit.js?v=20261229a"></script>
+<script>
+if (window.FNWThemeKit) window.FNWThemeKit.mount("#fnwThemeMount", { showIa: true });
+
+let _lastSamples = [];
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  if (!el) return;
+  el.textContent = msg;
+  el.style.display = "block";
+  clearTimeout(window._tToast);
+  window._tToast = setTimeout(() => { el.style.display = "none"; }, 3000);
+}
+
+function setStatus(id, msg, isErr) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  if (!msg) { el.style.display = "none"; return; }
+  el.style.display = "block";
+  el.style.color = isErr ? "#dc2626" : "var(--fnw-accent, #1e249b)";
+  el.textContent = msg;
+}
+
+function escHtml(s) {
+  return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+}
+
+function abrirSiteEmNovaAba() {
+  let u = (document.getElementById("inpSite")?.value || "").trim();
+  if (!u) { showToast("Informe a URL do site primeiro."); return; }
+  if (!/^https?:\/\//i.test(u)) u = "https://" + u;
+  window.open(u, "_blank", "noopener,noreferrer");
+}
+
+function limparTudo() {
+  ["inpEmpresa","inpSite","inpCidade","inpDecisor","inpWhats","inpRawText","outOferta","outMercado","outIcpNome","outIcpRegiao","outIcpIncluir","outIcpExcluir","outIcpObs","outWhatsMsg"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = "";
+  });
+  _lastSamples = [];
+  document.getElementById("secResultado").style.display = "none";
+  document.getElementById("secAmostra").style.display = "none";
+  setStatus("statusAutoGeriah", "");
+  setStatus("statusAmostra", "");
+}
+
+async function tentarLerSiteViaReader(url) {
+  let cleanUrl = String(url || "").trim();
+  if (!cleanUrl) return "";
+  if (!/^https?:\/\//i.test(cleanUrl)) cleanUrl = "https://" + cleanUrl;
+  const readerUrl = "https://r.jina.ai/" + cleanUrl;
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 14000);
+  try {
+    const res = await fetch(readerUrl, { signal: ctrl.signal, headers: { "Accept": "text/plain" } });
+    if (!res.ok) return "";
+    const txt = await res.text();
+    if (!txt || txt.trim().length < 120) return "";
+    return txt.slice(0, 14000);
+  } catch {
+    return "";
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function rodarAutoGeriah() {
+  const emp = (document.getElementById("inpEmpresa")?.value || "").trim();
+  const site = (document.getElementById("inpSite")?.value || "").trim();
+  const cidade = (document.getElementById("inpCidade")?.value || "").trim();
+  let rawText = (document.getElementById("inpRawText")?.value || "").trim();
+  const btn = document.getElementById("btnRunAutoGeriah");
+
+  if (!rawText && !site && !emp) {
+    setStatus("statusAutoGeriah", "Informe pelo menos a URL do site ou cole o texto (Ctrl+A / Ctrl+C).", true);
+    return;
+  }
+  if (!window.FNWIAKit || typeof window.FNWIAKit.call !== "function") {
+    setStatus("statusAutoGeriah", "FNW IA Kit não carregou. Recarregue a página ou confira sua chave em 🔑 IA.", true);
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = "⏳ Lendo site e concatenando GERIAH...";
+  try {
+    if (!rawText && site) {
+      setStatus("statusAutoGeriah", "🌐 Fazendo varredura automática do site (" + site + ")...");
+      const fetched = await tentarLerSiteViaReader(site);
+      if (fetched) {
+        rawText = fetched;
+        document.getElementById("inpRawText").value = fetched.slice(0, 6000);
+      } else {
+        setStatus("statusAutoGeriah", "⚠️ Este site bloqueou leitura automática. Clique em '🌐 Abrir Site p/ Ctrl+A', copie o texto e cole no campo acima, depois clique novamente.", true);
+        return;
+      }
+    }
+
+    setStatus("statusAutoGeriah", "🧬 Concatenando colunas GERIAH Fractal (Oferta + Mercado) e montando ICP...");
+
+    const prompt = [
+      "Você é o motor GERIAH Fractal da FNW. Analise o conteúdo real da empresa abaixo e estruture em português do Brasil claro, executivo e sem floreios.",
+      "Retorne APENAS um JSON válido (sem markdown, sem comentários) com exatamente estas chaves:",
+      JSON.stringify({
+        empresa_nome: "Nome comercial da empresa analisada",
+        oferta_proposta_valor: "Penúltima coluna GERIAH: resumo objetivo do que a empresa vende/entrega, principais soluções, diferenciais e dor real que resolve (3 a 5 linhas).",
+        mercado_clientes_alvo: "Última coluna GERIAH: quem compra dessa empresa hoje, segmentos atendidos, porte típico e oportunidades de expansão B2B (3 a 5 linhas).",
+        icp_nome: "Nome curto do ICP para prospectar novos clientes PARA esta empresa",
+        icp_regiao: "Região ou praças sugeridas (use a cidade/estado se informados ou Brasil)",
+        icp_incluir: ["Segmento 1", "Segmento 2", "Segmento 3", "Segmento 4"],
+        icp_excluir: ["Perfil a evitar 1", "Perfil a evitar 2"],
+        icp_observacao: "Síntese de 2 linhas conectando a oferta real da empresa com o perfil comprador ideal para o Radar B2B buscar."
+      }),
+      "DADOS INFORMADOS:",
+      `Empresa: ${emp || "(extrair do texto)"}`,
+      `Site: ${site || "(não informado)"}`,
+      `Cidade/Região: ${cidade || "(extrair do texto)"}`,
+      "CONTEÚDO DO SITE:",
+      (rawText || `Empresa ${emp} em ${cidade}`).slice(0, 12000)
+    ].join("\n\n");
+
+    const out = await window.FNWIAKit.call(prompt, { expectJson: true });
+    const cleaned = String(out || "").replace(/^```(?:json)?/i, "").replace(/```$/i, "").trim();
+    const mObj = cleaned.match(/\{[\s\S]*\}/);
+    const data = JSON.parse(mObj ? mObj[0] : cleaned);
+
+    if (data.empresa_nome && !emp) document.getElementById("inpEmpresa").value = data.empresa_nome;
+    document.getElementById("outOferta").value = data.oferta_proposta_valor || "";
+    document.getElementById("outMercado").value = data.mercado_clientes_alvo || "";
+    document.getElementById("outIcpNome").value = data.icp_nome || ("ICP — " + (emp || data.empresa_nome || "Prospect"));
+    document.getElementById("outIcpRegiao").value = data.icp_regiao || cidade || "Brasil";
+    document.getElementById("outIcpIncluir").value = Array.isArray(data.icp_incluir) ? data.icp_incluir.join(", ") : String(data.icp_incluir || "");
+    document.getElementById("outIcpExcluir").value = Array.isArray(data.icp_excluir) ? data.icp_excluir.join(", ") : String(data.icp_excluir || "");
+    document.getElementById("outIcpObs").value = data.icp_observacao || "";
+
+    document.getElementById("secResultado").style.display = "block";
+    setStatus("statusAutoGeriah", "✅ Perfil GERIAH (Oferta + Mercado) e ICP gerados com sucesso! Revise abaixo e gere a amostra de 3 empresas-alvo.");
+    document.getElementById("secResultado").scrollIntoView({ behavior: "smooth", block: "start" });
+  } catch (err) {
+    setStatus("statusAutoGeriah", "Erro ao processar: " + (err?.message || "verifique sua chave em 🔑 IA"), true);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "⚡ 1. Varrer Site & Gerar Oferta + Mercado + ICP";
+  }
+}
+
+async function gerarAmostraClientesParaProspect() {
+  const emp = (document.getElementById("inpEmpresa")?.value || "").trim() || "sua empresa";
+  const oferta = (document.getElementById("outOferta")?.value || "").trim();
+  const mercado = (document.getElementById("outMercado")?.value || "").trim();
+  const incluir = (document.getElementById("outIcpIncluir")?.value || "").trim();
+  const regiao = (document.getElementById("outIcpRegiao")?.value || "").trim() || "Brasil";
+  const btn = document.getElementById("btnGenSampleLeads");
+
+  if (!oferta && !mercado) {
+    setStatus("statusAmostra", "Rode primeiro a Etapa 1 para gerar Oferta e Mercado.", true);
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = "⏳ Mapeando 3 empresas-alvo reais...";
+  setStatus("statusAmostra", "🎯 Buscando 3 exemplos de empresas reais aderentes à oferta da " + emp + "...");
+
+  try {
+    const prompt = [
+      `Com base na oferta e mercado da empresa "${emp}", liste 3 empresas B2B REAIS e conhecidas no Brasil (preferencialmente na região: ${regiao}) que teriam alto fit para COMPRAR a solução da "${emp}".`,
+      "Retorne APENAS um array JSON válido com 3 objetos contendo:",
+      '[{"empresa":"","cidade_uf":"","segmento":"","decisor_cargo_tipico":"","motivo_fit":"Por que esta empresa compraria a oferta da empresa analisada (1-2 frases objetivas)"}]',
+      `OFERTA DA ${emp}: ${oferta}`,
+      `MERCADO / CLIENTES-ALVO: ${mercado}`,
+      `SEGMENTOS ICP: ${incluir}`
+    ].join("\n\n");
+
+    const out = await window.FNWIAKit.call(prompt, { expectJson: true });
+    const cleaned = String(out || "").replace(/^```(?:json)?/i, "").replace(/```$/i, "").trim();
+    const mArr = cleaned.match(/\[[\s\S]*\]/);
+    const arr = JSON.parse(mArr ? mArr[0] : cleaned);
+    _lastSamples = Array.isArray(arr) ? arr.slice(0, 3) : [];
+
+    const grid = document.getElementById("sampleLeadsGrid");
+    grid.innerHTML = _lastSamples.map((s, i) => `
+      <div class="sample-card">
+        <div style="font-size:11px;font-weight:800;color:var(--fnw-accent,#1e249b);">OPORTUNIDADE #${i + 1}</div>
+        <strong>${escHtml(s.empresa)}</strong>
+        <div class="sample-meta">📍 ${escHtml(s.cidade_uf)} • ${escHtml(s.segmento)}</div>
+        <div class="sample-meta">👤 Decisor típico: ${escHtml(s.decisor_cargo_tipico)}</div>
+        <div style="font-size:12.5px;margin-top:4px;">${escHtml(s.motivo_fit)}</div>
+      </div>
+    `).join("");
+
+    montarMensagemDecisor();
+    document.getElementById("secAmostra").style.display = "block";
+    setStatus("statusAmostra", "✅ Amostra de 3 empresas-alvo pronta! Confira abaixo e use na conversa com o decisor.");
+    document.getElementById("secAmostra").scrollIntoView({ behavior: "smooth", block: "start" });
+  } catch (err) {
+    setStatus("statusAmostra", "Erro ao gerar amostra: " + (err?.message || "verifique sua chave em 🔑 IA"), true);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "🚀 2. Gerar 3 Empresas-Alvo (Amostra Real p/ Decisor)";
+  }
+}
+
+function montarMensagemDecisor() {
+  const emp = (document.getElementById("inpEmpresa")?.value || "sua empresa").trim();
+  const dec = (document.getElementById("inpDecisor")?.value || "").trim();
+  const firstName = dec ? dec.split(/\s+/)[0] : "";
+  const saud = firstName ? `Olá ${firstName}, tudo bem?` : `Olá, tudo bem?`;
+  const lista = _lastSamples.map(s => `• ${s.empresa} (${s.cidade_uf})`).join("\n");
+  const lpUrl = "https://fnwdoc.github.io/radar-b2b-painel/demo_lp_v2.html?para=" + encodeURIComponent(emp);
+
+  const msg = [
+    saud,
+    `Estávamos analisando a atuação da ${emp} no nosso sistema de Radar B2B e já enxergamos algumas empresas com perfil para serem clientes de vocês — por exemplo:`,
+    lista,
+    `Queria confirmar se vocês já atendem esse perfil por aí e te convidar para uma demo cortesia rápida (10 min na tela) onde abrimos 7 oportunidades reais do nicho da ${emp} + acesso teste de 4 dias:`,
+    lpUrl
+  ].filter(Boolean).join("\n\n");
+
+  document.getElementById("outWhatsMsg").value = msg;
+}
+
+function exportarIcpJsonCompativel() {
+  const emp = (document.getElementById("inpEmpresa")?.value || "Prospect").trim();
+  const icpNome = (document.getElementById("outIcpNome")?.value || ("ICP " + emp)).trim();
+  const incluir = (document.getElementById("outIcpIncluir")?.value || "").split(",").map(s => s.trim()).filter(Boolean);
+  const excluir = (document.getElementById("outIcpExcluir")?.value || "").split(",").map(s => s.trim()).filter(Boolean);
+  const regiao = (document.getElementById("outIcpRegiao")?.value || "Brasil").trim();
+  const obs = [
+    document.getElementById("outIcpObs")?.value || "",
+    "Oferta: " + (document.getElementById("outOferta")?.value || ""),
+    "Mercado: " + (document.getElementById("outMercado")?.value || "")
+  ].filter(Boolean).join(" | ");
+
+  const id = "icp_" + Date.now();
+  const icpObj = { id, nome: icpNome, incluir, excluir, regiao, faturamento_minimo_mensal: 0, observacao: obs };
+  const payload = {
+    schema: "fnw-radar-icp-v2",
+    exportado_em: new Date().toISOString(),
+    cliente: emp,
+    version: 2,
+    activeId: id,
+    icp_ativo: icpObj,
+    icps: [icpObj]
+  };
+  const slug = emp.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 28) || "prospect";
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `icp_autogeriah_${slug}.json`;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 300);
+  showToast("⬇️ JSON do ICP baixado! Você pode importar no modal 🎯 ICP do Radar quando quiser.");
+}
+
+async function copiarBriefingIcp() {
+  const emp = (document.getElementById("inpEmpresa")?.value || "Prospect").trim();
+  const txt = [
+    `🧬 *AUTO-GERIAH → ICP (${emp})*`,
+    `📦 *Oferta:* ${document.getElementById("outOferta")?.value || ""}`,
+    `🎯 *Mercado:* ${document.getElementById("outMercado")?.value || ""}`,
+    `📌 *ICP:* ${document.getElementById("outIcpNome")?.value || ""}`,
+    `• *Incluir:* ${document.getElementById("outIcpIncluir")?.value || ""}`,
+    `• *Região:* ${document.getElementById("outIcpRegiao")?.value || ""}`,
+    `• *Excluir:* ${document.getElementById("outIcpExcluir")?.value || ""}`
+  ].join("\n\n");
+  try { await navigator.clipboard.writeText(txt); } catch {}
+  showToast("📋 Briefing GERIAH + ICP copiado!");
+}
+
+async function copiarMensagemWhats() {
+  const txt = document.getElementById("outWhatsMsg")?.value || "";
+  try { await navigator.clipboard.writeText(txt); } catch {}
+  showToast("📋 Mensagem copiada!");
+}
+
+function enviarAmostraWhats() {
+  const msg = (document.getElementById("outWhatsMsg")?.value || "").trim();
+  let phone = String(document.getElementById("inpWhats")?.value || "").replace(/\D/g, "");
+  if (phone && !phone.startsWith("55") && phone.length <= 11) phone = "55" + phone;
+  const url = phone
+    ? `https://api.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(msg)}`
+    : `https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`;
+  const isMob = window.innerWidth <= 820 || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+  if (isMob) window.location.href = url;
+  else window.open(url, "_blank", "noopener,noreferrer");
+}
+
+// Pré-preenche via URL se aberto a partir de um card do Radar
+(function initFromQuery() {
+  const qs = new URLSearchParams(window.location.search);
+  const map = { empresa: "inpEmpresa", site: "inpSite", cidade: "inpCidade", decisor: "inpDecisor", whats: "inpWhats" };
+  Object.keys(map).forEach(k => {
+    const v = qs.get(k);
+    if (v) {
+      const el = document.getElementById(map[k]);
+      if (el) el.value = v;
+    }
+  });
+})();
+</script>
+</body>
+</html>
