@@ -2171,6 +2171,25 @@ function buildMessage(lead, mode) {
   const nomeSaud = isGenericName ? "" : ` ${firstName}`;
   const emp = shortCompanyName(lead.nome_fantasia || lead.razao_social);
 
+  if (typeof IS_LITE_MODE !== "undefined" && IS_LITE_MODE) {
+    const u = (_liteState && _liteState.user) || {};
+    const remNome = (u.nome || "").trim();
+    const remEmp = (u.empresa || "nossa equipe").trim();
+    const remSite = (u.site || "").trim();
+    const areaAlvo = (lead.decisor_cargo || lead.decisor_nome || "área comercial/gestão").trim();
+    const roiCurto = (lead.argumento_roi || "").trim();
+    const introCli = remNome ? `Aqui é ${remNome}, da ${remEmp}` : `Aqui é da ${remEmp}`;
+    const mStr = String(mode || "");
+
+    if (mStr.includes("toque2") || mStr === "fato") {
+      return `${saudacao}! ${introCli}. Estávamos acompanhando o trabalho da ${emp} e vimos uma oportunidade bem direta ligada à frente de ${areaAlvo}. Você mesmo cuida dessa parte por aí ou tem outra pessoa com quem eu possa falar?`;
+    }
+    if (mStr.includes("toque3") || mStr === "roi" || mStr === "dor") {
+      return `${saudacao}! ${introCli}${remSite ? ` (${remSite})` : ""}. ${roiCurto || `Ajudamos empresas como a ${emp} a acelerar resultados com uma abordagem sob medida.`} Faz sentido alinharmos 10 minutos rápidos para te mostrar como aplicar na ${emp}?`;
+    }
+    return `${saudacao}${nomeSaud}, tudo bem? ${introCli}${remSite ? ` (${remSite})` : ""} — estou falando com o responsável por ${areaAlvo} aí na ${emp}?`;
+  }
+
   if (String(mode || "").startsWith("custom::")) {
     const id = mode.slice(8);
     const found = loadCustomApproachesPanel().find(x => x.id === id);
