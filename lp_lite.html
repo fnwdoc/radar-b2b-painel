@@ -163,6 +163,7 @@
     padding: 18px 20px;
     margin-top: 18px;
   }
+  .fnw-addon-home-btn, .fnw-addon-demos-btn, [data-fnw-nav-pill="home"], [data-fnw-nav-pill="demos"] { display: none !important; }
   .gate-box {
     max-width: 560px; margin: 60px auto; text-align: left;
   }
@@ -436,7 +437,7 @@ async function chamarMotorLite(prompt) {
     });
     const data = await res.json();
     const outTxt = data && (data.resultado || data.text || data.result || data.output || data.resposta);
-    if (data && data.ok && outTxt) {
+    if (data && data.ok && outTxt && !/^sem resposta da ia/i.test(String(outTxt).trim())) {
       return outTxt;
     }
     if (data && data.error) {
