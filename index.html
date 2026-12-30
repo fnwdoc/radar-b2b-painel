@@ -4677,6 +4677,7 @@ function injetarExtraidosNoPainel() {
 
 // ===================== AMOSTRA AIDA PERSONALIZADA (PRINT PNG + LINK LP) =====================
 let _aidaSampleIdx = -1;
+let _aidaSlideMode = 1; // 1 = Capa LP (sem botões), 2 = Para quem É/NÃO É, 3 = Amostra da Empresa
 
 function _buildAidaLpUrl(l) {
   const base = "https://fnwdoc.github.io/radar-b2b-painel/demo_lp_v2.html";
@@ -4699,9 +4700,9 @@ function _buildAidaWhatsMsg(l, lpUrl) {
   const saud = firstName ? `Olá ${firstName}, tudo bem?` : `Olá, tudo bem?`;
   return [
     `${saud}`,
-    `Preparei uma amostra exclusiva da ${emp} no nosso Sistema Operacional Comercial B2B — sem listas genéricas, rodando direto no navegador.`,
-    `Além de agilizar o pipeline com recursos integrados, já enxergamos sinais de momento, decisores e 7 oportunidades reais do nicho da ${emp} (ou de um ICP cliente de vocês).`,
-    `Dá uma olhada na página exclusiva que montamos para vocês e veja se faz sentido agendar 10 min de demo cortesia com bônus:\n${lpUrl}`
+    `Estruturamos aqui um Sistema Operacional Comercial B2B — que agiliza busca intencional, oferta em sinergia e fechamento sem listas genéricas e roda direto no navegador.`,
+    `Já mapeamos oportunidades reais do nicho da ${emp}. Quero te convidar para uma demo cortesia rápida (com bônus de 7 oportunidades reais na tela):`,
+    `${lpUrl}`
   ].join("\n\n");
 }
 
@@ -4751,6 +4752,25 @@ function _roundRectPath(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
+function setAidaSlideMode(mode) {
+  _aidaSlideMode = mode;
+  [1, 2, 3].forEach(n => {
+    const b = document.getElementById("btnAidaSlide" + n);
+    if (!b) return;
+    if (n === mode) {
+      b.style.background = "var(--fnw-accent,#1e249b)";
+      b.style.color = "#ffffff";
+      b.style.borderColor = "var(--fnw-accent,#1e249b)";
+    } else {
+      b.style.background = "transparent";
+      b.style.color = "var(--fnw-text,#f8fafc)";
+      b.style.borderColor = "var(--fnw-border,#334155)";
+    }
+  });
+  const l = leads[_aidaSampleIdx];
+  if (l) renderAidaSampleCanvas(l);
+}
+
 function renderAidaSampleCanvas(l) {
   const canvas = document.getElementById("aidaSampleCanvas");
   if (!canvas || !l) return;
@@ -4758,116 +4778,188 @@ function renderAidaSampleCanvas(l) {
   const W = canvas.width;
   const H = canvas.height;
 
-  const bg = ctx.createLinearGradient(0, 0, W, H);
-  bg.addColorStop(0, "#09101f");
-  bg.addColorStop(1, "#111e38");
-  ctx.fillStyle = bg;
+  // Fundo claro oficial da LP (#f2f2ee)
+  ctx.fillStyle = "#f2f2ee";
   ctx.fillRect(0, 0, W, H);
 
-  const topBar = ctx.createLinearGradient(0, 0, W, 0);
-  topBar.addColorStop(0, "#38bdf8");
-  topBar.addColorStop(0.55, "#6366f1");
-  topBar.addColorStop(1, "#10b981");
-  ctx.fillStyle = topBar;
-  ctx.fillRect(0, 0, W, 8);
+  if (_aidaSlideMode === 1) {
+    // LÂMINA 1: CAPA LIMPA DA LP (SEM BOTÕES NO MEIO)
+    ctx.fillStyle = "#0f172a";
+    ctx.font = "900 58px 'Segoe UI', system-ui, sans-serif";
+    ctx.fillText("Seu Próximo Cliente:", 54, 118);
 
-  _roundRectPath(ctx, 44, 32, 340, 32, 16);
-  ctx.fillStyle = "rgba(56, 189, 248, 0.14)";
-  ctx.fill();
-  ctx.strokeStyle = "rgba(56, 189, 248, 0.55)";
-  ctx.lineWidth = 1.2;
-  ctx.stroke();
+    ctx.fillStyle = "#1e249b";
+    ctx.font = "900 58px 'Segoe UI', system-ui, sans-serif";
+    ctx.fillText("Menos tempo. Menos custo.", 54, 186);
 
-  ctx.fillStyle = "#38bdf8";
-  ctx.font = "700 13px 'Segoe UI', system-ui, sans-serif";
-  ctx.fillText("🎯 AMOSTRA EXCLUSIVA • FNW RADAR B2B", 60, 53);
+    ctx.fillStyle = "#0f172a";
+    ctx.font = "700 22px 'Segoe UI', system-ui, sans-serif";
+    ctx.fillText("Não é lista de leads. É um Sistema Operacional Comercial.", 54, 248);
+    ctx.fillText("Desde a busca de oportunidades, passando pelo construtor de oferta, até o contrato e o pagamento.", 54, 282);
 
-  ctx.fillStyle = "#94a3b8";
-  ctx.font = "600 13px 'Segoe UI', system-ui, sans-serif";
-  const dtStr = new Date().toLocaleDateString("pt-BR");
-  ctx.textAlign = "right";
-  ctx.fillText("FNW Dimensions OS • " + dtStr, W - 44, 53);
-  ctx.textAlign = "left";
+    ctx.fillStyle = "#475569";
+    ctx.font = "500 20px 'Segoe UI', system-ui, sans-serif";
+    ctx.fillText("Em 30 minutos ao vivo, veja na tela empresas reais do seu nicho como oportunidades imediatas,", 54, 338);
 
-  const emp = (l.nome_fantasia || l.razao_social || "Empresa Prospectada").trim();
-  ctx.fillStyle = "#f8fafc";
-  ctx.font = "800 32px 'Segoe UI', system-ui, sans-serif";
-  _wrapCanvasLines(ctx, emp, 44, 108, W - 88, 36, 1);
+    ctx.fillStyle = "#1e293b";
+    ctx.font = "700 20px 'Segoe UI', system-ui, sans-serif";
+    ctx.fillText("Canais de Contato, Decisores, mapa por região, apresentação personalizada e muitos outros \"opcionais de fábrica\".", 54, 370);
 
-  const subParts = [
-    l.cidade_uf ? ("📍 " + l.cidade_uf) : "",
-    l.cnpj ? ("CNPJ: " + l.cnpj) : "",
-    l.decisor_nome ? ("👤 " + l.decisor_nome + (l.decisor_cargo ? " (" + l.decisor_cargo + ")" : "")) : ""
-  ].filter(Boolean).join("   •   ");
-  ctx.fillStyle = "#cbd5e1";
-  ctx.font = "500 15px 'Segoe UI', system-ui, sans-serif";
-  _wrapCanvasLines(ctx, subParts || "Diagnóstico Executivo de Oportunidades B2B", 44, 138, W - 88, 20, 1);
-
-  const boxes = [
-    {
-      badge: "A • ATENÇÃO — SINAL DE MOMENTO",
-      color: "#38bdf8",
-      body: l.fato_verificavel || "Sinal comercial e presença digital mapeados pelo Radar B2B com alto potencial de expansão."
-    },
-    {
-      badge: "I • INTERESSE — GARGALO IDENTIFICADO",
-      color: "#f59e0b",
-      body: l.dor_operacional || "Prospecção manual ou dispersa que consome tempo do time comercial sem previsibilidade de reuniões."
-    },
-    {
-      badge: "D • DESEJO — SINERGIA & ROI",
-      color: "#a78bfa",
-      body: l.argumento_roi || "7 oportunidades reais do nicho entregues na tela com decisor, WhatsApp ativo e proposta consultiva em minutos."
-    },
-    {
-      badge: "A • AÇÃO — DEMO CORTESIA (10 MIN)",
-      color: "#10b981",
-      body: "Sessão rápida ao vivo no navegador mostrando 7 empresas prontas para a " + emp + " abordar + bônus para quem participa com feedback."
-    }
-  ];
-
-  const startY = 166;
-  const colW = 486;
-  const rowH = 176;
-  const gapX = 20;
-  const gapY = 18;
-
-  boxes.forEach((b, i) => {
-    const col = i % 2;
-    const row = Math.floor(i / 2);
-    const x = 44 + col * (colW + gapX);
-    const y = startY + row * (rowH + gapY);
-
-    _roundRectPath(ctx, x, y, colW, rowH, 14);
-    ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
+    // Caixa Verde do Bônus Cortesia (igual à LP, sem botões acima!)
+    _roundRectPath(ctx, 54, 424, W - 108, 122, 16);
+    ctx.fillStyle = "#d9eee4";
     ctx.fill();
-    ctx.strokeStyle = "rgba(148, 163, 184, 0.22)";
-    ctx.lineWidth = 1.2;
+    ctx.strokeStyle = "#86cca8";
+    ctx.lineWidth = 1.6;
     ctx.stroke();
 
-    _roundRectPath(ctx, x, y, 6, rowH, 3);
-    ctx.fillStyle = b.color;
+    ctx.fillStyle = "#047857";
+    ctx.font = "800 23px 'Segoe UI', system-ui, sans-serif";
+    ctx.fillText("🎁 Bônus Cortesia da Sessão: Simulação ao vivo + 7 novos prospects reais", 82, 476);
+    ctx.fillText("+ 2 bônus para 2 ICPs que você trouxer + Licença Demo por 4 dias!", 82, 514);
+
+    // Rodapé discreto
+    ctx.fillStyle = "#64748b";
+    ctx.font = "600 14px 'Segoe UI', system-ui, sans-serif";
+    ctx.fillText("FNW Dimensions OS • Suite Comercial B2B", 54, H - 24);
+    return;
+  }
+
+  if (_aidaSlideMode === 2) {
+    // LÂMINA 2: PARA QUEM É / PARA QUEM NÃO É (TEXTO ATUALIZADO)
+    ctx.fillStyle = "#0f172a";
+    ctx.font = "900 32px 'Segoe UI', system-ui, sans-serif";
+    ctx.fillText("Para quem é — e para quem NÃO é o Motor FNW", 48, 66);
+
+    ctx.fillStyle = "#475569";
+    ctx.font = "500 16px 'Segoe UI', system-ui, sans-serif";
+    ctx.fillText("Transparência antes da demonstração: infraestrutura de inteligência comercial B2B.", 48, 96);
+
+    const cardW = 482;
+    const cardH = 468;
+    const topY = 118;
+
+    // Card Esquerdo: Para quem É
+    _roundRectPath(ctx, 48, topY, cardW, cardH, 14);
+    ctx.fillStyle = "#ffffff";
     ctx.fill();
+    ctx.strokeStyle = "#d6d6ce";
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    ctx.fillStyle = "#10b981";
+    ctx.fillRect(48, topY, cardW, 5);
 
-    ctx.fillStyle = b.color;
-    ctx.font = "800 13px 'Segoe UI', system-ui, sans-serif";
-    ctx.fillText(b.badge, x + 22, y + 32);
+    ctx.fillStyle = "#0f172a";
+    ctx.font = "800 19px 'Segoe UI', system-ui, sans-serif";
+    ctx.fillText("✅ Para quem É o Motor FNW", 68, topY + 38);
 
-    ctx.fillStyle = "#e2e8f0";
-    ctx.font = "500 15.5px 'Segoe UI', system-ui, sans-serif";
-    _wrapCanvasLines(ctx, b.body, x + 22, y + 60, colW - 40, 23, 4);
-  });
+    const forItems = [
+      "• Quem quer aproveitar melhor o tempo focando em empresas com orçamento, momento e decisor.",
+      "• Agências, consultorias e assessorias que querem escalar captação B2B própria ou de clientes.",
+      "• Operações B2B de ticket médio/alto que falam com decisores usando fatos verificáveis.",
+      "• Quem exige Humano no Loop: você valida e aprova antes de cada envio.",
+      "• Quem busca continuidade e método para construir pipeline previsível.",
+      "• Decisores práticos que preferem ver oportunidades reais ao vivo antes de decidir."
+    ];
+    ctx.fillStyle = "#334155";
+    ctx.font = "500 14.5px 'Segoe UI', system-ui, sans-serif";
+    let cy = topY + 72;
+    forItems.forEach(item => {
+      cy = _wrapCanvasLines(ctx, item, 68, cy, cardW - 40, 20, 3) + 10;
+    });
 
-  ctx.fillStyle = "rgba(255,255,255,0.04)";
-  ctx.fillRect(0, H - 58, W, 58);
-  ctx.fillStyle = "#94a3b8";
-  ctx.font = "600 13.5px 'Segoe UI', system-ui, sans-serif";
-  ctx.fillText("🌐 Página Exclusiva: fnwdoc.github.io/radar-b2b-painel/demo_lp_v2.html", 44, H - 24);
-  ctx.textAlign = "right";
-  ctx.fillStyle = "#38bdf8";
-  ctx.font = "700 13.5px 'Segoe UI', system-ui, sans-serif";
-  ctx.fillText("FNW • Sistema Operacional Comercial B2B", W - 44, H - 24);
-  ctx.textAlign = "left";
+    // Card Direito: Para quem NÃO É (texto revisado pelo Alex)
+    const rx = 48 + cardW + 20;
+    _roundRectPath(ctx, rx, topY, cardW, cardH, 14);
+    ctx.fillStyle = "#ffffff";
+    ctx.fill();
+    ctx.strokeStyle = "#d6d6ce";
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    ctx.fillStyle = "#ef4444";
+    ctx.fillRect(rx, topY, cardW, 5);
+
+    ctx.fillStyle = "#0f172a";
+    ctx.font = "800 19px 'Segoe UI', system-ui, sans-serif";
+    ctx.fillText("❌ Para quem NÃO É", rx + 20, topY + 38);
+
+    const notItems = [
+      "• Quem prioriza disparo massivo sem critério: nosso modelo prioriza abordagem consultiva com momento e decisor validados, não automação cega de volume.",
+      "• Quem opera focado em varejo B2C de massa, pois toda a inteligência da plataforma é dedicada a vendas B2B, parcerias comerciais e contas corporativas.",
+      "• Quem pretende fazer extrações isoladas de uma semana, sem intenção de gerar previsibilidade recorrente ou sem maturidade comercial.",
+      "• Quem prefere modelos que dispensam supervisão humana na abordagem antes de cada contato e proposta.",
+      "• Quem ainda está sem uma oferta de solução de um problema real no seu mercado."
+    ];
+    ctx.fillStyle = "#334155";
+    ctx.font = "500 14.5px 'Segoe UI', system-ui, sans-serif";
+    let ry = topY + 72;
+    notItems.forEach(item => {
+      ry = _wrapCanvasLines(ctx, item, rx + 20, ry, cardW - 40, 20, 4) + 10;
+    });
+    return;
+  }
+
+  // LÂMINA 3: AMOSTRA LIMPA DA EMPRESA DO DECISOR (ESTILO PRINT DO RADAR CLARO)
+  const emp = (l.nome_fantasia || l.razao_social || "Empresa Prospectada").trim();
+  const dec = (l.decisor_nome || "").trim();
+  const cargo = (l.decisor_cargo || "").trim();
+
+  ctx.fillStyle = "#1e249b";
+  ctx.font = "800 15px 'Segoe UI', system-ui, sans-serif";
+  ctx.fillText("FNW RADAR B2B • AMOSTRA DE MAPEAMENTO REAL", 54, 58);
+
+  ctx.fillStyle = "#0f172a";
+  ctx.font = "900 38px 'Segoe UI', system-ui, sans-serif";
+  _wrapCanvasLines(ctx, emp, 54, 112, W - 108, 42, 1);
+
+  const metaLine = [
+    l.cidade_uf ? ("📍 " + l.cidade_uf) : "",
+    l.cnpj ? ("CNPJ: " + l.cnpj) : "",
+    dec ? ("👤 " + dec + (cargo ? " (" + cargo + ")" : "")) : ""
+  ].filter(Boolean).join("   •   ");
+  ctx.fillStyle = "#475569";
+  ctx.font = "600 17px 'Segoe UI', system-ui, sans-serif";
+  _wrapCanvasLines(ctx, metaLine || "Leitura de mercado & oportunidades do nicho", 54, 148, W - 108, 22, 1);
+
+  // Card branco principal (igual à ficha do Radar)
+  _roundRectPath(ctx, 54, 178, W - 108, 260, 16);
+  ctx.fillStyle = "#ffffff";
+  ctx.fill();
+  ctx.strokeStyle = "#d6d6ce";
+  ctx.lineWidth = 1.4;
+  ctx.stroke();
+
+  ctx.fillStyle = "#1e249b";
+  ctx.font = "800 15px 'Segoe UI', system-ui, sans-serif";
+  ctx.fillText("📌 O QUE NOSSO SISTEMA ENXERGOU", 82, 218);
+
+  ctx.fillStyle = "#0f172a";
+  ctx.font = "500 19px 'Segoe UI', system-ui, sans-serif";
+  const fatoTxt = l.fato_verificavel || ("Empresas com aderência direta ao perfil da " + emp + " já mapeadas com decisor e canais ativos.");
+  _wrapCanvasLines(ctx, fatoTxt, 82, 250, W - 164, 28, 3);
+
+  ctx.fillStyle = "#1e249b";
+  ctx.font = "800 15px 'Segoe UI', system-ui, sans-serif";
+  ctx.fillText("🎯 OPORTUNIDADE PRONTA PARA VALIDAR JUNTOS", 82, 356);
+
+  ctx.fillStyle = "#334155";
+  ctx.font = "500 18px 'Segoe UI', system-ui, sans-serif";
+  const roiTxt = l.argumento_roi || ("Na demonstração ao vivo, mostramos 7 empresas reais do nicho da " + emp + " com decisor e contato comercial prontos.");
+  _wrapCanvasLines(ctx, roiTxt, 82, 386, W - 164, 26, 2);
+
+  // Rodapé verde convite
+  _roundRectPath(ctx, 54, 462, W - 108, 102, 16);
+  ctx.fillStyle = "#d9eee4";
+  ctx.fill();
+  ctx.strokeStyle = "#86cca8";
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  ctx.fillStyle = "#047857";
+  ctx.font = "800 21px 'Segoe UI', system-ui, sans-serif";
+  ctx.fillText("🎁 Demo Cortesia (10 min na tela): 7 oportunidades reais do seu nicho", 82, 506);
+  ctx.font = "600 16px 'Segoe UI', system-ui, sans-serif";
+  ctx.fillText("Sem listas frias • Roda direto no navegador • Acesso teste de 4 dias incluso", 82, 538);
 }
 
 function openAidaSampleModal(idx) {
@@ -4880,11 +4972,11 @@ function openAidaSampleModal(idx) {
   const msgTa = document.getElementById("aidaModalWhatsMsg");
   const lpUrl = _buildAidaLpUrl(l);
 
-  if (title) title.textContent = "🎁 Amostra AIDA — " + (l.nome_fantasia || l.razao_social || "Prospect");
+  if (title) title.textContent = "🎁 Prints & Amostra — " + (l.nome_fantasia || l.razao_social || "Prospect");
   if (linkInp) linkInp.value = lpUrl;
   if (msgTa) msgTa.value = _buildAidaWhatsMsg(l, lpUrl);
   if (modal) modal.style.display = "flex";
-  renderAidaSampleCanvas(l);
+  setAidaSlideMode(1);
 }
 
 function closeAidaSampleModal() {
@@ -4898,14 +4990,15 @@ function downloadAidaSamplePng() {
   if (!canvas || !l) return;
   const slug = String(l.nome_fantasia || l.razao_social || "prospect")
     .toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 32) || "prospect";
+    .replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 28) || "prospect";
+  const names = { 1: "01_capa_lp", 2: "02_para_quem", 3: "03_amostra_" + slug };
   const a = document.createElement("a");
-  a.download = `amostra_aida_${slug}.png`;
+  a.download = `fnw_${names[_aidaSlideMode] || "amostra"}.png`;
   a.href = canvas.toDataURL("image/png");
   document.body.appendChild(a);
   a.click();
   setTimeout(() => a.remove(), 200);
-  showToast("📥 Print PNG baixado! Anexe no WhatsApp junto com o link AIDA.");
+  showToast(`📥 Print ${a.download} baixado!`);
 }
 
 async function copyAidaSampleUrl() {
@@ -4917,7 +5010,7 @@ async function copyAidaSampleUrl() {
     inp.select();
     document.execCommand("copy");
   }
-  showToast("📋 Link AIDA personalizado copiado!");
+  showToast("📋 Link personalizado da LP copiado!");
 }
 
 function openAidaSampleLpPreview() {
@@ -4942,7 +5035,6 @@ function sendAidaSampleWhats() {
     window.open(url, "_blank", "noopener,noreferrer");
   }
 }
-
 // Boot
 (function boot() {
   const params = new URLSearchParams(window.location.search);
@@ -4979,35 +5071,36 @@ if (window.FNWDimensions) {
 </script>
 <!-- MODAL AMOSTRA AIDA PERSONALIZADA (PRINT PNG + LINK LP) -->
 <div id="aidaSampleModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(2,6,23,.78);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:16px;" onclick="if(event.target===this)closeAidaSampleModal()">
-  <div style="width:min(820px,96vw);max-height:92vh;overflow-y:auto;background:var(--fnw-card,#0f172a);color:var(--fnw-text,#f8fafc);border:1.5px solid var(--fnw-accent,#38bdf8);border-radius:16px;padding:18px 20px;box-shadow:0 24px 60px rgba(0,0,0,.55);">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;">
-      <strong id="aidaModalTitle" style="font-size:16px;">🎁 Amostra AIDA Personalizada</strong>
+  <div style="width:min(840px,96vw);max-height:92vh;overflow-y:auto;background:var(--fnw-card,#0f172a);color:var(--fnw-text,#f8fafc);border:1.5px solid var(--fnw-accent,#38bdf8);border-radius:16px;padding:18px 20px;box-shadow:0 24px 60px rgba(0,0,0,.55);">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
+      <strong id="aidaModalTitle" style="font-size:16px;">🎁 Prints Limpos &amp; Amostra</strong>
       <button type="button" class="btn-site" style="padding:4px 10px;" onclick="closeAidaSampleModal()">✕</button>
     </div>
-    <p style="margin:0 0 10px;font-size:12.5px;color:var(--fnw-muted,#94a3b8);line-height:1.45;">
-      Baixe o <strong>Print PNG Executivo</strong> abaixo (gerado com os dados desta empresa) e envie no WhatsApp junto com o <strong>Link AIDA da LP</strong> — quando o decisor clicar, a Landing Page já abre personalizada com o nome da empresa dele.
-    </p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+      <button type="button" id="btnAidaSlide1" class="btn-site" style="padding:6px 12px;font-size:12px;font-weight:700;" onclick="setAidaSlideMode(1)">🖼️ 1. Capa LP (sem botões)</button>
+      <button type="button" id="btnAidaSlide2" class="btn-site" style="padding:6px 12px;font-size:12px;font-weight:700;" onclick="setAidaSlideMode(2)">✅ 2. Para quem É / NÃO É</button>
+      <button type="button" id="btnAidaSlide3" class="btn-site" style="padding:6px 12px;font-size:12px;font-weight:700;" onclick="setAidaSlideMode(3)">🎯 3. Amostra da Empresa</button>
+    </div>
     <div style="margin-bottom:12px;">
-      <canvas id="aidaSampleCanvas" width="1080" height="620" style="width:100%;height:auto;border-radius:12px;border:1px solid var(--fnw-border,#334155);display:block;background:#09101f;"></canvas>
+      <canvas id="aidaSampleCanvas" width="1080" height="620" style="width:100%;height:auto;border-radius:12px;border:1px solid var(--fnw-border,#334155);display:block;background:#f2f2ee;"></canvas>
     </div>
     <div style="margin-bottom:10px;">
-      <label style="display:block;font-size:11.5px;font-weight:700;margin-bottom:4px;color:var(--fnw-muted,#94a3b8);">🔗 Link AIDA Personalizado da Landing Page</label>
+      <label style="display:block;font-size:11.5px;font-weight:700;margin-bottom:4px;color:var(--fnw-muted,#94a3b8);">🔗 Link Personalizado da Landing Page</label>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <input id="aidaModalLpUrl" type="text" readonly style="flex:1;min-width:220px;padding:8px 10px;border-radius:9px;border:1px solid var(--fnw-input-border,#334155);background:var(--fnw-input-bg,#020617);color:var(--fnw-input-text,#f8fafc);font-size:12px;" />
         <button type="button" class="btn-site" onclick="openAidaSampleLpPreview()">👁️ Testar LP</button>
       </div>
     </div>
     <div style="margin-bottom:14px;">
-      <label style="display:block;font-size:11.5px;font-weight:700;margin-bottom:4px;color:var(--fnw-muted,#94a3b8);">💬 Mensagem AIDA (editável antes de enviar no WhatsApp)</label>
+      <label style="display:block;font-size:11.5px;font-weight:700;margin-bottom:4px;color:var(--fnw-muted,#94a3b8);">💬 Mensagem para WhatsApp (editável)</label>
       <textarea id="aidaModalWhatsMsg" rows="4" style="width:100%;box-sizing:border-box;padding:9px 11px;border-radius:9px;border:1px solid var(--fnw-input-border,#334155);background:var(--fnw-input-bg,#020617);color:var(--fnw-input-text,#f8fafc);font-size:12.5px;line-height:1.45;resize:vertical;"></textarea>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
-      <button type="button" class="btn-site" onclick="downloadAidaSamplePng()">📥 Baixar Print PNG</button>
-      <button type="button" class="btn-site" onclick="copyAidaSampleUrl()">📋 Copiar Link AIDA da LP</button>
-      <button type="button" class="btn-wa" style="border:none;cursor:pointer;" onclick="sendAidaSampleWhats()">💬 Enviar AIDA + Link no WhatsApp</button>
+      <button type="button" class="btn-site" onclick="downloadAidaSamplePng()">📥 Baixar Print Atual (PNG)</button>
+      <button type="button" class="btn-site" onclick="copyAidaSampleUrl()">📋 Copiar Link da LP</button>
+      <button type="button" class="btn-wa" style="border:none;cursor:pointer;" onclick="sendAidaSampleWhats()">💬 Enviar no WhatsApp</button>
     </div>
   </div>
-</div>
-</body>
+</div></body>
 </html>
 
