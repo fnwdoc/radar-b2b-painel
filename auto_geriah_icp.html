@@ -132,41 +132,54 @@
 </header>
 
 <main class="wrap">
-  <!-- ETAPA 1: ENTRADA (SITE OU CTRL+V) -->
+  <!-- ETAPA 1: ENTRADA ZERO-FRICÇÃO (1 CLIQUE DO RADAR OU 1 CAMPO ÚNICO) -->
   <section class="card">
-    <h2>1. Empresa &amp; Leitura do Site (Automática ou Ctrl+A / Ctrl+C)</h2>
-    <p class="sub">Informe o site da empresa prospectada (ou cole o conteúdo com Ctrl+A / Ctrl+C). O motor faz a leitura no padrão GERIAH Fractal, separa <strong>Oferta / Proposta de Valor</strong> e <strong>Mercado</strong> e gera o <strong>ICP pronto para busca</strong> — 100% isolado, sem mexer no seu Radar ou no Code.gs.</p>
+    <h2>1. Escolha um Prospect do Radar ou cole a URL / Ctrl+V</h2>
+    <p class="sub">Zero preenchimento manual: puxe direto da sua lista do Radar em 1 clique — ou cole apenas a URL do site (ou o texto Ctrl+A / Ctrl+C) no campo único abaixo.</p>
 
-    <div class="grid3">
-      <div>
-        <label for="inpEmpresa">Nome da Empresa Prospectada</label>
-        <input id="inpEmpresa" type="text" placeholder="Ex.: BGCOM Martech" />
+    <div style="margin-bottom:14px;padding:12px 14px;border-radius:11px;border:1px solid var(--fnw-accent,var(--accent));background:var(--fnw-card2,var(--card2));">
+      <label for="selRadarLead" style="color:var(--fnw-accent,var(--accent));font-size:12.5px;">🎯 Puxar Prospect já carregado no seu Radar B2B (1 clique)</label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <select id="selRadarLead" style="flex:1;min-width:240px;" onchange="selecionarProspectDoRadar(this.value)">
+          <option value="">— Selecione uma empresa do seu Radar (ou cole uma URL abaixo) —</option>
+        </select>
+        <button type="button" class="btn" onclick="carregarProspectsDoRadar(true)" title="Atualizar lista de prospects do Radar">🔄 Atualizar</button>
       </div>
-      <div>
-        <label for="inpSite">URL do Site (para varredura automática)</label>
-        <input id="inpSite" type="url" placeholder="https://empresa.com.br" />
-      </div>
-      <div>
-        <label for="inpCidade">Cidade / Região (opcional)</label>
-        <input id="inpCidade" type="text" placeholder="Ex.: Sorocaba / SP" />
-      </div>
+      <div id="radarSelectedSummary" style="display:none;margin-top:8px;font-size:12.5px;color:var(--fnw-muted,var(--muted));"></div>
     </div>
 
-    <div class="grid2" style="margin-top:10px;">
-      <div>
-        <label for="inpDecisor">Decisor (opcional — para personalizar abordagem)</label>
-        <input id="inpDecisor" type="text" placeholder="Ex.: Bruno (Diretor Comercial)" />
-      </div>
-      <div>
-        <label for="inpWhats">WhatsApp do Decisor (opcional — só números com DDD)</label>
-        <input id="inpWhats" type="text" placeholder="Ex.: 15999998888" />
-      </div>
+    <div>
+      <label for="inpSmartInput">🔗 Ou cole aqui a URL do site (https://...) OU o texto copiado do site (Ctrl+A / Ctrl+C)</label>
+      <textarea id="inpSmartInput" rows="3" placeholder="Ex.: https://bgcommartech.com.br  —  ou cole direto o texto Ctrl+A / Ctrl+C do site..."></textarea>
     </div>
 
-    <div style="margin-top:12px;">
-      <label for="inpRawText">📋 Conteúdo do Site (opcional — se quiser colar Ctrl+A / Ctrl+C direto, ou deixar vazio para varrer a URL automaticamente)</label>
-      <textarea id="inpRawText" rows="4" placeholder="Deixe vazio para o sistema tentar ler o site automaticamente pela URL acima — ou cole aqui o Ctrl+A / Ctrl+C do site da empresa para análise instantânea..."></textarea>
-    </div>
+    <details style="margin-top:10px;">
+      <summary style="cursor:pointer;font-size:12px;font-weight:700;color:var(--fnw-muted,var(--muted));user-select:none;">⚙️ Detalhes opcionais (preenchidos automaticamente pelo Radar ou pela leitura do site)</summary>
+      <div class="grid3" style="margin-top:10px;">
+        <div>
+          <label for="inpEmpresa">Empresa</label>
+          <input id="inpEmpresa" type="text" placeholder="Auto" />
+        </div>
+        <div>
+          <label for="inpSite">URL do Site</label>
+          <input id="inpSite" type="url" placeholder="Auto" />
+        </div>
+        <div>
+          <label for="inpCidade">Cidade / Região</label>
+          <input id="inpCidade" type="text" placeholder="Auto" />
+        </div>
+      </div>
+      <div class="grid2" style="margin-top:8px;">
+        <div>
+          <label for="inpDecisor">Decisor</label>
+          <input id="inpDecisor" type="text" placeholder="Auto" />
+        </div>
+        <div>
+          <label for="inpWhats">WhatsApp</label>
+          <input id="inpWhats" type="text" placeholder="Auto" />
+        </div>
+      </div>
+    </details>
 
     <div class="actions">
       <button type="button" id="btnRunAutoGeriah" class="btn btn-primary" onclick="rodarAutoGeriah()">⚡ 1. Varrer Site &amp; Gerar Oferta + Mercado + ICP</button>
@@ -279,22 +292,101 @@ function escHtml(s) {
 }
 
 function abrirSiteEmNovaAba() {
-  let u = (document.getElementById("inpSite")?.value || "").trim();
+  let u = (document.getElementById("inpSite")?.value || "").trim(); if (!u && _looksLikeUrlOnly(document.getElementById("inpSmartInput")?.value)) u = document.getElementById("inpSmartInput").value.trim();
   if (!u) { showToast("Informe a URL do site primeiro."); return; }
   if (!/^https?:\/\//i.test(u)) u = "https://" + u;
   window.open(u, "_blank", "noopener,noreferrer");
 }
 
+let _radarLeadsCache = [];
+
+function carregarProspectsDoRadar(showFeedback) {
+  const sel = document.getElementById("selRadarLead");
+  if (!sel) return;
+  _radarLeadsCache = [];
+  try {
+    const cred = JSON.parse(localStorage.getItem("fnw_radar_b2b_license_cred_v1") || "null");
+    const key = cred && cred.key ? String(cred.key).trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "") : "";
+    const candidates = [];
+    if (key) {
+      candidates.push("fnw_radar_b2b_leads_" + key);
+      candidates.push("fnw_radar_b2b_leads_v1_" + key);
+    }
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith("fnw_radar_b2b_leads_") && !candidates.includes(k)) {
+        if (!key || k.toUpperCase().includes(key)) candidates.push(k);
+      }
+    }
+    for (const ck of candidates) {
+      const raw = localStorage.getItem(ck);
+      if (!raw) continue;
+      const arr = JSON.parse(raw);
+      if (Array.isArray(arr) && arr.length) {
+        _radarLeadsCache = arr;
+        break;
+      }
+    }
+  } catch (e) {}
+
+  if (!_radarLeadsCache.length) {
+    sel.innerHTML = '<option value="">(Nenhum prospect carregado no Radar desta conta — cole uma URL ou texto abaixo)</option>';
+    if (showFeedback) showToast("Nenhum prospect encontrado no Radar desta conta.");
+    return;
+  }
+
+  sel.innerHTML = `<option value="">— Escolha 1 das ${_radarLeadsCache.length} empresas do seu Radar —</option>` +
+    _radarLeadsCache.map((l, idx) => {
+      const nm = l.nome_fantasia || l.razao_social || ("Empresa #" + (idx + 1));
+      const cid = l.cidade_uf ? (" • " + l.cidade_uf) : "";
+      const site = l.site ? (" • " + l.site.replace(/^https?:\/\//i, "").slice(0, 32)) : "";
+      return `<option value="${idx}">${escHtml(nm + cid + site)}</option>`;
+    }).join("");
+  if (showFeedback) showToast(`✅ ${_radarLeadsCache.length} prospects carregados do Radar!`);
+}
+
+function selecionarProspectDoRadar(val) {
+  const sum = document.getElementById("radarSelectedSummary");
+  if (val === "" || val === null || val === undefined) {
+    if (sum) sum.style.display = "none";
+    return;
+  }
+  const l = _radarLeadsCache[Number(val)];
+  if (!l) return;
+  document.getElementById("inpEmpresa").value = l.nome_fantasia || l.razao_social || "";
+  document.getElementById("inpSite").value = l.site || "";
+  document.getElementById("inpCidade").value = l.cidade_uf || "";
+  document.getElementById("inpDecisor").value = [l.decisor_nome, l.decisor_cargo ? ("(" + l.decisor_cargo + ")") : ""].filter(Boolean).join(" ");
+  document.getElementById("inpWhats").value = String(l.whatsapp_num || l.whatsapp_numero || l.whatsapp_display || "").replace(/\D/g, "");
+  document.getElementById("inpSmartInput").value = l.site || "";
+
+  if (sum) {
+    sum.style.display = "block";
+    sum.innerHTML = `✅ <strong>${escHtml(l.nome_fantasia || l.razao_social)}</strong> ${l.cidade_uf ? "• " + escHtml(l.cidade_uf) : ""} ${l.site ? "• 🌐 " + escHtml(l.site) : "• (sem site cadastrado — cole a URL ou Ctrl+V abaixo)"}`;
+  }
+  setStatus("statusAutoGeriah", "");
+}
+
 function limparTudo() {
-  ["inpEmpresa","inpSite","inpCidade","inpDecisor","inpWhats","inpRawText","outOferta","outMercado","outIcpNome","outIcpRegiao","outIcpIncluir","outIcpExcluir","outIcpObs","outWhatsMsg"].forEach(id => {
+  ["inpEmpresa","inpSite","inpCidade","inpDecisor","inpWhats","inpSmartInput","outOferta","outMercado","outIcpNome","outIcpRegiao","outIcpIncluir","outIcpExcluir","outIcpObs","outWhatsMsg"].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.value = "";
   });
+  const sel = document.getElementById("selRadarLead");
+  if (sel) sel.value = "";
+  const sum = document.getElementById("radarSelectedSummary");
+  if (sum) sum.style.display = "none";
   _lastSamples = [];
   document.getElementById("secResultado").style.display = "none";
   document.getElementById("secAmostra").style.display = "none";
   setStatus("statusAutoGeriah", "");
   setStatus("statusAmostra", "");
+}
+
+function _looksLikeUrlOnly(str) {
+  const s = String(str || "").trim();
+  if (!s || s.includes("\n") || s.includes(" ")) return false;
+  return /^(https?:\/\/)?[a-z0-9.-]+\.[a-z]{2,}(\/.*)?$/i.test(s);
 }
 
 async function tentarLerSiteViaReader(url) {
@@ -318,14 +410,22 @@ async function tentarLerSiteViaReader(url) {
 }
 
 async function rodarAutoGeriah() {
-  const emp = (document.getElementById("inpEmpresa")?.value || "").trim();
-  const site = (document.getElementById("inpSite")?.value || "").trim();
+  const smart = (document.getElementById("inpSmartInput")?.value || "").trim();
+  let emp = (document.getElementById("inpEmpresa")?.value || "").trim();
+  let site = (document.getElementById("inpSite")?.value || "").trim();
   const cidade = (document.getElementById("inpCidade")?.value || "").trim();
-  let rawText = (document.getElementById("inpRawText")?.value || "").trim();
-  const btn = document.getElementById("btnRunAutoGeriah");
+  let rawText = "";
 
+  if (_looksLikeUrlOnly(smart)) {
+    site = smart;
+    document.getElementById("inpSite").value = smart;
+  } else if (smart) {
+    rawText = smart;
+  }
+
+  const btn = document.getElementById("btnRunAutoGeriah");
   if (!rawText && !site && !emp) {
-    setStatus("statusAutoGeriah", "Informe pelo menos a URL do site ou cole o texto (Ctrl+A / Ctrl+C).", true);
+    setStatus("statusAutoGeriah", "Escolha um prospect no dropdown acima ou cole a URL / Ctrl+V do site.", true);
     return;
   }
   if (!window.FNWIAKit || typeof window.FNWIAKit.call !== "function") {
@@ -341,7 +441,6 @@ async function rodarAutoGeriah() {
       const fetched = await tentarLerSiteViaReader(site);
       if (fetched) {
         rawText = fetched;
-        document.getElementById("inpRawText").value = fetched.slice(0, 6000);
       } else {
         setStatus("statusAutoGeriah", "⚠️ Este site bloqueou leitura automática. Clique em '🌐 Abrir Site p/ Ctrl+A', copie o texto e cole no campo acima, depois clique novamente.", true);
         return;
@@ -395,7 +494,6 @@ async function rodarAutoGeriah() {
     btn.textContent = "⚡ 1. Varrer Site & Gerar Oferta + Mercado + ICP";
   }
 }
-
 async function gerarAmostraClientesParaProspect() {
   const emp = (document.getElementById("inpEmpresa")?.value || "").trim() || "sua empresa";
   const oferta = (document.getElementById("outOferta")?.value || "").trim();
@@ -539,6 +637,8 @@ function enviarAmostraWhats() {
 }
 
 // Pré-preenche via URL se aberto a partir de um card do Radar
+carregarProspectsDoRadar(false);
+
 (function initFromQuery() {
   const qs = new URLSearchParams(window.location.search);
   const map = { empresa: "inpEmpresa", site: "inpSite", cidade: "inpCidade", decisor: "inpDecisor", whats: "inpWhats" };
