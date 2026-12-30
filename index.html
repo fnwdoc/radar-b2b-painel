@@ -1056,6 +1056,16 @@
 
     <!-- ABA 0: PROPOR POR URL (AUTO-GERIAH + ABORDAGEM SINCRONIZADA + LOTE MAPS/QSA) -->
     <div id="injectPaneUrl">
+      <div style="margin-bottom:12px;padding:10px 12px;border-radius:10px;border:1px solid var(--fnw-border,#334155);background:var(--fnw-card2,rgba(15,23,42,.28));">
+        <div style="font-size:12px;font-weight:800;margin-bottom:7px;">🎯 Para quem você quer gerar prospects agora?</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="btnUrlModeSelf" class="btn btn-primary" style="flex:1;min-width:190px;justify-content:center;font-size:12px;padding:8px 10px;" onclick="setUrlPropTargetMode('self')">🏢 Para a MINHA empresa (meu ICP)</button>
+          <button type="button" id="btnUrlModeClient" class="btn" style="flex:1;min-width:190px;justify-content:center;font-size:12px;padding:8px 10px;" onclick="setUrlPropTargetMode('client')">🤝 Para um CLIENTE / DEMO (amostra p/ ele)</button>
+        </div>
+        <div id="urlPropModeExplain" style="font-size:11.5px;color:var(--fnw-muted,#94a3b8);margin-top:6px;">
+          <strong>Modo Minha Empresa:</strong> cole a URL de um cliente ideal seu (ou referência) → o Radar busca empresas parecidas no Maps + QSA para <strong>você</strong> abordar com seus templates.
+        </div>
+      </div>
       <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:9px;margin-bottom:10px;">
         <div>
           <label style="display:block;font-size:11.5px;font-weight:700;margin-bottom:3px;">🌐 URL do Potencial Cliente / Parceiro *</label>
@@ -4895,6 +4905,26 @@ async function extrairProspectsDoTexto() {
 
 let _urlPropSiteResumo = "";
 let _urlPropIaMsg = "";
+let _urlPropTargetMode = "self"; // "self" = para minha empresa | "client" = para um cliente / demo
+
+function setUrlPropTargetMode(mode) {
+  _urlPropTargetMode = (mode === "client") ? "client" : "self";
+  const bSelf = document.getElementById("btnUrlModeSelf");
+  const bCli = document.getElementById("btnUrlModeClient");
+  const exp = document.getElementById("urlPropModeExplain");
+  const tSel = document.getElementById("urlPropTemplateSel");
+  if (bSelf) bSelf.classList.toggle("btn-primary", _urlPropTargetMode === "self");
+  if (bCli) bCli.classList.toggle("btn-primary", _urlPropTargetMode === "client");
+  if (exp) {
+    exp.innerHTML = _urlPropTargetMode === "self"
+      ? `<strong>Modo Minha Empresa:</strong> cole a URL de um cliente ideal (referência) → o Radar busca empresas parecidas no Maps + QSA para <strong>você</strong> abordar com os seus templates.`
+      : `<strong>Modo Cliente / Demo:</strong> cole a URL do seu cliente (ex.: Layer Up) → o Radar lê a oferta <strong>dele</strong>, busca compradores reais no Maps + QSA <strong>para ele</strong> e prepara a mensagem na voz dele.`;
+  }
+  if (tSel && document.getElementById("urlPropResultBox")?.style.display !== "none") {
+    tSel.value = _urlPropTargetMode === "self" ? "toque2_fnw" : "ia_url";
+    aplicarTemplateUrlProp(tSel.value);
+  }
+}
 
 function popularTemplatesUrlProp() {
   const sel = document.getElementById("urlPropTemplateSel");
@@ -4970,7 +5000,7 @@ async function analisarUrlParaProporIcp() {
     if (st) st.textContent = "2/2 • Montando Oferta (GERIAH), Busca Maps e Mensagem Sincronizada...";
 
     const prompt = [
-      `Analise a URL "${site}" e extraia a oferta real e o perfil comprador ideal para prospecção B2B no Brasil.`,
+      (_urlPropTargetMode === "self" ? `Analise a URL "${site}" como uma EMPRESA-REFERÊNCIA de cliente ideal. Identifique o segmento/ramo dela e gere uma query curta do Google Maps Brasil para encontrar OUTRAS EMPRESAS PARECIDAS com ela para eu prospectar.` : `Analise a URL "${site}" e extraia a oferta real e o perfil comprador ideal para prospectar CLIENTES PARA esta empresa no Brasil.`),
       "Retorne APENAS um JSON válido (sem markdown) com exatamente estas chaves:",
       JSON.stringify({
         empresa: "Nome comercial da empresa dona da URL",
@@ -5008,7 +5038,7 @@ async function analisarUrlParaProporIcp() {
     document.getElementById("urlPropMsg").value = _urlPropIaMsg;
     popularTemplatesUrlProp();
     const tSel = document.getElementById("urlPropTemplateSel");
-    if (tSel) tSel.value = "ia_url";
+    if (tSel) { tSel.value = (_urlPropTargetMode === "self" ? "toque2_fnw" : "ia_url"); aplicarTemplateUrlProp(tSel.value); }
     document.getElementById("urlPropResultBox").style.display = "block";
     if (st) { st.style.color = "#10b981"; st.textContent = "✅ Proposta pronta! Revise abaixo e gere os leads reais (Maps + Receita QSA)."; }
   } catch (err) {
@@ -5083,7 +5113,7 @@ async function gerarLotePorUrlMapsQsa(qtd) {
         action: "gerar_lote_places_lite",
         key: licKey,
         email: licEmail,
-        empresa: emp,
+        empresa: (_urlPropTargetMode === "self" ? ((activeLicense && activeLicense.cliente) || "Minha Operação") : emp),
         site: site,
         site_resumo: [oferta, _urlPropSiteResumo].filter(Boolean).join("\n").slice(0, 2600),
         perfil_alvo: queryMaps,
@@ -5096,7 +5126,7 @@ async function gerarLotePorUrlMapsQsa(qtd) {
       throw new Error((data && data.error) || "Nenhuma empresa encontrada para esta busca no Google Maps.");
     }
 
-    const icpTag = `URL: ${emp}`;
+    const icpTag = _urlPropTargetMode === "self" ? `Meu ICP: ${emp}` : `Cliente Demo: ${emp}`;
     const novos = data.leads.map(x => {
       const n = normalizarLeadInjetado(x, icpTag);
       if (x.whatsapp_num) n.whatsapp_num = x.whatsapp_num;
