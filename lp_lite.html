@@ -302,7 +302,7 @@
           Faça uma recarga rápida via <strong>Pix</strong> para liberar <strong>+5 novas rodadas (15 oportunidades reais calibradas)</strong> direto aqui, ou agende a Demo Completa para conhecer os planos mensais.
         </p>
         <div style="padding:14px 16px;border-radius:12px;background:var(--fnw-card2,var(--card2));border:1px solid var(--fnw-border,var(--border));margin-bottom:14px;">
-          <div style="font-size:13px;font-weight:800;color:var(--fnw-accent,var(--accent));margin-bottom:4px;" id="pixPackLabel">Pack Recarga Lite: +5 Rodadas (15 Oportunidades) — R$ 47,00</div>
+          <div style="font-size:13px;font-weight:800;color:var(--fnw-accent,var(--accent));margin-bottom:4px;" id="pixPackLabel">Pack Recarga Lite: +5 Rodadas (15 Oportunidades) — R$ 97,00</div>
           <div style="font-size:13px;margin-bottom:8px;"><strong>Chave Pix FNW:</strong> <code id="pixKeyDisplay" style="font-weight:800;font-size:13.5px;"></code></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button type="button" class="btn btn-primary" onclick="copiarChavePixLite()">📋 Copiar Chave Pix</button>
@@ -336,8 +336,8 @@ const LITE_DEMO_EMAIL = "demo@fnw.com.br";
 
 // Controle de rodadas gratuitas e Recarga Pix (ajuste valor/chave aqui quando quiser!)
 const MAX_FREE_ROUNDS = 3;
-const PIX_VALOR_LABEL = "R$ 47,00";
-const PIX_CHAVE_FNW = "5511911595028"; // Chave Pix (ajuste se preferir CNPJ/E-mail/Aleatória)
+const PIX_VALOR_LABEL = "R$ 97,00";
+const PIX_CHAVE_FNW = "sobral.pessoal@gmail.com";
 const FNW_WHATS_COMERCIAL = "5511911595028";
 const VALID_RECHARGE_CODES = ["pix5", "fnwpix5", "lote5", "bonus5"];
 
@@ -556,8 +556,8 @@ async function iniciarTesteLite(e) {
 
     const prompt = [
       `Você é o motor FNW Radar B2B. Gere EXATAMENTE 3 empresas B2B REAIS e existentes no Brasil que tenham alto potencial para COMPRAR os produtos/serviços da empresa "${empresa}".`,
-      "Retorne APENAS um array JSON válido (sem markdown, sem comentários) com 3 objetos contendo exatamente estas chaves:",
-      '[{"nome_fantasia":"","cidade_uf":"","segmento":"","decisor_cargo":"Cargo/área decisora ideal","fato_momento":"Sinal real ou contexto de mercado dessa empresa (1-2 frases)","motivo_fit":"Por que essa empresa tem alta aderência para comprar da empresa analisada (1-2 frases)","site":"https://..."}]',
+      "Retorne APENAS um array JSON válido (sem markdown, sem comentários) com 3 objetos contendo exatamente estas chaves (formato oficial Radar B2B):",
+      '[{"nome_fantasia":"","razao_social":"","cnpj":"00.000.000/0001-00 ou vazio se nao confirmado","cidade_uf":"Cidade / UF","cnae_principal":"Segmento / CNAE","principais_produtos":"Produtos ou serviços principais","decisor_nome":"Nome ou Área Decisora","decisor_cargo":"Cargo decisor","whatsapp_display":"(XX) XXXXX-XXXX ou Comercial via Site","site":"https://...","fato_verificavel":"Sinal real/verificável de momento dessa empresa (1-2 frases)","dor_operacional":"Gargalo ou oportunidade operacional mapeada (1-2 frases)","argumento_roi":"Argumento de ROI / por que compraria da empresa analisada (1-2 frases)"}]',
       `EMPRESA QUE ESTÁ PROSPECTANDO: ${empresa}`,
       site ? `SITE DA EMPRESA: ${site}` : "",
       regiao ? `REGIÃO / PERFIL DESEJADO: ${regiao}` : "REGIÃO: Brasil",
@@ -623,26 +623,57 @@ function renderResultadosLite() {
     const btns = [1, 2, 3, 4, 5].map(n =>
       `<button type="button" class="nps-btn ${score === n ? "active" : ""}" onclick="marcarNps(${idx}, ${n})">${n}</button>`
     ).join("");
+
+    const nomeFant = l.nome_fantasia || l.empresa || "Empresa";
+    const razao = l.razao_social && l.razao_social !== nomeFant ? l.razao_social : "";
     const siteHref = l.site && /^https?:\/\//i.test(l.site) ? l.site : (l.site ? "https://" + l.site : "");
+    const cnpjTxt = l.cnpj && l.cnpj !== "-" ? l.cnpj : "";
+    const cnaeTxt = l.cnae_principal || l.segmento || "B2B";
+    const decNome = l.decisor_nome || "Diretoria / Comercial";
+    const decCargo = l.decisor_cargo ? ` (${l.decisor_cargo})` : "";
+    const fatoTxt = l.fato_verificavel || l.fato_momento || "Empresa ativa com presença comercial compatível com a oferta.";
+    const dorTxt = l.dor_operacional || "";
+    const roiTxt = l.argumento_roi || l.motivo_fit || "Alto potencial de sinergia comercial B2B.";
+
+    let waDigits = String(l.whatsapp_display || "").replace(/\D/g, "");
+    if (waDigits && !waDigits.startsWith("55") && waDigits.length <= 11) waDigits = "55" + waDigits;
+    const hasPhone = waDigits.length >= 12;
+    const waHref = hasPhone
+      ? `https://api.whatsapp.com/send?phone=${waDigits}&text=${encodeURIComponent("Olá! Tudo bem? Gostaria de confirmar quem cuida da área comercial aí na " + nomeFant + ".")}`
+      : `https://www.google.com/search?q=${encodeURIComponent('"' + nomeFant + '" ' + (l.cidade_uf || "") + " whatsapp contato")}`;
+    const liHref = `https://www.google.com/search?q=${encodeURIComponent('site:linkedin.com/in "' + nomeFant + '" ' + (l.decisor_cargo || "diretor comercial"))}`;
+
     return `
       <div class="lead-card">
         <div>
-          <div class="lead-num">Oportunidade #${idx + 1} • Radar Lite</div>
-          <h3 class="lead-title">${escHtml(l.nome_fantasia || l.empresa || "Empresa")}</h3>
-          <div class="lead-meta">📍 ${escHtml(l.cidade_uf || "Brasil")} • ${escHtml(l.segmento || "B2B")}</div>
-          <div class="lead-meta" style="margin-top:3px;">👤 Decisor alvo: ${escHtml(l.decisor_cargo || "Diretoria / Comercial")}</div>
-          ${siteHref ? `<div style="margin-top:6px;"><a href="${escHtml(siteHref)}" target="_blank" rel="noopener noreferrer" style="font-size:12.5px;font-weight:700;color:var(--fnw-accent,#1e249b);">🌐 ${escHtml(siteHref.replace(/^https?:\/\//i, ""))}</a></div>` : ""}
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">
+            <span class="lead-num">Oportunidade #${idx + 1} • Radar B2B</span>
+            <span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(16,185,129,.14);color:#047857;border:1px solid rgba(16,185,129,.35);">🟢 Fit Qualificado</span>
+          </div>
+          <h3 class="lead-title">${escHtml(nomeFant)}</h3>
+          ${razao ? `<div style="font-size:12px;color:var(--fnw-muted,var(--muted));margin-bottom:4px;">${escHtml(razao)}</div>` : ""}
+          <div class="lead-meta">📍 ${escHtml(l.cidade_uf || "Brasil")}${cnpjTxt ? ` • CNPJ: ${escHtml(cnpjTxt)}` : ""}</div>
+          <div class="lead-meta" style="margin-top:3px;">🏷️ ${escHtml(cnaeTxt)}</div>
+          <div class="lead-meta" style="margin-top:3px;">👤 <strong>${escHtml(decNome)}</strong>${escHtml(decCargo)}</div>
+          ${l.principais_produtos ? `<div style="font-size:12px;color:var(--fnw-muted,var(--muted));margin-top:5px;"><strong>Produtos/Serviços:</strong> ${escHtml(l.principais_produtos)}</div>` : ""}
         </div>
 
         <div style="display:flex;flex-direction:column;gap:8px;">
           <div class="lead-block">
-            <strong>📌 Contexto / Momento</strong>
-            ${escHtml(l.fato_momento || "Empresa ativa com presença comercial compatível com a oferta.")}
+            <strong>📌 Fato Verificável (Gatilho)</strong>
+            ${escHtml(fatoTxt)}
           </div>
+          ${dorTxt ? `<div class="lead-block"><strong>⚠️ Dor / Gargalo Mapeado</strong>${escHtml(dorTxt)}</div>` : ""}
           <div class="lead-block">
-            <strong>🎯 Aderência com sua Oferta</strong>
-            ${escHtml(l.motivo_fit || "Alto potencial de sinergia comercial B2B.")}
+            <strong>💰 Argumento de ROI / Aderência</strong>
+            ${escHtml(roiTxt)}
           </div>
+        </div>
+
+        <div style="display:flex;gap:7px;flex-wrap:wrap;">
+          <a href="${escHtml(waHref)}" target="_blank" rel="noopener noreferrer" class="btn btn-ok" style="padding:7px 11px;font-size:12px;flex:1;">${hasPhone ? "💬 WhatsApp (" + escHtml(l.whatsapp_display) + ")" : "🔍 Buscar WhatsApp"}</a>
+          ${siteHref ? `<a href="${escHtml(siteHref)}" target="_blank" rel="noopener noreferrer" class="btn" style="padding:7px 11px;font-size:12px;">🌐 Site</a>` : ""}
+          <a href="${escHtml(liHref)}" target="_blank" rel="noopener noreferrer" class="btn" style="padding:7px 11px;font-size:12px;">💼 Decisor</a>
         </div>
 
         <div class="nps-box">
@@ -657,7 +688,7 @@ function renderResultadosLite() {
     `;
   }).join("");
 
-  sec.style.display = "block";
+    sec.style.display = "block";
   atualizarProgressoNps();
 }
 
