@@ -330,7 +330,7 @@ function _normalizarTelefoneBrPlaces_(raw) {
   return { digits: d.startsWith("55") ? d : ("55" + d), display: String(raw || "").trim(), isMobile: false };
 }
 
-function buscarEmpresasGooglePlaces_(textQuery, maxCount, excludeNames) {
+function buscarEmpresasGooglePlaces_(textQuery, maxCount, excludeNames, calibOpts) {
   const props = PropertiesService.getScriptProperties();
   const placesKey = (props.getProperty("GOOGLE_PLACES_API_KEY") || props.getProperty("GEMINI_API_KEY") || "").trim();
   if (!placesKey) {
@@ -393,8 +393,23 @@ function buscarEmpresasGooglePlaces_(textQuery, maxCount, excludeNames) {
     })
     .filter(x => x.nome_fantasia && !exclSet.has(x.nome_fantasia.toLowerCase()));
 
-  // Prioridade estrita: 1) Celular/WhatsApp + Site, 2) Celular/WhatsApp, 3) Telefone fixo + Site
-  const scorePlace = (x) => (x.is_mobile ? 100 : (x.whatsapp_num ? 40 : 0)) + (x.site ? 25 : 0) + Math.min(20, x.reviews / 10);
+  // Calibragem real pelo NPS: penaliza segmentos rejeitados (nota 1), premia aprovados (notas 3-5) e reforça rigor de dados (nota 2)
+  const opts = calibOpts || {};
+  const extractTerms = (arr) => (arr || [])
+    .join(" ").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .split(/[^a-z0-9]+/).filter(w => w.length >= 4 && !/^(ltda|eireli|brasil|paulo|empresa|empresas|servicos|comercio|solucoes)$/.test(w));
+  const rejTerms = extractTerms(opts.rejected);
+  const appTerms = extractTerms(opts.approved);
+  const strictData = Boolean(opts.strictData);
+
+  const scorePlace = (x) => {
+    let sc = (x.is_mobile ? 100 : (x.whatsapp_num ? 35 : 0)) + (x.site ? 28 : 0) + Math.min(20, x.reviews / 10);
+    if (strictData && (!x.is_mobile || !x.site)) sc -= 80;
+    const hay = `${x.nome_fantasia} ${x.segmento}`.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    if (rejTerms.some(t => hay.includes(t))) sc -= 120;
+    if (appTerms.some(t => hay.includes(t))) sc += 45;
+    return sc;
+  };
   parsed.sort((a, b) => scorePlace(b) - scorePlace(a));
 
   return { ok: true, places: parsed };
@@ -460,11 +475,20 @@ function gerarLotePlacesLite_(body) {
   const ctx = checarCotaTokens_(email, key);
   if (!ctx.ok) return ctx;
 
-  // Passo 1: Define a query ideal para o Google Places (Maps)
+  // Passo 1: Define a query limpa para o Google Places (Maps) sem instruções internas longas
+  const strictData = /whatsapp e site ativos/i.test(hint);
+  const userShortHint = hint
+    .split("|").map(s => s.trim())
+    .filter(s => s && !/^(priorizar estritamente|garantir dados completos)/i.test(s))
+    .join(" ").slice(0, 60).trim();
   let searchQuery = perfilAlvo || `empresas B2B ${empresaCli}`;
-  if (hint) searchQuery = `${searchQuery} ${hint}`.trim();
+  if (userShortHint) searchQuery = `${searchQuery} ${userShortHint}`.trim();
 
-  const placesRes = buscarEmpresasGooglePlaces_(searchQuery, 20, seen);
+  const placesRes = buscarEmpresasGooglePlaces_(searchQuery, 20, seen, {
+    approved: approved,
+    rejected: rejected,
+    strictData: strictData
+  });
   if (!placesRes.ok) {
     return placesRes;
   }
