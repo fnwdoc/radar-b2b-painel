@@ -263,7 +263,7 @@ function resolverModelosFlashTexto_(apiKey) {
   return candidates;
 }
 
-function chamarGeminiComMedidor_(promptText, expectJson, ctx) {
+function chamarGeminiComMedidor_(promptText, expectJson, ctx, useSearch) {
   const apiKey = PropertiesService.getScriptProperties().getProperty("GEMINI_API_KEY");
   if (!apiKey) {
     return { ok: false, error: "GEMINI_API_KEY nao configurada nas Propriedades do Script do servidor." };
@@ -278,7 +278,10 @@ function chamarGeminiComMedidor_(promptText, expectJson, ctx) {
     const payload = {
       contents: [{ parts: [{ text: promptText }] }]
     };
-    if (expectJson) {
+    if (useSearch) {
+      payload.tools = [{ google_search: {} }];
+      payload.generationConfig = { temperature: 0.3, maxOutputTokens: 4096 };
+    } else if (expectJson) {
       payload.generationConfig = { responseMimeType: "application/json", temperature: 0.35, maxOutputTokens: 4096 };
     }
 
@@ -319,7 +322,7 @@ function proxyIaLicenciado_(body) {
   const ctx = checarCotaTokens_(email, key);
   if (!ctx.ok) return ctx;
 
-  return chamarGeminiComMedidor_(prompt, expectJson, ctx);
+  return chamarGeminiComMedidor_(prompt, expectJson, ctx, Boolean(body.useSearch));
 }
 
 function validateRow_(email, key) {

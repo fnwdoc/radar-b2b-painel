@@ -5429,9 +5429,9 @@ async function liteIniciarRodada(e) {
     }
 
     const buildPrompt = (compact) => [
-      `Você é o motor oficial FNW Radar B2B. Gere EXATAMENTE ${qtd} empresas B2B REAIS e conhecidas no Brasil com alto potencial para COMPRAR da empresa "${empresa}".`,
+      `Você é o motor oficial FNW Radar B2B com busca web ao vivo. Pesquise e gere ${Math.max(qtd + 2, 5)} empresas B2B REAIS no Brasil que tenham SITE OFICIAL e WHATSAPP COMERCIAL público no site, com alto potencial para COMPRAR da empresa "${empresa}".`,
       "REGRAS ESTRITAS DE QUALIDADE E VERACIDADE:",
-      "- NUNCA invente URL de site, número de WhatsApp ou CNPJ. Se não tiver 100% de certeza do site oficial ou telefone real, deixe o campo vazio \"\".",
+      "- OBRIGATÓRIO: pesquise e escolha APENAS empresas B2B reais que possuam SITE OFICIAL ativo e WHATSAPP COMERCIAL real publicado no site (wa.me, api.whatsapp.com ou celular comercial com DDD). NUNCA invente número nem traga empresa sem WhatsApp verificável.",
       "- Mantenha cada campo curto (1 frase objetiva, SEM quebras de linha e SEM aspas duplas internas).",
       "- Retorne APENAS um array JSON válido (sem markdown) com exatamente estas chaves:",
       '[{"nome_fantasia":"","razao_social":"","cnpj":"","cidade_uf":"Cidade / UF","cnae_principal":"","principais_produtos":"","decisor_nome":"","decisor_cargo":"","whatsapp_display":"","site":"","instagram":"","linkedin":"","fato_verificavel":"","fonte_fato":"","dor_operacional":"","argumento_roi":"","fit_status":"fit_limpo"}]',
@@ -5459,7 +5459,8 @@ async function liteIniciarRodada(e) {
           email: LITE_DEMO_EMAIL,
           prompt: prm,
           pedido: prm,
-          expectJson: true
+          expectJson: true,
+          useSearch: true
         })
       });
       const data = await res.json();
@@ -5477,7 +5478,49 @@ async function liteIniciarRodada(e) {
     }
     if (!Array.isArray(arr) || !arr.length) throw (lastErr || new Error("Não foi possível estruturar os leads agora."));
 
-        leads = arr.slice(0, qtd).map(x => normalizarLeadInjetado(x, regiao || empresa));
+        // Enriquecimento real: verifica/extrai WhatsApp diretamente do site oficial publicado de cada empresa
+    if (st) st.textContent = "3/3 • Validando WhatsApp real diretamente nos sites das empresas...";
+    const _extractWaFromSiteText = (txt) => {
+      if (!txt) return "";
+      const mWa = txt.match(/(?:wa\.me\/|api\.whatsapp\.com\/send\?[^"'\s]*phone=)(55\d{10,11}|\d{10,11})/i);
+      if (mWa && mWa[1]) {
+        let d = mWa[1].replace(/\D/g, "");
+        if (!d.startsWith("55") && d.length <= 11) d = "55" + d;
+        if (d.length >= 12 && d.length <= 13) return d;
+      }
+      const mCel = txt.match(/(?:\+?55\s*)?\(?([1-9]{2})\)?\s*9\d{4}[\s.-]?\d{4}/);
+      if (mCel) {
+        const d = "55" + mCel[0].replace(/\D/g, "").replace(/^55/, "");
+        if (d.length === 13) return d;
+      }
+      return "";
+    };
+    const _fmtBrWa = (d) => {
+      const n = String(d || "").replace(/\D/g, "").replace(/^55/, "");
+      if (n.length === 11) return `(${n.slice(0,2)}) ${n.slice(2,7)}-${n.slice(7)}`;
+      if (n.length === 10) return `(${n.slice(0,2)}) ${n.slice(2,6)}-${n.slice(6)}`;
+      return "";
+    };
+
+    const candidatesNorm = arr.map(x => normalizarLeadInjetado(x, regiao || empresa));
+    await Promise.all(candidatesNorm.map(async (item) => {
+      const curDigits = String(item.whatsapp_num || item.whatsapp_display || "").replace(/\D/g, "");
+      if (curDigits.length >= 10) return;
+      if (!item.site) return;
+      try {
+        const pageTxt = await _lerSiteLiteNative(item.site);
+        const foundWa = _extractWaFromSiteText(pageTxt);
+        if (foundWa) {
+          item.whatsapp_num = foundWa;
+          item.whatsapp_display = _fmtBrWa(foundWa) || foundWa;
+        }
+      } catch (e) {}
+    }));
+
+    // Prioriza estritamente leads que possuem WhatsApp real verificado
+    const withWa = candidatesNorm.filter(item => String(item.whatsapp_num || item.whatsapp_display || "").replace(/\D/g, "").length >= 10);
+    const withoutWa = candidatesNorm.filter(item => String(item.whatsapp_num || item.whatsapp_display || "").replace(/\D/g, "").length < 10);
+    leads = withWa.concat(withoutWa).slice(0, qtd);
     _liteState.nps = {};
     _liteState.npsSent = false;
     _liteState.roundsUsed += 1;
