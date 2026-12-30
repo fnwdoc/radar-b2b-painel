@@ -872,6 +872,19 @@
           <span id="liteRoundPill" style="font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;border:1px solid var(--fnw-accent,#38bdf8);color:var(--fnw-accent,#38bdf8);">🎁 3 rodadas gratuitas (3 leads/rodada)</span>
         </div>
         <form id="liteModeForm" onsubmit="liteIniciarRodada(event)">
+          <div style="margin-bottom:14px;padding:10px 12px;border-radius:10px;border:1px solid var(--fnw-border,#cbd5e1);background:var(--fnw-card2,var(--fnw-input-bg,#f8fafc));">
+            <div style="font-size:12px;font-weight:800;margin-bottom:7px;color:var(--fnw-text,#0f172a);">🎯 Para quem você quer gerar oportunidades neste teste?</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" id="btnLiteTargetSelf" class="btn btn-primary" style="flex:1;min-width:190px;justify-content:center;font-size:12.5px;padding:8px 10px;" onclick="setLiteTargetMode('self')">🏢 Para a MINHA empresa</button>
+              <button type="button" id="btnLiteTargetClient" class="btn" style="flex:1;min-width:190px;justify-content:center;font-size:12.5px;padding:8px 10px;" onclick="setLiteTargetMode('client')">🤝 Para um CLIENTE meu (Agência / Consultoria)</button>
+            </div>
+            <div id="liteClientFieldsWrap" style="display:none;margin-top:10px;padding-top:10px;border-top:1px dashed var(--fnw-border,#cbd5e1);">
+              <div class="lite-grid2">
+                <div><label for="lfClienteNome">Nome do Cliente (para quem vamos prospectar)</label><input id="lfClienteNome" type="text" placeholder="Ex.: Indústria Alfa / Clínica Beta" /></div>
+                <div><label for="lfClienteSite">Site do Cliente (para lermos a oferta dele)</label><input id="lfClienteSite" type="text" placeholder="https://site-do-seu-cliente.com.br" /></div>
+              </div>
+            </div>
+          </div>
           <div class="lite-grid2">
             <div><label for="lfNome">Seu Nome *</label><input id="lfNome" type="text" required placeholder="Ex.: Carlos Eduardo" /></div>
             <div><label for="lfEmpresa">Nome da sua Empresa *</label><input id="lfEmpresa" type="text" required placeholder="Ex.: Alpha Engenharia Industrial" /></div>
@@ -881,6 +894,13 @@
             <div><label for="lfRegiao">Região / Perfil de cliente que você busca</label><input id="lfRegiao" type="text" placeholder="Ex.: Indústrias em SP / Agências B2B" /></div>
           </div>
           <div id="liteCalibBanner" style="display:none;margin-top:10px;padding:9px 12px;border-radius:9px;background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.4);font-size:12.5px;font-weight:700;color:#10b981;"></div>
+          <label style="display:flex;align-items:flex-start;gap:9px;padding:9px 12px;border-radius:10px;background:var(--fnw-card2,var(--fnw-input-bg,#f8fafc));border:1px solid var(--fnw-border,#cbd5e1);margin-top:12px;cursor:pointer;font-size:12px;color:var(--fnw-text,#0f172a);" title="Marcado (recomendado) = busca empresas reais direto no Google Maps priorizando WhatsApp cadastrado pela própria empresa + cruzamento oficial de CNPJ e Sócio-Administrador (QSA) na Receita Federal. Desmarcado = usa busca IA web tradicional.">
+            <input type="checkbox" id="chkLiteUseMapsQsa" checked style="width:16px;height:16px;margin-top:2px;accent-color:var(--fnw-accent,#0284c7);cursor:pointer;flex-shrink:0;" />
+            <span style="line-height:1.4;color:var(--fnw-text,#0f172a);">
+              <strong style="color:var(--fnw-text,#0f172a);">📍 Usar Google Maps + Receita QSA</strong> ⓘ
+              <span style="color:var(--fnw-muted,#64748b);"> — prioriza empresas reais com WhatsApp verificado no Maps + sócio/CNPJ na Receita (desmarque p/ busca IA tradicional)</span>
+            </span>
+          </label>
           <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
             <button type="submit" id="btnLiteRun" class="btn btn-primary" style="padding:10px 18px;font-size:14px;">🚀 Gerar minhas 3 Oportunidades Reais Agora</button>
           </div>
@@ -5674,7 +5694,18 @@ const LITE_WHATS_FNW = "5511911595028";
 const LITE_RECHARGE_CODES = ["pix7", "fnw97", "lote21", "pix5", "bonus7"];
 const LITE_SESS_KEY = "fnw_radar_lite_native_sess_v1";
 const LITE_DRAFT_KEY = "fnw_lp_lite_draft_v1";
-const LITE_DRAFT_MAP = { fNome: "lfNome", fEmpresa: "lfEmpresa", fEmail: "lfEmail", fWhats: "lfWhats", fSite: "lfSite", fRegiao: "lfRegiao" };
+const LITE_DRAFT_MAP = { fNome: "lfNome", fEmpresa: "lfEmpresa", fEmail: "lfEmail", fWhats: "lfWhats", fSite: "lfSite", fRegiao: "lfRegiao", fClienteNome: "lfClienteNome", fClienteSite: "lfClienteSite" };
+let _liteTargetMode = "self";
+
+function setLiteTargetMode(mode) {
+  _liteTargetMode = (mode === "client") ? "client" : "self";
+  const bSelf = document.getElementById("btnLiteTargetSelf");
+  const bCli = document.getElementById("btnLiteTargetClient");
+  const wrap = document.getElementById("liteClientFieldsWrap");
+  if (bSelf) bSelf.classList.toggle("btn-primary", _liteTargetMode === "self");
+  if (bCli) bCli.classList.toggle("btn-primary", _liteTargetMode === "client");
+  if (wrap) wrap.style.display = (_liteTargetMode === "client") ? "block" : "none";
+}
 
 let _liteState = {
   user: null,
@@ -5848,7 +5879,12 @@ async function liteIniciarRodada(e) {
     return;
   }
 
-  _liteState.user = { nome, empresa, email, whats, site, regiao };
+  const cliNome = (document.getElementById("lfClienteNome")?.value || "").trim();
+  const cliSite = (document.getElementById("lfClienteSite")?.value || "").trim();
+  const alvoEmpresa = (_liteTargetMode === "client" && cliNome) ? cliNome : empresa;
+  const alvoSite = (_liteTargetMode === "client" && cliSite) ? cliSite : site;
+  const useMapsLite = Boolean(document.getElementById("chkLiteUseMapsQsa")?.checked);
+  _liteState.user = { nome, empresa: alvoEmpresa, empresa_origem: empresa, email, whats, site: alvoSite, regiao, targetMode: _liteTargetMode };
   const qtd = _liteState.roundsUsed >= LITE_MAX_FREE_ROUNDS ? LITE_PAID_PER_ROUND : _liteState.leadsPerRound;
 
   btn.disabled = true;
@@ -5869,13 +5905,14 @@ async function liteIniciarRodada(e) {
 
   try {
     let siteTxt = "";
-    if (site) {
-      if (st) st.textContent = "2/3 • Lendo a oferta real do site " + site + "...";
-      siteTxt = await _lerSiteLiteNative(site);
+    if (alvoSite) {
+      if (st) st.textContent = "2/3 • Lendo a oferta real do site " + alvoSite + "...";
+      siteTxt = await _lerSiteLiteNative(alvoSite);
     }
     // Tenta primeiro a rota rápida e 100% real via Google Places API (Google Maps) + Gemini Enricher (5-8s)
     if (st) st.textContent = `3/3 • Buscando ${qtd} empresas reais verificadas no Google Maps...`;
     let placesSucceeded = false;
+    if (useMapsLite) {
     try {
       const resPlaces = await fetch(LICENSE_API, {
         method: "POST",
@@ -5884,8 +5921,8 @@ async function liteIniciarRodada(e) {
           action: "gerar_lote_places_lite",
           key: LITE_DEMO_KEY,
           email: LITE_DEMO_EMAIL,
-          empresa: empresa,
-          site: site,
+          empresa: alvoEmpresa,
+          site: alvoSite,
           site_resumo: siteTxt || "",
           perfil_alvo: regiao || empresa,
           qtd: qtd,
@@ -5910,6 +5947,7 @@ async function liteIniciarRodada(e) {
         placesSucceeded = true;
       }
     } catch (ePlaces) {}
+    }
 
     if (!placesSucceeded) {
     if (st) st.textContent = `3/3 • Mapeando ${qtd} empresas B2B reais (modo web)...`;
