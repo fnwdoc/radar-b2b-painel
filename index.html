@@ -5429,7 +5429,7 @@ async function liteIniciarRodada(e) {
     }
 
     const buildPrompt = (compact) => [
-      `Você é o motor oficial FNW Radar B2B com busca web ao vivo. Pesquise e gere ${Math.max(qtd + 2, 5)} empresas B2B REAIS no Brasil que tenham SITE OFICIAL e WHATSAPP COMERCIAL público no site, com alto potencial para COMPRAR da empresa "${empresa}".`,
+      `Você é o motor oficial FNW Radar B2B com busca web ao vivo. Pesquise e gere ${Math.max(qtd * 3, 9)} empresas B2B REAIS no Brasil que tenham SITE OFICIAL e WHATSAPP COMERCIAL público no site, com alto potencial para COMPRAR da empresa "${empresa}".`,
       "REGRAS ESTRITAS DE QUALIDADE E VERACIDADE:",
       "- OBRIGATÓRIO: pesquise e escolha APENAS empresas B2B reais que possuam SITE OFICIAL ativo e WHATSAPP COMERCIAL real publicado no site (wa.me, api.whatsapp.com ou celular comercial com DDD). NUNCA invente número nem traga empresa sem WhatsApp verificável.",
       "- Mantenha cada campo curto (1 frase objetiva, SEM quebras de linha e SEM aspas duplas internas).",
@@ -5549,8 +5549,11 @@ async function liteIniciarRodada(e) {
         if (!verifiedWa) {
           try {
             const origin = new URL(baseSite).origin;
-            const contatoTxt = await _lerSiteLiteNative(origin + "/contato");
-            const fromContato = _extractVerifiedWaFromText(contatoTxt);
+            const [contatoTxt, faleTxt] = await Promise.all([
+              _lerSiteLiteNative(origin + "/contato"),
+              _lerSiteLiteNative(origin + "/fale-conosco")
+            ]);
+            const fromContato = _extractVerifiedWaFromText(contatoTxt) || _extractVerifiedWaFromText(faleTxt);
             if (fromContato) { verifiedWa = fromContato; verifiedSource = "site/contato"; }
           } catch (e) {}
         }
