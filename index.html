@@ -914,7 +914,7 @@
     <div id="liteAfterGridWrap" class="lite-only" style="display:none;margin-top:18px;">
       <div id="liteNpsCard" class="lite-panel" style="display:none;">
         <strong style="font-size:15.5px;display:block;margin-bottom:4px;">2. Avalie os leads acima para calibrar a próxima rodada</strong>
-        <p style="margin:0 0 10px;font-size:12.5px;color:var(--fnw-muted,#94a3b8);">Notas <strong>4–5</strong> viram referência positiva; notas <strong>1–2</strong> viram regra de correção/exclusão automática. Se quiser, escreva 1 linha de ajuste:</p>
+        <p style="margin:0 0 10px;font-size:12.5px;color:var(--fnw-muted,#94a3b8);"><strong>1:</strong> fora do perfil/ICP • <strong>2:</strong> dados/contato ruins • <strong>3:</strong> bom lead, info imprecisa • <strong>4:</strong> bom lead, útil mas incompleta • <strong>5:</strong> bom lead, útil e completa. Se quiser, adicione 1 linha de ajuste:</p>
         <input id="lfNpsComment" type="text" placeholder="Ex.: Evitar microempresas, focar em empresas acima de 50 funcionários em SP..." />
         <div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
           <button type="button" id="btnLiteSendNps" class="btn btn-primary" onclick="liteEnviarNps()">✅ Enviar Avaliação &amp; Calibrar Próxima Rodada</button>
@@ -5787,29 +5787,35 @@ function _updateLiteUiBadges() {
   }
 }
 
+const LITE_NPS_RUBRIC = {
+  1: { short: "Inválido: fora do perfil/ICP", cls: "1 - Invalido (Fora do perfil/ICP)", color: "#ef4444", icon: "❌", tip: "1 — Lead inválido: empresa fora do meu perfil / ICP (o motor vai evitar este perfil)" },
+  2: { short: "Inválido: contato/dados ruins", cls: "2 - Invalido (Dados/contato ruins)", color: "#ef4444", icon: "❌", tip: "2 — Lead inválido: contato/WhatsApp/site ruins ou inacessíveis (o motor vai reforçar a validação de dados)" },
+  3: { short: "Bom lead, informação imprecisa", cls: "3 - Bom lead (Info imprecisa)", color: "#f59e0b", icon: "⚠️", tip: "3 — Bom lead (perfil certo), mas com informação imprecisa (decisor ou contexto precisa melhorar)" },
+  4: { short: "Bom lead, info útil porém incompleta", cls: "4 - Bom lead (Info util, incompleta)", color: "#0284c7", icon: "✅", tip: "4 — Bom lead com informação útil, porém incompleta (faltou algum detalhe como CNPJ ou decisor)" },
+  5: { short: "Bom lead, info útil e completa", cls: "5 - Bom lead (Info util e completa)", color: "#10b981", icon: "🏆", tip: "5 — Padrão ouro: bom lead, informação útil e completa — pronto para abordar!" }
+};
+
 function appendLiteNpsToCard(card, idx) {
   const score = Number(_liteState.nps[idx] || 0);
   const box = document.createElement("div");
   box.className = "lite-nps-box";
   box.addEventListener("click", (e) => e.stopPropagation());
 
-  let fb = "";
-  if (score >= 1 && score <= 2) fb = `<div style="margin-top:6px;font-size:11.5px;font-weight:700;color:#ef4444;">🔧 Anotado! Vamos evitar esse perfil e corrigir a precisão na próxima rodada.</div>`;
-  else if (score === 3) fb = `<div style="margin-top:6px;font-size:11.5px;font-weight:700;color:#f59e0b;">⚖️ Parcial — conte abaixo o que ajustaria para chegar em 5/5.</div>`;
-  else if (score >= 4) fb = `<div style="margin-top:6px;font-size:11.5px;font-weight:700;color:#10b981;">🎯 Excelente! Usaremos este perfil como referência positiva.</div>`;
+  const rub = LITE_NPS_RUBRIC[score];
+  const fb = rub
+    ? `<div style="margin-top:6px;font-size:11.5px;font-weight:700;color:${rub.color};">${rub.icon} <strong>Nota ${score}:</strong> ${rub.short}</div>`
+    : `<div style="margin-top:6px;font-size:10.5px;color:var(--fnw-muted,#94a3b8);line-height:1.35;"><strong>1:</strong> fora do perfil • <strong>2:</strong> dados ruins • <strong>3:</strong> bom lead, info imprecisa • <strong>4:</strong> útil, incompleta • <strong>5:</strong> útil e completa</div>`;
 
   const btnsHtml = [1, 2, 3, 4, 5].map(n => {
     let cls = "lite-nps-btn";
     if (score === n) cls += (n <= 2 ? " act-low" : (n === 3 ? " act-mid" : " act-high"));
-    return `<button type="button" class="${cls}" data-nps-val="${n}">${n}</button>`;
+    const r = LITE_NPS_RUBRIC[n];
+    return `<button type="button" class="${cls}" data-nps-val="${n}" title="${escHtml(r.tip)}">${n}</button>`;
   }).join("");
 
   box.innerHTML = `
-    <div style="font-size:11.5px;font-weight:800;">Avalie este lead (calibra a próxima rodada):</div>
+    <div style="font-size:11.5px;font-weight:800;">Avalie este lead (passe o mouse nas notas para ver o critério):</div>
     <div class="lite-nps-scale">${btnsHtml}</div>
-    <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--fnw-muted,#94a3b8);margin-top:3px;">
-      <span>1 • Fora do esperado</span><span>5 • Dentro do esperado</span>
-    </div>
     ${fb}
   `;
   box.querySelectorAll(".lite-nps-btn").forEach(b => {
@@ -5823,7 +5829,6 @@ function appendLiteNpsToCard(card, idx) {
   });
   card.appendChild(box);
 }
-
 function _updateLiteNpsProgress() {
   const tot = leads.length || 3;
   const done = Object.keys(_liteState.nps).filter(k => Number(_liteState.nps[k]) >= 1).length;
@@ -6173,13 +6178,22 @@ async function liteEnviarNps() {
   const notas = leads.map((_, i) => Number(_liteState.nps[i] || 0));
   const media = (notas.reduce((a, b) => a + b, 0) / tot).toFixed(1);
 
+  let hadDataIssue = false;
+  let hadIncompleteInfo = false;
   leads.forEach((l, i) => {
     const n = Number(_liteState.nps[i] || 0);
     const resumo = `${l.nome_fantasia || l.razao_social} (${l.cnae_principal || "B2B"}, ${l.cidade_uf || ""})`;
-    if (n >= 4 && !_liteState.approved.includes(resumo)) _liteState.approved.push(resumo);
-    if (n <= 2 && !_liteState.rejected.includes(resumo)) _liteState.rejected.push(resumo);
+    if (n >= 3 && !_liteState.approved.includes(resumo)) _liteState.approved.push(resumo); // 3, 4 e 5 são bons leads de perfil!
+    if (n === 1 && !_liteState.rejected.includes(resumo)) _liteState.rejected.push(resumo); // 1 = fora do perfil/ICP -> excluir perfil
+    if (n === 2) hadDataIssue = true; // 2 = dados/contato ruins -> exigir validação rigorosa
+    if (n === 3 || n === 4) hadIncompleteInfo = true; // 3/4 = completar decisor/CNPJ/contexto
   });
-  if (cmt) _liteState.lastHint = cmt;
+  const autoHints = [
+    cmt,
+    hadDataIssue ? "Priorizar estritamente empresas com WhatsApp e site ativos/validados" : "",
+    hadIncompleteInfo ? "Garantir dados completos (CNPJ, decisor real e contexto preciso)" : ""
+  ].filter(Boolean).join(" | ");
+  if (autoHints) _liteState.lastHint = autoHints;
 
   btn.disabled = true;
   btn.textContent = "⏳ Salvando na aba LP_Lite_NPS...";
@@ -6188,7 +6202,7 @@ async function liteEnviarNps() {
   try {
     await Promise.all(leads.map((l, i) => {
       const n = Number(_liteState.nps[i] || 0);
-      const cls = n >= 4 ? "Dentro do esperado" : (n === 3 ? "Parcial" : "Fora do esperado");
+      const cls = (LITE_NPS_RUBRIC[n] && LITE_NPS_RUBRIC[n].cls) || ("Nota " + n);
       return fetch(LICENSE_API, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
