@@ -309,6 +309,201 @@ function chamarGeminiComMedidor_(promptText, expectJson, ctx, useSearch) {
   return { ok: false, error: lastErr };
 }
 
+function _normalizarTelefoneBrPlaces_(raw) {
+  const d = String(raw || "").replace(/\D/g, "");
+  if (!d) return { digits: "", display: "", isMobile: false };
+  const local = d.startsWith("55") && d.length >= 12 ? d.slice(2) : d;
+  if (local.length === 11 && local[2] === "9") {
+    return {
+      digits: "55" + local,
+      display: `(${local.slice(0,2)}) ${local.slice(2,7)}-${local.slice(7)} ✅`,
+      isMobile: true
+    };
+  }
+  if (local.length === 10) {
+    return {
+      digits: "55" + local,
+      display: `(${local.slice(0,2)}) ${local.slice(2,6)}-${local.slice(6)}`,
+      isMobile: false
+    };
+  }
+  return { digits: d.startsWith("55") ? d : ("55" + d), display: String(raw || "").trim(), isMobile: false };
+}
+
+function buscarEmpresasGooglePlaces_(textQuery, maxCount, excludeNames) {
+  const props = PropertiesService.getScriptProperties();
+  const placesKey = (props.getProperty("GOOGLE_PLACES_API_KEY") || props.getProperty("GEMINI_API_KEY") || "").trim();
+  if (!placesKey) {
+    return { ok: false, error: "GOOGLE_PLACES_API_KEY nao configurada nas Propriedades do Script." };
+  }
+
+  const url = "https://places.googleapis.com/v1/places:searchText";
+  const payload = {
+    textQuery: String(textQuery || "").trim(),
+    languageCode: "pt-BR",
+    regionCode: "BR",
+    maxResultCount: Math.min(20, Math.max(8, Number(maxCount) || 15))
+  };
+
+  const resp = UrlFetchApp.fetch(url, {
+    method: "post",
+    contentType: "application/json",
+    headers: {
+      "X-Goog-Api-Key": placesKey,
+      "X-Goog-FieldMask": "places.displayName,places.formattedAddress,places.nationalPhoneNumber,places.internationalPhoneNumber,places.websiteUri,places.primaryTypeDisplayName,places.rating,places.userRatingCount,places.googleMapsUri,places.businessStatus"
+    },
+    payload: JSON.stringify(payload),
+    muteHttpExceptions: true
+  });
+
+  const code = resp.getResponseCode();
+  const data = safeParseJson_(resp.getContentText(), {});
+  if (code >= 400 || data.error) {
+    const msg = data?.error?.message || `HTTP ${code} na Google Places API`;
+    return { ok: false, needs_places_enable: true, error: msg };
+  }
+
+  const exclSet = new Set((excludeNames || []).map(x => String(x || "").trim().toLowerCase()).filter(Boolean));
+  const rawPlaces = Array.isArray(data.places) ? data.places : [];
+
+  const parsed = rawPlaces
+    .filter(p => !p.businessStatus || p.businessStatus === "OPERATIONAL")
+    .map(p => {
+      const nome = String(p?.displayName?.text || "").trim();
+      const tel = _normalizarTelefoneBrPlaces_(p.internationalPhoneNumber || p.nationalPhoneNumber || "");
+      const addr = String(p.formattedAddress || "").trim();
+      // Extrai Cidade / UF do endereço brasileiro
+      let cidadeUf = "Brasil";
+      const mCid = addr.match(/,\s*([^,]+?)\s*-\s*([A-Z]{2})\b/);
+      if (mCid) cidadeUf = `${mCid[1].trim()} / ${mCid[2]}`;
+      return {
+        nome_fantasia: nome,
+        razao_social: nome,
+        cidade_uf: cidadeUf,
+        endereco: addr,
+        segmento: String(p?.primaryTypeDisplayName?.text || "Empresa B2B").trim(),
+        site: String(p.websiteUri || "").trim(),
+        maps_url: String(p.googleMapsUri || "").trim(),
+        rating: p.rating ? Number(p.rating) : 0,
+        reviews: p.userRatingCount ? Number(p.userRatingCount) : 0,
+        whatsapp_num: tel.digits,
+        whatsapp_display: tel.display,
+        is_mobile: tel.isMobile
+      };
+    })
+    .filter(x => x.nome_fantasia && !exclSet.has(x.nome_fantasia.toLowerCase()));
+
+  // Prioridade estrita: 1) Celular/WhatsApp + Site, 2) Celular/WhatsApp, 3) Telefone fixo + Site
+  const scorePlace = (x) => (x.is_mobile ? 100 : (x.whatsapp_num ? 40 : 0)) + (x.site ? 25 : 0) + Math.min(20, x.reviews / 10);
+  parsed.sort((a, b) => scorePlace(b) - scorePlace(a));
+
+  return { ok: true, places: parsed };
+}
+
+function gerarLotePlacesLite_(body) {
+  const key = String(body.key || "").trim();
+  const email = String(body.email || "").trim().toLowerCase();
+  const empresaCli = String(body.empresa || "").trim();
+  const siteCli = String(body.site || "").trim();
+  const siteResumo = String(body.site_resumo || "").trim().slice(0, 2600);
+  const perfilAlvo = String(body.perfil_alvo || "").trim();
+  const qtd = Math.min(7, Math.max(1, Number(body.qtd) || 3));
+  const seen = Array.isArray(body.seen) ? body.seen : [];
+  const approved = Array.isArray(body.approved) ? body.approved : [];
+  const rejected = Array.isArray(body.rejected) ? body.rejected : [];
+  const hint = String(body.hint || "").trim();
+
+  if (!key || !email || (!perfilAlvo && !empresaCli)) {
+    return { ok: false, error: "Informe key, email e perfil_alvo/empresa." };
+  }
+
+  const ctx = checarCotaTokens_(email, key);
+  if (!ctx.ok) return ctx;
+
+  // Passo 1: Define a query ideal para o Google Places (Maps)
+  let searchQuery = perfilAlvo || `empresas B2B ${empresaCli}`;
+  if (hint) searchQuery = `${searchQuery} ${hint}`.trim();
+
+  const placesRes = buscarEmpresasGooglePlaces_(searchQuery, 20, seen);
+  if (!placesRes.ok) {
+    return placesRes;
+  }
+
+  const validos = (placesRes.places || []).filter(p => p.whatsapp_num);
+  const escolhidos = (validos.length >= qtd ? validos : placesRes.places).slice(0, qtd);
+  if (!escolhidos.length) {
+    return { ok: false, error: "Nenhuma empresa encontrada no Google Maps para este perfil/regiao. Tente especificar a cidade e o nicho." };
+  }
+
+  // Passo 2: Gemini (Flash/Pro) APENAS enriquece as empresas 100% REAIS vindas do Google Maps com Dor, Gatilho e ROI conectados à oferta real do cliente!
+  const enrichPrompt = [
+    `Você é um estrategista comercial B2B. A empresa "${empresaCli}" (site: ${siteCli || "não informado"}) quer vender a SUA oferta real para as ${escolhidos.length} empresas REAIS listadas abaixo (já validadas no Google Maps).`,
+    "REGRAS OBRIGATÓRIAS:",
+    `- Baseie Dor Operacional e Argumento de ROI EXCLUSIVAMENTE na oferta real de "${empresaCli}". NUNCA fale de software de prospecção/radar a menos que o site de "${empresaCli}" venda isso.`,
+    "- Mantenha exatamente os nomes, cidades, sites e telefones recebidos — NÃO altere telefones nem sites.",
+    "- Retorne APENAS um array JSON válido com exatamente a mesma quantidade de objetos na mesma ordem, contendo:",
+    '[{"nome_fantasia":"","cnae_principal":"Segmento B2B objetivo","principais_produtos":"Principais serviços/produtos","decisor_nome":"Área ou Cargo Decisor","decisor_cargo":"Cargo decisor","fato_verificavel":"Fato concreto usando a presença no Google Maps/avaliações/atuação da empresa (1-2 frases)","dor_operacional":"Dor específica que a oferta da empresa cliente resolve (1-2 frases)","argumento_roi":"Argumento objetivo de ROI conectando a oferta da empresa cliente (1-2 frases)"}]',
+    siteResumo ? `OFERTA REAL DA EMPRESA "${empresaCli}" (extraída do site):\n${siteResumo}` : `EMPRESA CLIENTE: ${empresaCli} | ALVO: ${perfilAlvo}`,
+    approved.length ? `PERFIS APROVADOS PELO CLIENTE (nota 4-5): ${approved.slice(-4).join(" | ")}` : "",
+    rejected.length ? `PERFIS REJEITADOS PELO CLIENTE (nota 1-2): ${rejected.slice(-4).join(" | ")}` : "",
+    hint ? `AJUSTE PEDIDO PELO CLIENTE: ${hint}` : "",
+    "EMPRESAS REAIS VINDAS DO GOOGLE MAPS (NÃO INVENTE OUTRAS):",
+    JSON.stringify(escolhidos.map(e => ({
+      nome_fantasia: e.nome_fantasia,
+      cidade_uf: e.cidade_uf,
+      segmento: e.segmento,
+      site: e.site,
+      avaliacao_google: e.rating ? `${e.rating}/5 (${e.reviews} avaliações)` : "Ativa no Google Maps"
+    })))
+  ].filter(Boolean).join("\n\n");
+
+  const iaRes = chamarGeminiComMedidor_(enrichPrompt, true, ctx, false);
+  let enrichedArr = [];
+  if (iaRes && iaRes.ok && iaRes.resultado) {
+    try {
+      const cl = String(iaRes.resultado).replace(/```(?:json)?/gi, "").replace(/```/g, "").trim();
+      const m = cl.match(/\[[\s\S]*\]/);
+      const parsed = JSON.parse(m ? m[0] : cl);
+      if (Array.isArray(parsed)) enrichedArr = parsed;
+    } catch (e) {}
+  }
+
+  // Mescla os dados 100% REAIS do Google Maps com a inteligência comercial do Gemini
+  const leadsFinais = escolhidos.map((p, i) => {
+    const enr = enrichedArr[i] || {};
+    const mapsFact = p.rating
+      ? `Empresa ativa e verificada no Google Maps (${p.rating}/5 com ${p.reviews} avaliações) em ${p.cidade_uf}.`
+      : `Empresa ativa e verificada no Google Maps em ${p.cidade_uf}.`;
+    return {
+      nome_fantasia: p.nome_fantasia,
+      razao_social: p.razao_social,
+      cnpj: "",
+      cidade_uf: p.cidade_uf,
+      cnae_principal: enr.cnae_principal || p.segmento,
+      principais_produtos: enr.principais_produtos || p.segmento,
+      decisor_nome: enr.decisor_nome || "Diretoria / Comercial",
+      decisor_cargo: enr.decisor_cargo || "Decisor",
+      whatsapp_num: p.whatsapp_num,
+      whatsapp_display: p.whatsapp_display,
+      site: p.site,
+      fonte_fato: p.maps_url || p.site,
+      fato_verificavel: enr.fato_verificavel || mapsFact,
+      dor_operacional: enr.dor_operacional || `Oportunidade de aplicar as soluções da ${empresaCli} para acelerar resultados comerciais.`,
+      argumento_roi: enr.argumento_roi || `Sinergia direta entre a atuação da ${p.nome_fantasia} e a oferta da ${empresaCli}.`,
+      fit_status: "fit_limpo",
+      origem_verificada: "google_places"
+    };
+  });
+
+  return {
+    ok: true,
+    fonte: "google_places_api",
+    modelo: (iaRes && iaRes.modelo) || "places+gemini",
+    leads: leadsFinais,
+    total_candidatos_maps: placesRes.places.length
+  };
+}
+
 function proxyIaLicenciado_(body) {
   const key = String(body.key || "").trim();
   const email = String(body.email || "").trim().toLowerCase();
@@ -1591,6 +1786,11 @@ function doPost(e) {
       return ContentService.createTextOutput(JSON.stringify(alterarStatusLicencaAdmin_(body)))
         .setMimeType(ContentService.MimeType.JSON);
     }
+    if (action === "gerar_lote_places_lite") {
+      return ContentService.createTextOutput(JSON.stringify(gerarLotePlacesLite_(body)))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
     if (action === "registrar_lp_lite") {
       return ContentService.createTextOutput(JSON.stringify(registrarLpLite_(body)))
         .setMimeType(ContentService.MimeType.JSON);

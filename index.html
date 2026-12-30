@@ -5409,7 +5409,43 @@ async function liteIniciarRodada(e) {
       if (st) st.textContent = "2/3 • Lendo a oferta real do site " + site + "...";
       siteTxt = await _lerSiteLiteNative(site);
     }
-    if (st) st.textContent = `3/3 • Mapeando ${qtd} empresas B2B reais (Gemini 3.x)...`;
+    // Tenta primeiro a rota rápida e 100% real via Google Places API (Google Maps) + Gemini Enricher (5-8s)
+    if (st) st.textContent = `3/3 • Buscando ${qtd} empresas reais verificadas no Google Maps...`;
+    let placesSucceeded = false;
+    try {
+      const resPlaces = await fetch(LICENSE_API, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "gerar_lote_places_lite",
+          key: LITE_DEMO_KEY,
+          email: LITE_DEMO_EMAIL,
+          empresa: empresa,
+          site: site,
+          site_resumo: siteTxt || "",
+          perfil_alvo: regiao || empresa,
+          qtd: qtd,
+          seen: _liteState.seen,
+          approved: _liteState.approved,
+          rejected: _liteState.rejected,
+          hint: _liteState.lastHint
+        })
+      });
+      const dataPlaces = await resPlaces.json();
+      if (dataPlaces && dataPlaces.ok && Array.isArray(dataPlaces.leads) && dataPlaces.leads.length) {
+        leads = dataPlaces.leads.slice(0, qtd).map(x => {
+          const n = normalizarLeadInjetado(x, regiao || empresa);
+          if (x.whatsapp_num) n.whatsapp_num = x.whatsapp_num;
+          if (x.whatsapp_display) n.whatsapp_display = x.whatsapp_display;
+          if (x.fonte_fato) n.fonte_fato = x.fonte_fato;
+          return n;
+        });
+        placesSucceeded = true;
+      }
+    } catch (ePlaces) {}
+
+    if (!placesSucceeded) {
+    if (st) st.textContent = `3/3 • Mapeando ${qtd} empresas B2B reais (modo web)...`;
 
     function _parseLiteJsonSafe(raw) {
       let s = String(raw || "").replace(/```(?:json)?/gi, "").replace(/```/g, "").trim();
@@ -5586,6 +5622,7 @@ async function liteIniciarRodada(e) {
     const verifiedList = candidatesNorm.filter(item => item._wa_verified);
     const unverifiedList = candidatesNorm.filter(item => !item._wa_verified);
     leads = verifiedList.concat(unverifiedList).slice(0, qtd);
+    }
     _liteState.nps = {};
     _liteState.npsSent = false;
     _liteState.roundsUsed += 1;
