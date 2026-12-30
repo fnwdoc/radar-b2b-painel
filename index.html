@@ -5438,7 +5438,8 @@ async function liteIniciarRodada(e) {
     }
 
     const buildPrompt = (compact) => [
-      `Você é o motor oficial FNW Radar B2B com busca web ao vivo. Pesquise e gere ${Math.max(qtd * 3, 9)} empresas B2B REAIS no Brasil que tenham SITE OFICIAL e WHATSAPP COMERCIAL público no site, com alto potencial para COMPRAR da empresa "${empresa}".`,
+      `Você é um pesquisador comercial B2B com busca web ao vivo. PRIMEIRO entenda exatamente o que a empresa "${empresa}" (${site || "sem site"}) vende — se o resumo do site não estiver abaixo, pesquise a URL "${site}" no Google agora. DEPOIS pesquise e gere ${Math.max(qtd * 3, 9)} empresas B2B REAIS no Brasil que tenham SITE OFICIAL e WHATSAPP COMERCIAL público no site e que sejam COMPRADORAS IDEIAS da oferta REAL da "${empresa}".`,
+      `- IMPORTANTE: A Dor Operacional e o Argumento de ROI devem falar EXCLUSIVAMENTE da oferta real da empresa "${empresa}" (${site || regiao}). NUNCA ofereça software de prospecção/radar a menos que o próprio site "${site}" venda isso.`,
       "REGRAS ESTRITAS DE QUALIDADE E VERACIDADE:",
       "- OBRIGATÓRIO: pesquise e escolha APENAS empresas B2B reais que possuam SITE OFICIAL ativo e WHATSAPP COMERCIAL real publicado no site (wa.me, api.whatsapp.com ou celular comercial com DDD). NUNCA invente número nem traga empresa sem WhatsApp verificável.",
       "- Mantenha cada campo curto (1 frase objetiva, SEM quebras de linha e SEM aspas duplas internas).",
