@@ -1309,6 +1309,39 @@ function salvarPerfilMonitoramento_(body) {
   return { ok: false, error: "Linha da licenca nao encontrada." };
 }
 
+function registrarLpLite_(body) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = ss.getSheetByName("LP_Lite_NPS");
+  if (!sheet) {
+    sheet = ss.insertSheet("LP_Lite_NPS");
+    sheet.appendRow([
+      "data_hora", "tipo_registro", "nome", "empresa", "email", "whatsapp",
+      "site", "regiao", "rodada", "lead_gerado", "cnpj", "nota_nps",
+      "classificacao", "media_rodada", "comentario_calibragem"
+    ]);
+    sheet.setFrozenRows(1);
+  }
+  const nowStr = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy-MM-dd HH:mm:ss");
+  sheet.appendRow([
+    nowStr,
+    String(body.tipo_registro || "CADASTRO").trim().toUpperCase(),
+    String(body.nome || "").trim(),
+    String(body.empresa || "").trim(),
+    String(body.email || "").trim().toLowerCase(),
+    String(body.whatsapp || "").trim(),
+    String(body.site || "").trim(),
+    String(body.regiao || "").trim(),
+    String(body.rodada || "").trim(),
+    String(body.lead_gerado || "").trim(),
+    String(body.cnpj || "").trim(),
+    String(body.nota_nps || "").trim(),
+    String(body.classificacao || "").trim(),
+    String(body.media_rodada || "").trim(),
+    String(body.comentario_calibragem || "").trim()
+  ]);
+  return { ok: true, aba: "LP_Lite_NPS", registrado_em: nowStr };
+}
+
 function registrarEventoUso_(body) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let sheet = ss.getSheetByName("Eventos_Uso");
@@ -1555,6 +1588,11 @@ function doPost(e) {
       return ContentService.createTextOutput(JSON.stringify(alterarStatusLicencaAdmin_(body)))
         .setMimeType(ContentService.MimeType.JSON);
     }
+    if (action === "registrar_lp_lite") {
+      return ContentService.createTextOutput(JSON.stringify(registrarLpLite_(body)))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
     if (action === "proxy_ia_licenciado") {
       return ContentService.createTextOutput(JSON.stringify(proxyIaLicenciado_(body)))
         .setMimeType(ContentService.MimeType.JSON);

@@ -472,6 +472,65 @@
   }
   .toast.show { opacity: 1; }
   input[type="file"] { display: none; }
+  /* ===== MODO RADAR B2B LITE (?mode=lite) — USA 100% O MOTOR REAL DO RADAR ===== */
+  body.fnw-lite-mode #loginGate,
+  body.fnw-lite-mode #loginScreen,
+  body.fnw-lite-mode #addonsMenuWrap,
+  body.fnw-lite-mode #licenseShortPill,
+  body.fnw-lite-mode #fnwDimensionMount,
+  body.fnw-lite-mode .topbar > div:nth-child(n+2),
+  body.fnw-lite-mode #icpSummary,
+  body.fnw-lite-mode #batchQuotaPill,
+  body.fnw-lite-mode #btnEditIcp,
+  body.fnw-lite-mode #countBadge,
+  body.fnw-lite-mode #crmFilters,
+  body.fnw-lite-mode #icpFilterSelect,
+  body.fnw-lite-mode #leadSearchInput,
+  body.fnw-lite-mode #btnExportFilteredCsv,
+  body.fnw-lite-mode #btnClearLeadFilters,
+  body.fnw-lite-mode #emptyState,
+  body.fnw-lite-mode .crm-bar,
+  body.fnw-lite-mode .btn-archive-lead,
+  body.fnw-lite-mode .btn-delete-lead,
+  body.fnw-lite-mode .btn-aida-sample,
+  body.fnw-lite-mode .btn-cal-lead,
+  body.fnw-lite-mode .fnw-addon-home-btn,
+  body.fnw-lite-mode .fnw-addon-demos-btn,
+  body.fnw-lite-mode [data-fnw-nav-pill="home"],
+  body.fnw-lite-mode [data-fnw-nav-pill="demos"],
+  body.fnw-lite-mode #configMenuWrap,
+  body.fnw-lite-mode #btnConfigMenu,
+  body.fnw-lite-mode .topbar-row2 { display: none !important; }
+  body.fnw-lite-mode main { max-width: 1140px; margin: 0 auto; }
+  body.fnw-lite-mode .lite-only { display: block; }
+  .lite-only { display: none; }
+  .lite-panel {
+    background: var(--fnw-card, #ffffff);
+    border: 1px solid var(--fnw-border, #334155);
+    border-radius: 16px;
+    padding: 20px 22px;
+    margin-bottom: 18px;
+  }
+  .lite-grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
+  .lite-panel label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; color: var(--fnw-muted, #94a3b8); }
+  .lite-panel input, .lite-panel textarea {
+    width: 100%; padding: 9px 11px; border-radius: 9px; font-size: 13.5px; font-family: inherit;
+    border: 1px solid var(--fnw-input-border, #334155);
+    background: var(--fnw-input-bg, #0f172a);
+    color: var(--fnw-input-text, #f8fafc);
+  }
+  .lite-nps-box {
+    margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--fnw-border, #334155);
+  }
+  .lite-nps-scale { display: flex; gap: 6px; margin-top: 5px; }
+  .lite-nps-btn {
+    flex: 1; padding: 6px 4px; border-radius: 8px; font-size: 12.5px; font-weight: 800; cursor: pointer;
+    border: 1.5px solid var(--fnw-input-border, #334155);
+    background: var(--fnw-input-bg, #0f172a); color: var(--fnw-input-text, #f8fafc);
+  }
+  .lite-nps-btn.act-low { background: #dc2626; color: #fff; border-color: #dc2626; }
+  .lite-nps-btn.act-mid { background: #d97706; color: #fff; border-color: #d97706; }
+  .lite-nps-btn.act-high { background: #047857; color: #fff; border-color: #047857; }
 </style>
 </head>
 <body>
@@ -782,7 +841,100 @@
       </div>
     </div>
 
+    <!-- ===== BLOCOS MODO LITE NATIVO (?mode=lite) ===== -->
+    <div id="liteGateWrap" class="lite-only" style="display:none;max-width:560px;margin:48px auto;">
+      <div class="lite-panel">
+        <div style="font-size:11.5px;font-weight:800;text-transform:uppercase;color:var(--fnw-accent,#38bdf8);margin-bottom:6px;">🔒 Acesso Exclusivo por Convite</div>
+        <h2 style="margin:0 0 8px;font-size:21px;">Radar B2B Lite • FNW Dimensions OS</h2>
+        <p style="margin:0 0 14px;font-size:13.5px;color:var(--fnw-muted,#94a3b8);">Esta degustação usa o motor real do Radar B2B e está disponível apenas mediante convite.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <input id="liteVipInp" type="text" placeholder="Digite seu código de convite..." style="flex:1;min-width:180px;" />
+          <button type="button" class="btn btn-primary" onclick="liteValidarConviteManual()">Liberar Acesso</button>
+        </div>
+        <div id="liteVipErr" style="display:none;color:#ef4444;font-size:12.5px;font-weight:700;margin-top:8px;"></div>
+      </div>
+    </div>
+
+    <div id="liteHeroWrap" class="lite-only" style="display:none;">
+      <div style="margin-bottom:18px;text-align:left;">
+        <div style="font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--fnw-accent,#38bdf8);margin-bottom:8px;">FNW Dimensions OS • Radar B2B Lite (Convite Exclusivo)</div>
+        <h2 style="margin:0 0 8px;font-size:clamp(26px,3.8vw,42px);line-height:1.1;font-weight:900;">Seu Próximo Cliente:<br /><span style="color:var(--fnw-accent,#38bdf8);">Menos tempo. Menos custo.</span></h2>
+        <p style="margin:0;font-size:15.5px;color:var(--fnw-muted,#94a3b8);max-width:820px;">Não é lista de leads. É um Sistema Operacional Comercial. Teste agora no motor real do Radar B2B: gere oportunidades reais do seu mercado com CNPJ, decisor, fato de momento, WhatsApp e canais verificáveis.</p>
+      </div>
+
+      <div id="liteFormCard" class="lite-panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+          <strong style="font-size:16px;">1. Informe sua empresa para gerar oportunidades reais</strong>
+          <span id="liteRoundPill" style="font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;border:1px solid var(--fnw-accent,#38bdf8);color:var(--fnw-accent,#38bdf8);">🎁 3 rodadas gratuitas (3 leads/rodada)</span>
+        </div>
+        <form id="liteModeForm" onsubmit="liteIniciarRodada(event)">
+          <div class="lite-grid2">
+            <div><label for="lfNome">Seu Nome *</label><input id="lfNome" type="text" required placeholder="Ex.: Carlos Eduardo" /></div>
+            <div><label for="lfEmpresa">Nome da sua Empresa *</label><input id="lfEmpresa" type="text" required placeholder="Ex.: Alpha Engenharia Industrial" /></div>
+            <div><label for="lfEmail">Seu E-mail Comercial *</label><input id="lfEmail" type="email" required placeholder="carlos@suaempresa.com.br" /></div>
+            <div><label for="lfWhats">Seu WhatsApp (com DDD) *</label><input id="lfWhats" type="tel" required placeholder="(11) 99999-8888" /></div>
+            <div><label for="lfSite">Site da sua Empresa (recomendado)</label><input id="lfSite" type="text" placeholder="https://suaempresa.com.br" /></div>
+            <div><label for="lfRegiao">Região / Perfil de cliente que você busca</label><input id="lfRegiao" type="text" placeholder="Ex.: Indústrias em SP / Agências B2B" /></div>
+          </div>
+          <div id="liteCalibBanner" style="display:none;margin-top:10px;padding:9px 12px;border-radius:9px;background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.4);font-size:12.5px;font-weight:700;color:#10b981;"></div>
+          <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+            <button type="submit" id="btnLiteRun" class="btn btn-primary" style="padding:10px 18px;font-size:14px;">🚀 Gerar minhas 3 Oportunidades Reais Agora</button>
+          </div>
+          <div id="liteRunStatus" style="display:none;margin-top:10px;font-size:13px;font-weight:700;"></div>
+        </form>
+      </div>
+    </div>
+
     <div class="grid" id="cardsGrid"></div>
+
+    <div id="liteAfterGridWrap" class="lite-only" style="display:none;margin-top:18px;">
+      <div id="liteNpsCard" class="lite-panel" style="display:none;">
+        <strong style="font-size:15.5px;display:block;margin-bottom:4px;">2. Avalie os leads acima para calibrar a próxima rodada</strong>
+        <p style="margin:0 0 10px;font-size:12.5px;color:var(--fnw-muted,#94a3b8);">Notas <strong>4–5</strong> viram referência positiva; notas <strong>1–2</strong> viram regra de correção/exclusão automática. Se quiser, escreva 1 linha de ajuste:</p>
+        <input id="lfNpsComment" type="text" placeholder="Ex.: Evitar microempresas, focar em empresas acima de 50 funcionários em SP..." />
+        <div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+          <button type="button" id="btnLiteSendNps" class="btn btn-primary" onclick="liteEnviarNps()">✅ Enviar Avaliação &amp; Calibrar Próxima Rodada</button>
+          <span id="liteNpsProgress" style="font-size:12.5px;font-weight:700;color:var(--fnw-muted,#94a3b8);"></span>
+        </div>
+      </div>
+
+      <div id="liteNextBanner" class="lite-panel" style="display:none;border-color:#10b981;">
+        <strong id="liteNextTitle" style="font-size:17px;color:#10b981;display:block;margin-bottom:6px;"></strong>
+        <p id="liteNextDesc" style="margin:0 0 12px;font-size:13.5px;"></p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+          <button type="button" id="btnLiteNextRound" class="btn btn-primary" onclick="litePrepararProximaRodada()">🔄 Gerar Próxima Rodada Calibrada</button>
+          <a id="btnLiteGoLp" href="demo_lp_v2.html" class="btn">🚀 Conhecer o Dimensions OS Completo →</a>
+        </div>
+      </div>
+
+      <div id="litePixCard" class="lite-panel" style="display:none;border:2px solid var(--fnw-accent,#38bdf8);">
+        <div style="font-size:11.5px;font-weight:800;text-transform:uppercase;color:var(--fnw-accent,#38bdf8);margin-bottom:4px;">⚡ Suas 3 rodadas gratuitas foram concluídas</div>
+        <h3 style="margin:0 0 6px;font-size:19px;">Continue pagando por lote no Pix — ou migre para o Dimensions OS</h3>
+        <div class="lite-grid2" style="margin-top:12px;">
+          <div style="padding:14px;border-radius:12px;border:1.5px solid var(--fnw-accent,#38bdf8);background:var(--fnw-card2,rgba(15,23,42,.25));">
+            <div style="font-size:11px;font-weight:800;color:var(--fnw-accent,#38bdf8);text-transform:uppercase;">⚡ Pack Avulso • Sem Mensalidade</div>
+            <div style="font-size:17px;font-weight:900;margin:4px 0;">3 Rodadas de 7 Leads — R$ 97,00</div>
+            <div style="font-size:12.5px;color:var(--fnw-muted,#94a3b8);margin-bottom:8px;"><strong>21 oportunidades reais calibradas</strong> (~R$ 4,62/lead) no mesmo Radar.</div>
+            <div style="font-size:12.5px;margin-bottom:10px;"><strong>Chave Pix FNW:</strong> <code style="font-weight:800;">sobral.pessoal@gmail.com</code></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary" style="font-size:12px;" onclick="liteCopiarPix()">📋 Copiar Chave Pix</button>
+              <button type="button" class="btn" style="font-size:12px;" onclick="liteEnviarComprovanteWhats()">💬 Enviar Comprovante &amp; Liberar</button>
+            </div>
+          </div>
+          <div style="padding:14px;border-radius:12px;border:1px solid var(--fnw-border,#334155);background:var(--fnw-card2,rgba(15,23,42,.25));">
+            <div style="font-size:11px;font-weight:800;color:#10b981;text-transform:uppercase;">🌀 Ponto de Virada • Migração Natural</div>
+            <div style="font-size:17px;font-weight:900;margin:4px 0;">FNW Dimensions OS Completo</div>
+            <div style="font-size:12.5px;color:var(--fnw-muted,#94a3b8);margin-bottom:10px;">A partir de <strong>3 packs/mês</strong>, migrar reduz o custo por lead e destrava CRM completo, Mapa Territorial, SmartCloser Deck, Vídeo Pitch, Proposta/Contrato e Multi-ICPs.</div>
+            <a id="btnLitePixGoLp" href="demo_lp_v2.html" class="btn" style="font-size:12px;">🚀 Ver Planos &amp; Demo Cortesia →</a>
+          </div>
+        </div>
+        <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <input id="lfRecargaCode" type="text" placeholder="Já recebeu seu código de liberação no WhatsApp?" style="flex:1;min-width:220px;max-width:340px;" />
+          <button type="button" class="btn btn-primary" onclick="liteResgatarCodigo()">🔓 Liberar 3 Rodadas de 7 Leads</button>
+          <span id="liteRecargaMsg" style="font-size:12px;font-weight:700;"></span>
+        </div>
+      </div>
+    </div>
   </main>
 </div>
 
@@ -2696,6 +2848,9 @@ function render() {
       });
     });
 
+    if (typeof IS_LITE_MODE !== "undefined" && IS_LITE_MODE) {
+      appendLiteNpsToCard(card, idx);
+    }
     grid.appendChild(card);
   });
 }
@@ -5035,8 +5190,463 @@ function sendAidaSampleWhats() {
     window.open(url, "_blank", "noopener,noreferrer");
   }
 }
+// ===================== MODO RADAR B2B LITE NATIVO (?mode=lite) =====================
+const _liteQs = new URLSearchParams(window.location.search);
+const IS_LITE_MODE = _liteQs.get("mode") === "lite";
+const LITE_VALID_VIPS = ["fnw26", "demo26", "vipfnw", "teste3"];
+const LITE_DEMO_KEY = "FNW-DEMO-LPLITE-024";
+const LITE_DEMO_EMAIL = "demo@fnw.com.br";
+const LITE_MAX_FREE_ROUNDS = 3;
+const LITE_FREE_PER_ROUND = 3;
+const LITE_PAID_ROUNDS = 3;
+const LITE_PAID_PER_ROUND = 7;
+const LITE_PIX_CHAVE = "sobral.pessoal@gmail.com";
+const LITE_PIX_VALOR = "R$ 97,00";
+const LITE_WHATS_FNW = "5511911595028";
+const LITE_RECHARGE_CODES = ["pix7", "fnw97", "lote21", "pix5", "bonus7"];
+const LITE_SESS_KEY = "fnw_radar_lite_native_sess_v1";
+const LITE_DRAFT_KEY = "fnw_lp_lite_draft_v1";
+const LITE_DRAFT_MAP = { fNome: "lfNome", fEmpresa: "lfEmpresa", fEmail: "lfEmail", fWhats: "lfWhats", fSite: "lfSite", fRegiao: "lfRegiao" };
+
+let _liteState = {
+  user: null,
+  roundsUsed: 0,
+  maxRounds: LITE_MAX_FREE_ROUNDS,
+  leadsPerRound: LITE_FREE_PER_ROUND,
+  nps: {},
+  npsSent: false,
+  seen: [],
+  approved: [],
+  rejected: [],
+  lastHint: "",
+  totalGenerated: 0
+};
+
+function _saveLiteState() {
+  try {
+    localStorage.setItem(LITE_SESS_KEY, JSON.stringify({ state: _liteState, leads: leads }));
+  } catch (e) {}
+}
+
+function _saveLiteDraft() {
+  try {
+    const d = {};
+    Object.keys(LITE_DRAFT_MAP).forEach(k => {
+      const el = document.getElementById(LITE_DRAFT_MAP[k]);
+      if (el) d[k] = el.value;
+    });
+    localStorage.setItem(LITE_DRAFT_KEY, JSON.stringify(d));
+  } catch (e) {}
+}
+
+function _restoreLiteDraft() {
+  try {
+    const d = JSON.parse(localStorage.getItem(LITE_DRAFT_KEY) || "null");
+    if (!d) return;
+    Object.keys(LITE_DRAFT_MAP).forEach(k => {
+      const el = document.getElementById(LITE_DRAFT_MAP[k]);
+      if (el && d[k] && !el.value) el.value = d[k];
+    });
+  } catch (e) {}
+}
+
+function liteValidarConviteManual() {
+  const code = (document.getElementById("liteVipInp")?.value || "").trim().toLowerCase();
+  const err = document.getElementById("liteVipErr");
+  if (LITE_VALID_VIPS.includes(code)) {
+    const u = new URL(window.location.href);
+    u.searchParams.set("vip", code);
+    window.history.replaceState({}, "", u.toString());
+    initRadarLiteMode();
+  } else if (err) {
+    err.style.display = "block";
+    err.textContent = "Código de convite inválido. Solicite seu link com a equipe FNW.";
+  }
+}
+
+function _updateLiteUiBadges() {
+  const rest = Math.max(0, _liteState.maxRounds - _liteState.roundsUsed);
+  const perRound = _liteState.roundsUsed >= LITE_MAX_FREE_ROUNDS ? LITE_PAID_PER_ROUND : _liteState.leadsPerRound;
+  const pill = document.getElementById("liteRoundPill");
+  const btn = document.getElementById("btnLiteRun");
+  if (pill) {
+    pill.textContent = rest > 0
+      ? `🎁 ${rest} de ${_liteState.maxRounds} rodada(s) disponível(is) (${perRound} leads/rodada)`
+      : `⚡ Rodadas concluídas — recarregue Pack 3×7 no Pix`;
+  }
+  if (btn && !btn.disabled) {
+    btn.textContent = `🚀 Gerar minhas ${perRound} Oportunidades Reais Agora`;
+  }
+  const cal = document.getElementById("liteCalibBanner");
+  if (cal) {
+    const pts = [];
+    if (_liteState.approved.length) pts.push(`${_liteState.approved.length} perfil(is) aprovado(s)`);
+    if (_liteState.rejected.length) pts.push(`${_liteState.rejected.length} perfil(is) excluído(s)`);
+    if (_liteState.lastHint) pts.push(`ajuste: "${_liteState.lastHint}"`);
+    if (pts.length) { cal.style.display = "block"; cal.textContent = "🎯 Calibragem ativa do seu NPS: " + pts.join(" • "); }
+    else { cal.style.display = "none"; }
+  }
+}
+
+function appendLiteNpsToCard(card, idx) {
+  const score = Number(_liteState.nps[idx] || 0);
+  const box = document.createElement("div");
+  box.className = "lite-nps-box";
+  box.addEventListener("click", (e) => e.stopPropagation());
+
+  let fb = "";
+  if (score >= 1 && score <= 2) fb = `<div style="margin-top:6px;font-size:11.5px;font-weight:700;color:#ef4444;">🔧 Anotado! Vamos evitar esse perfil e corrigir a precisão na próxima rodada.</div>`;
+  else if (score === 3) fb = `<div style="margin-top:6px;font-size:11.5px;font-weight:700;color:#f59e0b;">⚖️ Parcial — conte abaixo o que ajustaria para chegar em 5/5.</div>`;
+  else if (score >= 4) fb = `<div style="margin-top:6px;font-size:11.5px;font-weight:700;color:#10b981;">🎯 Excelente! Usaremos este perfil como referência positiva.</div>`;
+
+  const btnsHtml = [1, 2, 3, 4, 5].map(n => {
+    let cls = "lite-nps-btn";
+    if (score === n) cls += (n <= 2 ? " act-low" : (n === 3 ? " act-mid" : " act-high"));
+    return `<button type="button" class="${cls}" data-nps-val="${n}">${n}</button>`;
+  }).join("");
+
+  box.innerHTML = `
+    <div style="font-size:11.5px;font-weight:800;">Avalie este lead (calibra a próxima rodada):</div>
+    <div class="lite-nps-scale">${btnsHtml}</div>
+    <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--fnw-muted,#94a3b8);margin-top:3px;">
+      <span>1 • Fora do esperado</span><span>5 • Dentro do esperado</span>
+    </div>
+    ${fb}
+  `;
+  box.querySelectorAll(".lite-nps-btn").forEach(b => {
+    b.addEventListener("click", (e) => {
+      e.stopPropagation();
+      _liteState.nps[idx] = Number(b.dataset.npsVal);
+      _saveLiteState();
+      render();
+      _updateLiteNpsProgress();
+    });
+  });
+  card.appendChild(box);
+}
+
+function _updateLiteNpsProgress() {
+  const tot = leads.length || 3;
+  const done = Object.keys(_liteState.nps).filter(k => Number(_liteState.nps[k]) >= 1).length;
+  const el = document.getElementById("liteNpsProgress");
+  if (el) {
+    el.textContent = done >= tot
+      ? `✅ Todos os ${tot} leads avaliados — clique para calibrar e continuar!`
+      : `Avalie os ${tot} leads acima (${done}/${tot} marcados)`;
+  }
+}
+
+async function _lerSiteLiteNative(url) {
+  let clean = String(url || "").trim();
+  if (!clean) return "";
+  if (!/^https?:\/\//i.test(clean)) clean = "https://" + clean;
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), 9000);
+  try {
+    const r = await fetch("https://r.jina.ai/" + clean, { signal: ctrl.signal, headers: { "Accept": "text/plain" } });
+    if (!r.ok) return "";
+    const txt = await r.text();
+    return txt && txt.length > 100 ? txt.slice(0, 6000) : "";
+  } catch { return ""; } finally { clearTimeout(t); }
+}
+
+async function liteIniciarRodada(e) {
+  e.preventDefault();
+  const nome = (document.getElementById("lfNome")?.value || "").trim();
+  const empresa = (document.getElementById("lfEmpresa")?.value || "").trim();
+  const email = (document.getElementById("lfEmail")?.value || "").trim();
+  const whats = (document.getElementById("lfWhats")?.value || "").trim();
+  const site = (document.getElementById("lfSite")?.value || "").trim();
+  const regiao = (document.getElementById("lfRegiao")?.value || "").trim();
+  const btn = document.getElementById("btnLiteRun");
+  const st = document.getElementById("liteRunStatus");
+
+  if (!nome || !empresa || !email || !whats) {
+    if (st) { st.style.display = "block"; st.style.color = "#ef4444"; st.textContent = "Preencha Nome, Empresa, E-mail e WhatsApp."; }
+    return;
+  }
+  if (_liteState.roundsUsed >= _liteState.maxRounds) {
+    document.getElementById("liteAfterGridWrap").style.display = "block";
+    document.getElementById("litePixCard").style.display = "block";
+    return;
+  }
+
+  _liteState.user = { nome, empresa, email, whats, site, regiao };
+  const qtd = _liteState.roundsUsed >= LITE_MAX_FREE_ROUNDS ? LITE_PAID_PER_ROUND : _liteState.leadsPerRound;
+
+  btn.disabled = true;
+  btn.textContent = `⏳ Buscando ${qtd} oportunidades reais no Radar B2B...`;
+  if (st) { st.style.display = "block"; st.style.color = "var(--fnw-accent,#38bdf8)"; st.textContent = "1/3 • Registrando acesso na aba LP_Lite_NPS..."; }
+
+  if (_liteState.roundsUsed === 0) {
+    fetch(LICENSE_API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        action: "registrar_lp_lite",
+        tipo_registro: "CADASTRO",
+        nome, empresa, email, whatsapp: whats, site, regiao, rodada: "1"
+      })
+    }).catch(() => {});
+  }
+
+  try {
+    let siteTxt = "";
+    if (site) {
+      if (st) st.textContent = "2/3 • Lendo a oferta real do site " + site + "...";
+      siteTxt = await _lerSiteLiteNative(site);
+    }
+    if (st) st.textContent = `3/3 • Mapeando ${qtd} empresas B2B reais (Gemini 3.x)...`;
+
+    const prompt = [
+      `Você é o motor oficial FNW Radar B2B. Gere EXATAMENTE ${qtd} empresas B2B REAIS e existentes no Brasil com alto potencial para COMPRAR da empresa "${empresa}".`,
+      "Retorne APENAS um array JSON válido (sem markdown) com objetos contendo exatamente as chaves oficiais do Radar:",
+      '[{"nome_fantasia":"","razao_social":"","cnpj":"","cidade_uf":"Cidade / UF","cnae_principal":"","principais_produtos":"","decisor_nome":"","decisor_cargo":"","whatsapp_display":"","site":"https://...","instagram":"","linkedin":"","fato_verificavel":"","fonte_fato":"","dor_operacional":"","argumento_roi":"","fit_status":"fit_limpo"}]',
+      `EMPRESA PROSPECTADORA: ${empresa}`,
+      site ? `SITE: ${site}` : "",
+      regiao ? `PERFIL / REGIÃO: ${regiao}` : "REGIÃO: Brasil",
+      _liteState.seen.length ? `NÃO REPETIR ESTAS EMPRESAS: ${_liteState.seen.join(", ")}` : "",
+      _liteState.approved.length ? `PERFIS APROVADOS (nota 4-5 — traga semelhantes): ${_liteState.approved.slice(-6).join(" | ")}` : "",
+      _liteState.rejected.length ? `PERFIS REJEITADOS (nota 1-2 — EVITE e corrija): ${_liteState.rejected.slice(-6).join(" | ")}` : "",
+      _liteState.lastHint ? `AJUSTE PEDIDO PELO CLIENTE: ${_liteState.lastHint}` : "",
+      siteTxt ? `CONTEÚDO REAL DO SITE:\n${siteTxt}` : ""
+    ].filter(Boolean).join("\n\n");
+
+    const res = await fetch(LICENSE_API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        action: "proxy_ia_licenciado",
+        key: LITE_DEMO_KEY,
+        email: LITE_DEMO_EMAIL,
+        prompt: prompt,
+        pedido: prompt,
+        expectJson: true
+      })
+    });
+    const data = await res.json();
+    const rawTxt = data && (data.resultado || data.text || data.result || data.output);
+    if (!data || !data.ok || !rawTxt || /^sem resposta da ia/i.test(String(rawTxt).trim())) {
+      throw new Error((data && data.error) || "Serviço temporariamente indisponível.");
+    }
+
+    const cleaned = String(rawTxt).replace(/^```(?:json)?/i, "").replace(/```$/i, "").trim();
+    const mArr = cleaned.match(/\[[\s\S]*\]/);
+    const arr = JSON.parse(mArr ? mArr[0] : cleaned);
+    if (!Array.isArray(arr) || !arr.length) throw new Error("Retorno inválido da busca.");
+
+    leads = arr.slice(0, qtd).map(x => normalizarLeadInjetado(x, regiao || empresa));
+    _liteState.nps = {};
+    _liteState.npsSent = false;
+    _liteState.roundsUsed += 1;
+    _liteState.totalGenerated += leads.length;
+    leads.forEach(l => {
+      const nm = (l.nome_fantasia || l.razao_social || "").trim();
+      if (nm && !_liteState.seen.includes(nm)) _liteState.seen.push(nm);
+    });
+    _saveLiteState();
+
+    document.getElementById("liteFormCard").style.display = "none";
+    document.getElementById("liteAfterGridWrap").style.display = "block";
+    document.getElementById("liteNpsCard").style.display = "block";
+    document.getElementById("liteNextBanner").style.display = "none";
+    document.getElementById("litePixCard").style.display = "none";
+    const btnNps = document.getElementById("btnLiteSendNps");
+    if (btnNps) { btnNps.disabled = false; btnNps.textContent = "✅ Enviar Avaliação & Calibrar Próxima Rodada"; }
+
+    activeFilter = "Todos";
+    activeIcpFilter = "ALL";
+    fullMode = true;
+    render();
+    _updateLiteNpsProgress();
+    _updateLiteUiBadges();
+    document.getElementById("cardsGrid").scrollIntoView({ behavior: "smooth", block: "start" });
+  } catch (err) {
+    if (st) { st.style.display = "block"; st.style.color = "#ef4444"; st.textContent = "Não foi possível gerar agora: " + (err?.message || "tente novamente."); }
+  } finally {
+    btn.disabled = false;
+    _updateLiteUiBadges();
+  }
+}
+
+async function liteEnviarNps() {
+  const tot = leads.length || 3;
+  const done = Object.keys(_liteState.nps).filter(k => Number(_liteState.nps[k]) >= 1).length;
+  if (done < tot) {
+    showToast(`Marque uma nota de 1 a 5 nos ${tot} leads acima antes de enviar.`);
+    return;
+  }
+  const btn = document.getElementById("btnLiteSendNps");
+  const cmt = (document.getElementById("lfNpsComment")?.value || "").trim();
+  const notas = leads.map((_, i) => Number(_liteState.nps[i] || 0));
+  const media = (notas.reduce((a, b) => a + b, 0) / tot).toFixed(1);
+
+  leads.forEach((l, i) => {
+    const n = Number(_liteState.nps[i] || 0);
+    const resumo = `${l.nome_fantasia || l.razao_social} (${l.cnae_principal || "B2B"}, ${l.cidade_uf || ""})`;
+    if (n >= 4 && !_liteState.approved.includes(resumo)) _liteState.approved.push(resumo);
+    if (n <= 2 && !_liteState.rejected.includes(resumo)) _liteState.rejected.push(resumo);
+  });
+  if (cmt) _liteState.lastHint = cmt;
+
+  btn.disabled = true;
+  btn.textContent = "⏳ Salvando na aba LP_Lite_NPS...";
+
+  const u = _liteState.user || {};
+  try {
+    await Promise.all(leads.map((l, i) => {
+      const n = Number(_liteState.nps[i] || 0);
+      const cls = n >= 4 ? "Dentro do esperado" : (n === 3 ? "Parcial" : "Fora do esperado");
+      return fetch(LICENSE_API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "registrar_lp_lite",
+          tipo_registro: "NPS_LEAD",
+          nome: u.nome || "",
+          empresa: u.empresa || "",
+          email: u.email || "",
+          whatsapp: u.whats || "",
+          site: u.site || "",
+          regiao: u.regiao || "",
+          rodada: String(_liteState.roundsUsed),
+          lead_gerado: l.nome_fantasia || l.razao_social || "",
+          cnpj: l.cnpj || l.cidade_uf || "",
+          nota_nps: String(n),
+          classificacao: cls,
+          media_rodada: String(media),
+          comentario_calibragem: cmt
+        })
+      }).catch(() => {});
+    }));
+  } catch (e) {}
+
+  _liteState.npsSent = true;
+  _saveLiteState();
+  _mostrarPosNpsLite(media);
+}
+
+function _mostrarPosNpsLite(mediaArg) {
+  document.getElementById("liteNpsCard").style.display = "none";
+  const rest = Math.max(0, _liteState.maxRounds - _liteState.roundsUsed);
+  const nextQtd = _liteState.roundsUsed >= LITE_MAX_FREE_ROUNDS ? LITE_PAID_PER_ROUND : _liteState.leadsPerRound;
+  const tit = document.getElementById("liteNextTitle");
+  const desc = document.getElementById("liteNextDesc");
+  const btnNext = document.getElementById("btnLiteNextRound");
+  const lpUrl = "demo_lp_v2.html?para=" + encodeURIComponent((_liteState.user && _liteState.user.empresa) || "") + "&decisor=" + encodeURIComponent((_liteState.user && _liteState.user.nome) || "");
+  document.getElementById("btnLiteGoLp").href = lpUrl;
+  document.getElementById("btnLitePixGoLp").href = lpUrl;
+
+  if (tit) tit.textContent = mediaArg ? `✅ Rodada ${_liteState.roundsUsed}/${_liteState.maxRounds} calibrada (média ${mediaArg}/5)!` : `✅ Calibragem registrada!`;
+  if (rest > 0) {
+    if (desc) desc.textContent = `O Radar já absorveu suas notas para melhorar a precisão da próxima busca (sem repetir empresas). Você ainda tem ${rest} rodada(s) disponível(is).`;
+    if (btnNext) { btnNext.style.display = "inline-flex"; btnNext.textContent = `🔄 Gerar Rodada ${_liteState.roundsUsed + 1}/${_liteState.maxRounds} (${nextQtd} novos leads calibrados)`; }
+    document.getElementById("litePixCard").style.display = "none";
+  } else {
+    if (desc) desc.textContent = `Você concluiu suas ${_liteState.roundsUsed} rodadas (${_liteState.totalGenerated} leads gerados). Escolha abaixo recarregar no Pix (3×7 leads por R$ 97) ou migrar para o Dimensions OS completo.`;
+    if (btnNext) btnNext.style.display = "none";
+    document.getElementById("litePixCard").style.display = "block";
+  }
+  document.getElementById("liteNextBanner").style.display = "block";
+  document.getElementById("liteNextBanner").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+function litePrepararProximaRodada() {
+  document.getElementById("liteNextBanner").style.display = "none";
+  document.getElementById("litePixCard").style.display = "none";
+  document.getElementById("liteAfterGridWrap").style.display = "none";
+  document.getElementById("lfNpsComment").value = "";
+  leads = [];
+  render();
+  document.getElementById("liteFormCard").style.display = "block";
+  _updateLiteUiBadges();
+  document.getElementById("liteFormCard").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+async function liteCopiarPix() {
+  try { await navigator.clipboard.writeText(LITE_PIX_CHAVE); } catch {}
+  showToast("📋 Chave Pix copiada: " + LITE_PIX_CHAVE);
+}
+
+function liteEnviarComprovanteWhats() {
+  const u = _liteState.user || {};
+  const txt = `Olá! Testei o Radar B2B Lite para a ${u.empresa || "minha empresa"} (${u.nome || ""}) e fiz o Pix de ${LITE_PIX_VALOR} para liberar o Pack de 3 rodadas de 7 leads (21 oportunidades). Segue meu comprovante!`;
+  const url = `https://api.whatsapp.com/send?phone=${LITE_WHATS_FNW}&text=${encodeURIComponent(txt)}`;
+  const isMob = window.innerWidth <= 820 || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+  if (isMob) window.location.href = url; else window.open(url, "_blank", "noopener,noreferrer");
+}
+
+function liteResgatarCodigo() {
+  const code = (document.getElementById("lfRecargaCode")?.value || "").trim().toLowerCase();
+  const msg = document.getElementById("liteRecargaMsg");
+  if (!LITE_RECHARGE_CODES.includes(code)) {
+    if (msg) { msg.style.color = "#ef4444"; msg.textContent = "Código inválido. Envie o comprovante no WhatsApp."; }
+    return;
+  }
+  _liteState.maxRounds += LITE_PAID_ROUNDS;
+  _liteState.leadsPerRound = LITE_PAID_PER_ROUND;
+  _saveLiteState();
+  document.getElementById("lfRecargaCode").value = "";
+  showToast("🔓 Pack liberado: +3 rodadas de 7 leads (21 oportunidades)!");
+  litePrepararProximaRodada();
+}
+
+function initRadarLiteMode() {
+  document.body.classList.add("fnw-lite-mode");
+  const app = document.getElementById("appShell");
+  if (app) app.style.display = "block";
+  const lg = document.getElementById("loginScreen") || document.getElementById("loginGate");
+  if (lg) lg.style.display = "none";
+
+  const uNow = new URLSearchParams(window.location.search);
+  const vipNow = (uNow.get("vip") || "").trim().toLowerCase();
+
+  if (!LITE_VALID_VIPS.includes(vipNow)) {
+    document.getElementById("liteGateWrap").style.display = "block";
+    document.getElementById("liteHeroWrap").style.display = "none";
+    return;
+  }
+
+  document.getElementById("liteGateWrap").style.display = "none";
+  document.getElementById("liteHeroWrap").style.display = "block";
+  _restoreLiteDraft();
+  Object.values(LITE_DRAFT_MAP).forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener("input", _saveLiteDraft);
+  });
+
+  if (uNow.get("reset") === "1") {
+    localStorage.removeItem(LITE_SESS_KEY);
+    leads = [];
+    render();
+    _updateLiteUiBadges();
+    return;
+  }
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(LITE_SESS_KEY) || "null");
+    if (saved && saved.state) {
+      _liteState = Object.assign(_liteState, saved.state);
+      if (Array.isArray(saved.leads) && saved.leads.length) {
+        leads = saved.leads;
+        document.getElementById("liteFormCard").style.display = "none";
+        document.getElementById("liteAfterGridWrap").style.display = "block";
+        fullMode = true;
+        render();
+        if (_liteState.npsSent) _mostrarPosNpsLite();
+        else {
+          document.getElementById("liteNpsCard").style.display = "block";
+          _updateLiteNpsProgress();
+        }
+      }
+    }
+  } catch (e) {}
+  _updateLiteUiBadges();
+}
+
 // Boot
 (function boot() {
+  if (IS_LITE_MODE) { initRadarLiteMode(); return; }
   const params = new URLSearchParams(window.location.search);
   const urlKey = params.get("key");
   const urlEmail = params.get("email");
