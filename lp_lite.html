@@ -249,7 +249,7 @@
 
         <div style="margin-top:18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
           <button type="submit" id="btnGerarLite" class="btn btn-primary">🚀 Gerar minhas 3 Oportunidades Reais Agora</button>
-          <span style="font-size:12px;color:var(--fnw-muted,var(--muted));">Teste gratuito • 1 rodada de 3 prospects por convite</span>
+          <span id="roundQuotaBadge" style="font-size:12.5px;font-weight:700;color:var(--fnw-accent,var(--accent));">🎁 3 rodadas gratuitas (3 prospects por rodada)</span>
         </div>
         <div id="liteStatusBox" class="status-box"></div>
       </form>
@@ -281,14 +281,41 @@
         <div id="npsStatusBox" class="status-box"></div>
       </div>
 
-      <!-- PASSO 3: PONTE NATURAL PARA A LP COMPLETA (DEMO_LP_V2.HTML) -->
+      <!-- PASSO 3: PRÓXIMA RODADA GRÁTIS (ATÉ 3) OU RECARGA PIX + PONTE LP -->
       <div id="secPonteLp" class="bonus-banner" style="display:none;">
-        <div style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px;">🎁 Avaliação Registrada • Bônus Liberado</div>
+        <div style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px;">🎁 Avaliação Registrada • Calibragem Salva</div>
         <h3 id="ponteTitulo" style="margin:0 0 6px;font-size:20px;color:#064e3b;">Obrigado pelo feedback! Sua calibragem já foi salva.</h3>
-        <p style="margin:0 0 14px;font-size:14px;line-height:1.5;color:#065f46;">
-          O que você acabou de ver é apenas 10% do sistema. Na página oficial abaixo você conhece todos os módulos integrados (Mapa Territorial, Proposta/Deck, Vídeo Pitch, Contrato e CRM) e agenda sua <strong>Demo Cortesia com 7 novas oportunidades calibradas + Licença Demo de 4 dias</strong>.
+        <p id="ponteDesc" style="margin:0 0 14px;font-size:14px;line-height:1.5;color:#065f46;">
+          Você ainda tem rodadas gratuitas disponíveis (já usando a sua calibragem acima para vir ainda mais preciso) — ou pode conhecer o sistema completo na nossa página oficial.
         </p>
-        <a id="btnIrParaLpOficial" href="demo_lp_v2.html" class="btn btn-primary">🚀 Conhecer o Sistema Completo &amp; Agendar Demo Cortesia →</a>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+          <button type="button" id="btnNovaRodadaGratis" class="btn btn-ok" onclick="prepararProximaRodada()">🔄 Gerar Nova Rodada Gratuita (3 novos prospects)</button>
+          <a id="btnIrParaLpOficial" href="demo_lp_v2.html" class="btn btn-primary">🚀 Conhecer o Sistema Completo &amp; Agendar Demo →</a>
+        </div>
+      </div>
+
+      <!-- PAYWALL PIX APÓS AS 3 RODADAS GRATUITAS -->
+      <div id="secPixUpgrade" class="card" style="display:none;margin-top:18px;border:2px solid var(--fnw-accent,var(--accent));">
+        <span class="eyebrow">⚡ Suas 3 rodadas gratuitas foram concluídas</span>
+        <h3 style="margin:0 0 6px;font-size:20px;">Quer continuar gerando lotes calibrados agora mesmo?</h3>
+        <p style="margin:0 0 14px;font-size:14px;color:var(--fnw-muted,var(--muted));">
+          Faça uma recarga rápida via <strong>Pix</strong> para liberar <strong>+5 novas rodadas (15 oportunidades reais calibradas)</strong> direto aqui, ou agende a Demo Completa para conhecer os planos mensais.
+        </p>
+        <div style="padding:14px 16px;border-radius:12px;background:var(--fnw-card2,var(--card2));border:1px solid var(--fnw-border,var(--border));margin-bottom:14px;">
+          <div style="font-size:13px;font-weight:800;color:var(--fnw-accent,var(--accent));margin-bottom:4px;" id="pixPackLabel">Pack Recarga Lite: +5 Rodadas (15 Oportunidades) — R$ 47,00</div>
+          <div style="font-size:13px;margin-bottom:8px;"><strong>Chave Pix FNW:</strong> <code id="pixKeyDisplay" style="font-weight:800;font-size:13.5px;"></code></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" onclick="copiarChavePixLite()">📋 Copiar Chave Pix</button>
+            <button type="button" class="btn btn-ok" onclick="enviarComprovantePixWhats()">💬 Enviar Comprovante no WhatsApp &amp; Liberar</button>
+            <a id="btnPixIrParaLp" href="demo_lp_v2.html" class="btn">🚀 Ver Planos na LP Oficial →</a>
+          </div>
+          <div id="pixCopyMsg" style="display:none;margin-top:8px;font-size:12.5px;font-weight:700;color:#047857;"></div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <input id="inpRecargaCode" type="text" placeholder="Já recebeu seu código de liberação no WhatsApp?" style="flex:1;min-width:220px;max-width:340px;" />
+          <button type="button" class="btn" onclick="resgatarCodigoRecarga()">🔓 Liberar +5 Rodadas</button>
+          <span id="recargaCodeMsg" style="font-size:12.5px;font-weight:700;"></span>
+        </div>
       </div>
     </section>
   </div>
@@ -306,6 +333,13 @@ const VALID_VIP_CODES = ["fnw26", "demo26", "vipfnw", "teste3"];
 // Licença controlada no LicGen que autoriza o Code.gs (se inativar no LicGen, pausa na hora!)
 const LITE_DEMO_KEY = "FNW-DEMO-LPLITE-024";
 const LITE_DEMO_EMAIL = "demo@fnw.com.br";
+
+// Controle de rodadas gratuitas e Recarga Pix (ajuste valor/chave aqui quando quiser!)
+const MAX_FREE_ROUNDS = 3;
+const PIX_VALOR_LABEL = "R$ 47,00";
+const PIX_CHAVE_FNW = "5511911595028"; // Chave Pix (ajuste se preferir CNPJ/E-mail/Aleatória)
+const FNW_WHATS_COMERCIAL = "5511911595028";
+const VALID_RECHARGE_CODES = ["pix5", "fnwpix5", "lote5", "bonus5"];
 
 const STORAGE_DONE_KEY = "fnw_lp_lite_session_v1";
 const STORAGE_DRAFT_KEY = "fnw_lp_lite_draft_v1";
@@ -344,6 +378,10 @@ let _liteUser = null;
 let _liteLeads = [];
 let _npsScores = {}; // { 0: 1..5, 1: 1..5, 2: 1..5 }
 let _npsSent = false;
+let _roundsUsed = 0;
+let _maxRoundsAllowed = MAX_FREE_ROUNDS;
+let _seenCompanies = [];
+let _lastCalibrationHint = "";
 
 function escHtml(s) {
   return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
@@ -390,6 +428,13 @@ function restaurarSessaoAnteriorSeHouver() {
       return;
     }
     const saved = JSON.parse(localStorage.getItem(STORAGE_DONE_KEY) || "null");
+    if (saved) {
+      _roundsUsed = Number(saved.roundsUsed || (saved.leads && saved.leads.length ? 1 : 0));
+      _maxRoundsAllowed = Number(saved.maxRoundsAllowed || MAX_FREE_ROUNDS);
+      _seenCompanies = Array.isArray(saved.seenCompanies) ? saved.seenCompanies : [];
+      _lastCalibrationHint = saved.lastCalibrationHint || "";
+      atualizarBadgeRodadas();
+    }
     if (saved && Array.isArray(saved.leads) && saved.leads.length) {
       _liteUser = saved.user || {};
       _liteLeads = saved.leads;
@@ -397,7 +442,7 @@ function restaurarSessaoAnteriorSeHouver() {
       _npsSent = Boolean(saved.npsSent);
       document.getElementById("secFormCaptura").style.display = "none";
       renderResultadosLite();
-      if (_npsSent) mostrarPonteLpFinal();
+      if (_npsSent) mostrarPonteLpFinal(saved.media || "");
     }
   } catch (e) {}
 }
@@ -471,6 +516,11 @@ async function iniciarTesteLite(e) {
     return;
   }
 
+  if (_roundsUsed >= _maxRoundsAllowed) {
+    document.getElementById("secResultadosLite").style.display = "block";
+    mostrarPaywallPix();
+    return;
+  }
   _liteUser = { nome, empresa, email, whats, site, regiao };
   btn.disabled = true;
   btn.textContent = "⏳ Analisando sua empresa e buscando 3 oportunidades...";
@@ -511,6 +561,8 @@ async function iniciarTesteLite(e) {
       `EMPRESA QUE ESTÁ PROSPECTANDO: ${empresa}`,
       site ? `SITE DA EMPRESA: ${site}` : "",
       regiao ? `REGIÃO / PERFIL DESEJADO: ${regiao}` : "REGIÃO: Brasil",
+      _seenCompanies.length ? `EMPRESAS JÁ MOSTRADAS ANTERIORMENTE (NÃO REPETIR): ${_seenCompanies.join(", ")}` : "",
+      _lastCalibrationHint ? `CALIBRAGEM PEDIDA PELO USUÁRIO NA RODADA ANTERIOR: ${_lastCalibrationHint}` : "",
       siteTexto ? `CONTEÚDO DO SITE DA EMPRESA:\n${siteTexto}` : ""
     ].filter(Boolean).join("\n\n");
 
@@ -526,14 +578,24 @@ async function iniciarTesteLite(e) {
     _liteLeads = arr.slice(0, 3);
     _npsScores = {};
     _npsSent = false;
+    _roundsUsed += 1;
+    _liteLeads.forEach(x => {
+      const nm = (x.nome_fantasia || x.empresa || "").trim();
+      if (nm && !_seenCompanies.includes(nm)) _seenCompanies.push(nm);
+    });
 
     localStorage.setItem(STORAGE_DONE_KEY, JSON.stringify({
       user: _liteUser,
       leads: _liteLeads,
       nps: _npsScores,
       npsSent: false,
+      roundsUsed: _roundsUsed,
+      maxRoundsAllowed: _maxRoundsAllowed,
+      seenCompanies: _seenCompanies,
+      lastCalibrationHint: _lastCalibrationHint,
       createdAt: new Date().toISOString()
     }));
+    atualizarBadgeRodadas();
 
     document.getElementById("secFormCaptura").style.display = "none";
     renderResultadosLite();
@@ -663,24 +725,112 @@ async function enviarAvaliacaoNps() {
     const saved = JSON.parse(localStorage.getItem(STORAGE_DONE_KEY) || "{}");
     saved.npsSent = true;
     saved.media = media;
+    if (comment) { _lastCalibrationHint = comment; saved.lastCalibrationHint = comment; }
     localStorage.setItem(STORAGE_DONE_KEY, JSON.stringify(saved));
   } catch (e) {}
 
   mostrarPonteLpFinal(media);
 }
 
+function atualizarBadgeRodadas() {
+  const b = document.getElementById("roundQuotaBadge");
+  if (!b) return;
+  const rest = Math.max(0, _maxRoundsAllowed - _roundsUsed);
+  b.textContent = rest > 0
+    ? `🎁 Você tem ${rest} de ${_maxRoundsAllowed} rodada(s) gratuita(s) (3 prospects por rodada)`
+    : `⚡ Suas ${_maxRoundsAllowed} rodadas gratuitas foram concluídas — recarregue via Pix abaixo`;
+}
+
+function prepararProximaRodada() {
+  if (_roundsUsed >= _maxRoundsAllowed) {
+    mostrarPaywallPix();
+    return;
+  }
+  document.getElementById("secPonteLp").style.display = "none";
+  document.getElementById("secPixUpgrade").style.display = "none";
+  document.getElementById("secNpsSubmit").style.display = "block";
+  const btnNps = document.getElementById("btnEnviarNps");
+  if (btnNps) { btnNps.disabled = false; btnNps.textContent = "✅ Enviar Avaliação & Liberar Bônus"; }
+  const cmt = document.getElementById("fNpsComment");
+  if (cmt) cmt.value = "";
+  document.getElementById("secResultadosLite").style.display = "none";
+  document.getElementById("secFormCaptura").style.display = "block";
+  atualizarBadgeRodadas();
+  document.getElementById("secFormCaptura").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function mostrarPaywallPix() {
+  const box = document.getElementById("secPixUpgrade");
+  const keyEl = document.getElementById("pixKeyDisplay");
+  const lblEl = document.getElementById("pixPackLabel");
+  const lpBtn = document.getElementById("btnPixIrParaLp");
+  if (keyEl) keyEl.textContent = PIX_CHAVE_FNW;
+  if (lblEl) lblEl.textContent = `Pack Recarga Lite: +5 Rodadas (15 Oportunidades Reais) — ${PIX_VALOR_LABEL}`;
+  if (lpBtn && _liteUser) {
+    const p = new URLSearchParams();
+    if (_liteUser.empresa) p.set("para", _liteUser.empresa);
+    if (_liteUser.nome) p.set("decisor", _liteUser.nome);
+    lpBtn.href = "demo_lp_v2.html?" + p.toString();
+  }
+  if (box) {
+    box.style.display = "block";
+    box.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+}
+
+async function copiarChavePixLite() {
+  const msg = document.getElementById("pixCopyMsg");
+  try { await navigator.clipboard.writeText(PIX_CHAVE_FNW); } catch {}
+  if (msg) {
+    msg.style.display = "block";
+    msg.textContent = "✅ Chave Pix copiada! Após o pagamento, clique em 'Enviar Comprovante no WhatsApp' para receber seu código de +5 rodadas.";
+  }
+}
+
+function enviarComprovantePixWhats() {
+  const emp = (_liteUser && _liteUser.empresa) || "minha empresa";
+  const nom = (_liteUser && _liteUser.nome) || "";
+  const txt = `Olá! Testei as 3 rodadas gratuitas da LP Lite para a ${emp}${nom ? " (" + nom + ")" : ""} e quero liberar o Pack Recarga Pix (+5 rodadas / ${PIX_VALOR_LABEL}). Segue meu comprovante!`;
+  const url = `https://api.whatsapp.com/send?phone=${FNW_WHATS_COMERCIAL}&text=${encodeURIComponent(txt)}`;
+  const isMob = window.innerWidth <= 820 || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+  if (isMob) window.location.href = url;
+  else window.open(url, "_blank", "noopener,noreferrer");
+}
+
+function resgatarCodigoRecarga() {
+  const code = (document.getElementById("inpRecargaCode")?.value || "").trim().toLowerCase();
+  const msg = document.getElementById("recargaCodeMsg");
+  if (!VALID_RECHARGE_CODES.includes(code)) {
+    if (msg) { msg.style.color = "#dc2626"; msg.textContent = "Código inválido. Envie o comprovante no WhatsApp para receber o código."; }
+    return;
+  }
+  _maxRoundsAllowed += 5;
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_DONE_KEY) || "{}");
+    saved.maxRoundsAllowed = _maxRoundsAllowed;
+    localStorage.setItem(STORAGE_DONE_KEY, JSON.stringify(saved));
+  } catch (e) {}
+  document.getElementById("inpRecargaCode").value = "";
+  if (msg) { msg.style.color = "#047857"; msg.textContent = "✅ +5 rodadas liberadas!"; }
+  prepararProximaRodada();
+}
+
 function mostrarPonteLpFinal(mediaArg) {
   const secNps = document.getElementById("secNpsSubmit");
   const ponte = document.getElementById("secPonteLp");
   const tit = document.getElementById("ponteTitulo");
+  const desc = document.getElementById("ponteDesc");
+  const btnProx = document.getElementById("btnNovaRodadaGratis");
   const cta = document.getElementById("btnIrParaLpOficial");
 
   if (secNps) secNps.style.display = "none";
+  const rest = Math.max(0, _maxRoundsAllowed - _roundsUsed);
+
   if (tit) {
     const m = mediaArg || "";
     tit.textContent = m
-      ? `Obrigado! Sua calibragem (média ${m}/5) foi registrada com sucesso.`
-      : `Obrigado pelo feedback! Sua calibragem foi registrada com sucesso.`;
+      ? `Obrigado! Rodada ${_roundsUsed}/${_maxRoundsAllowed} avaliada (média ${m}/5).`
+      : `Obrigado! Rodada ${_roundsUsed}/${_maxRoundsAllowed} avaliada com sucesso.`;
   }
   if (cta && _liteUser) {
     const p = new URLSearchParams();
@@ -689,9 +839,22 @@ function mostrarPonteLpFinal(mediaArg) {
     if (_liteUser.regiao) p.set("cidade", _liteUser.regiao);
     cta.href = "demo_lp_v2.html?" + p.toString();
   }
+  if (btnProx) {
+    if (rest > 0) {
+      btnProx.style.display = "inline-flex";
+      btnProx.textContent = `🔄 Gerar Rodada ${_roundsUsed + 1}/${_maxRoundsAllowed} Grátis (3 novos prospects)`;
+      if (desc) desc.textContent = `Sua calibragem já será aplicada na próxima busca (sem repetir os leads anteriores). Você ainda tem ${rest} rodada(s) gratuita(s) — ou pode conhecer o sistema completo na LP oficial.`;
+    } else {
+      btnProx.style.display = "none";
+      if (desc) desc.textContent = `Você concluiu todas as ${_maxRoundsAllowed} rodadas gratuitas (${_roundsUsed * 3} prospects). Recarregue via Pix abaixo ou agende sua Demo Completa com 4 dias de acesso.`;
+    }
+  }
   if (ponte) {
     ponte.style.display = "block";
     ponte.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+  if (rest <= 0) {
+    mostrarPaywallPix();
   }
 }
 
