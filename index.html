@@ -869,7 +869,7 @@
       <div id="liteFormCard" class="lite-panel">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
           <strong style="font-size:16px;">1. Informe sua empresa para gerar oportunidades reais</strong>
-          <span id="liteRoundPill" style="font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;border:1px solid var(--fnw-accent,#38bdf8);color:var(--fnw-accent,#38bdf8);">🎁 3 rodadas gratuitas (3 leads/rodada)</span>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><button type="button" class="btn" style="padding:4px 10px;font-size:11.5px;" onclick="abrirLiteRulesModal(true)">ℹ️ Como funciona / Regras</button><span id="liteRoundPill" style="font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;border:1px solid var(--fnw-accent,#38bdf8);color:var(--fnw-accent,#38bdf8);">🎁 3 rodadas gratuitas (3 leads/rodada)</span></div>
         </div>
         <form id="liteModeForm" onsubmit="liteIniciarRodada(event)">
           <div style="margin-bottom:14px;padding:10px 12px;border-radius:10px;border:1px solid var(--fnw-border,#cbd5e1);background:var(--fnw-card2,var(--fnw-input-bg,#f8fafc));">
@@ -6283,6 +6283,37 @@ function liteResgatarCodigo() {
   litePrepararProximaRodada();
 }
 
+const LITE_RULES_ACK_KEY = "fnw_lite_rules_accepted_v1";
+
+function toggleLiteRulesProceed(checked) {
+  const btn = document.getElementById("btnLiteRulesProceed");
+  if (!btn) return;
+  btn.disabled = !checked;
+  btn.style.opacity = checked ? "1" : ".5";
+  btn.style.cursor = checked ? "pointer" : "not-allowed";
+}
+
+function abrirLiteRulesModal(forceShow) {
+  const m = document.getElementById("liteRulesModal");
+  if (!m) return;
+  const already = localStorage.getItem(LITE_RULES_ACK_KEY) === "1";
+  if (!forceShow && already) return;
+  const chk = document.getElementById("chkLiteRulesAgree");
+  if (chk) {
+    chk.checked = Boolean(already && forceShow);
+    toggleLiteRulesProceed(chk.checked);
+  }
+  m.style.display = "flex";
+}
+
+function confirmarLiteRulesModal() {
+  const chk = document.getElementById("chkLiteRulesAgree");
+  if (chk && !chk.checked) return;
+  try { localStorage.setItem(LITE_RULES_ACK_KEY, "1"); } catch (e) {}
+  const m = document.getElementById("liteRulesModal");
+  if (m) m.style.display = "none";
+}
+
 function initRadarLiteMode() {
   document.body.classList.add("fnw-lite-mode");
   const app = document.getElementById("appShell");
@@ -6309,6 +6340,8 @@ function initRadarLiteMode() {
 
   if (uNow.get("reset") === "1") {
     localStorage.removeItem(LITE_SESS_KEY);
+    localStorage.removeItem(LITE_RULES_ACK_KEY);
+    setTimeout(() => abrirLiteRulesModal(false), 120);
     // Remove reset=1 da URL imediatamente para o próximo F5 não zerar as rodadas novamente
     try {
       const cleanU = new URL(window.location.href);
@@ -6409,6 +6442,47 @@ if (window.FNWDimensions) {
       <button type="button" class="btn-wa" style="border:none;cursor:pointer;" onclick="sendAidaSampleWhats()">💬 Enviar no WhatsApp</button>
     </div>
   </div>
-</div></body>
+</div><!-- MODAL DE REGRAS & ONBOARDING DA LP LITE -->
+<div id="liteRulesModal" style="display:none;position:fixed;inset:0;z-index:10050;background:rgba(2,6,23,.76);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:16px;">
+  <div style="width:min(620px,96vw);max-height:92vh;overflow-y:auto;background:var(--fnw-card,#ffffff);color:var(--fnw-text,#0f172a);border:1.5px solid var(--fnw-accent,#1e249b);border-radius:16px;padding:22px 24px;box-shadow:0 24px 60px rgba(0,0,0,.45);">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+      <img src="https://d1yei2z3i6k35z.cloudfront.net/3119789/69971d1031628_FNWNEWLogo_26.png" alt="FNW" style="height:28px;border-radius:6px;" />
+      <div>
+        <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--fnw-accent,#1e249b);">FNW Dimensions OS • Radar B2B Lite</div>
+        <h3 style="margin:0;font-size:18px;font-weight:900;color:var(--fnw-text,#0f172a);">Como funciona este teste ao vivo</h3>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:9px;margin-bottom:16px;font-size:13px;line-height:1.45;">
+      <div style="padding:10px 12px;border-radius:10px;background:var(--fnw-card2,var(--fnw-input-bg,#f8fafc));border:1px solid var(--fnw-border,#cbd5e1);">
+        <strong style="color:var(--fnw-accent,#1e249b);">1. 🎁 3 Rodadas Gratuitas (9 oportunidades reais)</strong><br />
+        <span style="color:var(--fnw-text,#0f172a);">Você escolhe se quer gerar prospects para a <strong>sua empresa</strong> ou para <strong>um cliente seu</strong> e recebe 3 empresas reais por rodada com WhatsApp, site, canais e dados verificáveis.</span>
+      </div>
+      <div style="padding:10px 12px;border-radius:10px;background:var(--fnw-card2,var(--fnw-input-bg,#f8fafc));border:1px solid var(--fnw-border,#cbd5e1);">
+        <strong style="color:var(--fnw-accent,#1e249b);">2. 🎯 Avaliação NPS (1 a 5) a cada rodada</strong><br />
+        <span style="color:var(--fnw-text,#0f172a);">Para liberar a rodada seguinte, você dá nota de 1 a 5 em cada lead. Suas notas calibram o motor automaticamente (notas 4–5 viram modelo; notas 1–2 são corrigidas).</span>
+      </div>
+      <div style="padding:10px 12px;border-radius:10px;background:var(--fnw-card2,var(--fnw-input-bg,#f8fafc));border:1px solid var(--fnw-border,#cbd5e1);">
+        <strong style="color:var(--fnw-accent,#1e249b);">3. ⚡ Continuidade opcional no Pix (sem mensalidade)</strong><br />
+        <span style="color:var(--fnw-text,#0f172a);">Após concluir as 3 rodadas gratuitas, se quiser continuar gerando lotes calibrados aqui mesmo, você pode recarregar <strong>3 rodadas de 7 leads (21 oportunidades) por R$ 97,00</strong> no Pix.</span>
+      </div>
+      <div style="padding:10px 12px;border-radius:10px;background:var(--fnw-card2,var(--fnw-input-bg,#f8fafc));border:1px solid var(--fnw-border,#cbd5e1);">
+        <strong style="color:#047857;">4. 🌀 Quando quiser a operação completa: Dimensions OS</strong><br />
+        <span style="color:var(--fnw-text,#0f172a);">A qualquer momento você pode conhecer o <strong>Dimensions OS completo</strong> (CRM, Mapa Territorial, SmartCloser Deck, Vídeo Pitch, Proposta/Contrato e Multi-ICPs integrados).</span>
+      </div>
+    </div>
+
+    <label style="display:flex;align-items:flex-start;gap:9px;padding:10px 12px;border-radius:10px;background:var(--fnw-card2,var(--fnw-input-bg,#f8fafc));border:1.5px solid var(--fnw-accent,#1e249b);margin-bottom:14px;cursor:pointer;font-size:13px;font-weight:700;color:var(--fnw-text,#0f172a);">
+      <input type="checkbox" id="chkLiteRulesAgree" onchange="toggleLiteRulesProceed(this.checked)" style="width:17px;height:17px;margin-top:1px;accent-color:var(--fnw-accent,#1e249b);cursor:pointer;flex-shrink:0;" />
+      <span>Li e entendi as regras do teste (3 rodadas gratuitas + avaliação NPS para calibrar).</span>
+    </label>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:center;">
+      <a href="demo_lp_v2.html" class="btn" style="font-size:13px;padding:9px 14px;">🌀 Conhecer o Dimensions OS</a>
+      <button type="button" id="btnLiteRulesProceed" class="btn btn-primary" disabled style="font-size:13.5px;padding:10px 18px;opacity:.5;cursor:not-allowed;" onclick="confirmarLiteRulesModal()">✅ Entendi e Prosseguir →</button>
+    </div>
+  </div>
+</div>
+</body>
 </html>
 
