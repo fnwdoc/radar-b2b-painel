@@ -473,6 +473,7 @@
   .toast.show { opacity: 1; }
   input[type="file"] { display: none; }
   /* ===== MODO RADAR B2B LITE (?mode=lite) — USA 100% O MOTOR REAL DO RADAR ===== */
+  body.fnw-lite-mode #gateOverlay,
   body.fnw-lite-mode #loginGate,
   body.fnw-lite-mode #loginScreen,
   body.fnw-lite-mode #addonsMenuWrap,
@@ -5595,7 +5596,7 @@ function initRadarLiteMode() {
   document.body.classList.add("fnw-lite-mode");
   const app = document.getElementById("appShell");
   if (app) app.style.display = "block";
-  const lg = document.getElementById("loginScreen") || document.getElementById("loginGate");
+  const lg = document.getElementById("gateOverlay") || document.getElementById("loginScreen") || document.getElementById("loginGate"); if (lg) lg.classList.add("hidden");
   if (lg) lg.style.display = "none";
 
   const uNow = new URLSearchParams(window.location.search);
