@@ -798,19 +798,23 @@
             <div class="mock-card">
               <div style="display:flex;justify-content:space-between;align-items:center;">
                 <strong style="font-size:13px;display:inline-flex;align-items:center;gap:6px;"><svg class="svg-ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>Canais auditados no popup lateral</strong>
-                <span id="s3Counter" style="font-size:10.5px;font-weight:800;color:var(--fnw-muted,#64748b);">0/3 auditados</span>
+                <span id="s3Counter" style="font-size:10.5px;font-weight:800;color:var(--fnw-muted,#64748b);">0/4 auditados</span>
               </div>
-              <div class="mock-chan-line s3-chan" id="s3Ch1">
+              <div class="mock-chan-line s3-chan" id="s3Ch1" style="padding:5px 9px;">
                 <span>Site Oficial (converplast.com.br)</span>
                 <span class="s3-tag" id="s3Tag1">Auditando...</span>
               </div>
-              <div class="mock-chan-line s3-chan" id="s3Ch2">
-                <span>LinkedIn Empresa &amp; Diretoria</span>
+              <div class="mock-chan-line s3-chan" id="s3Ch2" style="padding:5px 9px;">
+                <span>Google &amp; Google Maps (Avaliações)</span>
                 <span class="s3-tag" id="s3Tag2">Aguardando</span>
               </div>
-              <div class="mock-chan-line s3-chan" id="s3Ch3">
-                <span>Receita Federal (CNPJ / QSA)</span>
+              <div class="mock-chan-line s3-chan" id="s3Ch3" style="padding:5px 9px;">
+                <span>LinkedIn Empresa &amp; Diretoria</span>
                 <span class="s3-tag" id="s3Tag3">Aguardando</span>
+              </div>
+              <div class="mock-chan-line s3-chan" id="s3Ch4" style="padding:5px 9px;">
+                <span>Receita Federal (CNPJ / QSA)</span>
+                <span class="s3-tag" id="s3Tag4">Aguardando</span>
               </div>
               <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:2px;">
                 <div class="s3-pos-btn" id="s3PosBtn">Positivo</div>
@@ -2675,50 +2679,51 @@ function playScene3Choreography() {
   const ch1 = document.getElementById("s3Ch1"), t1 = document.getElementById("s3Tag1");
   const ch2 = document.getElementById("s3Ch2"), t2 = document.getElementById("s3Tag2");
   const ch3 = document.getElementById("s3Ch3"), t3 = document.getElementById("s3Tag3");
+  const ch4 = document.getElementById("s3Ch4"), t4 = document.getElementById("s3Tag4");
   const cnt = document.getElementById("s3Counter");
   const pos = document.getElementById("s3PosBtn");
   const unl = document.getElementById("s3UnlockBar");
   const uL = document.getElementById("s3UnlockLeft"), uR = document.getElementById("s3UnlockRight");
   if (!ch1 || !unl) return;
 
-  // Reset estado inicial
-  [ch1, ch2, ch3].forEach(c => c.classList.remove("checked"));
+  [ch1, ch2, ch3, ch4].forEach(c => c && c.classList.remove("checked"));
   if (t1) t1.textContent = "Auditando...";
   if (t2) t2.textContent = "Aguardando";
   if (t3) t3.textContent = "Aguardando";
-  if (cnt) { cnt.textContent = "0/3 auditados"; cnt.style.color = "var(--fnw-muted,#64748b)"; }
+  if (t4) t4.textContent = "Aguardando";
+  if (cnt) { cnt.textContent = "0/4 auditados"; cnt.style.color = "var(--fnw-muted,#64748b)"; }
   if (pos) pos.classList.remove("clicked");
   unl.classList.remove("open");
   if (uL) uL.textContent = "Decisor + WhatsApp protegidos";
   if (uR) uR.textContent = "Aguardando validação";
 
-  // Passo 1 (450ms): Site confirmado
   _s3Timers.push(setTimeout(() => {
     ch1.classList.add("checked"); if (t1) t1.textContent = "✓ Confirmado";
     if (t2) t2.textContent = "Auditando...";
-    if (cnt) cnt.textContent = "1/3 auditado";
-  }, 450));
-  // Passo 2 (1050ms): LinkedIn confirmado
+    if (cnt) cnt.textContent = "1/4 auditado";
+  }, 400));
   _s3Timers.push(setTimeout(() => {
-    ch2.classList.add("checked"); if (t2) t2.textContent = "✓ Confirmado";
+    ch2.classList.add("checked"); if (t2) t2.textContent = "✓ Verificado";
     if (t3) t3.textContent = "Auditando...";
-    if (cnt) cnt.textContent = "2/3 auditados";
-  }, 1050));
-  // Passo 3 (1650ms): Receita QSA confirmada
+    if (cnt) cnt.textContent = "2/4 auditados";
+  }, 950));
   _s3Timers.push(setTimeout(() => {
-    ch3.classList.add("checked"); if (t3) t3.textContent = "✓ CNPJ Ativo";
-    if (cnt) { cnt.textContent = "3/3 confirmados"; cnt.style.color = "#047857"; }
-  }, 1650));
-  // Passo 4 (2250ms): Clique em Positivo
+    ch3.classList.add("checked"); if (t3) t3.textContent = "✓ Confirmado";
+    if (t4) t4.textContent = "Auditando...";
+    if (cnt) cnt.textContent = "3/4 auditados";
+  }, 1500));
+  _s3Timers.push(setTimeout(() => {
+    if (ch4) ch4.classList.add("checked"); if (t4) t4.textContent = "✓ CNPJ Ativo";
+    if (cnt) { cnt.textContent = "4/4 confirmados"; cnt.style.color = "#047857"; }
+  }, 2050));
   _s3Timers.push(setTimeout(() => {
     if (pos) pos.classList.add("clicked");
-  }, 2250));
-  // Passo 5 (2700ms): Desbloqueio do Decisor + WhatsApp Verificado!
+  }, 2600));
   _s3Timers.push(setTimeout(() => {
     unl.classList.add("open");
     if (uL) uL.textContent = "Mauro Murer • Diretor Industrial";
     if (uR) uR.textContent = "WhatsApp Verificado ✓";
-  }, 2700));
+  }, 3050));
 }
 
 function setHeroScene(idx) {
