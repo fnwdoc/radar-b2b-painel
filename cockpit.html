@@ -528,8 +528,47 @@
           <button class="pill" onclick="togglePainelTelemetriaAdmin()" title="Ver semáforo anti-churn e consumo de tokens IA por licença">📡 Saúde &amp; Tokens IA</button>
           <button class="pill" onclick="togglePainelAddonsGlobal()" title="Controlar Addons Globalmente (Ativo / Lista de Espera / Oculto) e chaves Beta de exceção">🌍 Global / Lista de Espera</button>
           <button class="pill" onclick="togglePainelOperadoresAdmin()" title="Gerenciar contas de Operadores e atribuir/remover perfil ADMIN (acesso exclusivo ao Cockpit)">👥 Operadores &amp; Admins</button>
+          <button class="pill primary" onclick="togglePainelDimensionsAdmin()" title="Criar/pausar Cupons Convite, ver feedbacks NPS, Lista de Espera Dimensions Go e revogar convidados com 1 clique">🎟️ Cupons &amp; Dimensions</button>
           <select id="listaLeadsCockpit" class="search-inp" style="display:none; flex:1; min-width:240px; border-color:var(--accent);" onchange="selecionarLeadCockpit(this.value)"></select>
           <span id="buscaCockpitStatus" class="small"></span>
+        </div>
+                <div id="dimensionsAdminBox" style="display:none;margin-bottom:12px;padding:12px;border-radius:10px;border:1px solid var(--accent);background:var(--card2);color:var(--text);">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+            <div>
+              <strong style="font-size:13.5px;color:var(--text-strong);">🎟️ Central Dimensions — Cupons Convite, Revogação Rápida &amp; Lista de Espera Go</strong>
+              <div class="small" style="margin-top:2px;">Gerencie convites, veja quem está devolvendo feedback NPS (1–5) e trave/reative acessos em 1 clique — <strong>sem abrir a planilha</strong>.</div>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <span id="dimensionsAdminResumo" class="small"></span>
+              <button type="button" class="pill" style="padding:3px 9px;font-size:11px;" onclick="carregarDimensionsAdmin()">🔄 Atualizar</button>
+              <button type="button" class="pill" style="padding:3px 9px;font-size:11px;" onclick="document.getElementById('dimensionsAdminBox').style.display='none'">✕</button>
+            </div>
+          </div>
+
+          <!-- 1. CRIAR / GERENCIAR CUPONS -->
+          <div style="padding:10px;border-radius:8px;border:1px solid var(--border);background:var(--card);margin-bottom:10px;">
+            <strong style="font-size:12px;display:block;margin-bottom:6px;color:var(--text-strong);">🎟️ Criar / Atualizar Cupom Convite</strong>
+            <div style="display:grid;grid-template-columns:1fr 1.4fr 80px 80px auto;gap:6px;align-items:center;margin-bottom:8px;">
+              <input id="dimCupCode" type="text" class="search-inp" placeholder="Código (ex.: VIP-JOAO)" style="background:var(--fnw-input-bg,var(--card2));color:var(--fnw-input-text,var(--text));border-color:var(--fnw-input-border,var(--border));" />
+              <input id="dimCupDesc" type="text" class="search-inp" placeholder="Descrição (ex.: Convite teste feedback)" style="background:var(--fnw-input-bg,var(--card2));color:var(--fnw-input-text,var(--text));border-color:var(--fnw-input-border,var(--border));" />
+              <input id="dimCupDias" type="number" class="search-inp" value="15" min="1" max="365" title="Dias de validade" style="background:var(--fnw-input-bg,var(--card2));color:var(--fnw-input-text,var(--text));border-color:var(--fnw-input-border,var(--border));" />
+              <input id="dimCupUsos" type="number" class="search-inp" value="5" min="1" max="999" title="Limite de usos" style="background:var(--fnw-input-bg,var(--card2));color:var(--fnw-input-text,var(--text));border-color:var(--fnw-input-border,var(--border));" />
+              <button type="button" class="pill primary" style="padding:6px 12px;font-size:11.5px;" onclick="salvarCupomCockpit()">➕ Salvar Cupom</button>
+            </div>
+            <div id="dimCuponsList" style="font-size:12px;max-height:160px;overflow-y:auto;">Clique em Atualizar para carregar os cupons.</div>
+          </div>
+
+          <!-- 2. CONVIDADOS & PAGANTES (COM FEEDBACK NPS + BOTÃO 1-CLIQUE REVOGAR) -->
+          <div style="padding:10px;border-radius:8px;border:1px solid var(--border);background:var(--card);margin-bottom:10px;">
+            <strong style="font-size:12px;display:block;margin-bottom:6px;color:var(--text-strong);">🔑 Convidados &amp; Pagantes Dimensions (Travar quem não dá feedback em 1 clique)</strong>
+            <div id="dimMembrosList" style="font-size:12px;max-height:220px;overflow-y:auto;">Carregando membros...</div>
+          </div>
+
+          <!-- 3. LISTA DE ESPERA DIMENSIONS GO -->
+          <div style="padding:10px;border-radius:8px;border:1px solid var(--border);background:var(--card);">
+            <strong style="font-size:12px;display:block;margin-bottom:6px;color:var(--text-strong);">⏳ Lista de Espera — Dimensions Go (999,90 / 1.899,90 / 2.999,90)</strong>
+            <div id="dimWaitlistGoList" style="font-size:12px;max-height:160px;overflow-y:auto;">Carregando lista de espera...</div>
+          </div>
         </div>
         <div id="telemetriaAdminBox" style="display:none;margin-bottom:12px;padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--card2);color:var(--text);">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
@@ -1281,6 +1320,159 @@
       }
     }
 
+    function togglePainelDimensionsAdmin() {
+      const box = document.getElementById("dimensionsAdminBox");
+      if (!box) return;
+      const opening = box.style.display === "none";
+      box.style.display = opening ? "block" : "none";
+      if (opening) carregarDimensionsAdmin();
+    }
+
+    async function carregarDimensionsAdmin() {
+      const cList = document.getElementById("dimCuponsList");
+      const mList = document.getElementById("dimMembrosList");
+      const wList = document.getElementById("dimWaitlistGoList");
+      const resEl = document.getElementById("dimensionsAdminResumo");
+      let token = "";
+      try { token = (localStorage.getItem(TOKEN_KEY) || "").trim(); } catch {}
+      if (!token) {
+        token = (prompt("Cole seu Token Admin FNW para abrir a Central Dimensions:") || "").trim();
+        if (!token) return;
+        try { localStorage.setItem(TOKEN_KEY, token); } catch {}
+      }
+      if (cList) cList.textContent = "Carregando...";
+      if (mList) mList.textContent = "Carregando...";
+      if (wList) wList.textContent = "Carregando...";
+      try {
+        const resp = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "listar_dimensions_admin", token })
+        }).then(r => r.json());
+        if (!resp || !resp.ok) {
+          const msgErr = `<span style="color:#f87171;">⚠️ ${(resp && resp.error) || "Implante o novo Code.gs com listar_dimensions_admin."}</span>`;
+          if (cList) cList.innerHTML = msgErr;
+          if (mList) mList.innerHTML = "";
+          if (wList) wList.innerHTML = "";
+          return;
+        }
+        const cupons = resp.cupons || [];
+        const membros = resp.membros || [];
+        const waitGo = resp.waitlist_go || [];
+        if (resEl) resEl.textContent = `🎟️ ${cupons.length} cupons • 🔑 ${membros.length} acessos • ⏳ ${waitGo.length} na fila Go`;
+
+        if (cList) {
+          cList.innerHTML = !cupons.length ? "Nenhum cupom cadastrado." : cupons.map(c => {
+            const ativo = c.status === "ativo";
+            return `
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 4px;border-bottom:1px solid var(--border);">
+                <div>
+                  <strong style="color:var(--text-strong);">${c.cupom}</strong>
+                  <span style="margin-left:6px;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:999px;background:${ativo ? "rgba(16,185,129,.15)" : "rgba(239,68,68,.15)"};color:${ativo ? "#10b981" : "#f87171"};">${ativo ? "ATIVO" : "PAUSADO"}</span>
+                  <div style="font-size:11px;color:var(--muted);">${c.descricao} • Usos: <strong>${c.usos_atuais}/${c.usos_max}</strong> • ${c.dias_validade} dias</div>
+                </div>
+                <div style="display:flex;gap:5px;">
+                  <button type="button" class="pill" style="padding:3px 8px;font-size:11px;" onclick="copiarTextoConviteCupom('${c.cupom}')">📋 Copiar Convite</button>
+                  <button type="button" class="pill" style="padding:3px 8px;font-size:11px;border-color:${ativo ? "rgba(239,68,68,.55)" : "rgba(16,185,129,.55)"};color:${ativo ? "#f87171" : "#10b981"};" onclick="alternarStatusCupomCockpit('${c.cupom}', '${ativo ? "inativo" : "ativo"}')">${ativo ? "⏸️ Pausar" : "▶️ Ativar"}</button>
+                </div>
+              </div>`;
+          }).join("");
+        }
+
+        if (mList) {
+          mList.innerHTML = !membros.length ? "Nenhum convidado ou pagante Dimensions ainda." : membros.map(m => {
+            const ativo = m.status === "ativo";
+            const semFb = Number(m.feedbacks_nps || 0) === 0;
+            const fbBadge = semFb
+              ? `<span style="font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:999px;background:rgba(245,158,11,.18);color:#f59e0b;">⚠️ 0 feedbacks</span>`
+              : `<span style="font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:999px;background:rgba(16,185,129,.15);color:#10b981;">✅ ${m.feedbacks_nps} nota(s) • média ${m.media_nps}/5</span>`;
+            return `
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 4px;border-bottom:1px solid var(--border);">
+                <div>
+                  <strong style="color:var(--text-strong);">${m.cliente || m.email}</strong>
+                  <code style="margin-left:6px;font-size:11px;">${m.chave}</code>
+                  <span style="margin-left:6px;">${fbBadge}</span>
+                  <div style="font-size:11px;color:var(--muted);">${m.email} • ${m.origem} • Validade: ${m.validade} • Status: <strong>${m.status.toUpperCase()}</strong></div>
+                  ${m.ultimo_comentario ? `<div style="font-size:11px;color:var(--accent);margin-top:2px;">💬 "${m.ultimo_comentario}"</div>` : ""}
+                </div>
+                <div>
+                  <button type="button" class="pill" style="padding:4px 10px;font-size:11px;border-color:${ativo ? "rgba(239,68,68,.6)" : "rgba(16,185,129,.6)"};color:${ativo ? "#f87171" : "#10b981"};" onclick="revogarOuReativarMembroDim('${m.chave}', '${ativo ? "inativo" : "ativo"}')">${ativo ? "🚫 Travar / Revogar" : "✅ Reativar"}</button>
+                </div>
+              </div>`;
+          }).join("");
+        }
+
+        if (wList) {
+          wList.innerHTML = !waitGo.length ? "Ninguém na Lista de Espera do Dimensions Go ainda." : waitGo.map(w => `
+            <div style="display:grid;grid-template-columns:115px 1.2fr 1.3fr 1fr;gap:8px;align-items:center;padding:5px 4px;border-bottom:1px solid var(--border);">
+              <span style="font-size:11px;color:var(--muted);">${w.data_hora}</span>
+              <div><strong>${w.nome || w.email}</strong><div style="font-size:10.5px;color:var(--muted);">${w.email}</div></div>
+              <div><strong>${w.plano}</strong></div>
+              <span style="font-size:11px;color:var(--muted);">${w.empresa || w.regiao || ""}</span>
+            </div>`).join("");
+        }
+      } catch (e) {
+        if (cList) cList.innerHTML = `<span style="color:#f87171;">Erro: ${e.message || e}</span>`;
+      }
+    }
+
+    function copiarTextoConviteCupom(code) {
+      const txt = `Olá! Liberei um convite VIP para você testar o Dimensions Radar B2B (40 + 9 oportunidades reais, Brasil ou EUA/Global):\n\n1. Acesse: https://fnwdoc.github.io/radar-b2b-painel/b2b_club.html\n2. Preencha seu Nome e E-mail e digite o cupom: ${code}\n\nMe conta depois o que achou das notas de calibragem!`;
+      try { navigator.clipboard.writeText(txt); } catch {}
+      alert("📋 Convite com o cupom " + code + " copiado! Só colar no WhatsApp.");
+    }
+
+    async function salvarCupomCockpit() {
+      const cupom = (document.getElementById("dimCupCode")?.value || "").trim().toUpperCase();
+      const descricao = (document.getElementById("dimCupDesc")?.value || "").trim();
+      const dias = Number(document.getElementById("dimCupDias")?.value || 15);
+      const usos = Number(document.getElementById("dimCupUsos")?.value || 5);
+      if (!cupom) { alert("Informe o código do cupom (ex.: VIP-JOAO)."); return; }
+      let token = "";
+      try { token = (localStorage.getItem(TOKEN_KEY) || "").trim(); } catch {}
+      if (!token) return;
+      const resp = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "salvar_cupom_admin", token, cupom, descricao, dias_validade: dias, usos_max: usos, daily_limit: 7, status: "ativo" })
+      }).then(r => r.json());
+      if (resp && resp.ok) {
+        if (document.getElementById("dimCupCode")) document.getElementById("dimCupCode").value = "";
+        if (document.getElementById("dimCupDesc")) document.getElementById("dimCupDesc").value = "";
+        carregarDimensionsAdmin();
+      } else {
+        alert((resp && resp.error) || "Erro ao salvar cupom.");
+      }
+    }
+
+    async function alternarStatusCupomCockpit(cupom, novoStatus) {
+      let token = "";
+      try { token = (localStorage.getItem(TOKEN_KEY) || "").trim(); } catch {}
+      if (!token) return;
+      await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "salvar_cupom_admin", token, cupom, status: novoStatus, toggle_only: true })
+      });
+      carregarDimensionsAdmin();
+    }
+
+    async function revogarOuReativarMembroDim(chave, novoStatus) {
+      if (novoStatus === "inativo" && !confirm(`Travar imediatamente o acesso da chave ${chave}?`)) return;
+      let token = "";
+      try { token = (localStorage.getItem(TOKEN_KEY) || "").trim(); } catch {}
+      if (!token) return;
+      const resp = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "alterar_status_licenca", token, chave, status: novoStatus })
+      }).then(r => r.json());
+      if (resp && resp.ok) {
+        carregarDimensionsAdmin();
+      } else {
+        alert((resp && resp.error) || "Erro ao alterar status da licença.");
+      }
+    }
     function togglePainelAddonsGlobal() {
       const box = document.getElementById("addonsGlobalAdminBox");
       if (!box) return;

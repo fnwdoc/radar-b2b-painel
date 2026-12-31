@@ -2195,6 +2195,147 @@ function resgatarCupomDimensions_(body) {
     email_status: emailStatus
   };
 }
+function listarDimensionsAdmin_(body) {
+  const op = validateOperator_(body.token);
+  if (!op.ok) return { ok: false, error: op.error };
+  if (op.perfil !== "admin" && op.perfil !== "franqueado") {
+    return getUpgradeInfo_(op.perfil, "admin");
+  }
+
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const cupSheet = _garantirAbaCupons_();
+  const cRows = cupSheet.getDataRange().getValues();
+  const cupons = [];
+  for (let i = 1; i < cRows.length; i++) {
+    const code = String(cRows[i][0] || "").trim().toUpperCase();
+    if (!code) continue;
+    const valRaw = cRows[i][7];
+    const valStr = valRaw instanceof Date ? valRaw.toISOString().slice(0, 10) : String(valRaw || "").slice(0, 10);
+    cupons.push({
+      cupom: code,
+      descricao: String(cRows[i][1] || "").trim(),
+      status: String(cRows[i][2] || "ativo").trim().toLowerCase(),
+      daily_limit: Number(cRows[i][3] || 7),
+      dias_validade: Number(cRows[i][4] || 15),
+      usos_max: Number(cRows[i][5] || 10),
+      usos_atuais: Number(cRows[i][6] || 0),
+      validade_cupom: valStr
+    });
+  }
+
+  // Lê feedbacks NPS e Lista de Espera Dimensions Go da aba LP_Lite_NPS
+  const npsByEmail = {};
+  const waitlistGo = [];
+  const ultimosNps = [];
+  const npsSheet = ss.getSheetByName("LP_Lite_NPS");
+  if (npsSheet) {
+    const nRows = npsSheet.getDataRange().getValues();
+    for (let i = nRows.length - 1; i >= 1; i--) {
+      const r = nRows[i];
+      const dt = r[0] instanceof Date ? Utilities.formatDate(r[0], Session.getScriptTimeZone(), "yyyy-MM-dd HH:mm") : String(r[0] || "").slice(0, 16);
+      const tipo = String(r[1] || "").trim().toUpperCase();
+      const nome = String(r[2] || "").trim();
+      const emp = String(r[3] || "").trim();
+      const mail = String(r[4] || "").trim().toLowerCase();
+      const siteCol = String(r[6] || "").trim();
+      const regiao = String(r[7] || "").trim();
+      const leadGer = String(r[9] || "").trim();
+      const nota = Number(r[11] || 0);
+      const coment = String(r[14] || "").trim();
+
+      if (tipo === "LISTA_ESPERA_GO") {
+        if (waitlistGo.length < 60) {
+          waitlistGo.push({ data_hora: dt, nome, empresa: emp, email: mail, plano: siteCol, regiao });
+        }
+      } else if (tipo.indexOf("NPS") >= 0 && nota > 0) {
+        if (mail) {
+          if (!npsByEmail[mail]) npsByEmail[mail] = { count: 0, sum: 0, lastComment: "", lastDate: dt };
+          npsByEmail[mail].count++;
+          npsByEmail[mail].sum += nota;
+          if (!npsByEmail[mail].lastComment && coment) npsByEmail[mail].lastComment = coment;
+        }
+        if (ultimosNps.length < 25) {
+          ultimosNps.push({ data_hora: dt, nome, empresa: emp, email: mail, lead_gerado: leadGer, nota, comentario: coment });
+        }
+      } else if (mail && (tipo.indexOf("MEMBRO") >= 0 || tipo.indexOf("PROVA") >= 0)) {
+        if (!npsByEmail[mail]) npsByEmail[mail] = { count: 0, sum: 0, lastComment: "", lastDate: dt };
+      }
+    }
+  }
+
+  // Lê todas as licenças FNW-CLUB-... da aba Licencas
+  const membros = [];
+  const licSheet = ss.getSheetByName("Licencas");
+  if (licSheet) {
+    const lRows = licSheet.getDataRange().getValues();
+    for (let i = lRows.length - 1; i >= 1; i--) {
+      const chave = String(lRows[i][2] || "").trim();
+      if (chave.toUpperCase().indexOf("FNW-CLUB-") !== 0) continue;
+      const cliente = String(lRows[i][0] || "").trim();
+      const mail = String(lRows[i][1] || "").trim().toLowerCase();
+      const status = String(lRows[i][3] || "").trim().toLowerCase();
+      const valRaw = lRows[i][4];
+      const valStr = valRaw instanceof Date ? valRaw.toISOString().slice(0, 10) : String(valRaw || "").slice(0, 10);
+      const cfg = safeParseJson_(String(lRows[i][8] || "{}"), {});
+      const statNps = npsByEmail[mail] || { count: 0, sum: 0, lastComment: "", lastDate: "" };
+      membros.push({
+        cliente,
+        email: mail,
+        chave,
+        status,
+        validade: valStr,
+        plano: String(cfg.plano || "Dimensions Radar B2B"),
+        origem: cfg.origem_cupom ? ("Cupom " + cfg.origem_cupom) : (cfg.asaas_last_payment ? "Asaas Pix" : "Manual"),
+        feedbacks_nps: statNps.count,
+        media_nps: statNps.count ? (statNps.sum / statNps.count).toFixed(1) : "-",
+        ultimo_comentario: statNps.lastComment || ""
+      });
+    }
+  }
+
+  return { ok: true, cupons, membros, waitlist_go: waitlistGo, ultimos_nps: ultimosNps };
+}
+
+function salvarCupomAdmin_(body) {
+  const op = validateOperator_(body.token);
+  if (!op.ok) return { ok: false, error: op.error };
+  if (op.perfil !== "admin" && op.perfil !== "franqueado") {
+    return getUpgradeInfo_(op.perfil, "admin");
+  }
+  const code = String(body.cupom || "").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+  if (!code) return { ok: false, error: "Informe um código de cupom válido (ex.: VIP-JOAO)." };
+
+  const cupSheet = _garantirAbaCupons_();
+  const rows = cupSheet.getDataRange().getValues();
+  let foundRow = -1;
+  for (let i = 1; i < rows.length; i++) {
+    if (String(rows[i][0] || "").trim().toUpperCase() === code) {
+      foundRow = i + 1;
+      break;
+    }
+  }
+
+  const status = String(body.status || "ativo").trim().toLowerCase() === "inativo" ? "inativo" : "ativo";
+  if (foundRow > 0 && body.toggle_only) {
+    cupSheet.getRange(foundRow, 3).setValue(status);
+    return { ok: true, cupom: code, status, acao: "status_atualizado" };
+  }
+
+  const desc = String(body.descricao || "Convite VIP Dimensions Radar B2B").trim();
+  const daily = Math.max(1, Math.min(35, Number(body.daily_limit || 7)));
+  const dias = Math.max(1, Math.min(365, Number(body.dias_validade || 15)));
+  const usosMax = Math.max(1, Math.min(9999, Number(body.usos_max || 5)));
+  const valCupom = String(body.validade_cupom || "2027-12-31").trim().slice(0, 10);
+
+  if (foundRow > 0) {
+    cupSheet.getRange(foundRow, 2, 1, 5).setValues([[desc, status, daily, dias, usosMax]]);
+    cupSheet.getRange(foundRow, 8).setValue(valCupom);
+    return { ok: true, cupom: code, status, acao: "atualizado" };
+  } else {
+    cupSheet.appendRow([code, desc, status, daily, dias, usosMax, 0, valCupom]);
+    return { ok: true, cupom: code, status, acao: "criado" };
+  }
+}
 function validarMembroB2bClub_(body) {
   const key = String(body.key || "").trim().toUpperCase();
   const email = String(body.email || "").trim().toLowerCase();
@@ -2528,6 +2669,16 @@ function doPost(e) {
 
     if (action === "salvar_calibragem_conta") {
       return ContentService.createTextOutput(JSON.stringify(salvarCalibragemConta_(body)))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
+    if (action === "listar_dimensions_admin") {
+      return ContentService.createTextOutput(JSON.stringify(listarDimensionsAdmin_(body)))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
+    if (action === "salvar_cupom_admin") {
+      return ContentService.createTextOutput(JSON.stringify(salvarCupomAdmin_(body)))
         .setMimeType(ContentService.MimeType.JSON);
     }
 
