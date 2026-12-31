@@ -342,7 +342,7 @@ function buscarEmpresasGooglePlaces_(textQuery, maxCount, excludeNames, calibOpt
     textQuery: String(textQuery || "").trim(),
     languageCode: "pt-BR",
     regionCode: "BR",
-    maxResultCount: Math.min(20, Math.max(8, Number(maxCount) || 15))
+    maxResultCount: Math.min(20, Math.max(1, Number(maxCount) || 15))
   };
 
   const resp = UrlFetchApp.fetch(url, {
@@ -735,10 +735,10 @@ function gerarLoteDimensionsSearch_(body) {
     }
 
     const rawTel = String(item.whatsapp_display || "").trim();
-    const telIa = normalizarTelefoneBr_(rawTel);
+    const telIa = (!isGlobal && rawTel) ? _normalizarTelefoneBrPlaces_(rawTel) : { digits: "", display: rawTel, isMobile: false };
     const waNum = (placeExtra && placeExtra.is_mobile && placeExtra.whatsapp_num)
       ? placeExtra.whatsapp_num
-      : (telIa.isMobile ? telIa.num : ((placeExtra && placeExtra.whatsapp_num) || telIa.num || ""));
+      : (telIa.isMobile ? telIa.digits : ((placeExtra && placeExtra.whatsapp_num) || telIa.digits || ""));
     const waDisp = (placeExtra && placeExtra.is_mobile && placeExtra.whatsapp_display)
       ? placeExtra.whatsapp_display
       : (telIa.isMobile ? telIa.display : ((placeExtra && placeExtra.whatsapp_display) || rawTel || ""));
