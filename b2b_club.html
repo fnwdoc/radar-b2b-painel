@@ -255,6 +255,29 @@
     background: #0f172a; color: #f8fafc; padding: 10px 16px; border-radius: 10px;
     font-size: 13px; font-weight: 700; box-shadow: 0 12px 30px rgba(0, 0, 0, .35); display: none;
   }
+  .tri-wrap {
+    margin-top: auto; padding: 12px; border-radius: 11px;
+    background: var(--fnw-card2, var(--card2));
+    border: 1px dashed var(--fnw-border, var(--border));
+  }
+  .tri-btns { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-top: 8px; }
+  .tri-btn {
+    border: 1px solid var(--fnw-border, var(--border));
+    background: var(--fnw-card, var(--card));
+    color: var(--fnw-text, var(--text));
+    border-radius: 9px; padding: 8px 6px; font-weight: 800; font-size: 12px;
+    cursor: pointer; text-align: center; transition: .15s ease;
+  }
+  .tri-btn:hover { transform: translateY(-1px); }
+  .tri-btn.ok.active, .tri-btn.ok:hover { background: #047857; border-color: #047857; color: #fff; }
+  .tri-btn.warn.active, .tri-btn.warn:hover { background: #d97706; border-color: #d97706; color: #fff; }
+  .tri-btn.no.active, .tri-btn.no:hover { background: #dc2626; border-color: #dc2626; color: #fff; }
+  .locked-contact {
+    padding: 9px 11px; border-radius: 9px; font-size: 12px; font-weight: 700;
+    background: var(--fnw-card2, var(--card2));
+    border: 1px solid var(--fnw-border, var(--border));
+    color: var(--fnw-muted, var(--muted));
+  }
 </style>
 </head>
 <body>
@@ -379,7 +402,7 @@
         <span class="eyebrow" id="mesaEyebrow">🎯 Oportunidades de Hoje • Verificadas</span>
         <h2 id="mesaTitulo" style="margin:0 0 4px;font-size:22px;">Oportunidades prontas para abordar hoje</h2>
         <p style="margin:0;font-size:13.5px;color:var(--fnw-muted,var(--muted));">
-          Clique em <strong>💬 WhatsApp</strong> (já na voz da sua empresa) ou <strong>🌐 Canais ▾</strong> — e avalie de <strong>1 a 5</strong> para calibrarmos as suas oportunidades de amanhã.
+          Valide cada oportunidade antes de desbloquear o contato: <strong>👍 Positivo</strong> libera Decisor + WhatsApp/Canais; <strong>⚠️ Atenção</strong> registra seu ajuste na calibragem e libera; <strong>👎 Negativo</strong> exclui esse perfil da calibragem (sem exibir contato e sem consumir cota).
         </p>
       </div>
     </div>
@@ -387,13 +410,13 @@
     <div id="clubLeadsGrid" class="leads-grid"></div>
 
     <div id="clubNpsFooter" class="panel" style="margin-top:16px;">
-      <strong style="font-size:15px;display:block;margin-bottom:4px;">🎯 Avalie as oportunidades de hoje para afinar as próximas</strong>
+      <strong style="font-size:15px;display:block;margin-bottom:4px;">🎯 Concluir Calibragem desta Rodada</strong>
       <p style="margin:0 0 10px;font-size:12.5px;color:var(--fnw-muted,var(--muted));">
-        <strong>1:</strong> fora do perfil • <strong>2:</strong> dados ruins • <strong>3:</strong> boa oportunidade, info imprecisa • <strong>4:</strong> útil, incompleta • <strong>5:</strong> útil e completa.
+        <strong>👍 Positivo:</strong> desbloqueia Decisor + WhatsApp/Canais e reforça o perfil • <strong>⚠️ Atenção:</strong> registra sua observação na calibragem e libera • <strong>👎 Negativo:</strong> informa ao motor para excluir este perfil (não exibe contato e não consome cota).
       </p>
       <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
-        <input id="cNpsHint" type="text" placeholder="Opcional: algum ajuste para amanhã? (ex.: focar em empresas maiores na Zona Sul)" style="flex:1;min-width:240px;" />
-        <button type="button" id="btnSalvarNpsClub" class="btn btn-ok" onclick="enviarNpsLeadClub()">✅ Salvar Calibragem</button>
+        <input id="cNpsHint" type="text" placeholder="Opcional: orientação geral para a próxima rodada (ex.: focar em indústrias acima de 50 pessoas)" style="flex:1;min-width:240px;" />
+        <button type="button" id="btnSalvarNpsClub" class="btn btn-ok" onclick="enviarNpsLeadClub()">✅ Salvar Calibragem e Avançar</button>
       </div>
       <div id="clubNpsMsg" style="margin-top:8px;font-size:12.5px;font-weight:700;color:var(--fnw-muted,var(--muted));"></div>
     </div>
@@ -418,7 +441,7 @@
         </div>
         <h3 style="margin:2px 0 6px;font-size:21px;font-weight:900;">40 oportunidades + 9 de bônus <span style="font-size:14px;font-weight:700;color:var(--fnw-muted,var(--muted));">(49 oportunidades reais)</span></h3>
         <div style="font-size:13px;color:var(--fnw-muted,var(--muted));">
-          🎯 <strong>1 Nicho • 1 ICP calibrado</strong> • Valide no campo com o seu comercial (Brasil ou EUA/Global) antes de evoluir para o plano recorrente (~R$ 4,02/oportunidade).
+          🎯 <strong>1 Nicho • 1 ICP calibrado</strong> • <strong>Regra justa:</strong> você só consome cota nas oportunidades que aprovar (👍/⚠️) para desbloquear Decisor + WhatsApp. Oportunidades marcadas como 👎 excluem o perfil da calibragem e <strong>não consomem cota</strong>.
         </div>
       </div>
       <div style="text-align:right;min-width:170px;">
@@ -1027,8 +1050,8 @@ async function gerarCafeDeHoje(e) {
 
     _clubState.leads = data.leads.slice(0, qtd);
     _clubState.nps = {};
+    _clubState.triagem = {}; // { idx: { status: "ok"|"warn"|"no", obs: "", unlocked: bool, counted: bool } }
     _clubState.lastRunDate = hoje;
-    if (_clubState.isMember) _clubState.dailyUsedToday = (_clubState.dailyUsedToday || 0) + _clubState.leads.length;
     if (!_clubState.isMember) { _clubState.freeRoundsUsed = Number(_clubState.freeRoundsUsed || 0) + 1; _clubState.lastRoundRated = false; if (_clubState.freeRoundsUsed >= 2) _clubState.freeTrialDone = true; }
     _clubState.leads.forEach(x => {
       const nm = (x.nome_fantasia || x.razao_social || "").trim();
@@ -1070,10 +1093,80 @@ async function copiarCnpjCard(cnpj) {
   showToast("📋 CNPJ copiado: " + cnpj);
 }
 
-function marcarNpsClub(idx, nota) {
-  _clubState.nps[idx] = nota;
+function _getTri(idx) {
+  if (!_clubState.triagem || typeof _clubState.triagem !== "object") _clubState.triagem = {};
+  return _clubState.triagem[idx] || { status: "", obs: "", unlocked: false, counted: false };
+}
+
+function selecionarTriagemCard(idx, status) {
+  if (!_clubState.triagem || typeof _clubState.triagem !== "object") _clubState.triagem = {};
+  const prev = _getTri(idx);
+
+  if (status === "ok") {
+    const countedNow = prev.counted || false;
+    if (_clubState.isMember && !countedNow) {
+      _clubState.dailyUsedToday = (_clubState.dailyUsedToday || 0) + 1;
+    }
+    _clubState.triagem[idx] = { status: "ok", obs: prev.obs || "", unlocked: true, counted: true };
+    _clubState.nps[idx] = 5;
+    saveClubState();
+    atualizarBadgesModo();
+    renderMesaCafe();
+    showToast("👍 Oportunidade aprovada! Decisor e canais desbloqueados.");
+    return;
+  }
+
+  // Para "warn" (Atenção) ou "no" (Negativo): abre o campo de observação obrigatório/guiado antes de confirmar
+  _clubState.triagem[idx] = {
+    status: status,
+    obs: prev.obs || "",
+    unlocked: status === "warn" ? prev.unlocked : false,
+    counted: prev.counted || false,
+    pendingObs: true
+  };
   saveClubState();
   renderMesaCafe();
+  setTimeout(() => {
+    const el = document.getElementById("triObs_" + idx);
+    if (el) el.focus();
+  }, 40);
+}
+
+function confirmarTriagemComObs(idx) {
+  const cur = _getTri(idx);
+  const obs = (document.getElementById("triObs_" + idx)?.value || "").trim();
+  if (!obs) {
+    const errEl = document.getElementById("triErr_" + idx);
+    if (errEl) { errEl.style.display = "block"; errEl.textContent = cur.status === "no" ? "Informe rapidamente o motivo para o motor excluir esse perfil na calibragem." : "Informe o ponto de atenção para entrar na calibragem."; }
+    return;
+  }
+  const l = (_clubState.leads || [])[idx] || {};
+  const resumo = `${l.nome_fantasia || l.razao_social || "Empresa"} (${l.cnae_principal || "B2B"}) — ${obs}`;
+
+  if (cur.status === "warn") {
+    if (_clubState.isMember && !cur.counted) {
+      _clubState.dailyUsedToday = (_clubState.dailyUsedToday || 0) + 1;
+    }
+    _clubState.triagem[idx] = { status: "warn", obs: obs, unlocked: true, counted: true, pendingObs: false };
+    _clubState.nps[idx] = 3;
+    if (!Array.isArray(_clubState.rejectedData)) _clubState.rejectedData = [];
+    if (!_clubState.rejectedData.includes(resumo)) _clubState.rejectedData.push(resumo);
+    _clubState.lastHint = [_clubState.lastHint, obs].filter(Boolean).join(" | ").slice(-320);
+    saveClubState();
+    atualizarBadgesModo();
+    renderMesaCafe();
+    showToast("⚠️ Atenção registrada na calibragem! Contatos desbloqueados.");
+  } else if (cur.status === "no") {
+    // Se tinha sido contabilizada antes e mudou para negativo (sem desbloquear), garante que não libera contato
+    _clubState.triagem[idx] = { status: "no", obs: obs, unlocked: false, counted: cur.counted || false, pendingObs: false };
+    _clubState.nps[idx] = 1;
+    if (!Array.isArray(_clubState.rejected)) _clubState.rejected = [];
+    if (!_clubState.rejected.includes(resumo)) _clubState.rejected.push(resumo);
+    saveClubState();
+    atualizarBadgesModo();
+    renderMesaCafe();
+    showToast("👎 Perfil marcado para exclusão na calibragem (sem consumir cota).");
+  }
 }
 
 function renderMesaCafe() {
@@ -1086,6 +1179,12 @@ function renderMesaCafe() {
   if (tit) tit.textContent = `${_clubState.leads.length} Oportunidades Reais para ${u.empresa || "sua empresa"}`;
 
   grid.innerHTML = _clubState.leads.map((l, idx) => {
+    const tri = _getTri(idx);
+    const isUnlocked = Boolean(tri.unlocked);
+    const isNeg = tri.status === "no" && !tri.pendingObs;
+    const isWarn = tri.status === "warn" && !tri.pendingObs;
+    const isOk = tri.status === "ok";
+
     const empAlvo = l.nome_fantasia || l.razao_social || "Empresa";
     const razao = l.razao_social && l.razao_social !== empAlvo ? l.razao_social : "";
     const cnpj = l.cnpj || "";
@@ -1095,6 +1194,7 @@ function renderMesaCafe() {
     const firstDec = decNome.split(/\s+/)[0];
     const isGen = /^(diretoria|gerencia|comercial|marketing|gestão|área|socio|sócio)/i.test(firstDec);
     const waMsg = `Olá${isGen ? "" : " " + firstDec}, tudo bem? Aqui é ${u.nome || "da equipe"} da ${u.empresa || "nossa empresa"} — estou falando com o responsável comercial aí na ${empAlvo}?`;
+
     const isCardGlobal = l.mercado === "global";
     const mailTo = l.email_corporativo ? `mailto:${l.email_corporativo}?subject=${encodeURIComponent("Quick question for " + empAlvo)}&body=${encodeURIComponent(l.mensagem_abordagem || waMsg)}` : "";
     const waUrl = isCardGlobal
@@ -1107,22 +1207,59 @@ function renderMesaCafe() {
     const cnpjDig = cnpj.replace(/\D/g, "");
     const channels = [
       { ic: "🌐", lb: "Site Oficial", u: siteUrl || `https://www.google.com/search?q=${encodeURIComponent('"' + empAlvo + '" ' + (l.cidade_uf || ""))}` },
-      { ic: "📍", lb: "Google Maps", u: l.fonte_fato && l.fonte_fato.includes("maps") ? l.fonte_fato : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(empAlvo + " " + (l.cidade_uf || ""))}` },
+      { ic: "📍", lb: "Google Maps", u: l.maps_url || (l.fonte_fato && l.fonte_fato.includes("maps") ? l.fonte_fato : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(empAlvo + " " + (l.cidade_uf || ""))}`) },
       { ic: "💼", lb: "LinkedIn Decisor", u: l.linkedin || `https://www.google.com/search?q=${encodeURIComponent('site:linkedin.com/in "' + empAlvo + '" ' + (l.decisor_cargo || "diretor"))}` },
       { ic: "📸", lb: "Instagram", u: l.instagram ? `https://www.instagram.com/${l.instagram.replace(/^@/, "")}/` : `https://www.google.com/search?q=${encodeURIComponent('site:instagram.com "' + empAlvo + '"')}` },
       { ic: "🏛️", lb: "Consulta CNPJ", u: cnpjDig.length === 14 ? `https://cnpj.biz/${cnpjDig}` : `https://www.google.com/search?q=${encodeURIComponent('"' + empAlvo + '" cnpj')}` }
     ];
 
-    const score = Number(_clubState.nps[idx] || 0);
-    const rub = NPS_RUBRIC[score];
-    const npsBtns = [1, 2, 3, 4, 5].map(n => {
-      let c = "nps-b";
-      if (score === n) c += (n <= 2 ? " a-low" : (n === 3 ? " a-mid" : " a-hi"));
-      return `<button type="button" class="${c}" title="${escHtml(NPS_RUBRIC[n].short)}" onclick="marcarNpsClub(${idx}, ${n})">${n}</button>`;
-    }).join("");
+    const obsBoxHtml = tri.pendingObs ? `
+      <div style="margin-top:8px;padding:10px;border-radius:9px;background:var(--fnw-card,var(--card));border:1px solid ${tri.status === "no" ? "#dc2626" : "#d97706"};">
+        <div style="font-size:11.5px;font-weight:800;margin-bottom:6px;color:${tri.status === "no" ? "#dc2626" : "#b45309"};">
+          ${tri.status === "no"
+            ? "👎 Atenção: ao confirmar Negativo, o motor vai EXCLUIR este perfil nas próximas rodadas (contatos não serão exibidos e não consome sua cota)."
+            : "⚠️ Ponto de atenção: o que interessa aqui ou precisa ser ajustado na calibragem?"}
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <input id="triObs_${idx}" type="text" value="${escHtml(tri.obs || "")}" placeholder="${tri.status === "no" ? "Ex.: empresa pequena demais / setor fora do meu ICP" : "Ex.: bom porte, mas quero focar em diretoria industrial"}" style="flex:1;min-width:170px;padding:7px 9px;font-size:12.5px;" onkeydown="if(event.key==='Enter'){event.preventDefault();confirmarTriagemComObs(${idx});}" />
+          <button type="button" class="btn ${tri.status === "no" ? "" : "btn-ok"}" style="padding:7px 11px;font-size:12px;${tri.status === "no" ? "background:#dc2626;color:#fff;border-color:#dc2626;" : ""}" onclick="confirmarTriagemComObs(${idx})">
+            ${tri.status === "no" ? "Confirmar Exclusão" : "Salvar & Liberar"}
+          </button>
+        </div>
+        <div id="triErr_${idx}" style="display:none;margin-top:5px;font-size:11.5px;font-weight:700;color:#dc2626;"></div>
+      </div>
+    ` : "";
+
+    const contactsHtml = isUnlocked ? `
+      <div class="chips" style="margin-top:2px;">
+        <span class="chip" style="border-color:#047857;color:#047857;">🔓 Decisor: ${escHtml(decNome)}${l.decisor_cargo ? " • " + escHtml(l.decisor_cargo) : ""}</span>
+        ${cnpj ? `<button type="button" class="mini-btn" onclick="copiarCnpjCard('${escHtml(cnpj)}')" title="Copiar CNPJ">📋 ${escHtml(cnpj)}</button>` : ""}
+      </div>
+      ${isWarn && tri.obs ? `<div style="font-size:12px;padding:7px 10px;border-radius:8px;background:rgba(217,119,6,.12);border:1px solid rgba(217,119,6,.35);color:#b45309;">⚠️ <strong>Atenção registrada:</strong> ${escHtml(tri.obs)}</div>` : ""}
+      <div class="card-acts">
+        <button type="button" class="btn-wa" onclick="openExt('${escHtml(waUrl).replace(/'/g, "%27")}', ${Boolean(!isCardGlobal && fullWa)})">
+          ${isCardGlobal ? (mailTo ? "✉️ E-mail (" + escHtml(l.email_corporativo) + ")" : "💼 Abordar no LinkedIn") : (fullWa ? "💬 WhatsApp (" + escHtml(l.whatsapp_display) + ")" : "🔍 Buscar WhatsApp")}
+        </button>
+        <div class="chan-wrap">
+          <button type="button" class="btn-chan" onclick="toggleClubChan(${idx}, event)">🌐 Canais ▾</button>
+          <div class="chan-menu" id="clubChan_${idx}" onclick="event.stopPropagation()">
+            ${channels.map(ch => `<button type="button" class="chan-item" onclick="openExt('${escHtml(ch.u).replace(/'/g, "%27")}', false)"><span>${ch.ic} ${ch.lb}</span><span>↗</span></button>`).join("")}
+          </div>
+        </div>
+      </div>
+    ` : (isNeg ? `
+      <div class="locked-contact" style="border-color:rgba(220,38,38,.4);color:#dc2626;">
+        👎 <strong>Perfil excluído da calibragem</strong> (contatos ocultos • sem consumo de cota)<br/>
+        <span style="font-weight:500;color:var(--fnw-muted,var(--muted));">Motivo: ${escHtml(tri.obs || "Fora do perfil")}</span>
+      </div>
+    ` : `
+      <div class="locked-contact">
+        🔒 <strong>Decisor + WhatsApp / Canais protegidos:</strong> valide abaixo (<strong>👍 Positivo</strong> ou <strong>⚠️ Atenção</strong>) para desbloquear os contatos e calibrar o motor.
+      </div>
+    `);
 
     return `
-      <div class="lead-card">
+      <div class="lead-card" style="${isNeg ? "opacity:.72;" : ""}">
         <div>
           <h3 class="lead-title">${escHtml(empAlvo)}</h3>
           ${razao ? `<div class="lead-sub">${escHtml(razao)}</div>` : ""}
@@ -1130,15 +1267,14 @@ function renderMesaCafe() {
 
         <div class="chips">
           <span class="chip">📍 ${escHtml(l.cidade_uf || "Brasil")}</span>
-          <span class="chip">👤 ${escHtml(decNome)}${l.decisor_cargo ? " • " + escHtml(l.decisor_cargo) : ""}</span>
-          ${cnpj ? `<button type="button" class="mini-btn" onclick="copiarCnpjCard('${escHtml(cnpj)}')" title="Copiar CNPJ">📋 ${escHtml(cnpj)}</button>` : ""}
+          ${l.porte_estimado ? `<span class="chip">🏢 ${escHtml(l.porte_estimado)}</span>` : ""}
         </div>
 
-        ${l.cnae_principal ? `<div style="font-size:12px;color:var(--fnw-muted,var(--muted));"><strong>Ramo:</strong> ${escHtml(l.cnae_principal)}${l.porte_estimado ? " • " + escHtml(l.porte_estimado) : ""}</div>` : ""}
+        ${l.cnae_principal ? `<div style="font-size:12px;color:var(--fnw-muted,var(--muted));"><strong>Setor:</strong> ${escHtml(l.cnae_principal)}</div>` : ""}
 
         <div class="detail-box">
           <strong>📌 Fato Verificável</strong>
-          ${escHtml(l.fato_verificavel || "Empresa ativa e verificada no Google Maps.")}
+          ${escHtml(l.fato_verificavel || "Empresa ativa e verificada.")}
         </div>
 
         <div class="detail-box">
@@ -1151,22 +1287,18 @@ function renderMesaCafe() {
           ${escHtml(l.argumento_roi || "")}
         </div>
 
-        <div class="card-acts">
-          <button type="button" class="btn-wa" onclick="openExt('${escHtml(waUrl).replace(/'/g, "%27")}', ${Boolean(!isCardGlobal && fullWa)})">
-            ${isCardGlobal ? (mailTo ? "✉️ E-mail (" + escHtml(l.email_corporativo) + ")" : "💼 Abordar no LinkedIn") : (fullWa ? "💬 WhatsApp (" + escHtml(l.whatsapp_display) + ")" : "🔍 Buscar WhatsApp")}
-          </button>
-          <div class="chan-wrap">
-            <button type="button" class="btn-chan" onclick="toggleClubChan(${idx}, event)">🌐 Canais ▾</button>
-            <div class="chan-menu" id="clubChan_${idx}" onclick="event.stopPropagation()">
-              ${channels.map(ch => `<button type="button" class="chan-item" onclick="openExt('${escHtml(ch.u).replace(/'/g, "%27")}', false)"><span>${ch.ic} ${ch.lb}</span><span>↗</span></button>`).join("")}
-            </div>
-          </div>
-        </div>
+        ${contactsHtml}
 
-        <div class="nps-row">
-          <div style="font-size:11.5px;font-weight:800;">Avalie esta oportunidade (1 a 5):</div>
-          <div class="nps-scale">${npsBtns}</div>
-          ${rub ? `<div style="margin-top:5px;font-size:11.5px;font-weight:700;color:${rub.color};">${rub.icon} ${rub.short}</div>` : ""}
+        <div class="tri-wrap">
+          <div style="font-size:11.5px;font-weight:800;">
+            ${isOk ? "✅ Aprovada (perfil reforçado na calibragem)" : (isWarn ? "⚠️ Aprovada com Atenção (ajuste na calibragem)" : (isNeg ? "👎 Negativa (perfil excluído da calibragem)" : "Esta oportunidade faz sentido para o seu negócio?"))}
+          </div>
+          <div class="tri-btns">
+            <button type="button" class="tri-btn ok ${isOk ? "active" : ""}" onclick="selecionarTriagemCard(${idx}, 'ok')">👍 Positivo</button>
+            <button type="button" class="tri-btn warn ${tri.status === "warn" ? "active" : ""}" onclick="selecionarTriagemCard(${idx}, 'warn')">⚠️ Atenção</button>
+            <button type="button" class="tri-btn no ${tri.status === "no" ? "active" : ""}" onclick="selecionarTriagemCard(${idx}, 'no')">👎 Negativo</button>
+          </div>
+          ${obsBoxHtml}
         </div>
       </div>
     `;
@@ -1177,28 +1309,38 @@ function renderMesaCafe() {
 
 async function enviarNpsLeadClub() {
   const tot = _clubState.leads.length;
-  const done = Object.keys(_clubState.nps).filter(k => Number(_clubState.nps[k]) >= 1).length;
+  const done = _clubState.leads.filter((_, i) => {
+    const t = _getTri(i);
+    return t.status && !t.pendingObs;
+  }).length;
   const msgEl = document.getElementById("clubNpsMsg");
   if (done < tot) {
-    if (msgEl) { msgEl.style.color = "#dc2626"; msgEl.textContent = `Marque uma nota de 1 a 5 nas ${tot} oportunidades acima antes de salvar.`; }
+    if (msgEl) { msgEl.style.color = "#dc2626"; msgEl.textContent = `Valide todas as ${tot} oportunidades acima (👍 Positivo, ⚠️ Atenção ou 👎 Negativo) antes de concluir a calibragem.`; }
     return;
   }
   const btn = document.getElementById("btnSalvarNpsClub");
   const hint = (document.getElementById("cNpsHint")?.value || "").trim();
-  const notas = _clubState.leads.map((_, i) => Number(_clubState.nps[i] || 0));
+  const notas = _clubState.leads.map((_, i) => {
+    const t = _getTri(i);
+    return t.status === "ok" ? 5 : (t.status === "warn" ? 3 : 1);
+  });
   const media = (notas.reduce((a, b) => a + b, 0) / tot).toFixed(1);
 
   _clubState.leads.forEach((l, i) => {
-    const n = Number(_clubState.nps[i] || 0);
-    const res = `${l.nome_fantasia || l.razao_social} (${l.cnae_principal || "B2B"})`;
+    const t = _getTri(i);
+    const res = `${l.nome_fantasia || l.razao_social} (${l.cnae_principal || "B2B"})${t.obs ? " — " + t.obs : ""}`;
     if (!Array.isArray(_clubState.rejectedData)) _clubState.rejectedData = [];
-    if (n >= 3 && !_clubState.approved.includes(res)) _clubState.approved.push(res);
-    if (n === 1 && !_clubState.rejected.includes(res)) _clubState.rejected.push(res);
-    if (n === 2 && !_clubState.rejectedData.includes(res)) _clubState.rejectedData.push(res);
+    if (t.status === "ok" && !_clubState.approved.includes(res)) _clubState.approved.push(res);
+    if (t.status === "warn") {
+      if (!_clubState.approved.includes(res)) _clubState.approved.push(res);
+      if (!_clubState.rejectedData.includes(res)) _clubState.rejectedData.push(res);
+    }
+    if (t.status === "no" && !_clubState.rejected.includes(res)) _clubState.rejected.push(res);
   });
   if (hint) _clubState.lastHint = hint;
 
-  // Persiste a calibragem na nuvem na conta do membro (quando autenticado com chave oficial)
+  const u = _clubState.user || {};
+  // Persiste calibragem na nuvem na conta do membro
   if (_clubState.isMember && _clubState.memberKey && _clubState.memberKey.startsWith("FNW-")) {
     fetch(API_URL, {
       method: "POST",
@@ -1219,10 +1361,11 @@ async function enviarNpsLeadClub() {
   btn.disabled = true;
   btn.textContent = "⏳ Salvando calibragem...";
 
-  const u = _clubState.user || {};
   try {
     await Promise.all(_clubState.leads.map((l, i) => {
-      const n = Number(_clubState.nps[i] || 0);
+      const t = _getTri(i);
+      const n = t.status === "ok" ? 5 : (t.status === "warn" ? 3 : 1);
+      const cls = t.status === "ok" ? "5 - Positivo (Aprovado e Desbloqueado)" : (t.status === "warn" ? "3 - Atencao (Aprovado com Ressalva)" : "1 - Negativo (Excluir Perfil)");
       return fetch(API_URL, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -1239,9 +1382,9 @@ async function enviarNpsLeadClub() {
           lead_gerado: l.nome_fantasia || l.razao_social || "",
           cnpj: l.cnpj || "",
           nota_nps: String(n),
-          classificacao: (NPS_RUBRIC[n] && NPS_RUBRIC[n].cls) || String(n),
+          classificacao: cls,
           media_rodada: String(media),
-          comentario_calibragem: hint
+          comentario_calibragem: [t.obs, hint].filter(Boolean).join(" | ")
         })
       }).catch(() => {});
     }));
@@ -1257,16 +1400,15 @@ async function enviarNpsLeadClub() {
     msgEl.style.color = "#047857";
     const usedF = Number(_clubState.freeRoundsUsed || 0);
     if (!_clubState.isMember && usedF === 1) {
-      msgEl.innerHTML = `✅ Calibragem registrada (média ${media}/5)! <button type="button" class="btn btn-primary" style="margin-left:8px;padding:6px 12px;font-size:12.5px;" onclick="document.getElementById('btnGerarCafe').click()">🎯 Gerar agora as +3 Oportunidades para Confirmar →</button>`;
+      msgEl.innerHTML = `✅ Calibragem registrada! <button type="button" class="btn btn-primary" style="margin-left:8px;padding:6px 12px;font-size:12.5px;" onclick="document.getElementById('btnGerarCafe').click()">🎯 Gerar agora as +3 Oportunidades para Confirmar →</button>`;
     } else if (!_clubState.isMember && usedF >= 2) {
-      msgEl.innerHTML = `✅ Confirmação concluída (média ${media}/5)! <a href="#assinar-clube" class="btn btn-primary" style="margin-left:8px;padding:6px 12px;font-size:12.5px;">🎯 Escolher meu Plano Dimensions ↓</a>`;
+      msgEl.innerHTML = `✅ Confirmação concluída! <a href="#assinar-clube" class="btn btn-primary" style="margin-left:8px;padding:6px 12px;font-size:12.5px;">🎯 Avançar para 40 + 9 Oportunidades (R$ 197) ↓</a>`;
     } else {
-      msgEl.textContent = `✅ Calibragem registrada (média ${media}/5)! Seus próximos lotes já virão ainda mais afinados.`;
+      msgEl.textContent = `✅ Calibragem registrada! As próximas rodadas já vêm ajustadas com suas aprovações, atenções e exclusões.`;
     }
   }
   showToast("🎯 Calibragem salva com sucesso!");
 }
-
 async function copiarPixClub() {
   try { await navigator.clipboard.writeText(PIX_CHAVE); } catch {}
   showToast("📋 Chave Pix copiada: " + PIX_CHAVE);
