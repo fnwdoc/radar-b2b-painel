@@ -754,6 +754,37 @@
     color: var(--fnw-muted, #64748b);
     margin-top: 4px;
   }
+  .card-canais-cta {
+    position: relative;
+    padding: 7px 12px; border-radius: 8px;
+    background: var(--fnw-accent, #1e249b); color: #fff;
+    border: 2px solid transparent;
+    font-size: 11px; font-weight: 800;
+    transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease, background .25s ease;
+  }
+  .card-canais-cta.flash-hit {
+    border-color: #10b981;
+    background: #047857;
+    transform: scale(1.08);
+    animation: canaisFlashRing 1.15s ease-out infinite;
+  }
+  @keyframes canaisFlashRing {
+    0%   { box-shadow: 0 0 0 0 rgba(16, 185, 129, .75), 0 0 18px rgba(16, 185, 129, .45); }
+    70%  { box-shadow: 0 0 0 11px rgba(16, 185, 129, 0), 0 0 22px rgba(16, 185, 129, .2); }
+    100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+  }
+  .card-canais-tip {
+    position: absolute; bottom: calc(100% + 7px); right: 0;
+    padding: 3px 8px; border-radius: 6px;
+    background: #0f172a; color: #f8fafc;
+    font-size: 10px; font-weight: 700; white-space: nowrap;
+    opacity: 0; transform: translateY(4px);
+    transition: opacity .3s ease, transform .3s ease;
+    pointer-events: none;
+  }
+  .card-canais-cta.flash-hit .card-canais-tip {
+    opacity: 1; transform: translateY(0);
+  }
 </style>
 </head>
 <body>
@@ -903,7 +934,8 @@
                 <div style="flex:1;padding:7px 9px;border-radius:8px;border:1px dashed var(--fnw-border,#cbd5e1);font-size:10.5px;font-weight:700;color:var(--fnw-muted,#64748b);text-align:center;">
                   Validar para liberar contato
                 </div>
-                <div style="padding:7px 11px;border-radius:8px;background:var(--fnw-accent,#1e249b);color:#fff;font-size:11px;font-weight:700;box-shadow:0 0 0 4px rgba(30,36,155,.16);animation:unlockGlow 2s ease-in-out infinite;">
+                <div id="s3CardCanaisBtn" class="card-canais-cta">
+                  <span class="card-canais-tip">Abrindo menu de canais →</span>
                   Canais ▾
                 </div>
               </div>
@@ -2915,6 +2947,14 @@ function setHeroScene(idx) {
   document.querySelectorAll("#heroLiveStage .stage-tab").forEach((b, i) => {
     b.classList.toggle("active", i === _heroSceneIdx);
   });
+  const cBtn = document.getElementById("s3CardCanaisBtn");
+  if (cBtn) {
+    cBtn.classList.remove("flash-hit");
+    clearTimeout(window._tCardCanaisFlash);
+    if (_heroSceneIdx === 2) {
+      window._tCardCanaisFlash = setTimeout(() => cBtn.classList.add("flash-hit"), 1200);
+    }
+  }
   if (_heroSceneIdx === 3) playScene3Choreography();
 }
 (function initHeroStageLoop() {
