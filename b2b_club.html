@@ -225,6 +225,18 @@
     text-decoration: none; color: inherit; transition: border-color .15s, transform .12s;
   }
   .croissant-card:hover { border-color: var(--fnw-accent, var(--accent)); transform: translateY(-2px); }
+  .dim-portal-link {
+    cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'><circle cx='14' cy='14' r='12' fill='%231e249b' fill-opacity='0.14' stroke='%231e249b' stroke-width='1.6'/><path d='M14 5a9 9 0 1 1-6.36 2.64A6 6 0 1 1 14 20a3.5 3.5 0 1 1 2.47-5.97' fill='none' stroke='%231e249b' stroke-width='2.1' stroke-linecap='round'/><circle cx='14' cy='14' r='1.7' fill='%230284c7'/></svg>") 14 14, pointer;
+    text-decoration: none;
+    color: inherit;
+    transition: transform .15s ease, filter .15s ease;
+  }
+  .dim-portal-link:hover .brand-dim-hint { opacity: 1; transform: translateX(0); }
+  .brand-dim-hint {
+    font-size: 11px; font-weight: 800; color: var(--fnw-accent, var(--accent));
+    opacity: 0; transform: translateX(-4px); transition: opacity .2s ease, transform .2s ease;
+    margin-left: 4px;
+  }
   .toast {
     position: fixed; bottom: 20px; right: 20px; z-index: 9999;
     background: #0f172a; color: #f8fafc; padding: 10px 16px; border-radius: 10px;
@@ -236,13 +248,13 @@
 
 <nav class="nav">
   <div class="nav-inner">
-    <div class="brand">
+    <a href="demo_lp_v2.html" class="brand dim-portal-link" id="brandDimPortalLink" title="🌀 Atravessar para o FNW Dimensions OS">
       <img src="https://d1yei2z3i6k35z.cloudfront.net/3119789/69971d1031628_FNWNEWLogo_26.png" alt="FNW" />
-      <span>B2B Club <span class="brand-sub">• by FNW</span></span>
-    </div>
+      <span>B2B Club <span class="brand-sub">• by FNW</span><span class="brand-dim-hint">🌀 Dimensions OS ↗</span></span>
+    </a>
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
       <span id="memberStatusPill" style="display:none;font-size:12px;font-weight:800;padding:4px 11px;border-radius:999px;background:rgba(4,120,87,.14);color:#047857;border:1px solid rgba(4,120,87,.4);"></span>
-      <a href="#assinar-clube" class="btn" style="padding:7px 13px;font-size:12.5px;">☕ R$ 99,90/mês</a>
+      <a href="#assinar-clube" class="btn" style="padding:7px 13px;font-size:12.5px;">🎯 R$ 99,90/mês</a>
       <span id="fnwThemeMount"></span>
     </div>
   </div>
@@ -251,13 +263,13 @@
 <main class="wrap">
   <!-- HERO GUARDA-CHUVA + CAFETERIA -->
   <section style="margin-bottom:24px;">
-    <span class="eyebrow">☕ B2B Club • Rotina Comercial Diária</span>
+    <span class="eyebrow">🎯 B2B Club • Rotina Comercial Diária</span>
     <h1>Seu negócio agrega valor<br /><span>para potenciais clientes?</span></h1>
     <p class="hero-lead">
       Comece o dia já sabendo com quem falar: no <strong>B2B Club</strong> você recebe <strong>7 oportunidades reais do seu mercado todos os dias</strong> — com empresa verificada, sócio-decisor e WhatsApp real — por apenas <strong>R$ 99,90/mês</strong> (R$ 3,33 por dia).
     </p>
     <div class="pills-row">
-      <span class="hero-pill">☕ 7 oportunidades reais todo dia (210/mês • R$ 0,47/oportunidade)</span>
+      <span class="hero-pill">🎯 7 oportunidades reais todo dia (210/mês • R$ 0,47/oportunidade)</span>
       <span class="hero-pill">⏰ Janela diária (não acumula — mantém seu comercial em movimento)</span>
       <span class="hero-pill">🎁 100% do valor vira crédito ao evoluir para o Dimensions OS</span>
     </div>
@@ -267,7 +279,7 @@
   <section class="panel" id="secProvaForm">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
       <h2 style="margin:0;font-size:20px;">Prove hoje sem compromisso — só 3 dados</h2>
-      <span id="quotaDayBadge" style="font-size:12px;font-weight:800;padding:4px 11px;border-radius:999px;border:1px solid var(--fnw-accent,var(--accent));color:var(--fnw-accent,var(--accent));">☕ 1 degustação grátis hoje (3 oportunidades reais)</span>
+      <span id="quotaDayBadge" style="font-size:12px;font-weight:800;padding:4px 11px;border-radius:999px;border:1px solid var(--fnw-accent,var(--accent));color:var(--fnw-accent,var(--accent));">🎁 1 degustação grátis hoje (3 oportunidades reais)</span>
     </div>
     <p style="margin:0 0 16px;font-size:13.5px;color:var(--fnw-muted,var(--muted));">
       Informe seu <strong>Nome</strong>, <strong>E-mail</strong> e <strong>CNPJ</strong>. Assim que você digita o CNPJ, já identificamos sua empresa automaticamente para trazer oportunidades reais do seu mercado.
@@ -299,7 +311,7 @@
       </div>
 
       <div style="margin-top:16px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
-        <button type="submit" id="btnGerarCafe" class="btn btn-primary">☕ Pegar minhas 3 Oportunidades de Hoje (Grátis)</button>
+        <button type="submit" id="btnGerarCafe" class="btn btn-primary">🚀 Ver minhas 3 Oportunidades de Hoje (Grátis)</button>
         <span style="font-size:12px;color:var(--fnw-muted,var(--muted));">Empresa real • Sócio-decisor • WhatsApp verificado no Google Maps</span>
       </div>
       <div id="clubStatus" class="status-line"></div>
@@ -310,10 +322,10 @@
   <section id="secMesaCafe" style="display:none;margin-bottom:26px;">
     <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
       <div>
-        <span class="eyebrow" id="mesaEyebrow">☕ Seu Café de Hoje • Oportunidades Reais Verificadas</span>
-        <h2 id="mesaTitulo" style="margin:0 0 4px;font-size:22px;">Oportunidades prontas na sua mesa</h2>
+        <span class="eyebrow" id="mesaEyebrow">🎯 Oportunidades de Hoje • Verificadas</span>
+        <h2 id="mesaTitulo" style="margin:0 0 4px;font-size:22px;">Oportunidades prontas para abordar hoje</h2>
         <p style="margin:0;font-size:13.5px;color:var(--fnw-muted,var(--muted));">
-          Clique em <strong>💬 WhatsApp</strong> (já na voz da sua empresa) ou <strong>🌐 Canais ▾</strong> — e avalie de <strong>1 a 5</strong> para calibrarmos o seu café de amanhã.
+          Clique em <strong>💬 WhatsApp</strong> (já na voz da sua empresa) ou <strong>🌐 Canais ▾</strong> — e avalie de <strong>1 a 5</strong> para calibrarmos as suas oportunidades de amanhã.
         </p>
       </div>
     </div>
@@ -337,7 +349,7 @@
   <section class="panel club-offer" id="assinar-clube">
     <div class="grid2" style="align-items:center;">
       <div>
-        <span class="eyebrow">☕ Clube de Prospecção Diária</span>
+        <span class="eyebrow">🎯 Clube de Prospecção Diária</span>
         <h2 style="margin:0 0 8px;font-size:26px;line-height:1.15;">Entre no B2B Club: 7 oportunidades reais todo santo dia</h2>
         <div class="price-big">R$ 99,90<span style="font-size:15px;font-weight:700;color:var(--fnw-muted,var(--muted));"> /mês</span></div>
         <div style="font-size:13px;font-weight:700;color:#047857;margin:6px 0 12px;">
@@ -379,34 +391,34 @@
 
   <!-- VITRINE DISCRETA DOS "CROISSANTS" (SO QUANDO ELE SENTIR FOME!) -->
   <section class="panel">
-    <span class="eyebrow">🥐 Quer ir além do café diário?</span>
+    <span class="eyebrow">🌀 Quer ir além das oportunidades diárias?</span>
     <h2 style="margin:0 0 6px;font-size:20px;">Recursos disponíveis quando sua operação pedir mais escala</h2>
     <p style="margin:0 0 16px;font-size:13.5px;color:var(--fnw-muted,var(--muted));">
-      Você não precisa de nada disso para começar hoje. Mas quando quiser fechar mais rápido as oportunidades que chegam na sua mesa, tudo já existe integrado no <strong>Dimensions OS</strong> — e 100% do seu B2B Club vira crédito:
+      Você não precisa de nada disso para começar hoje. Mas quando quiser fechar mais rápido as oportunidades que chegam todo dia, tudo já existe integrado no <strong>Dimensions OS</strong> — e 100% do seu B2B Club vira crédito:
     </p>
     <div class="grid4">
-      <a id="linkCroisMapa" href="demo_lp_v2.html" class="croissant-card">
+      <a id="linkCroisMapa" href="demo_lp_v2.html" class="croissant-card dim-portal-link">
         <div>
           <strong style="font-size:15px;">🗺️ Mapa Territorial</strong>
           <p style="margin:5px 0 0;font-size:12.5px;color:var(--fnw-muted,var(--muted));">Veja todos os seus prospects plotados no mapa por cidade e bairro para montar rotas presenciais ou regionais.</p>
         </div>
         <span style="font-size:12px;font-weight:800;color:var(--fnw-accent,var(--accent));">Conhecer →</span>
       </a>
-      <a id="linkCroisProposta" href="demo_lp_v2.html" class="croissant-card">
+      <a id="linkCroisProposta" href="demo_lp_v2.html" class="croissant-card dim-portal-link">
         <div>
           <strong style="font-size:15px;">📑 Proposta, Contrato &amp; Pix</strong>
           <p style="margin:5px 0 0;font-size:12.5px;color:var(--fnw-muted,var(--muted));">Gere proposta executiva, minuta de contrato (LGPD) e cobrança Pix pronta em minutos para fechar na hora.</p>
         </div>
         <span style="font-size:12px;font-weight:800;color:var(--fnw-accent,var(--accent));">Conhecer →</span>
       </a>
-      <a id="linkCroisDeck" href="demo_lp_v2.html" class="croissant-card">
+      <a id="linkCroisDeck" href="demo_lp_v2.html" class="croissant-card dim-portal-link">
         <div>
           <strong style="font-size:15px;">🎬 SmartCloser &amp; Vídeo Pitch</strong>
           <p style="margin:5px 0 0;font-size:12.5px;color:var(--fnw-muted,var(--muted));">Apresentações personalizadas e vídeos curtos para WhatsApp colocarem sua oferta em outra prateleira.</p>
         </div>
         <span style="font-size:12px;font-weight:800;color:var(--fnw-accent,var(--accent));">Conhecer →</span>
       </a>
-      <a id="linkCroisDim" href="demo_lp_v2.html" class="croissant-card" style="border-color:var(--fnw-accent,var(--accent));">
+      <a id="linkCroisDim" href="demo_lp_v2.html" class="croissant-card dim-portal-link" style="border-color:var(--fnw-accent,var(--accent));">
         <div>
           <strong style="font-size:15px;color:var(--fnw-accent,var(--accent));">🌀 Dimensions OS Completo</strong>
           <p style="margin:5px 0 0;font-size:12.5px;color:var(--fnw-muted,var(--muted));">CRM, Multi-ICPs, BI Executivo e seu Portal completo — usando 100% do que você pagou no B2B Club como crédito.</p>
@@ -560,27 +572,27 @@ function atualizarBadgesModo() {
   const hoje = todayStr();
 
   if (_clubState.isMember) {
-    if (pill) { pill.style.display = "inline-block"; pill.textContent = "☕ Membro B2B Club (7/dia)"; }
+    if (pill) { pill.style.display = "inline-block"; pill.textContent = "🎯 Membro B2B Club (7/dia)"; }
     const jaPegouHoje = _clubState.lastRunDate === hoje;
     if (badge) {
       badge.textContent = jaPegouHoje
-        ? "✅ Café de hoje já servido (7 oportunidades) — volte amanhã!"
-        : "☕ Membro Ativo: 7 oportunidades reais disponíveis hoje";
+        ? "✅ Lote de hoje já entregue (7 oportunidades) — volte amanhã!"
+        : "🎯 Membro Ativo: 7 oportunidades reais disponíveis hoje";
     }
     if (btn && !btn.disabled) {
-      btn.textContent = jaPegouHoje ? "✅ Lote de hoje já entregue (volte amanhã)" : "☕ Pegar minhas 7 Oportunidades de Hoje";
+      btn.textContent = jaPegouHoje ? "✅ Lote de hoje já entregue (volte amanhã)" : "🚀 Ver minhas 7 Oportunidades de Hoje";
     }
   } else {
     if (pill) pill.style.display = "none";
     if (badge) {
       badge.textContent = _clubState.freeTrialDone
-        ? "☕ Degustação concluída — entre no B2B Club (R$ 99,90/mês)"
-        : "☕ 1 degustação grátis hoje (3 oportunidades reais)";
+        ? "✅ Degustação concluída — entre no B2B Club (R$ 99,90/mês)"
+        : "🎁 1 degustação grátis hoje (3 oportunidades reais)";
     }
     if (btn && !btn.disabled) {
       btn.textContent = _clubState.freeTrialDone
-        ? "☕ Entrar no B2B Club (7 oportunidades todo dia)"
-        : "☕ Pegar minhas 3 Oportunidades de Hoje (Grátis)";
+        ? "🚀 Entrar no B2B Club (7 oportunidades todo dia)"
+        : "🚀 Ver minhas 3 Oportunidades de Hoje (Grátis)";
     }
   }
 }
@@ -592,7 +604,7 @@ function atualizarLinksCroissants() {
   if (emp) p.set("para", emp);
   if (nom) p.set("decisor", nom);
   const href = "demo_lp_v2.html" + (p.toString() ? ("?" + p.toString()) : "");
-  ["linkCroisMapa", "linkCroisProposta", "linkCroisDeck", "linkCroisDim"].forEach(id => {
+  ["brandDimPortalLink", "linkCroisMapa", "linkCroisProposta", "linkCroisDeck", "linkCroisDim"].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.href = href;
   });
@@ -617,12 +629,12 @@ async function gerarCafeDeHoje(e) {
   // Controle da regra da Cafeteria: 1 degustação grátis OU 1 lote de 7/dia para membro
   if (!_clubState.isMember && _clubState.freeTrialDone) {
     document.getElementById("assinar-clube").scrollIntoView({ behavior: "smooth", block: "center" });
-    showToast("☕ Sua degustação grátis já foi entregue! Ative o B2B Club (R$ 99,90/mês) para pegar 7 oportunidades todo dia.");
+    showToast("✅ Sua degustação grátis já foi entregue! Ative o B2B Club (R$ 99,90/mês) para pegar 7 oportunidades todo dia.");
     return;
   }
   if (_clubState.isMember && _clubState.lastRunDate === hoje) {
     document.getElementById("secMesaCafe").scrollIntoView({ behavior: "smooth", block: "start" });
-    showToast("☕ Suas 7 oportunidades de hoje já estão na mesa! Volte amanhã para o próximo lote.");
+    showToast("✅ Suas 7 oportunidades de hoje já estão prontas! Volte amanhã para o próximo lote.");
     return;
   }
 
@@ -639,7 +651,7 @@ async function gerarCafeDeHoje(e) {
 
   btn.disabled = true;
   btn.textContent = `⏳ Preparando suas ${qtd} oportunidades reais...`;
-  if (st) { st.style.display = "block"; st.style.color = "var(--fnw-accent,#1e249b)"; st.textContent = `☕ Consultando Google Maps + Receita Federal para ${empNome}...`; }
+  if (st) { st.style.display = "block"; st.style.color = "var(--fnw-accent,#1e249b)"; st.textContent = `🔍 Consultando Google Maps + Receita Federal para ${empNome}...`; }
 
   // Registra cadastro na aba dedicada LP_Lite_NPS
   fetch(API_URL, {
@@ -907,7 +919,7 @@ function ativarMembroClub() {
   document.getElementById("cMemberCode").value = "";
   if (msg) { msg.style.color = "#047857"; msg.textContent = "✅ Bem-vindo ao B2B Club! 7 oportunidades diárias liberadas agora."; }
   atualizarBadgesModo();
-  showToast("☕ B2B Club ativado! Pegue suas 7 oportunidades de hoje lá em cima.");
+  showToast("🎯 B2B Club ativado! Gere suas 7 oportunidades de hoje lá em cima.");
   document.getElementById("secProvaForm").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
