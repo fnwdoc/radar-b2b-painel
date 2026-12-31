@@ -1635,7 +1635,7 @@ function _logAsaasPagamento_(info) {
 
 function processarWebhookAsaas_(body) {
   const evt = String(body.event || "").trim().toUpperCase();
-  const pay = body.payment || {};
+  const pay = body.payment || body.subscription || {};
   const payId = String(pay.id || "");
   const custId = String(pay.customer || "");
   const valor = Number(pay.value || 0);
@@ -2110,6 +2110,17 @@ function doPost(e) {
     }
     if (action === "gerar_lote_places_lite") {
       return ContentService.createTextOutput(JSON.stringify(gerarLotePlacesLite_(body)))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
+    // Webhook automatico do Asaas (PAYMENT_RECEIVED, PAYMENT_CONFIRMED, PAYMENT_REFUNDED, SUBSCRIPTION_DELETED)
+    if (body.event && (body.payment || body.subscription)) {
+      return ContentService.createTextOutput(JSON.stringify(processarWebhookAsaas_(body)))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
+    if (action === "validar_membro_b2b_club") {
+      return ContentService.createTextOutput(JSON.stringify(validarMembroB2bClub_(body)))
         .setMimeType(ContentService.MimeType.JSON);
     }
 
