@@ -426,7 +426,7 @@
 
 <main class="wrap">
   <!-- HERO EXECUTIVO 2 COLUNAS (COM RESPIRO + VISUAL GLOBAL) -->
-  <section class="hero-split">
+  <section class="hero-split reveal-block in-view">
     <div>
       <span class="eyebrow" style="margin-bottom:14px;">🎯 Dimensions Radar B2B • Brasil, EUA e Global</span>
       <h1 style="margin:0 0 18px;line-height:1.08;">Descubra Empresas que<br /><span>ainda não descobriram seu negócio.</span></h1>
@@ -2077,6 +2077,8 @@ async function ativarMembroClub(keyOverride, emailOverride) {
     entries.forEach(entry => {
       if (entry.isIntersecting) {
         entry.target.classList.add("in-view");
+      } else {
+        entry.target.classList.remove("in-view");
       }
     });
   }, { threshold: 0.12, rootMargin: "0px 0px -70px 0px" });
