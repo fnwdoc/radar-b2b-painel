@@ -620,7 +620,7 @@
     try {
       const isTopWin = window.self === window.top;
       const pathLow = (window.location.pathname || "").toLowerCase();
-      const isExcluded = /\/(index\.html)?$|demo_lp|lp_saude|\/dimensions\//.test(pathLow);
+      const isExcluded = /\/(index\.html)?$|demo_lp|lp_saude|dimensions_radar|b2b_club|lead_club|\/dimensions\//.test(pathLow);
       if (isTopWin && !isExcluded && !bar.querySelector(".fnw-home-btn")) {
         const homeBtn = document.createElement("a");
         homeBtn.className = "fnw-ap-btn fnw-home-btn";
