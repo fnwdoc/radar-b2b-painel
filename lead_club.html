@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Lead Club • 7 Oportunidades Reais Todo Dia — by FNW</title>
+<link rel="icon" type="image/png" href="https://d1yei2z3i6k35z.cloudfront.net/3119789/69971d1031628_FNWNEWLogo_26.png" />
+<style>
+  :root {
+    --bg: #f4f3ee;
+    --card: #ffffff;
+    --card2: #f8f9fb;
+    --text: #0f172a;
+    --muted: #475569;
+    --border: #d8dce3;
+    --accent: #1e249b;
+    --ok: #047857;
+    --ok-bg: #dcfce7;
+    --ok-bd: #86efac;
+    --wa: #16a34a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--fnw-bg, var(--bg));
+    color: var(--fnw-text, var(--text));
+    line-height: 1.5;
+  }
+  .fnw-addon-home-btn, .fnw-addon-demos-btn, [data-fnw-nav-pill="home"], [data-fnw-nav-pill="demos"] { display: none !important; }
+
+  .nav {
+    position: sticky; top: 0; z-index: 40;
+    background: var(--fnw-card, var(--card));
+    border-bottom: 1px solid var(--fnw-border, var(--border));
+    padding: 10px 18px;
+  }
+  .nav-inner {
+    max-width: 1140px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 16px; }
+  .brand img { height: 30px; border-radius: 6px; }
+  .brand-sub { font-size: 12px; font-weight: 700; color: var(--fnw-accent, var(--accent)); }
+
+  .wrap { max-width: 1140px; margin: 0 auto; padding: 30px 18px 70px; }
+
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase;
+    color: var(--fnw-accent, var(--accent)); margin-bottom: 10px;
+  }
+  h1 {
+    margin: 0 0 12px;
+    font-size: clamp(30px, 4.4vw, 50px);
+    line-height: 1.08;
+    font-weight: 900;
+    text-align: left;
+  }
+  h1 span { color: var(--fnw-accent, var(--accent)); }
+  .hero-lead {
+    font-size: clamp(16px, 1.9vw, 20px);
+    font-weight: 600;
+    color: var(--fnw-muted, var(--muted));
+    max-width: 820px;
+    margin: 0 0 18px;
+    text-align: left;
+  }
+  .pills-row {
+    display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 24px;
+  }
+  .hero-pill {
+    font-size: 13px; font-weight: 700; padding: 7px 13px; border-radius: 999px;
+    background: var(--fnw-card, var(--card));
+    border: 1px solid var(--fnw-border, var(--border));
+    color: var(--fnw-text, var(--text));
+  }
+
+  .panel {
+    background: var(--fnw-card, var(--card));
+    border: 1px solid var(--fnw-border, var(--border));
+    border-radius: 16px;
+    padding: 22px 24px;
+    margin-bottom: 22px;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, .05);
+  }
+  .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .grid4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+  @media (max-width: 780px) {
+    .grid3, .grid2 { grid-template-columns: 1fr; }
+  }
+
+  label {
+    display: block; font-size: 12.5px; font-weight: 700; margin-bottom: 5px;
+    color: var(--fnw-muted, var(--muted));
+  }
+  input, textarea {
+    width: 100%; padding: 11px 13px; border-radius: 10px; font-family: inherit; font-size: 14.5px;
+    border: 1.5px solid var(--fnw-input-border, var(--fnw-border, var(--border)));
+    background: var(--fnw-input-bg, #ffffff);
+    color: var(--fnw-input-text, #0f172a);
+    outline: none;
+  }
+  input::placeholder, textarea::placeholder { color: var(--fnw-placeholder, #64748b); opacity: .85; }
+  input:focus, textarea:focus { border-color: var(--fnw-accent, var(--accent)); }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    padding: 11px 20px; border-radius: 11px; font-size: 14px; font-weight: 800;
+    cursor: pointer; border: 1.5px solid var(--fnw-accent, var(--accent));
+    background: var(--fnw-card, var(--card)); color: var(--fnw-text, var(--text));
+    text-decoration: none; transition: opacity .15s, transform .1s;
+  }
+  .btn:hover { opacity: .92; }
+  .btn:disabled { opacity: .55; cursor: not-allowed; }
+  .btn-primary {
+    background: var(--fnw-accent, var(--accent));
+    color: #ffffff;
+    border-color: var(--fnw-accent, var(--accent));
+  }
+  .btn-ok {
+    background: var(--ok); color: #ffffff; border-color: var(--ok);
+  }
+
+  .cnpj-detected {
+    display: none; margin-top: 12px; padding: 12px 14px; border-radius: 11px;
+    background: rgba(4, 120, 87, .10); border: 1.5px solid rgba(4, 120, 87, .40);
+    font-size: 13px; line-height: 1.45;
+  }
+  .status-line {
+    display: none; margin-top: 12px; padding: 10px 13px; border-radius: 10px;
+    background: var(--fnw-card2, var(--card2)); border: 1px solid var(--fnw-border, var(--border));
+    font-size: 13.5px; font-weight: 700;
+  }
+
+  /* CARDS DE LEAD (PADRÃO LIMPO DO RADAR) */
+  .leads-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 16px; align-items: start;
+  }
+  .lead-card {
+    background: var(--fnw-card, var(--card));
+    border: 1px solid var(--fnw-border, var(--border));
+    border-top: 4px solid var(--fnw-accent, var(--accent));
+    border-radius: 14px;
+    padding: 16px 18px;
+    display: flex; flex-direction: column; gap: 10px;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, .05);
+  }
+  .lead-title { margin: 0; font-size: 17px; font-weight: 900; line-height: 1.25; }
+  .lead-sub { font-size: 12px; color: var(--fnw-muted, var(--muted)); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 4px 8px; border-radius: 8px;
+    background: var(--fnw-card2, var(--card2)); border: 1px solid var(--fnw-border, var(--border));
+    font-weight: 600;
+  }
+  .mini-btn {
+    cursor: pointer; font-size: 11.5px; font-weight: 700; padding: 4px 8px; border-radius: 7px;
+    background: var(--fnw-card2, var(--card2)); border: 1px solid var(--fnw-border, var(--border));
+    color: var(--fnw-text, var(--text));
+  }
+  .detail-box {
+    background: var(--fnw-card2, var(--card2));
+    border: 1px solid var(--fnw-border, var(--border));
+    border-radius: 10px; padding: 9px 11px; font-size: 12.8px; line-height: 1.45;
+  }
+  .detail-box strong {
+    display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .04em;
+    color: var(--fnw-accent, var(--accent)); margin-bottom: 3px;
+  }
+  .card-acts { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; position: relative; }
+  .btn-wa {
+    flex: 1; min-width: 155px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 9px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 800;
+    background: var(--wa); color: #ffffff; border: none; cursor: pointer; text-decoration: none;
+  }
+  .chan-wrap { position: relative; }
+  .btn-chan {
+    padding: 9px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 700;
+    background: var(--fnw-card2, var(--card2)); color: var(--fnw-text, var(--text));
+    border: 1px solid var(--fnw-border, var(--border)); cursor: pointer;
+  }
+  .chan-menu {
+    display: none; position: absolute; right: 0; top: calc(100% + 6px); z-index: 60;
+    min-width: 215px; background: var(--fnw-card, var(--card));
+    border: 1px solid var(--fnw-border, var(--border)); border-radius: 11px;
+    padding: 6px; box-shadow: 0 14px 36px rgba(0, 0, 0, .2); flex-direction: column; gap: 4px;
+  }
+  .chan-menu.open { display: flex; }
+  .chan-item {
+    width: 100%; display: flex; align-items: center; justify-content: space-between;
+    padding: 7px 9px; border-radius: 8px; border: none; background: transparent;
+    color: var(--fnw-text, var(--text)); font-size: 12.5px; font-weight: 600; cursor: pointer; text-align: left;
+  }
+  .chan-item:hover { background: var(--fnw-card2, var(--card2)); }
+
+  /* NPS */
+  .nps-row { border-top: 1px dashed var(--fnw-border, var(--border)); padding-top: 10px; }
+  .nps-scale { display: flex; gap: 6px; margin-top: 5px; }
+  .nps-b {
+    flex: 1; padding: 6px 4px; border-radius: 8px; font-size: 12.5px; font-weight: 800; cursor: pointer;
+    border: 1.5px solid var(--fnw-input-border, var(--fnw-border, var(--border)));
+    background: var(--fnw-input-bg, #ffffff); color: var(--fnw-input-text, #0f172a);
+  }
+  .nps-b.a-low { background: #dc2626; color: #fff; border-color: #dc2626; }
+  .nps-b.a-mid { background: #d97706; color: #fff; border-color: #d97706; }
+  .nps-b.a-hi  { background: #047857; color: #fff; border-color: #047857; }
+
+  /* CLUBE & VITRINE DE CROISSANTS */
+  .club-offer {
+    border: 2px solid var(--fnw-accent, var(--accent));
+    background: linear-gradient(135deg, color-mix(in srgb, var(--fnw-accent, #1e249b) 7%, var(--fnw-card, #ffffff)), var(--fnw-card, #ffffff));
+  }
+  .price-big {
+    font-size: clamp(28px, 3.6vw, 40px); font-weight: 900; color: var(--fnw-accent, var(--accent)); line-height: 1.05;
+  }
+  .croissant-card {
+    background: var(--fnw-card2, var(--card2));
+    border: 1px solid var(--fnw-border, var(--border));
+    border-radius: 12px; padding: 14px 15px;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+    text-decoration: none; color: inherit; transition: border-color .15s, transform .12s;
+  }
+  .croissant-card:hover { border-color: var(--fnw-accent, var(--accent)); transform: translateY(-2px); }
+  .toast {
+    position: fixed; bottom: 20px; right: 20px; z-index: 9999;
+    background: #0f172a; color: #f8fafc; padding: 10px 16px; border-radius: 10px;
+    font-size: 13px; font-weight: 700; box-shadow: 0 12px 30px rgba(0, 0, 0, .35); display: none;
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="brand">
+      <img src="https://d1yei2z3i6k35z.cloudfront.net/3119789/69971d1031628_FNWNEWLogo_26.png" alt="FNW" />
+      <span>Lead Club <span class="brand-sub">• by FNW</span></span>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <span id="memberStatusPill" style="display:none;font-size:12px;font-weight:800;padding:4px 11px;border-radius:999px;background:rgba(4,120,87,.14);color:#047857;border:1px solid rgba(4,120,87,.4);"></span>
+      <a href="#assinar-clube" class="btn" style="padding:7px 13px;font-size:12.5px;">☕ R$ 99,90/mês</a>
+      <span id="fnwThemeMount"></span>
+    </div>
+  </div>
+</nav>
+
+<main class="wrap">
+  <!-- HERO GUARDA-CHUVA + CAFETERIA -->
+  <section style="margin-bottom:24px;">
+    <span class="eyebrow">☕ Lead Club • Rotina Comercial Diária</span>
+    <h1>Sua empresa é valiosa demais<br /><span>para depender de indicação.</span></h1>
+    <p class="hero-lead">
+      Comece o dia já sabendo com quem falar: no <strong>Lead Club</strong> você recebe <strong>7 oportunidades reais do seu mercado todos os dias</strong> — com empresa verificada, sócio-decisor e WhatsApp real — por apenas <strong>R$ 99,90/mês</strong> (R$ 3,33 por dia).
+    </p>
+    <div class="pills-row">
+      <span class="hero-pill">☕ 7 leads reais todo dia (210/mês • R$ 0,47/lead)</span>
+      <span class="hero-pill">⏰ Janela diária (não acumula — mantém seu comercial em movimento)</span>
+      <span class="hero-pill">🎁 100% do valor vira crédito ao evoluir para o Dimensions OS</span>
+    </div>
+  </section>
+
+  <!-- PASSO 1: SÓ 3 CAMPOS (NOME, E-MAIL, CNPJ COM LOOKUP RECEITA FEDERAL) -->
+  <section class="panel" id="secProvaForm">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
+      <h2 style="margin:0;font-size:20px;">Prove hoje sem compromisso — só 3 dados</h2>
+      <span id="quotaDayBadge" style="font-size:12px;font-weight:800;padding:4px 11px;border-radius:999px;border:1px solid var(--fnw-accent,var(--accent));color:var(--fnw-accent,var(--accent));">☕ 1 degustação grátis hoje (3 leads reais)</span>
+    </div>
+    <p style="margin:0 0 16px;font-size:13.5px;color:var(--fnw-muted,var(--muted));">
+      Informe seu <strong>Nome</strong>, <strong>E-mail</strong> e <strong>CNPJ</strong>. Assim que você digita o CNPJ, já identificamos sua empresa automaticamente para trazer oportunidades reais do seu mercado.
+    </p>
+
+    <form id="clubForm" onsubmit="gerarCafeDeHoje(event)">
+      <div class="grid3">
+        <div>
+          <label for="cNome">Seu Nome *</label>
+          <input id="cNome" type="text" required placeholder="Ex.: Ricardo Almeida" />
+        </div>
+        <div>
+          <label for="cEmail">Seu E-mail *</label>
+          <input id="cEmail" type="email" required placeholder="ricardo@suaempresa.com.br" />
+        </div>
+        <div>
+          <label for="cCnpj">CNPJ da sua Empresa *</label>
+          <input id="cCnpj" type="text" required placeholder="00.000.000/0001-00" maxlength="18" oninput="onCnpjTyping(this)" />
+        </div>
+      </div>
+
+      <!-- MOMENTO UAU: DADOS PUROS DA RECEITA FEDERAL EM 2 SEGUNDOS -->
+      <div id="cnpjDetectedBox" class="cnpj-detected">
+        <div id="cnpjDetectedMain" style="font-weight:800;color:#047857;"></div>
+        <div style="margin-top:8px;">
+          <label for="cAlvoOpcional" style="margin-bottom:3px;font-size:12px;">🎯 Perfil / Cidade que você quer prospectar hoje (opcional — já sugerimos abaixo, edite se quiser):</label>
+          <input id="cAlvoOpcional" type="text" placeholder="Ex.: indústrias em São Paulo / clínicas em Campinas" style="padding:8px 10px;font-size:13.5px;" />
+        </div>
+      </div>
+
+      <div style="margin-top:16px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
+        <button type="submit" id="btnGerarCafe" class="btn btn-primary">☕ Pegar minhas 3 Oportunidades de Hoje (Grátis)</button>
+        <span style="font-size:12px;color:var(--fnw-muted,var(--muted));">Empresa real • Sócio-decisor • WhatsApp verificado no Google Maps</span>
+      </div>
+      <div id="clubStatus" class="status-line"></div>
+    </form>
+  </section>
+
+  <!-- PASSO 2: A MESA DO CAFÉ (OS LEADS DO DIA + AVALIAÇÃO 1 A 5) -->
+  <section id="secMesaCafe" style="display:none;margin-bottom:26px;">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+      <div>
+        <span class="eyebrow" id="mesaEyebrow">☕ Seu Café de Hoje • Leads Reais Verificados</span>
+        <h2 id="mesaTitulo" style="margin:0 0 4px;font-size:22px;">Oportunidades prontas na sua mesa</h2>
+        <p style="margin:0;font-size:13.5px;color:var(--fnw-muted,var(--muted));">
+          Clique em <strong>💬 WhatsApp</strong> (já na voz da sua empresa) ou <strong>🌐 Canais ▾</strong> — e avalie de <strong>1 a 5</strong> para calibrarmos o seu café de amanhã.
+        </p>
+      </div>
+    </div>
+
+    <div id="clubLeadsGrid" class="leads-grid"></div>
+
+    <div id="clubNpsFooter" class="panel" style="margin-top:16px;">
+      <strong style="font-size:15px;display:block;margin-bottom:4px;">🎯 Avalie os leads de hoje para afinar os próximos</strong>
+      <p style="margin:0 0 10px;font-size:12.5px;color:var(--fnw-muted,var(--muted));">
+        <strong>1:</strong> fora do perfil • <strong>2:</strong> dados ruins • <strong>3:</strong> bom lead, info imprecisa • <strong>4:</strong> útil, incompleta • <strong>5:</strong> útil e completa.
+      </p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+        <input id="cNpsHint" type="text" placeholder="Opcional: algum ajuste para amanhã? (ex.: focar em empresas maiores na Zona Sul)" style="flex:1;min-width:240px;" />
+        <button type="button" id="btnSalvarNpsClub" class="btn btn-ok" onclick="enviarNpsLeadClub()">✅ Salvar Calibragem</button>
+      </div>
+      <div id="clubNpsMsg" style="margin-top:8px;font-size:12.5px;font-weight:700;color:var(--fnw-muted,var(--muted));"></div>
+    </div>
+  </section>
+
+  <!-- PASSO 3: ASSINATURA LEAD CLUB R$ 99,90/MÊS -->
+  <section class="panel club-offer" id="assinar-clube">
+    <div class="grid2" style="align-items:center;">
+      <div>
+        <span class="eyebrow">☕ Clube de Prospecção Diária</span>
+        <h2 style="margin:0 0 8px;font-size:26px;line-height:1.15;">Entre no Lead Club: 7 leads reais todo santo dia</h2>
+        <div class="price-big">R$ 99,90<span style="font-size:15px;font-weight:700;color:var(--fnw-muted,var(--muted));"> /mês</span></div>
+        <div style="font-size:13px;font-weight:700;color:#047857;margin:6px 0 12px;">
+          210 oportunidades reais por mês • R$ 3,33 por dia • 100% vira crédito no Dimensions OS
+        </div>
+        <ul style="margin:0;padding-left:18px;font-size:13.5px;line-height:1.6;">
+          <li><strong>7 novas empresas reais todos os dias</strong> (1 lote diário — não acumula)</li>
+          <li><strong>WhatsApp comercial verificado</strong> + site oficial + link Google Maps</li>
+          <li><strong>Cruzamento na Receita Federal</strong> (CNPJ, Razão Social, CNAE e Sócio)</li>
+          <li><strong>Calibragem contínua</strong> pelas suas notas de 1 a 5</li>
+          <li><strong>Bônus de Fidelidade:</strong> tudo que você investir no Lead Club vira crédito integral ao evoluir para o Dimensions OS</li>
+        </ul>
+      </div>
+
+      <div style="padding:18px;border-radius:14px;background:var(--fnw-card,var(--card));border:1px solid var(--fnw-border,var(--border));">
+        <div style="font-size:12px;font-weight:800;text-transform:uppercase;color:var(--fnw-accent,var(--accent));margin-bottom:6px;">⚡ Ativação Imediata via Pix</div>
+        <p style="margin:0 0 10px;font-size:13px;color:var(--fnw-muted,var(--muted));">
+          Faça o Pix de <strong>R$ 99,90</strong>, envie o comprovante no WhatsApp e receba na hora seu código de membro para liberar <strong>7 leads todo dia</strong> aqui mesmo:
+        </p>
+        <div style="padding:10px 12px;border-radius:9px;background:var(--fnw-card2,var(--card2));border:1px solid var(--fnw-border,var(--border));font-size:13.5px;margin-bottom:10px;">
+          <strong>Chave Pix:</strong> <code style="font-weight:900;">sobral.pessoal@gmail.com</code>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+          <button type="button" class="btn btn-primary" style="flex:1;min-width:150px;font-size:13px;padding:9px 12px;" onclick="copiarPixClub()">📋 Copiar Chave Pix</button>
+          <button type="button" class="btn btn-ok" style="flex:1;min-width:180px;font-size:13px;padding:9px 12px;" onclick="enviarComprovanteClubWhats()">💬 Enviar Comprovante</button>
+        </div>
+
+        <div style="padding-top:12px;border-top:1px dashed var(--fnw-border,var(--border));">
+          <label for="cMemberCode" style="font-size:12px;">🔑 Já é membro? Digite seu código do Lead Club:</label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input id="cMemberCode" type="text" placeholder="Código de ativação..." style="flex:1;min-width:150px;padding:8px 10px;font-size:13px;" />
+            <button type="button" class="btn" style="padding:8px 14px;font-size:13px;" onclick="ativarMembroClub()">🔓 Ativar 7/dia</button>
+          </div>
+          <div id="memberCodeMsg" style="margin-top:6px;font-size:12px;font-weight:700;"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VITRINE DISCRETA DOS "CROISSANTS" (SO QUANDO ELE SENTIR FOME!) -->
+  <section class="panel">
+    <span class="eyebrow">🥐 Quer ir além do café diário?</span>
+    <h2 style="margin:0 0 6px;font-size:20px;">Recursos disponíveis quando sua operação pedir mais escala</h2>
+    <p style="margin:0 0 16px;font-size:13.5px;color:var(--fnw-muted,var(--muted));">
+      Você não precisa de nada disso para começar hoje. Mas quando quiser fechar mais rápido os leads que chegam na sua mesa, tudo já existe integrado no <strong>Dimensions OS</strong> — e 100% do seu Lead Club vira crédito:
+    </p>
+    <div class="grid4">
+      <a id="linkCroisMapa" href="demo_lp_v2.html" class="croissant-card">
+        <div>
+          <strong style="font-size:15px;">🗺️ Mapa Territorial</strong>
+          <p style="margin:5px 0 0;font-size:12.5px;color:var(--fnw-muted,var(--muted));">Veja todos os seus prospects plotados no mapa por cidade e bairro para montar rotas presenciais ou regionais.</p>
+        </div>
+        <span style="font-size:12px;font-weight:800;color:var(--fnw-accent,var(--accent));">Conhecer →</span>
+      </a>
+      <a id="linkCroisProposta" href="demo_lp_v2.html" class="croissant-card">
+        <div>
+          <strong style="font-size:15px;">📑 Proposta, Contrato &amp; Pix</strong>
+          <p style="margin:5px 0 0;font-size:12.5px;color:var(--fnw-muted,var(--muted));">Gere proposta executiva, minuta de contrato (LGPD) e cobrança Pix pronta em minutos para fechar na hora.</p>
+        </div>
+        <span style="font-size:12px;font-weight:800;color:var(--fnw-accent,var(--accent));">Conhecer →</span>
+      </a>
+      <a id="linkCroisDeck" href="demo_lp_v2.html" class="croissant-card">
+        <div>
+          <strong style="font-size:15px;">🎬 SmartCloser &amp; Vídeo Pitch</strong>
+          <p style="margin:5px 0 0;font-size:12.5px;color:var(--fnw-muted,var(--muted));">Apresentações personalizadas e vídeos curtos para WhatsApp colocarem sua oferta em outra prateleira.</p>
+        </div>
+        <span style="font-size:12px;font-weight:800;color:var(--fnw-accent,var(--accent));">Conhecer →</span>
+      </a>
+      <a id="linkCroisDim" href="demo_lp_v2.html" class="croissant-card" style="border-color:var(--fnw-accent,var(--accent));">
+        <div>
+          <strong style="font-size:15px;color:var(--fnw-accent,var(--accent));">🌀 Dimensions OS Completo</strong>
+          <p style="margin:5px 0 0;font-size:12.5px;color:var(--fnw-muted,var(--muted));">CRM, Multi-ICPs, BI Executivo e seu Portal completo — usando 100% do que você pagou no Lead Club como crédito.</p>
+        </div>
+        <span style="font-size:12px;font-weight:800;color:var(--fnw-accent,var(--accent));">Ver Demo Cortesia →</span>
+      </a>
+    </div>
+  </section>
+</main>
+
+<div id="toast" class="toast"></div>
+
+<script src="fnw_theme_kit.js?v=20261229a"></script>
+<script>
+if (window.FNWThemeKit) window.FNWThemeKit.mount("#fnwThemeMount", { showIa: false });
+
+const API_URL = "https://script.google.com/macros/s/AKfycby2_Ac3uSksuJCybRcX1djvKyD2c86oX44hwrG2kNYdYNcP5giT-grBu5u8tvpz6_nU/exec";
+const DEMO_KEY = "FNW-DEMO-LPLITE-024";
+const DEMO_EMAIL = "demo@fnw.com.br";
+const PIX_CHAVE = "sobral.pessoal@gmail.com";
+const FNW_WHATS = "5511911595028";
+const MEMBER_CODES = ["club99", "leadclub", "fnw99", "vipclub"];
+
+const CLUB_STORAGE_KEY = "fnw_lead_club_state_v1";
+const CLUB_DRAFT_KEY = "fnw_lead_club_draft_v1";
+
+const NPS_RUBRIC = {
+  1: { short: "Inválido: fora do perfil/ICP", cls: "1 - Invalido (Fora do perfil/ICP)", color: "#dc2626", icon: "❌" },
+  2: { short: "Inválido: contato/dados ruins", cls: "2 - Invalido (Dados/contato ruins)", color: "#dc2626", icon: "❌" },
+  3: { short: "Bom lead, informação imprecisa", cls: "3 - Bom lead (Info imprecisa)", color: "#d97706", icon: "⚠️" },
+  4: { short: "Bom lead, útil porém incompleta", cls: "4 - Bom lead (Info util, incompleta)", color: "#0284c7", icon: "✅" },
+  5: { short: "Bom lead, útil e completa", cls: "5 - Bom lead (Info util e completa)", color: "#047857", icon: "🏆" }
+};
+
+let _cnpjInfo = null;
+let _lastCnpjLookup = "";
+let _clubState = {
+  isMember: false,
+  lastRunDate: "", // YYYY-MM-DD (regra 1x por dia — não acumula!)
+  freeTrialDone: false,
+  user: null,
+  leads: [],
+  nps: {},
+  seen: [],
+  approved: [],
+  rejected: [],
+  lastHint: ""
+};
+
+function escHtml(s) {
+  return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  if (!el) return;
+  el.textContent = msg;
+  el.style.display = "block";
+  clearTimeout(window._tToast);
+  window._tToast = setTimeout(() => { el.style.display = "none"; }, 2800);
+}
+
+function todayStr() {
+  const d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+
+function saveClubState() {
+  try { localStorage.setItem(CLUB_STORAGE_KEY, JSON.stringify(_clubState)); } catch (e) {}
+}
+
+function saveDraft() {
+  try {
+    localStorage.setItem(CLUB_DRAFT_KEY, JSON.stringify({
+      nome: document.getElementById("cNome")?.value || "",
+      email: document.getElementById("cEmail")?.value || "",
+      cnpj: document.getElementById("cCnpj")?.value || "",
+      alvo: document.getElementById("cAlvoOpcional")?.value || ""
+    }));
+  } catch (e) {}
+}
+
+function formatCnpjMask(val) {
+  const d = String(val || "").replace(/\D/g, "").slice(0, 14);
+  if (d.length <= 2) return d;
+  if (d.length <= 5) return d.slice(0,2) + "." + d.slice(2);
+  if (d.length <= 8) return d.slice(0,2) + "." + d.slice(2,5) + "." + d.slice(5);
+  if (d.length <= 12) return d.slice(0,2) + "." + d.slice(2,5) + "." + d.slice(5,8) + "/" + d.slice(8);
+  return d.slice(0,2) + "." + d.slice(2,5) + "." + d.slice(5,8) + "/" + d.slice(8,12) + "-" + d.slice(12);
+}
+
+async function onCnpjTyping(inp) {
+  inp.value = formatCnpjMask(inp.value);
+  saveDraft();
+  const digits = inp.value.replace(/\D/g, "");
+  if (digits.length === 14 && digits !== _lastCnpjLookup) {
+    _lastCnpjLookup = digits;
+    await consultarCnpjVisitante(digits);
+  }
+}
+
+async function consultarCnpjVisitante(digits) {
+  const box = document.getElementById("cnpjDetectedBox");
+  const main = document.getElementById("cnpjDetectedMain");
+  const alvoInp = document.getElementById("cAlvoOpcional");
+  if (!box || !main) return;
+
+  box.style.display = "block";
+  main.style.color = "var(--fnw-accent, #1e249b)";
+  main.textContent = "⏳ Identificando sua empresa na Receita Federal...";
+
+  try {
+    const res = await fetch(`https://brasilapi.com.br/api/cnpj/v1/${digits}`);
+    if (!res.ok) throw new Error("CNPJ não localizado");
+    const d = await res.json();
+    const fantasia = String(d.nome_fantasia || "").trim();
+    const razao = String(d.razao_social || "").trim();
+    const empNome = fantasia || razao || "Sua Empresa";
+    const cidade = [d.municipio, d.uf].filter(Boolean).join(" / ");
+    const cnae = String(d.cnae_fiscal_descricao || "").trim();
+
+    _cnpjInfo = {
+      cnpj: formatCnpjMask(digits),
+      empresa: empNome,
+      razao_social: razao,
+      cidade_uf: cidade || "Brasil",
+      cnae: cnae,
+      porte: String(d.porte || "").trim()
+    };
+
+    main.style.color = "#047857";
+    main.innerHTML = `✅ <strong>${escHtml(empNome)}</strong> ${cidade ? "• " + escHtml(cidade) : ""}<br /><span style="font-weight:500;font-size:12px;color:var(--fnw-muted,#475569);">${escHtml(cnae || "Empresa ativa na Receita Federal")}</span>`;
+
+    if (alvoInp && !alvoInp.value.trim()) {
+      alvoInp.value = `empresas B2B em ${cidade || "São Paulo"}`;
+      saveDraft();
+    }
+    atualizarLinksCroissants();
+  } catch (e) {
+    _cnpjInfo = { cnpj: formatCnpjMask(digits), empresa: "", cidade_uf: "Brasil", cnae: "" };
+    main.style.color = "#b45309";
+    main.textContent = "ℹ️ CNPJ registrado! Informe abaixo o perfil/cidade que você quer prospectar hoje.";
+    if (alvoInp && !alvoInp.value.trim()) alvoInp.placeholder = "Ex.: indústrias em São Paulo / clínicas em Curitiba";
+  }
+}
+
+function atualizarBadgesModo() {
+  const pill = document.getElementById("memberStatusPill");
+  const badge = document.getElementById("quotaDayBadge");
+  const btn = document.getElementById("btnGerarCafe");
+  const hoje = todayStr();
+
+  if (_clubState.isMember) {
+    if (pill) { pill.style.display = "inline-block"; pill.textContent = "☕ Membro Lead Club (7/dia)"; }
+    const jaPegouHoje = _clubState.lastRunDate === hoje;
+    if (badge) {
+      badge.textContent = jaPegouHoje
+        ? "✅ Café de hoje já servido (7 leads) — volte amanhã!"
+        : "☕ Membro Ativo: 7 leads reais disponíveis hoje";
+    }
+    if (btn && !btn.disabled) {
+      btn.textContent = jaPegouHoje ? "✅ Lote de hoje já entregue (volte amanhã)" : "☕ Pegar meus 7 Leads de Hoje";
+    }
+  } else {
+    if (pill) pill.style.display = "none";
+    if (badge) {
+      badge.textContent = _clubState.freeTrialDone
+        ? "☕ Degustação concluída — entre no Lead Club (R$ 99,90/mês)"
+        : "☕ 1 degustação grátis hoje (3 leads reais)";
+    }
+    if (btn && !btn.disabled) {
+      btn.textContent = _clubState.freeTrialDone
+        ? "☕ Entrar no Lead Club (7 leads todo dia)"
+        : "☕ Pegar minhas 3 Oportunidades de Hoje (Grátis)";
+    }
+  }
+}
+
+function atualizarLinksCroissants() {
+  const emp = (_cnpjInfo && _cnpjInfo.empresa) || (_clubState.user && _clubState.user.empresa) || "";
+  const nom = (document.getElementById("cNome")?.value || "").trim() || (_clubState.user && _clubState.user.nome) || "";
+  const p = new URLSearchParams();
+  if (emp) p.set("para", emp);
+  if (nom) p.set("decisor", nom);
+  const href = "demo_lp_v2.html" + (p.toString() ? ("?" + p.toString()) : "");
+  ["linkCroisMapa", "linkCroisProposta", "linkCroisDeck", "linkCroisDim"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.href = href;
+  });
+}
+
+async function gerarCafeDeHoje(e) {
+  e.preventDefault();
+  const nome = (document.getElementById("cNome")?.value || "").trim();
+  const email = (document.getElementById("cEmail")?.value || "").trim();
+  const cnpjRaw = (document.getElementById("cCnpj")?.value || "").trim();
+  const cnpjDigits = cnpjRaw.replace(/\D/g, "");
+  const alvoTxt = (document.getElementById("cAlvoOpcional")?.value || "").trim();
+  const st = document.getElementById("clubStatus");
+  const btn = document.getElementById("btnGerarCafe");
+  const hoje = todayStr();
+
+  if (!nome || !email || cnpjDigits.length !== 14) {
+    if (st) { st.style.display = "block"; st.style.color = "#dc2626"; st.textContent = "Informe seu Nome, E-mail e um CNPJ válido (14 dígitos)."; }
+    return;
+  }
+
+  // Controle da regra da Cafeteria: 1 degustação grátis OU 1 lote de 7/dia para membro
+  if (!_clubState.isMember && _clubState.freeTrialDone) {
+    document.getElementById("assinar-clube").scrollIntoView({ behavior: "smooth", block: "center" });
+    showToast("☕ Sua degustação grátis já foi entregue! Ative o Lead Club (R$ 99,90/mês) para pegar 7 leads todo dia.");
+    return;
+  }
+  if (_clubState.isMember && _clubState.lastRunDate === hoje) {
+    document.getElementById("secMesaCafe").scrollIntoView({ behavior: "smooth", block: "start" });
+    showToast("☕ Seus 7 leads de hoje já estão na mesa! Volte amanhã para o próximo lote.");
+    return;
+  }
+
+  if (!_cnpjInfo || _cnpjInfo.cnpj.replace(/\D/g, "") !== cnpjDigits) {
+    await consultarCnpjVisitante(cnpjDigits);
+  }
+
+  const empNome = (_cnpjInfo && _cnpjInfo.empresa) || `CNPJ ${formatCnpjMask(cnpjDigits)}`;
+  const cid = (_cnpjInfo && _cnpjInfo.cidade_uf) || "São Paulo";
+  const cnae = (_cnpjInfo && _cnpjInfo.cnae) || "";
+  const qtd = _clubState.isMember ? 7 : 3;
+
+  _clubState.user = { nome, email, cnpj: formatCnpjMask(cnpjDigits), empresa: empNome, cidade: cid, cnae, alvo: alvoTxt };
+
+  btn.disabled = true;
+  btn.textContent = `⏳ Preparando suas ${qtd} oportunidades reais...`;
+  if (st) { st.style.display = "block"; st.style.color = "var(--fnw-accent,#1e249b)"; st.textContent = `☕ Consultando Google Maps + Receita Federal para ${empNome}...`; }
+
+  // Registra cadastro na aba dedicada LP_Lite_NPS
+  fetch(API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({
+      action: "registrar_lp_lite",
+      tipo_registro: _clubState.isMember ? "LEAD_CLUB_MEMBRO" : "LEAD_CLUB_PROVA",
+      nome, empresa: empNome, email, whatsapp: "", site: `CNPJ: ${formatCnpjMask(cnpjDigits)}`,
+      regiao: alvoTxt || cid, rodada: _clubState.isMember ? ("DIA_" + hoje) : "PROVA_GRATIS"
+    })
+  }).catch(() => {});
+
+  try {
+    const res = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        action: "gerar_lote_places_lite",
+        key: DEMO_KEY,
+        email: DEMO_EMAIL,
+        empresa: empNome,
+        site: "",
+        site_resumo: `Empresa: ${empNome} (CNPJ ${formatCnpjMask(cnpjDigits)}) em ${cid}. Ramo/CNAE oficial na Receita Federal: ${cnae || "serviços B2B"}.`,
+        perfil_alvo: alvoTxt || `empresas B2B em ${cid}`,
+        qtd: qtd,
+        seen: _clubState.seen,
+        approved: _clubState.approved,
+        rejected: _clubState.rejected,
+        hint: _clubState.lastHint
+      })
+    });
+    const data = await res.json();
+    if (!data || !data.ok || !Array.isArray(data.leads) || !data.leads.length) {
+      throw new Error((data && data.error) || "Não encontramos empresas para este filtro agora. Tente informar um nicho + cidade (ex.: clínicas em São Paulo).");
+    }
+
+    _clubState.leads = data.leads.slice(0, qtd);
+    _clubState.nps = {};
+    _clubState.lastRunDate = hoje;
+    if (!_clubState.isMember) _clubState.freeTrialDone = true;
+    _clubState.leads.forEach(x => {
+      const nm = (x.nome_fantasia || x.razao_social || "").trim();
+      if (nm && !_clubState.seen.includes(nm)) _clubState.seen.push(nm);
+    });
+
+    saveClubState();
+    atualizarBadgesModo();
+    atualizarLinksCroissants();
+    renderMesaCafe();
+    if (st) st.style.display = "none";
+    document.getElementById("secMesaCafe").scrollIntoView({ behavior: "smooth", block: "start" });
+  } catch (err) {
+    if (st) { st.style.display = "block"; st.style.color = "#dc2626"; st.textContent = "Não foi possível gerar agora: " + (err?.message || "tente novamente."); }
+  } finally {
+    btn.disabled = false;
+    atualizarBadgesModo();
+  }
+}
+
+function openExt(url, isWa) {
+  const isMob = window.innerWidth <= 820 || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+  if (isWa && isMob) window.location.href = url;
+  else window.open(url, "_blank", "noopener,noreferrer");
+}
+
+function toggleClubChan(idx, ev) {
+  ev.stopPropagation();
+  document.querySelectorAll(".chan-menu.open").forEach(m => {
+    if (m.id !== "clubChan_" + idx) m.classList.remove("open");
+  });
+  const m = document.getElementById("clubChan_" + idx);
+  if (m) m.classList.toggle("open");
+}
+document.addEventListener("click", () => document.querySelectorAll(".chan-menu.open").forEach(m => m.classList.remove("open")));
+
+async function copiarCnpjCard(cnpj) {
+  try { await navigator.clipboard.writeText(cnpj); } catch {}
+  showToast("📋 CNPJ copiado: " + cnpj);
+}
+
+function marcarNpsClub(idx, nota) {
+  _clubState.nps[idx] = nota;
+  saveClubState();
+  renderMesaCafe();
+}
+
+function renderMesaCafe() {
+  const sec = document.getElementById("secMesaCafe");
+  const grid = document.getElementById("clubLeadsGrid");
+  const tit = document.getElementById("mesaTitulo");
+  if (!sec || !grid || !_clubState.leads.length) return;
+
+  const u = _clubState.user || {};
+  if (tit) tit.textContent = `${_clubState.leads.length} Oportunidades Reais para ${u.empresa || "sua empresa"}`;
+
+  grid.innerHTML = _clubState.leads.map((l, idx) => {
+    const empAlvo = l.nome_fantasia || l.razao_social || "Empresa";
+    const razao = l.razao_social && l.razao_social !== empAlvo ? l.razao_social : "";
+    const cnpj = l.cnpj || "";
+    const digits = String(l.whatsapp_num || l.whatsapp_display || "").replace(/\D/g, "");
+    const fullWa = digits ? (digits.startsWith("55") ? digits : "55" + digits) : "";
+    const decNome = (l.decisor_nome || "Diretoria / Comercial").trim();
+    const firstDec = decNome.split(/\s+/)[0];
+    const isGen = /^(diretoria|gerencia|comercial|marketing|gestão|área|socio|sócio)/i.test(firstDec);
+    const waMsg = `Olá${isGen ? "" : " " + firstDec}, tudo bem? Aqui é ${u.nome || "da equipe"} da ${u.empresa || "nossa empresa"} — estou falando com o responsável comercial aí na ${empAlvo}?`;
+    const waUrl = fullWa
+      ? `https://api.whatsapp.com/send?phone=${fullWa}&text=${encodeURIComponent(waMsg)}`
+      : `https://www.google.com/search?q=${encodeURIComponent('"' + empAlvo + '" ' + (l.cidade_uf || "") + " whatsapp")}`;
+
+    const siteUrl = l.site ? (/^https?:\/\//i.test(l.site) ? l.site : "https://" + l.site) : "";
+    const cnpjDig = cnpj.replace(/\D/g, "");
+    const channels = [
+      { ic: "🌐", lb: "Site Oficial", u: siteUrl || `https://www.google.com/search?q=${encodeURIComponent('"' + empAlvo + '" ' + (l.cidade_uf || ""))}` },
+      { ic: "📍", lb: "Google Maps", u: l.fonte_fato && l.fonte_fato.includes("maps") ? l.fonte_fato : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(empAlvo + " " + (l.cidade_uf || ""))}` },
+      { ic: "💼", lb: "LinkedIn Decisor", u: l.linkedin || `https://www.google.com/search?q=${encodeURIComponent('site:linkedin.com/in "' + empAlvo + '" ' + (l.decisor_cargo || "diretor"))}` },
+      { ic: "📸", lb: "Instagram", u: l.instagram ? `https://www.instagram.com/${l.instagram.replace(/^@/, "")}/` : `https://www.google.com/search?q=${encodeURIComponent('site:instagram.com "' + empAlvo + '"')}` },
+      { ic: "🏛️", lb: "Consulta CNPJ", u: cnpjDig.length === 14 ? `https://cnpj.biz/${cnpjDig}` : `https://www.google.com/search?q=${encodeURIComponent('"' + empAlvo + '" cnpj')}` }
+    ];
+
+    const score = Number(_clubState.nps[idx] || 0);
+    const rub = NPS_RUBRIC[score];
+    const npsBtns = [1, 2, 3, 4, 5].map(n => {
+      let c = "nps-b";
+      if (score === n) c += (n <= 2 ? " a-low" : (n === 3 ? " a-mid" : " a-hi"));
+      return `<button type="button" class="${c}" title="${escHtml(NPS_RUBRIC[n].short)}" onclick="marcarNpsClub(${idx}, ${n})">${n}</button>`;
+    }).join("");
+
+    return `
+      <div class="lead-card">
+        <div>
+          <h3 class="lead-title">${escHtml(empAlvo)}</h3>
+          ${razao ? `<div class="lead-sub">${escHtml(razao)}</div>` : ""}
+        </div>
+
+        <div class="chips">
+          <span class="chip">📍 ${escHtml(l.cidade_uf || "Brasil")}</span>
+          <span class="chip">👤 ${escHtml(decNome)}${l.decisor_cargo ? " • " + escHtml(l.decisor_cargo) : ""}</span>
+          ${cnpj ? `<button type="button" class="mini-btn" onclick="copiarCnpjCard('${escHtml(cnpj)}')" title="Copiar CNPJ">📋 ${escHtml(cnpj)}</button>` : ""}
+        </div>
+
+        ${l.cnae_principal ? `<div style="font-size:12px;color:var(--fnw-muted,var(--muted));"><strong>Ramo:</strong> ${escHtml(l.cnae_principal)}${l.porte_estimado ? " • " + escHtml(l.porte_estimado) : ""}</div>` : ""}
+
+        <div class="detail-box">
+          <strong>📌 Fato Verificável</strong>
+          ${escHtml(l.fato_verificavel || "Empresa ativa e verificada no Google Maps.")}
+        </div>
+
+        <div class="detail-box">
+          <strong>⚠️ Oportunidade / Dor</strong>
+          ${escHtml(l.dor_operacional || "")}
+        </div>
+
+        <div class="detail-box">
+          <strong>💰 Como sua empresa ajuda (ROI)</strong>
+          ${escHtml(l.argumento_roi || "")}
+        </div>
+
+        <div class="card-acts">
+          <button type="button" class="btn-wa" onclick="openExt('${escHtml(waUrl).replace(/'/g, "%27")}', ${Boolean(fullWa)})">
+            ${fullWa ? "💬 WhatsApp (" + escHtml(l.whatsapp_display) + ")" : "🔍 Buscar WhatsApp"}
+          </button>
+          <div class="chan-wrap">
+            <button type="button" class="btn-chan" onclick="toggleClubChan(${idx}, event)">🌐 Canais ▾</button>
+            <div class="chan-menu" id="clubChan_${idx}" onclick="event.stopPropagation()">
+              ${channels.map(ch => `<button type="button" class="chan-item" onclick="openExt('${escHtml(ch.u).replace(/'/g, "%27")}', false)"><span>${ch.ic} ${ch.lb}</span><span>↗</span></button>`).join("")}
+            </div>
+          </div>
+        </div>
+
+        <div class="nps-row">
+          <div style="font-size:11.5px;font-weight:800;">Avalie este lead (1 a 5):</div>
+          <div class="nps-scale">${npsBtns}</div>
+          ${rub ? `<div style="margin-top:5px;font-size:11.5px;font-weight:700;color:${rub.color};">${rub.icon} ${rub.short}</div>` : ""}
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  sec.style.display = "block";
+}
+
+async function enviarNpsLeadClub() {
+  const tot = _clubState.leads.length;
+  const done = Object.keys(_clubState.nps).filter(k => Number(_clubState.nps[k]) >= 1).length;
+  const msgEl = document.getElementById("clubNpsMsg");
+  if (done < tot) {
+    if (msgEl) { msgEl.style.color = "#dc2626"; msgEl.textContent = `Marque uma nota de 1 a 5 nos ${tot} leads acima antes de salvar.`; }
+    return;
+  }
+  const btn = document.getElementById("btnSalvarNpsClub");
+  const hint = (document.getElementById("cNpsHint")?.value || "").trim();
+  const notas = _clubState.leads.map((_, i) => Number(_clubState.nps[i] || 0));
+  const media = (notas.reduce((a, b) => a + b, 0) / tot).toFixed(1);
+
+  _clubState.leads.forEach((l, i) => {
+    const n = Number(_clubState.nps[i] || 0);
+    const res = `${l.nome_fantasia || l.razao_social} (${l.cnae_principal || "B2B"})`;
+    if (n >= 3 && !_clubState.approved.includes(res)) _clubState.approved.push(res);
+    if (n === 1 && !_clubState.rejected.includes(res)) _clubState.rejected.push(res);
+  });
+  if (hint) _clubState.lastHint = hint;
+
+  btn.disabled = true;
+  btn.textContent = "⏳ Salvando calibragem...";
+
+  const u = _clubState.user || {};
+  try {
+    await Promise.all(_clubState.leads.map((l, i) => {
+      const n = Number(_clubState.nps[i] || 0);
+      return fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "registrar_lp_lite",
+          tipo_registro: "LEAD_CLUB_NPS",
+          nome: u.nome || "",
+          empresa: u.empresa || "",
+          email: u.email || "",
+          whatsapp: "",
+          site: `CNPJ: ${u.cnpj || ""}`,
+          regiao: u.alvo || u.cidade || "",
+          rodada: _clubState.isMember ? ("DIA_" + todayStr()) : "PROVA_GRATIS",
+          lead_gerado: l.nome_fantasia || l.razao_social || "",
+          cnpj: l.cnpj || "",
+          nota_nps: String(n),
+          classificacao: (NPS_RUBRIC[n] && NPS_RUBRIC[n].cls) || String(n),
+          media_rodada: String(media),
+          comentario_calibragem: hint
+        })
+      }).catch(() => {});
+    }));
+  } catch (e) {}
+
+  saveClubState();
+  btn.disabled = false;
+  btn.textContent = "✅ Calibragem Salva!";
+  if (msgEl) { msgEl.style.color = "#047857"; msgEl.textContent = `✅ Calibragem registrada (média ${media}/5)! Seus próximos lotes já virão ainda mais afinados.`; }
+  showToast("🎯 Calibragem salva com sucesso!");
+}
+
+async function copiarPixClub() {
+  try { await navigator.clipboard.writeText(PIX_CHAVE); } catch {}
+  showToast("📋 Chave Pix copiada: " + PIX_CHAVE);
+}
+
+function enviarComprovanteClubWhats() {
+  const u = _clubState.user || {};
+  const emp = u.empresa || (_cnpjInfo && _cnpjInfo.empresa) || "minha empresa";
+  const nom = u.nome || (document.getElementById("cNome")?.value || "").trim();
+  const txt = `Olá! Quero entrar no Lead Club (R$ 99,90/mês — 7 leads reais todo dia) para a ${emp}${nom ? " (" + nom + ")" : ""}. Segue meu comprovante do Pix!`;
+  openExt(`https://api.whatsapp.com/send?phone=${FNW_WHATS}&text=${encodeURIComponent(txt)}`, true);
+}
+
+function ativarMembroClub() {
+  const code = (document.getElementById("cMemberCode")?.value || "").trim().toLowerCase();
+  const msg = document.getElementById("memberCodeMsg");
+  if (!MEMBER_CODES.includes(code)) {
+    if (msg) { msg.style.color = "#dc2626"; msg.textContent = "Código inválido. Envie o comprovante no WhatsApp para receber seu acesso."; }
+    return;
+  }
+  _clubState.isMember = true;
+  _clubState.lastRunDate = ""; // libera imediatamente o 1o lote de 7 de hoje!
+  saveClubState();
+  document.getElementById("cMemberCode").value = "";
+  if (msg) { msg.style.color = "#047857"; msg.textContent = "✅ Bem-vindo ao Lead Club! 7 leads diários liberados agora."; }
+  atualizarBadgesModo();
+  showToast("☕ Lead Club ativado! Pegue seus 7 leads de hoje lá em cima.");
+  document.getElementById("secProvaForm").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+// Boot
+(function initLeadClub() {
+  const qs = new URLSearchParams(window.location.search);
+  if (qs.get("reset") === "1") {
+    localStorage.removeItem(CLUB_STORAGE_KEY);
+    try {
+      const u = new URL(window.location.href);
+      u.searchParams.delete("reset");
+      window.history.replaceState({}, "", u.toString());
+    } catch (e) {}
+  }
+
+  ["cNome", "cEmail", "cAlvoOpcional"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener("input", saveDraft);
+  });
+
+  try {
+    const d = JSON.parse(localStorage.getItem(CLUB_DRAFT_KEY) || "null");
+    if (d) {
+      if (d.nome) document.getElementById("cNome").value = d.nome;
+      if (d.email) document.getElementById("cEmail").value = d.email;
+      if (d.alvo) document.getElementById("cAlvoOpcional").value = d.alvo;
+      if (d.cnpj) {
+        document.getElementById("cCnpj").value = d.cnpj;
+        const dig = d.cnpj.replace(/\D/g, "");
+        if (dig.length === 14) consultarCnpjVisitante(dig);
+      }
+    }
+  } catch (e) {}
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(CLUB_STORAGE_KEY) || "null");
+    if (saved) {
+      _clubState = Object.assign(_clubState, saved);
+      if (Array.isArray(_clubState.leads) && _clubState.leads.length) {
+        renderMesaCafe();
+      }
+    }
+  } catch (e) {}
+
+  atualizarBadgesModo();
+  atualizarLinksCroissants();
+})();
+</script>
+</body>
+</html>
