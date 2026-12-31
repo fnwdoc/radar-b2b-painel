@@ -373,6 +373,37 @@
     .block-gap { margin-top: 110px !important; }
     .sub-tier-gap { margin-top: 110px !important; padding-top: 28px !important; }
   }
+  .faq-list { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; }
+  .faq-item {
+    border: 1px solid var(--fnw-border, var(--border));
+    background: var(--fnw-card, var(--card));
+    border-radius: 12px;
+    padding: 0;
+    overflow: hidden;
+  }
+  .faq-item summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 15px 18px;
+    font-weight: 800;
+    font-size: 14.5px;
+    color: var(--fnw-text, var(--text));
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .faq-item summary::-webkit-details-marker { display: none; }
+  .faq-item summary::after { content: "＋"; font-size: 16px; color: var(--fnw-accent, var(--accent)); font-weight: 900; }
+  .faq-item[open] summary::after { content: "－"; }
+  .faq-body {
+    padding: 0 18px 16px;
+    font-size: 13.5px;
+    line-height: 1.65;
+    color: var(--fnw-muted, var(--muted));
+    border-top: 1px dashed var(--fnw-border, var(--border));
+    padding-top: 12px;
+  }
 </style>
 </head>
 <body>
@@ -550,7 +581,7 @@
     </div>
 
     <!-- DEGRAU 1: CARD COMPLETO COM BENEFÍCIOS À ESQUERDA + PREÇO, CHECKOUT ASAAS E CUPOM COLADOS À DIREITA -->
-    <div style="padding:20px;border-radius:14px;background:var(--fnw-card,var(--card));border:2px solid var(--fnw-accent,var(--accent));box-shadow:0 12px 30px rgba(30,36,155,.10);margin-bottom:22px;">
+    <div id="degrau1Card" style="padding:20px;border-radius:14px;background:var(--fnw-card,var(--card));border:2px solid var(--fnw-accent,var(--accent));box-shadow:0 12px 30px rgba(30,36,155,.10);margin-bottom:22px;">
       <div class="grid2" style="align-items:center;gap:20px;">
         <div>
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
@@ -580,7 +611,7 @@
           <button type="button" class="btn btn-primary" style="width:100%;font-size:14.5px;padding:12px 16px;margin-bottom:8px;" onclick="abrirCheckoutAsaasPlano()">⚡ Pagar R$ 197,00 via Pix / Boleto (Ativar Agora) →</button>
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:11.5px;color:var(--fnw-muted,var(--muted));margin-bottom:12px;">
             <span>🔒 Pagamento seguro Asaas • Liberação imediata</span>
-            <button type="button" class="mini-btn" onclick="enviarComprovanteClubWhats()">💬 Dúvidas no WhatsApp</button>
+            <button type="button" class="mini-btn" onclick="document.getElementById('secFaqDimensions').scrollIntoView({behavior:'smooth',block:'start'})">❓ Dúvidas — FAQ</button>
           </div>
 
           <div style="padding-top:11px;border-top:1px dashed var(--fnw-border,var(--border));">
@@ -710,6 +741,71 @@
           <a href="demo_lp_v2.html" class="btn btn-primary dim-portal-link" style="width:100%;font-size:13px;padding:11px 14px;text-decoration:none;margin-top:8px;">🌀 Conhecer Dimensions OS + Antigravity →</a>
         </div>
       </div>
+    </div>
+  </section>
+  <!-- FAQ OFICIAL DIMENSIONS RADAR B2B -->
+  <section class="panel block-gap reveal-block" id="secFaqDimensions">
+    <span class="eyebrow">❓ Dúvidas Frequentes • FAQ</span>
+    <h2 style="margin:0 0 8px;font-size:24px;">Tudo explicado de forma direta e transparente</h2>
+    <p style="margin:0;font-size:14px;color:var(--fnw-muted,var(--muted));">
+      Respostas claras sobre a cortesia, a regra justa de consumo de cota, calibração e planos.
+    </p>
+
+    <div class="faq-list">
+      <details class="faq-item" open>
+        <summary>Como funciona a cortesia gratuita (3 + 3)?</summary>
+        <div class="faq-body">
+          Você informa Nome, E-mail e CNPJ (ou nome da empresa para buscas nos EUA/Global), define seu perfil de cliente ideal e recebe <strong>3 oportunidades reais</strong> para validar. Com base nas suas marcações (Positivo, Atenção ou Negativo), o motor calibra e gera <strong>+3 oportunidades para você confirmar</strong> a melhoria — sem pedir cartão.
+        </div>
+      </details>
+
+      <details class="faq-item">
+        <summary>Por que o Decisor e o WhatsApp só aparecem depois que eu valido?</summary>
+        <div class="faq-body">
+          Para proteger tanto o seu investimento quanto a qualidade da calibragem: <strong>antes de aprovar</strong>, você pode navegar livremente em <strong>🌐 Canais ▾</strong> (Site, LinkedIn, Instagram, Google Maps e CNPJ — abrindo no popup lateral) para auditar a empresa. Só quando você confirma <strong>👍 Positivo</strong> (ou <strong>⚠️ Atenção</strong> com seu ajuste) o sistema desbloqueia o Decisor e o contato direto.
+        </div>
+      </details>
+
+      <details class="faq-item">
+        <summary>O que acontece quando eu marco 👎 Negativo? Consome minha cota?</summary>
+        <div class="faq-body">
+          <strong>Não consome sua cota!</strong> Ao marcar <strong>👎 Negativo</strong>, você informa rapidamente o motivo para o motor excluir aquele perfil nas próximas rodadas — os contatos não são exibidos e sua cota fica preservada para oportunidades realmente úteis.
+        </div>
+      </details>
+
+      <details class="faq-item">
+        <summary>Como funciona o pagamento de R$ 197,00 (40 + 9 bônus) e a liberação?</summary>
+        <div class="faq-body">
+          É um <strong>pagamento único via Asaas (Pix ou Boleto)</strong>, sem assinatura e sem fidelidade. Assim que o Pix é confirmado (em poucos segundos), o sistema gera automaticamente sua chave exclusiva e envia um <strong>e-mail com o Link Mágico</strong> que já abre sua conta ativada com 40 oportunidades + 9 de bônus (49 no total).
+        </div>
+      </details>
+
+      <details class="faq-item">
+        <summary>Posso exportar minhas oportunidades em CSV?</summary>
+        <div class="faq-body">
+          <strong>Sim — desde a primeira rodada gratuita!</strong> Assim que você valida todas as oportunidades da rodada, o botão <strong>📥 Exportar CSV</strong> é liberado para baixar todas as empresas aprovadas e desbloqueadas (prontas para Excel, CRM ou Radar completo).
+        </div>
+      </details>
+
+      <details class="faq-item">
+        <summary>Funciona para encontrar empresas nos EUA e em outros países?</summary>
+        <div class="faq-body">
+          <strong>Sim!</strong> Basta selecionar <strong>🌎 EUA / Global</strong> no formulário. Em buscas internacionais o motor não exige CNPJ nem WhatsApp brasileiro — entrega empresas reais com site oficial, decisor (CEO/Founder/VP), LinkedIn, e-mail corporativo, fato verificável recente e sugestão de abordagem no idioma do país.
+        </div>
+      </details>
+
+      <details class="faq-item">
+        <summary>Qual a diferença entre Dimensions Radar B2B, Dimensions Go e Dimensions OS?</summary>
+        <div class="faq-body">
+          <strong>Dimensions Radar B2B (R$ 197 único):</strong> ideal para validar no campo com 40 + 9 oportunidades calibradas.<br />
+          <strong>Dimensions Go (Em breve • Lista de Espera):</strong> rotina diária recorrente com 7, 21 ou 35 oportunidades/dia e de 1 a 6 ICPs.<br />
+          <strong>Dimensions OS (Web R$ 4.999/mês ou + Antigravity R$ 6.999/mês):</strong> ecossistema completo com todas as ferramentas e addons inclusos + assessoria mensal ou quinzenal (e Agente de IA C-Level na versão Antigravity).
+        </div>
+      </details>
+    </div>
+
+    <div style="margin-top:26px;padding-top:20px;border-top:1px dashed var(--fnw-border,var(--border));display:flex;justify-content:center;">
+      <button type="button" class="btn btn-primary" style="padding:13px 26px;font-size:15px;" onclick="document.getElementById('degrau1Card').scrollIntoView({behavior:'smooth',block:'center'})">🚀 Escale no seu ritmo ↑</button>
     </div>
   </section>
 </main>
