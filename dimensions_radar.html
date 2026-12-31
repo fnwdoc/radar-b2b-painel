@@ -586,7 +586,10 @@
 
         <!-- CENA 1: GLOBO RADAR VIVO (BRASIL • EUA • GLOBAL) -->
         <div class="hero-scene active" data-scene="0">
-          <img src="assets/hero_dimensions_radar.jpg" alt="Dimensions Radar B2B — Radar Global" style="width:100%;height:100%;object-fit:cover;display:block;" />
+          <img id="heroFallbackImg" src="assets/hero_dimensions_radar.jpg" alt="Dimensions Radar B2B — Radar Global" style="width:100%;height:100%;object-fit:cover;display:block;" />
+          <video id="heroBgVideo" autoplay muted loop playsinline preload="metadata" poster="assets/hero_dimensions_radar.jpg" style="display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;" oncanplay="this.style.display='block';" onerror="this.style.display='none';">
+            <source src="assets/hero_dimensions_radar.mp4" type="video/mp4" />
+          </video>
           <div class="radar-sweep-ring"></div>
           <div class="radar-pin-pulse" style="left:49.5%;top:64.5%;"></div>
           <div class="radar-pin-pulse" style="left:41%;top:40%;animation-delay:.7s;"></div>
@@ -2515,6 +2518,12 @@ function setHeroScene(idx) {
   });
 }
 (function initHeroStageLoop() {
+  const vid = document.getElementById("heroBgVideo");
+  const qsVid = new URLSearchParams(window.location.search).get("heroVideo");
+  if (vid && qsVid && /^https?:\/\//i.test(qsVid)) {
+    vid.src = qsVid;
+    vid.load();
+  }
   const st = document.getElementById("heroLiveStage");
   if (!st) return;
   const start = () => {
