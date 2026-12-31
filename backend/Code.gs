@@ -1,3 +1,13 @@
+/**
+ * Execute esta funcao 1 unica vez no editor do Apps Script (botao Executar)
+ * para autorizar o envio automatico de e-mails (MailApp) e criar a aba Cupons.
+ */
+function autorizarEnvioEmail() {
+  const quota = MailApp.getRemainingDailyQuota();
+  _garantirAbaCupons_();
+  Logger.log("OK! Envio de e-mail autorizado. Cota diaria disponivel: " + quota + " | Aba Cupons pronta.");
+  return { ok: true, cota_email_hoje: quota };
+}
 function setupLicencas() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let sheet = ss.getSheetByName("Licencas");
@@ -2014,6 +2024,177 @@ function processarWebhookAsaas_(body) {
   return { ok: true, evento: evt, chave: chaveFinal, validade: validadeStr, daily_limit: dailyLimit, icps: maxIcps, email_status: emailStatus };
 }
 
+function _garantirAbaCupons_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = ss.getSheetByName("Cupons");
+  if (!sheet) {
+    sheet = ss.insertSheet("Cupons");
+    sheet.appendRow([
+      "cupom", "descricao", "status", "daily_limit", "dias_validade",
+      "usos_max", "usos_atuais", "validade_cupom"
+    ]);
+    sheet.setFrozenRows(1);
+    sheet.appendRow(["VIP-ASTOR", "Convite VIP Parceiro — 40 + 9 oportunidades", "ativo", 7, 15, 10, 0, "2027-12-31"]);
+    sheet.appendRow(["CONVITE-FNW49", "Convite Cortesia FNW — 40 + 9 oportunidades", "ativo", 7, 15, 25, 0, "2027-12-31"]);
+  }
+  return sheet;
+}
+
+function resgatarCupomDimensions_(body) {
+  const cupomRaw = String(body.cupom || body.key || "").trim().toUpperCase();
+  const nome = String(body.nome || "Convidado Dimensions").trim();
+  const email = String(body.email || "").trim().toLowerCase();
+  if (!cupomRaw) return { ok: false, error: "Informe o cupom." };
+  if (!email || !email.includes("@")) {
+    return { ok: false, need_email: true, error: "Preencha seu Nome e E-mail no formulário acima para resgatar este cupom." };
+  }
+
+  const cupSheet = _garantirAbaCupons_();
+  const cRows = cupSheet.getDataRange().getValues();
+  const today = new Date().toISOString().slice(0, 10);
+  let foundIdx = -1;
+  let cupInfo = null;
+  for (let i = 1; i < cRows.length; i++) {
+    const code = String(cRows[i][0] || "").trim().toUpperCase();
+    if (code === cupomRaw) {
+      foundIdx = i + 1;
+      const valRaw = cRows[i][7];
+      const valStr = valRaw instanceof Date ? valRaw.toISOString().slice(0, 10) : String(valRaw || "2099-12-31").slice(0, 10);
+      cupInfo = {
+        cupom: code,
+        descricao: String(cRows[i][1] || "Cupom Convite Dimensions Radar B2B").trim(),
+        status: String(cRows[i][2] || "").trim().toLowerCase(),
+        daily_limit: Number(cRows[i][3] || 7),
+        dias_validade: Number(cRows[i][4] || 15),
+        usos_max: Number(cRows[i][5] || 10),
+        usos_atuais: Number(cRows[i][6] || 0),
+        validade_cupom: valStr
+      };
+      break;
+    }
+  }
+
+  if (!cupInfo) {
+    return { ok: false, error: "Código ou cupom não encontrado." };
+  }
+  if (cupInfo.status !== "ativo") {
+    return { ok: false, error: "Este cupom está inativo." };
+  }
+  if (cupInfo.validade_cupom && cupInfo.validade_cupom < today) {
+    return { ok: false, error: "Este cupom expirou em " + cupInfo.validade_cupom + "." };
+  }
+  if (cupInfo.usos_max > 0 && cupInfo.usos_atuais >= cupInfo.usos_max) {
+    return { ok: false, error: "Este cupom já atingiu o limite máximo de usos." };
+  }
+
+  // Incrementa uso do cupom
+  cupSheet.getRange(foundIdx, 7).setValue(cupInfo.usos_atuais + 1);
+
+  // Cria ou renova licença exclusiva FNW-CLUB-... para o convidado
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const licSheet = ss.getSheetByName("Licencas");
+  if (!licSheet) return { ok: false, error: "Aba Licencas nao encontrada." };
+  const rows = licSheet.getDataRange().getValues();
+  const headers = (rows[0] || []).map(h => String(h || "").trim().toLowerCase());
+
+  const dVal = new Date();
+  dVal.setDate(dVal.getDate() + Math.max(3, cupInfo.dias_validade));
+  const validadeStr = Utilities.formatDate(dVal, Session.getScriptTimeZone(), "yyyy-MM-dd");
+
+  let foundRow = -1;
+  let chaveFinal = "";
+  for (let i = 1; i < rows.length; i++) {
+    const rEmail = String(rows[i][1] || "").trim().toLowerCase();
+    const rKey = String(rows[i][2] || "").trim();
+    if (rEmail === email && rKey.indexOf("FNW-CLUB-") === 0) {
+      foundRow = i + 1;
+      chaveFinal = rKey;
+      break;
+    }
+  }
+
+  const planoNome = `Dimensions Radar B2B — Cupom ${cupInfo.cupom}`;
+  const cfgObj = {
+    plano: planoNome,
+    daily_limit: cupInfo.daily_limit,
+    nichos_ativos: 1,
+    lotes_mes: 0,
+    origem_cupom: cupInfo.cupom
+  };
+
+  if (foundRow > 0) {
+    const prevCfg = safeParseJson_(String(rows[foundRow - 1][8] || "{}"), {});
+    if (prevCfg.calibragem) cfgObj.calibragem = prevCfg.calibragem;
+    licSheet.getRange(foundRow, 4).setValue("ativo");
+    licSheet.getRange(foundRow, 5).setValue(validadeStr);
+    licSheet.getRange(foundRow, 9).setValue(JSON.stringify(cfgObj));
+  } else {
+    const cleanSlug = nome.toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Z0-9]/g, "").slice(0, 5) || "CONV";
+    const numSeq = String(rows.length + 100).slice(-3);
+    chaveFinal = `FNW-CLUB-${cleanSlug}-${numSeq}`;
+    const newRow = new Array(Math.max(headers.length, 9)).fill("");
+    newRow[0] = nome;
+    newRow[1] = email;
+    newRow[2] = chaveFinal;
+    newRow[3] = "ativo";
+    newRow[4] = validadeStr;
+    newRow[5] = "Dimensions Radar B2B — Cupom Convite";
+    newRow[6] = JSON.stringify({ version: 2, activeId: "icp_1", icps: [{ id: "icp_1", nome: nome, incluir: [], excluir: [], regiao: "Brasil", observacao: planoNome }] });
+    newRow[7] = "Dimensions Radar B2B";
+    newRow[8] = JSON.stringify(cfgObj);
+    const idxFree = headers.indexOf("addons_free");
+    if (idxFree >= 0) newRow[idxFree] = "dim:fnw-vendas,refinar-texto,termos-contrato";
+    const idxLimTok = headers.indexOf("tokens_limite_mes");
+    if (idxLimTok >= 0) newRow[idxLimTok] = 300000;
+    licSheet.appendRow(newRow);
+  }
+
+  // Envia e-mail automatico com o link magico
+  const magicLink = `https://fnwdoc.github.io/radar-b2b-painel/b2b_club.html?email=${encodeURIComponent(email)}&key=${encodeURIComponent(chaveFinal)}`;
+  let emailStatus = "enviado";
+  try {
+    const assunto = `🎁 Seu convite ${cupInfo.cupom} no Dimensions Radar B2B está ativo!`;
+    const corpoHtml = `
+      <div style="font-family:'Segoe UI',Arial,sans-serif;max-width:600px;margin:0 auto;padding:24px;background:#f8fafc;border-radius:12px;color:#0f172a;">
+        <img src="https://d1yei2z3i6k35z.cloudfront.net/3119789/69971d1031628_FNWNEWLogo_26.png" alt="FNW" style="height:36px;border-radius:6px;margin-bottom:14px;" />
+        <h2 style="margin:0 0 8px;color:#1e249b;">Bem-vindo ao Dimensions Radar B2B, ${nome}!</h2>
+        <p style="font-size:15px;line-height:1.5;">Seu cupom <strong>${cupInfo.cupom}</strong> (${cupInfo.descricao}) foi ativado com sucesso até <strong>${validadeStr}</strong>.</p>
+        <div style="background:#ffffff;border:1.5px solid #1e249b;border-radius:10px;padding:16px;margin:18px 0;">
+          <div style="font-size:12px;font-weight:700;color:#475569;text-transform:uppercase;">Seu Código de Acesso Exclusivo:</div>
+          <div style="font-size:22px;font-weight:900;color:#1e249b;letter-spacing:1px;margin:4px 0 10px;">${chaveFinal}</div>
+          <div style="font-size:13px;color:#475569;"><strong>E-mail cadastrado:</strong> ${email}</div>
+        </div>
+        <p style="margin:18px 0;">
+          <a href="${magicLink}" style="display:inline-block;background:#1e249b;color:#ffffff;text-decoration:none;font-weight:800;padding:13px 22px;border-radius:10px;font-size:15px;">🚀 Entrar Agora Já Ativado →</a>
+        </p>
+        <p style="font-size:12.5px;color:#64748b;">Você também pode usar o mesmo e-mail e código <strong>${chaveFinal}</strong> no <a href="https://fnwdoc.github.io/radar-b2b-painel/" style="color:#1e249b;font-weight:700;">Painel Completo Dimensions Radar B2B</a>.</p>
+      </div>
+    `;
+    MailApp.sendEmail({ to: email, subject: assunto, htmlBody: corpoHtml });
+  } catch (mailErr) {
+    emailStatus = "erro_email: " + String(mailErr);
+  }
+
+  _logAsaasPagamento_({
+    evento: "CUPOM_CONVITE", payment_id: cupInfo.cupom, customer_id: "CUPOM",
+    nome: nome, email: email, valor: 0, plano: planoNome,
+    daily_limit: cupInfo.daily_limit, icps: 1, chave_licenca: chaveFinal,
+    status_acao: "cupom_ativado | " + emailStatus
+  });
+
+  return {
+    ok: true,
+    cliente: nome,
+    email: email,
+    key: chaveFinal,
+    validade: validadeStr,
+    daily_limit: cupInfo.daily_limit,
+    nichos_ativos: 1,
+    plano: planoNome,
+    cupom: cupInfo.cupom,
+    email_status: emailStatus
+  };
+}
 function validarMembroB2bClub_(body) {
   const key = String(body.key || "").trim().toUpperCase();
   const email = String(body.email || "").trim().toLowerCase();
@@ -2347,6 +2528,11 @@ function doPost(e) {
 
     if (action === "salvar_calibragem_conta") {
       return ContentService.createTextOutput(JSON.stringify(salvarCalibragemConta_(body)))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
+    if (action === "resgatar_cupom_dimensions") {
+      return ContentService.createTextOutput(JSON.stringify(resgatarCupomDimensions_(body)))
         .setMimeType(ContentService.MimeType.JSON);
     }
 
