@@ -405,6 +405,9 @@
           Valide cada oportunidade antes de desbloquear o contato: <strong>👍 Positivo</strong> libera Decisor + WhatsApp/Canais; <strong>⚠️ Atenção</strong> registra seu ajuste na calibragem e libera; <strong>👎 Negativo</strong> exclui esse perfil da calibragem (sem exibir contato e sem consumir cota).
         </p>
       </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <button type="button" id="btnExportCsvClub" class="btn" style="padding:8px 13px;font-size:12.5px;" onclick="exportarCsvAprovadasClub()">📥 Exportar CSV (0 aprovadas)</button>
+      </div>
     </div>
 
     <div id="clubLeadsGrid" class="leads-grid"></div>
@@ -1304,7 +1307,54 @@ function renderMesaCafe() {
     `;
   }).join("");
 
+  const btnCsv = document.getElementById("btnExportCsvClub");
+  if (btnCsv) {
+    const aprovCount = _clubState.leads.filter((_, i) => {
+      const t = _getTri(i);
+      return t.unlocked && (t.status === "ok" || t.status === "warn");
+    }).length;
+    const allValidated = _clubState.leads.every((_, i) => {
+      const t = _getTri(i);
+      return t.status && !t.pendingObs;
+    });
+    btnCsv.textContent = allValidated
+      ? `📥 Exportar CSV (${aprovCount} aprovada${aprovCount === 1 ? "" : "s"})`
+      : `🔒 Exportar CSV (valide todas p/ liberar — ${aprovCount} aprov.)`;
+    btnCsv.style.opacity = (allValidated && aprovCount > 0) ? "1" : "0.65";
+  }
   sec.style.display = "block";
+}
+
+function exportarCsvAprovadasClub() {
+  const leadsArr = _clubState.leads || [];
+  if (!leadsArr.length) return;
+  const allValidated = leadsArr.every((_, i) => {
+    const t = _getTri(i);
+    return t.status && !t.pendingObs;
+  });
+  if (!allValidated) {
+    showToast("🎯 Valide todas as oportunidades desta rodada (👍 / ⚠️ / 👎) para liberar a exportação CSV!");
+    return;
+  }
+  const aprov = leadsArr.map((l, i) => ({ l, t: _getTri(i) })).filter(x => x.t.unlocked && (x.t.status === "ok" || x.t.status === "warn"));
+  if (!aprov.length) {
+    showToast("Nenhuma oportunidade aprovada (👍/⚠️) nesta rodada para exportar.");
+    return;
+  }
+  const hdr = ["Nome Fantasia", "Razao Social", "CNPJ", "Cidade/UF", "Setor/CNAE", "Porte", "Decisor", "Cargo", "WhatsApp/Tel", "Email", "Site", "LinkedIn", "Instagram", "Fato Verificavel", "Dor Operacional", "Argumento ROI", "Status Validacao", "Observacao"];
+  const escCsv = v => `"${String(v || "").replace(/"/g, '""')}"`;
+  const lines = [hdr.join(";")].concat(aprov.map(({ l, t }) => [
+    l.nome_fantasia, l.razao_social, l.cnpj, l.cidade_uf, l.cnae_principal, l.porte_estimado,
+    l.decisor_nome, l.decisor_cargo, l.whatsapp_display, l.email_corporativo, l.site, l.linkedin, l.instagram,
+    l.fato_verificavel, l.dor_operacional, l.argumento_roi,
+    t.status === "ok" ? "Positivo" : "Atencao", t.obs || ""
+  ].map(escCsv).join(";")));
+  const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `dimensions_oportunidades_${todayStr()}.csv`;
+  a.click();
+  showToast(`📥 CSV exportado com ${aprov.length} oportunidade(s) aprovada(s)!`);
 }
 
 async function enviarNpsLeadClub() {
