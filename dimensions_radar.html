@@ -352,6 +352,27 @@
   @media (max-width: 860px) {
     .hero-split { grid-template-columns: 1fr; gap: 24px; padding: 10px 0 22px; }
   }
+  .block-gap {
+    margin-top: 250px !important;
+  }
+  .sub-tier-gap {
+    margin-top: 250px !important;
+    padding-top: 40px !important;
+  }
+  .reveal-block {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity .8s cubic-bezier(.22, 1, .36, 1), transform .8s cubic-bezier(.22, 1, .36, 1);
+    will-change: opacity, transform;
+  }
+  .reveal-block.in-view {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  @media (max-width: 820px) {
+    .block-gap { margin-top: 110px !important; }
+    .sub-tier-gap { margin-top: 110px !important; padding-top: 28px !important; }
+  }
 </style>
 </head>
 <body>
@@ -375,7 +396,7 @@
   <section class="hero-split">
     <div>
       <span class="eyebrow" style="margin-bottom:14px;">🎯 Dimensions Radar B2B • Brasil, EUA e Global</span>
-      <h1 style="margin:0 0 18px;line-height:1.08;">Descubra quem ainda<br /><span>não descobriu seu negócio.</span></h1>
+      <h1 style="margin:0 0 18px;line-height:1.08;">Descubra Empresas que<br /><span>ainda não descobriram seu negócio.</span></h1>
       <p class="hero-lead" style="margin:0;font-size:18px;line-height:1.55;">
         Enxergue para quem ofertar seu produto ou serviço e por quê.
       </p>
@@ -397,7 +418,7 @@
     </div>
   </section>
   <!-- PASSO 1: SÓ 3 CAMPOS (NOME, E-MAIL, CNPJ COM LOOKUP RECEITA FEDERAL) -->
-  <section class="panel" id="secProvaForm">
+  <section class="panel block-gap reveal-block" id="secProvaForm">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
       <h2 style="margin:0;font-size:20px;">Prove hoje sem compromisso — só 3 dados</h2>
       <span id="quotaDayBadge" style="font-size:12px;font-weight:800;padding:4px 11px;border-radius:999px;border:1px solid var(--fnw-accent,var(--accent));color:var(--fnw-accent,var(--accent));">🎁 Etapa 1/2: 3 oportunidades grátis para calibrar</span>
@@ -519,7 +540,7 @@
   </section>
 
   <!-- PASSO 3: ESCADA OFICIAL DIMENSIONS (LAYOUT LIMPO: DEGRAU 1 COM CTA COLADO -> DEGRAU 2 GO -> DEGRAU 3 OS) -->
-  <section class="panel club-offer" id="assinar-clube">
+  <section class="panel club-offer block-gap reveal-block" id="assinar-clube">
     <div style="margin-bottom:16px;">
       <span class="eyebrow">🎯 Escada Dimensions • Do Teste Calibrado à Operação Completa</span>
       <h2 style="margin:0 0 6px;font-size:25px;line-height:1.15;">Escale no seu ritmo — só depois de calibrar</h2>
@@ -575,7 +596,7 @@
     </div>
 
     <!-- DEGRAU 2: DIMENSIONS GO (MAIS RESPIRO + INFOS EM PASTEL SUAVE + EM BREVE MAIOR + FOCO NO BOTÃO ENTRAR NA FILA) -->
-    <div style="border-top:1px dashed var(--fnw-border,var(--border));margin-top:40px;padding-top:34px;margin-bottom:42px;">
+    <div class="sub-tier-gap reveal-block" style="border-top:1px dashed var(--fnw-border,var(--border));margin-bottom:42px;">
       <div style="margin-bottom:20px;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px;">
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
@@ -644,7 +665,7 @@
     </div>
 
     <!-- DIMENSIONS OS (2 COLUNAS COM RESPIRO E BREVE DESCRIÇÃO: WEB R$ 4.999 vs + ANTIGRAVITY R$ 6.999) -->
-    <div style="border-top:1px dashed var(--fnw-border,var(--border));padding-top:34px;">
+    <div class="sub-tier-gap reveal-block" style="border-top:1px dashed var(--fnw-border,var(--border));">
       <div style="margin-bottom:20px;">
         <div style="font-size:13px;font-weight:900;text-transform:uppercase;letter-spacing:.05em;color:var(--fnw-accent,var(--accent));margin-bottom:6px;">🌀 Dimensions OS • Ecossistema Completo com Assessoria</div>
         <p style="margin:0;font-size:14px;color:var(--fnw-muted,var(--muted));max-width:740px;line-height:1.55;">
@@ -1886,6 +1907,23 @@ async function ativarMembroClub(keyOverride, emailOverride) {
   }
   atualizarBadgesModo();
   atualizarLinksCroissants();
+})();
+// Scroll Fade-Up suave nos blocos (IntersectionObserver)
+(function initScrollReveal() {
+  const els = Array.from(document.querySelectorAll(".reveal-block"));
+  if (!els.length) return;
+  if (!("IntersectionObserver" in window)) {
+    els.forEach(el => el.classList.add("in-view"));
+    return;
+  }
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("in-view");
+      }
+    });
+  }, { threshold: 0.08, rootMargin: "0px 0px -40px 0px" });
+  els.forEach(el => io.observe(el));
 })();
 </script>
 </body>
