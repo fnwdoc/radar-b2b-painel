@@ -5,7 +5,8 @@
 function autorizarEnvioEmail() {
   const quota = MailApp.getRemainingDailyQuota();
   _garantirAbaCupons_();
-  Logger.log("OK! Envio de e-mail autorizado. Cota diaria disponivel: " + quota + " | Aba Cupons pronta.");
+  _garantirAbaTelemetria_();
+  Logger.log("OK! Envio de e-mail autorizado. Cota diaria disponivel: " + quota + " | Abas Cupons e Dimensions_Telemetria prontas.");
   return { ok: true, cota_email_hoje: quota };
 }
 function setupLicencas() {
@@ -2302,7 +2303,271 @@ function listarDimensionsAdmin_(body) {
     }
   }
 
-  return { ok: true, cupons, membros, waitlist_go: waitlistGo, ultimos_nps: ultimosNps, chat_duvidas: chatDuvidas };
+  const telemetria = _agregarTelemetriaVitrine_(ss, membros, waitlistGo, chatDuvidas);
+
+  return { ok: true, cupons, membros, waitlist_go: waitlistGo, ultimos_nps: ultimosNps, chat_duvidas: chatDuvidas, telemetria };
+}
+
+function _garantirAbaTelemetria_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName("Dimensions_Telemetria");
+  if (!sh) {
+    sh = ss.insertSheet("Dimensions_Telemetria");
+    sh.appendRow([
+      "data_hora", "sid", "device", "origem", "nome", "email", "whatsapp",
+      "empresa", "evento", "secao", "alvo", "detalhe", "x_pct", "y_pct"
+    ]);
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+
+function registrarTelemetriaVitrine_(body) {
+  const sh = _garantirAbaTelemetria_();
+  const nowStr = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy-MM-dd HH:mm:ss");
+  const xVal = (body.x_pct !== "" && body.x_pct !== undefined && body.x_pct !== null) ? Number(body.x_pct) : "";
+  const yVal = (body.y_pct !== "" && body.y_pct !== undefined && body.y_pct !== null) ? Number(body.y_pct) : "";
+  sh.appendRow([
+    nowStr,
+    String(body.sid || "VIS-ANON").trim().slice(0, 40),
+    String(body.device || "desktop").trim().toLowerCase().slice(0, 16),
+    String(body.origem || "Direto").trim().slice(0, 80),
+    String(body.nome || "").trim().slice(0, 80),
+    String(body.email || "").trim().toLowerCase().slice(0, 100),
+    String(body.whatsapp || "").trim().slice(0, 40),
+    String(body.empresa || "").trim().slice(0, 100),
+    String(body.evento || "EVENTO").trim().toUpperCase().slice(0, 40),
+    String(body.secao || "geral").trim().toLowerCase().slice(0, 40),
+    String(body.alvo || "").trim().slice(0, 120),
+    String(body.detalhe || "").trim().slice(0, 180),
+    isNaN(xVal) ? "" : xVal,
+    isNaN(yVal) ? "" : yVal
+  ]);
+  return { ok: true, registrado_em: nowStr };
+}
+
+function _agregarTelemetriaVitrine_(ss, membros, waitlistGo, chatDuvidas) {
+  const secDefs = [
+    { id: "hero", label: "Hero & Palco 4 Cenas" },
+    { id: "form_cortesia", label: "Formulário Cortesia (3+3)" },
+    { id: "mesa_oportunidades", label: "Mesa de Oportunidades" },
+    { id: "nivel_1_197", label: "Nível 1 • R$ 197 (Asaas)" },
+    { id: "nivel_2_go", label: "Nível 2 • Dimensions Go" },
+    { id: "nivel_3_4_os", label: "Níveis 3/4 • Dimensions OS" },
+    { id: "faq", label: "FAQ (Dúvidas Frequentes)" }
+  ];
+  const secMap = {};
+  secDefs.forEach(s => {
+    secMap[s.id] = { id: s.id, label: s.label, viewsSet: {}, cliques: 0, pontos: [] };
+  });
+
+  const paidEmails = {};
+  (membros || []).forEach(m => {
+    if (m.email && String(m.origem || "").toLowerCase().indexOf("asaas") >= 0) {
+      paidEmails[String(m.email).toLowerCase()] = true;
+    }
+  });
+  const asaasSheet = ss.getSheetByName("Asaas_Pagamentos");
+  if (asaasSheet) {
+    const aRows = asaasSheet.getDataRange().getValues();
+    for (let i = 1; i < aRows.length; i++) {
+      const ev = String(aRows[i][1] || "").toUpperCase();
+      const em = String(aRows[i][5] || "").trim().toLowerCase();
+      if (em && (ev === "PAYMENT_RECEIVED" || ev === "PAYMENT_CONFIRMED")) paidEmails[em] = true;
+    }
+  }
+
+  const sh = ss.getSheetByName("Dimensions_Telemetria");
+  const rows = sh ? sh.getDataRange().getValues() : [];
+  const totalEventos = Math.max(0, rows.length - 1);
+  const startIdx = Math.max(1, rows.length - 2500);
+
+  const allSids = {};
+  const devBySid = {};
+  const origCounts = {};
+  const faqCounts = {};
+  const clickCounts = {};
+  const funilSets = {
+    visitas: {}, viu_form: {}, iniciou_form: {}, gerou_r1: {},
+    validou_card: {}, gerou_r2: {}, exportou_csv: {},
+    viu_197: {}, clicou_checkout_197: {}, entrou_fila: {}
+  };
+  const checkoutBySid = {};
+  const identityBySid = {};
+
+  for (let i = startIdx; i < rows.length; i++) {
+    const r = rows[i];
+    const dt = r[0] instanceof Date ? Utilities.formatDate(r[0], Session.getScriptTimeZone(), "yyyy-MM-dd HH:mm") : String(r[0] || "").slice(0, 16);
+    const sid = String(r[1] || "VIS-ANON").trim() || "VIS-ANON";
+    const dev = String(r[2] || "desktop").trim().toLowerCase();
+    const orig = String(r[3] || "Direto").trim() || "Direto";
+    const nome = String(r[4] || "").trim();
+    const email = String(r[5] || "").trim().toLowerCase();
+    const whats = String(r[6] || "").trim();
+    const emp = String(r[7] || "").trim();
+    const ev = String(r[8] || "").trim().toUpperCase();
+    const sec = String(r[9] || "geral").trim().toLowerCase();
+    const alvo = String(r[10] || "").trim();
+    const xp = r[12] !== "" && r[12] !== null && r[12] !== undefined ? Number(r[12]) : NaN;
+    const yp = r[13] !== "" && r[13] !== null && r[13] !== undefined ? Number(r[13]) : NaN;
+
+    allSids[sid] = true;
+    if (!devBySid[sid]) devBySid[sid] = dev;
+    if (!identityBySid[sid]) identityBySid[sid] = { nome: "", email: "", whatsapp: "", empresa: "", origem: orig };
+    if (nome) identityBySid[sid].nome = nome;
+    if (email) identityBySid[sid].email = email;
+    if (whats) identityBySid[sid].whatsapp = whats;
+    if (emp) identityBySid[sid].empresa = emp;
+
+    if (ev === "VISITA_PAGINA") {
+      funilSets.visitas[sid] = true;
+      origCounts[orig] = (origCounts[orig] || 0) + 1;
+    } else if (ev === "SCROLL_SECAO") {
+      if (secMap[sec]) secMap[sec].viewsSet[sid] = true;
+      if (sec === "form_cortesia") funilSets.viu_form[sid] = true;
+      if (sec === "nivel_1_197") funilSets.viu_197[sid] = true;
+    } else if (ev === "INICIOU_FORM" || ev === "CONSULTA_CNPJ") {
+      funilSets.iniciou_form[sid] = true;
+    } else if (ev === "GEROU_RODADA_1") {
+      funilSets.gerou_r1[sid] = true;
+      if (secMap.mesa_oportunidades) secMap.mesa_oportunidades.viewsSet[sid] = true;
+    } else if (ev === "GEROU_RODADA_2") {
+      funilSets.gerou_r2[sid] = true;
+    } else if (ev === "VALIDOU_CARD") {
+      funilSets.validou_card[sid] = true;
+    } else if (ev === "EXPORTOU_CSV") {
+      funilSets.exportou_csv[sid] = true;
+    } else if (ev === "CLIQUE_CHECKOUT_197") {
+      funilSets.clicou_checkout_197[sid] = true;
+      if (secMap.nivel_1_197) secMap.nivel_1_197.cliques++;
+      checkoutBySid[sid] = { data_hora: dt, sid, origem: orig };
+    } else if (ev === "ENTROU_FILA") {
+      funilSets.entrou_fila[sid] = true;
+    } else if (ev === "ABRIU_FAQ") {
+      if (alvo) faqCounts[alvo] = (faqCounts[alvo] || 0) + 1;
+      if (secMap.faq) secMap.faq.cliques++;
+    } else if (ev === "CLIQUE_MAPA_CALOR") {
+      if (secMap[sec]) {
+        secMap[sec].cliques++;
+        if (!isNaN(xp) && !isNaN(yp)) {
+          secMap[sec].pontos.push({ x: Math.round(xp), y: Math.round(yp) });
+          if (secMap[sec].pontos.length > 65) secMap[sec].pontos.shift();
+        }
+      }
+      if (alvo && alvo.length >= 2) {
+        const kClk = alvo.slice(0, 55);
+        clickCounts[kClk] = (clickCounts[kClk] || 0) + 1;
+      }
+    }
+  }
+
+  const sessoesUnicas = Object.keys(allSids).length;
+  const visitasBase = Math.max(Object.keys(funilSets.visitas).length, sessoesUnicas);
+  let mobCnt = 0;
+  let deskCnt = 0;
+  Object.keys(devBySid).forEach(k => { if (devBySid[k] === "mobile") mobCnt++; else deskCnt++; });
+  const totDev = Math.max(1, mobCnt + deskCnt);
+
+  const pagouCount = Object.keys(paidEmails).length;
+  const funil = {
+    visitas: visitasBase,
+    viu_form: Object.keys(funilSets.viu_form).length,
+    iniciou_form: Object.keys(funilSets.iniciou_form).length,
+    gerou_r1: Object.keys(funilSets.gerou_r1).length,
+    validou_card: Object.keys(funilSets.validou_card).length,
+    gerou_r2: Object.keys(funilSets.gerou_r2).length,
+    exportou_csv: Object.keys(funilSets.exportou_csv).length,
+    viu_197: Object.keys(funilSets.viu_197).length,
+    clicou_checkout_197: Object.keys(funilSets.clicou_checkout_197).length,
+    entrou_fila: Math.max(Object.keys(funilSets.entrou_fila).length, (waitlistGo || []).length),
+    pagou_197: pagouCount
+  };
+
+  let maxHeat = 1;
+  const heatmapRaw = secDefs.map(s => {
+    const m = secMap[s.id];
+    const views = Object.keys(m.viewsSet).length || (s.id === "hero" ? visitasBase : 0);
+    const score = views + (m.cliques * 2);
+    if (score > maxHeat) maxHeat = score;
+    return { id: s.id, label: s.label, visualizacoes: views, cliques: m.cliques, score, pontos: m.pontos };
+  });
+  const heatmapSecoes = heatmapRaw.map(h => ({
+    id: h.id,
+    label: h.label,
+    visualizacoes: h.visualizacoes,
+    cliques: h.cliques,
+    calor_pct: totalEventos > 0 ? Math.max(8, Math.round((h.score / maxHeat) * 100)) : 0,
+    pontos: h.pontos
+  }));
+
+  const topFaq = Object.keys(faqCounts).map(k => ({ pergunta: k, qtd: faqCounts[k] })).sort((a, b) => b.qtd - a.qtd).slice(0, 8);
+  const topCliques = Object.keys(clickCounts).map(k => ({ alvo: k, qtd: clickCounts[k] })).sort((a, b) => b.qtd - a.qtd).slice(0, 8);
+  const origens = Object.keys(origCounts).map(k => ({ origem: k, qtd: origCounts[k] })).sort((a, b) => b.qtd - a.qtd).slice(0, 6);
+
+  const abandonosCheckout = Object.keys(checkoutBySid).map(sid => {
+    const ck = checkoutBySid[sid];
+    const idn = identityBySid[sid] || {};
+    const pagou = Boolean(idn.email && paidEmails[idn.email]);
+    return {
+      data_hora: ck.data_hora,
+      sid,
+      nome: idn.nome || sid,
+      email: idn.email || "",
+      whatsapp: idn.whatsapp || "",
+      empresa: idn.empresa || "",
+      origem: idn.origem || ck.origem || "Direto",
+      pagou
+    };
+  }).filter(x => !x.pagou).reverse().slice(0, 25);
+
+  const insights = [];
+  if (totalEventos === 0) {
+    insights.push("Telemetria pronta e ativa! Assim que os primeiros visitantes navegarem na página Dimensions, os gargalos do funil, zonas quentes e alertas de recuperação de checkout aparecerão automaticamente aqui.");
+  } else {
+    if (abandonosCheckout.length > 0) {
+      insights.push(`🛒 Recuperação imediata: ${abandonosCheckout.length} visitante(s) abriram o checkout Asaas R$ 197 e ainda não finalizaram o Pix. Use "Enviar Oferta" abaixo para abordar enquanto está quente.`);
+    }
+    if (funil.visitas >= 5) {
+      const txForm = Math.round((funil.iniciou_form / Math.max(1, funil.visitas)) * 100);
+      if (txForm < 25) {
+        insights.push(`🎯 Gargalo no topo (${txForm}% iniciam o formulário): teste reforçar a promessa do Hero ou destacar o botão "Gerar cortesia pelo Chat IA" para reduzir atrito.`);
+      } else {
+        insights.push(`✅ Boa atração no formulário: ${txForm}% dos visitantes começam a preencher a cortesia gratuita.`);
+      }
+    }
+    if (funil.gerou_r1 >= 3 && funil.validou_card < Math.ceil(funil.gerou_r1 * 0.6)) {
+      insights.push(`🔎 Atenção na Mesa de Oportunidades: ${funil.gerou_r1} geraram a Rodada 1, mas apenas ${funil.validou_card} validaram cards. Destaque ainda mais que validar libera Decisor + WhatsApp.`);
+    }
+    if (topFaq.length > 0) {
+      insights.push(`❓ Objeção nº 1 no FAQ (${topFaq[0].qtd}x): "${topFaq[0].pergunta}". Vale trazer essa resposta já no subtítulo ou no card do Nível 1.`);
+    }
+    const mobilePct = Math.round((mobCnt / totDev) * 100);
+    if (mobilePct >= 55) {
+      insights.push(`📱 Tráfego majoritariamente Mobile (${mobilePct}%): priorize textos curtos, CTAs acima da dobra e WhatsApp 1-clique.`);
+    } else if (sessoesUnicas >= 3) {
+      insights.push(`💻 Público majoritariamente Desktop (${100 - mobilePct}%): alta aderência ao popup lateral (34% da tela) para auditoria de Canais.`);
+    }
+    if ((waitlistGo || []).length > 0) {
+      const wCounts = {};
+      waitlistGo.forEach(w => { const p = w.plano || "Go/OS"; wCounts[p] = (wCounts[p] || 0) + 1; });
+      const topW = Object.keys(wCounts).sort((a, b) => wCounts[b] - wCounts[a])[0];
+      insights.push(`🔥 Demanda quente na Fila de Espera: "${topW}" lidera com ${wCounts[topW]} interessado(s).`);
+    }
+  }
+
+  return {
+    total_eventos: totalEventos,
+    sessoes_unicas: sessoesUnicas,
+    mobile_pct: Math.round((mobCnt / totDev) * 100),
+    desktop_pct: Math.round((deskCnt / totDev) * 100),
+    funil,
+    heatmap_secoes: heatmapSecoes,
+    top_faq: topFaq,
+    top_cliques: topCliques,
+    origens,
+    abandonos_checkout: abandonosCheckout,
+    insights_auto: insights
+  };
 }
 
 function enviarOfertaEmailAdmin_(body) {
@@ -2772,6 +3037,11 @@ function doPost(e) {
 
     if (action === "registrar_lp_lite") {
       return ContentService.createTextOutput(JSON.stringify(registrarLpLite_(body)))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
+    if (action === "registrar_telemetria_vitrine") {
+      return ContentService.createTextOutput(JSON.stringify(registrarTelemetriaVitrine_(body)))
         .setMimeType(ContentService.MimeType.JSON);
     }
 

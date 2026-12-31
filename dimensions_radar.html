@@ -900,7 +900,7 @@
 
 <main class="wrap">
   <!-- HERO EXECUTIVO 2 COLUNAS (COM RESPIRO + VISUAL GLOBAL) -->
-  <section class="hero-split reveal-block in-view">
+  <section class="hero-split reveal-block in-view" id="secHero">
     <div>
       <span class="eyebrow" style="margin-bottom:14px;">Dimensions Radar B2B • Brasil, EUA e Global</span>
       <h1 style="margin:0 0 18px;line-height:1.08;">Descubra Empresas que<br /><span>ainda não descobriram seu negócio.</span></h1>
@@ -1522,6 +1522,9 @@ let _selectedPlan = { id: "pass7", qtd: 7, preco: "197,00", periodo: "único (7 
 
 function abrirCheckoutAsaasPlano() {
   const url = ASAAS_CHECKOUT_URLS.pass7;
+  if (typeof trackDimEvent === "function") {
+    trackDimEvent("CLIQUE_CHECKOUT_197", "nivel_1_197", "Ativar Agora R$ 197 (Asaas)", "Checkout Pix/Boleto aberto");
+  }
   if (url && /^https?:\/\//i.test(url)) {
     openFounderPopup(url, "Checkout Asaas R$ 197");
     showToast("⚡ Checkout seguro Asaas aberto! Assim que o Pix/Cartão confirmar, seu código chega por e-mail em segundos.");
@@ -1607,6 +1610,7 @@ async function entrarListaEsperaOs(planoLabel) {
       msgEl.style.color = "#047857";
       msgEl.innerHTML = `✅ Prioridade registrada para <strong>${escHtml(planoLabel)}</strong>! Avisaremos em <strong>${escHtml(email)}</strong> assim que abrirem as próximas vagas.`;
     }
+    if (typeof trackDimEvent === "function") trackDimEvent("ENTROU_FILA", "nivel_3_4_os", planoLabel, "Waitlist OS");
     showToast("✅ Você entrou na Fila de Espera do Dimensions OS!");
   } catch (e) {
     if (msgEl) { msgEl.style.color = "#dc2626"; msgEl.textContent = "Não foi possível registrar agora. Tente novamente."; }
@@ -1655,6 +1659,7 @@ async function registrarListaEsperaGo() {
       msgEl.style.color = "#047857";
       msgEl.innerHTML = `✅ Interesse registrado para <strong>${escHtml(planoLabel)}</strong>! Avisaremos em <strong>${escHtml(email)}</strong> assim que abrirem as próximas vagas.`;
     }
+    if (typeof trackDimEvent === "function") trackDimEvent("ENTROU_FILA", "nivel_2_go", planoLabel, "Waitlist Go");
     showToast("✅ Você entrou na Lista de Espera do Dimensions Go!");
   } catch (e) {
     if (msgEl) { msgEl.style.color = "#dc2626"; msgEl.textContent = "Não foi possível registrar agora. Tente novamente."; }
@@ -1882,6 +1887,7 @@ async function consultarCnpjVisitante(digits) {
 
     main.style.color = "#047857";
     main.innerHTML = `✅ <strong>${escHtml(empNome)}</strong> ${cidade ? "• " + escHtml(cidade) : ""}<br /><span style="font-weight:500;font-size:12px;color:var(--fnw-muted,#475569);">${escHtml(cnae || "Empresa ativa na Receita Federal")}</span>`;
+    if (typeof trackDimEvent === "function") trackDimEvent("CONSULTA_CNPJ", "form_cortesia", empNome, cidade || cnae);
 
     if (alvoInp && !alvoInp.value.trim()) {
       alvoInp.value = `empresas B2B em ${cidade || "São Paulo"}`;
@@ -2062,6 +2068,10 @@ async function gerarCafeDeHoje(e) {
     atualizarBadgesModo();
     atualizarLinksCroissants();
     renderMesaCafe();
+    if (typeof trackDimEvent === "function") {
+      const evRod = _clubState.isMember ? "GEROU_MEMBRO" : (_clubState.freeRoundsUsed >= 2 ? "GEROU_RODADA_2" : "GEROU_RODADA_1");
+      trackDimEvent(evRod, "mesa_oportunidades", `${_clubState.leads.length} leads (${paisModo.toUpperCase()})`, alvoTxt || cid);
+    }
     if (st) st.style.display = "none";
     document.getElementById("secMesaCafe").scrollIntoView({ behavior: "smooth", block: "start" });
   } catch (err) {
@@ -2113,6 +2123,7 @@ function openChannelPopupClub(idx, chanKey, url, label) {
     window.open(url, "_blank", "noopener,noreferrer");
   }
   showToast(`🔎 ${label} aberto no popup lateral (padrão Radar)!`);
+  if (typeof trackDimEvent === "function") trackDimEvent("AUDITOU_CANAL", "mesa_oportunidades", label || chanKey, (lead && (lead.nome_fantasia || lead.razao_social)) || "");
   setTimeout(renderMesaCafe, 120);
 }
 
@@ -2183,6 +2194,10 @@ function selecionarTriagemCard(idx, status) {
     atualizarBadgesModo();
     renderMesaCafe();
     showToast("👍 Positivo confirmado! Decisor e canal de abordagem liberados.");
+    if (typeof trackDimEvent === "function") {
+      const lOk = (_clubState.leads || [])[idx] || {};
+      trackDimEvent("VALIDOU_CARD", "mesa_oportunidades", "Positivo", lOk.nome_fantasia || lOk.razao_social || "");
+    }
     return;
   }
 
@@ -2226,6 +2241,7 @@ function confirmarTriagemComObs(idx) {
     atualizarBadgesModo();
     renderMesaCafe();
     showToast("⚠️ Atenção salva na calibragem! Decisor e canal de abordagem liberados.");
+    if (typeof trackDimEvent === "function") trackDimEvent("VALIDOU_CARD", "mesa_oportunidades", "Atencao", resumo.slice(0, 140));
   } else if (cur.status === "no") {
     _clubState.triagem[idx] = { status: "no", obs: obs, unlocked: false, counted: cur.counted || false, pendingObs: false };
     _clubState.nps[idx] = 1;
@@ -2235,6 +2251,7 @@ function confirmarTriagemComObs(idx) {
     atualizarBadgesModo();
     renderMesaCafe();
     showToast("👎 Perfil marcado para exclusão na calibragem (sem exibir contato e sem consumir cota).");
+    if (typeof trackDimEvent === "function") trackDimEvent("VALIDOU_CARD", "mesa_oportunidades", "Negativo", resumo.slice(0, 140));
   }
 }
 
@@ -2486,6 +2503,7 @@ function exportarCsvAprovadasClub() {
   a.href = URL.createObjectURL(blob);
   a.download = `dimensions_oportunidades_${todayStr()}.csv`;
   a.click();
+  if (typeof trackDimEvent === "function") trackDimEvent("EXPORTOU_CSV", "mesa_oportunidades", `${aprov.length} aprovadas`, "");
   showToast(`📥 CSV exportado com ${aprov.length} oportunidade(s) aprovada(s)!`);
 }
 
@@ -3065,6 +3083,7 @@ function irAncoraPlano(id) {
   if (m) m.classList.remove("open");
   const el = document.getElementById(id);
   if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  if (typeof trackDimEvent === "function") trackDimEvent("CLIQUE_MENU_PLANOS", "navbar", id, "");
 }
 document.addEventListener("click", () => {
   const m = document.getElementById("navPlanosMenu");
@@ -3120,7 +3139,10 @@ function toggleDimChat() {
   if (!p) return;
   const opening = !p.classList.contains("open");
   p.classList.toggle("open", opening);
-  if (opening) setTimeout(() => document.getElementById("dimChatInput")?.focus(), 80);
+  if (opening) {
+    if (typeof trackDimEvent === "function") trackDimEvent("ABRIU_CHAT_IA", "chat_flutuante", "Tirar Dúvidas", "");
+    setTimeout(() => document.getElementById("dimChatInput")?.focus(), 80);
+  }
 }
 
 function appendDimChatMsg(role, htmlTxt) {
@@ -3275,6 +3297,171 @@ async function enviarDuvidaChat(presetText) {
     })
   }).catch(() => {});
 }
+
+// =========================================================================
+// MOTOR DE TELEMETRIA NATIVA + MAPA DE CALOR (CLIQUE/SCROLL) + MICROSOFT CLARITY
+// =========================================================================
+const CLARITY_PROJECT_ID = ""; // Opcional: cole aqui seu Project ID gratuito do clarity.microsoft.com (ou passe ?clarity=ID)
+
+(function initClarityOptional() {
+  try {
+    const qs = new URLSearchParams(window.location.search);
+    const cidParam = (qs.get("clarity") || "").trim();
+    if (cidParam && /^[a-z0-9]{6,20}$/i.test(cidParam)) localStorage.setItem("fnw_clarity_project_id", cidParam);
+    const cid = CLARITY_PROJECT_ID || cidParam || localStorage.getItem("fnw_clarity_project_id") || "";
+    if (!cid || !/^[a-z0-9]{6,20}$/i.test(cid)) return;
+    (function(c,l,a,r,i,t,y){
+      c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+      t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+      y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", cid);
+  } catch (e) {}
+})();
+
+const DIM_TEL_SECTIONS = [
+  { domId: "secHero", key: "hero", label: "Hero & Palco 4 Cenas" },
+  { domId: "secProvaForm", key: "form_cortesia", label: "Formulário Cortesia (3+3)" },
+  { domId: "secMesaCafe", key: "mesa_oportunidades", label: "Mesa de Oportunidades" },
+  { domId: "assinar-clube", key: "nivel_1_197", label: "Nível 1 • R$ 197" },
+  { domId: "secDimensionsGo", key: "nivel_2_go", label: "Nível 2 • Dimensions Go" },
+  { domId: "secDimensionsOs", key: "nivel_3_4_os", label: "Níveis 3/4 • Dimensions OS" },
+  { domId: "secFaqDimensions", key: "faq", label: "FAQ (Dúvidas)" }
+];
+
+const _dimTelOrigem = (function() {
+  try {
+    const qs = new URLSearchParams(window.location.search);
+    const utm = [qs.get("utm_source"), qs.get("utm_campaign"), qs.get("ref")].filter(Boolean).join(" / ");
+    if (utm) return utm.slice(0, 80);
+    if (document.referrer) {
+      const u = new URL(document.referrer);
+      if (u.hostname && u.hostname !== window.location.hostname) return u.hostname.replace(/^www\./, "").slice(0, 60);
+    }
+  } catch (e) {}
+  return "Direto";
+})();
+
+const _dimTelDevice = (window.innerWidth <= 820 || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)) ? "mobile" : "desktop";
+const _dimTelSentOnce = {};
+
+function trackDimEvent(evento, secao, alvo, detalhe, coords) {
+  try {
+    const nome = (document.getElementById("cNome")?.value || (_clubState.user && _clubState.user.nome) || "").trim();
+    const email = (document.getElementById("cEmail")?.value || (_clubState.user && _clubState.user.email) || "").trim().toLowerCase();
+    const whatsapp = (document.getElementById("cWhats")?.value || (_clubState.user && _clubState.user.whats) || "").trim();
+    const empresa = ((_cnpjInfo && _cnpjInfo.empresa) || (_clubState.user && _clubState.user.empresa) || "").trim();
+    const payload = JSON.stringify({
+      action: "registrar_telemetria_vitrine",
+      sid: DIM_CHAT_SID,
+      device: _dimTelDevice,
+      origem: _dimTelOrigem,
+      nome: nome.slice(0, 80),
+      email: email.slice(0, 100),
+      whatsapp: whatsapp.slice(0, 40),
+      empresa: empresa.slice(0, 100),
+      evento: String(evento || "").trim().toUpperCase(),
+      secao: String(secao || "geral").trim(),
+      alvo: String(alvo || "").trim().slice(0, 120),
+      detalhe: String(detalhe || "").trim().slice(0, 180),
+      x_pct: coords && typeof coords.x === "number" ? coords.x : "",
+      y_pct: coords && typeof coords.y === "number" ? coords.y : ""
+    });
+    fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: payload,
+      keepalive: true
+    }).catch(() => {});
+  } catch (e) {}
+}
+
+function _resolverSecaoDom(el) {
+  for (const s of DIM_TEL_SECTIONS) {
+    const node = document.getElementById(s.domId);
+    if (node && node.contains(el)) return { key: s.key, node };
+  }
+  return { key: "geral", node: document.body };
+}
+
+(function initDimensionsTelemetry() {
+  // 1. Visita inicial (1x por sessão de aba)
+  try {
+    const kVis = "fnw_dim_vis_" + DIM_CHAT_SID + "_" + (new Date().toISOString().slice(0, 10));
+    if (!sessionStorage.getItem(kVis)) {
+      sessionStorage.setItem(kVis, "1");
+      trackDimEvent("VISITA_PAGINA", "hero", window.location.pathname.split("/").pop() || "dimensions_radar.html", _dimTelOrigem);
+    }
+  } catch (e) {}
+
+  // 2. Scroll / Visualização por Seção (IntersectionObserver — 1x por seção por sessão)
+  if ("IntersectionObserver" in window) {
+    const ioTel = new IntersectionObserver((entries) => {
+      entries.forEach(en => {
+        if (!en.isIntersecting) return;
+        const secKey = en.target.dataset.telSec;
+        if (!secKey || _dimTelSentOnce["scroll_" + secKey]) return;
+        _dimTelSentOnce["scroll_" + secKey] = true;
+        trackDimEvent("SCROLL_SECAO", secKey, secKey, "Bloco visualizado");
+      });
+    }, { threshold: 0.28 });
+    DIM_TEL_SECTIONS.forEach(s => {
+      const node = document.getElementById(s.domId);
+      if (node) {
+        node.dataset.telSec = s.key;
+        ioTel.observe(node);
+      }
+    });
+  }
+
+  // 3. Início do formulário (1x por sessão ao digitar/focar)
+  const formEl = document.getElementById("clubForm");
+  if (formEl) {
+    const onStartForm = () => {
+      if (_dimTelSentOnce.iniciou_form) return;
+      _dimTelSentOnce.iniciou_form = true;
+      trackDimEvent("INICIOU_FORM", "form_cortesia", "Formulario Cortesia", "Comecou a preencher");
+    };
+    formEl.addEventListener("input", onStartForm, { passive: true });
+    formEl.addEventListener("focusin", onStartForm, { passive: true });
+  }
+
+  // 4. Perguntas abertas no FAQ (rastreia o título exato da dúvida!)
+  document.querySelectorAll("#secFaqDimensions details.faq-item").forEach(det => {
+    det.addEventListener("toggle", () => {
+      if (!det.open) return;
+      const sum = (det.querySelector("summary")?.textContent || "").trim().slice(0, 110);
+      if (sum) trackDimEvent("ABRIU_FAQ", "faq", sum, "");
+    });
+  });
+
+  // 5. Cliques manuais nas 4 abas do palco Hero
+  document.querySelectorAll("#heroLiveStage .stage-tab").forEach((btn, idx) => {
+    btn.addEventListener("click", () => {
+      trackDimEvent("CLIQUE_HERO_CENA", "hero", (btn.textContent || ("Cena " + (idx + 1))).trim(), "");
+    });
+  });
+
+  // 6. Mapa de Calor de Cliques (coordenadas x_pct, y_pct dentro de cada seção + rótulo clicado — throttled 900ms)
+  let lastClickTs = 0;
+  let clickCountSess = 0;
+  document.addEventListener("click", (ev) => {
+    const now = Date.now();
+    if (now - lastClickTs < 900 || clickCountSess >= 35) return;
+    const t = ev.target;
+    if (!t || (t.closest && (t.closest("#easterEggGuideModal") || t.closest("#dimChatPanel")))) return;
+    const hit = t.closest ? (t.closest("button, a, summary, .plan-card, .lead-card, .hero-stage, input, select") || t) : t;
+    const secInfo = _resolverSecaoDom(hit);
+    if (!secInfo.node || secInfo.key === "geral") return;
+    const rect = secInfo.node.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const xPct = Math.max(0, Math.min(100, Math.round(((ev.clientX - rect.left) / rect.width) * 100)));
+    const yPct = Math.max(0, Math.min(100, Math.round(((ev.clientY - rect.top) / rect.height) * 100)));
+    const label = (hit.getAttribute && (hit.getAttribute("aria-label") || hit.getAttribute("title"))) || (hit.textContent || hit.id || hit.tagName || "").replace(/\s+/g, " ").trim().slice(0, 65);
+    lastClickTs = now;
+    clickCountSess++;
+    trackDimEvent("CLIQUE_MAPA_CALOR", secInfo.key, label || secInfo.key, hit.tagName || "", { x: xPct, y: yPct });
+  }, { passive: true });
+})();
 </script>
 </body>
 </html>

@@ -576,6 +576,55 @@
             <strong style="font-size:12px;display:block;margin-bottom:6px;color:var(--text-strong);">💬 Dúvidas no Chat IA (Trackeamento de Objeções em Tempo Real)</strong>
             <div id="dimChatDuvidasList" style="font-size:12px;max-height:180px;overflow-y:auto;">Carregando perguntas do chat...</div>
           </div>
+
+          <!-- 5. FUNIL, MAPA DE CALOR (SCROLL + CLIQUES X/Y), ABANDONO DE CHECKOUT & INSIGHTS -->
+          <div style="margin-top:10px;padding:12px;border-radius:8px;border:1px solid var(--accent);background:var(--card);">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+              <div>
+                <strong style="font-size:12.5px;color:var(--text-strong);">📊 Funil, Mapa de Calor &amp; Insights Automáticos (Vitrine Dimensions)</strong>
+                <div id="dimTelKpis" style="font-size:11px;color:var(--muted);margin-top:2px;">Aguardando atualização...</div>
+              </div>
+              <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                <button type="button" class="pill" style="padding:3px 9px;font-size:11px;" onclick="abrirPopup('https://clarity.microsoft.com/', 'fnw_clarity_popup')" title="Gravações em vídeo gratuitas de cada sessão (cole o Project ID em CLARITY_PROJECT_ID ou use ?clarity=ID)">🎥 Clarity (Vídeo Grátis) ↗</button>
+              </div>
+            </div>
+
+            <!-- 5A. INSIGHTS AUTOMÁTICOS -->
+            <div id="dimTelInsightsBox" style="padding:9px 11px;border-radius:8px;background:var(--card2);border:1px solid var(--border);margin-bottom:10px;font-size:12px;line-height:1.5;">
+              Carregando insights automáticos...
+            </div>
+
+            <!-- 5B. FUNIL + MAPA DE CALOR VISUAL -->
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;margin-bottom:10px;">
+              <div style="padding:9px 10px;border-radius:8px;border:1px solid var(--border);background:var(--card2);">
+                <strong style="font-size:11.5px;display:block;margin-bottom:7px;color:var(--text-strong);">🎯 Funil de Conversão (Sessões Únicas)</strong>
+                <div id="dimTelFunilBox" style="display:flex;flex-direction:column;gap:5px;font-size:11.5px;"></div>
+              </div>
+
+              <div style="padding:9px 10px;border-radius:8px;border:1px solid var(--border);background:var(--card2);">
+                <strong style="font-size:11.5px;display:block;margin-bottom:7px;color:var(--text-strong);">🔥 Mapa de Calor por Seção (Scroll + Cliques X/Y)</strong>
+                <div id="dimTelHeatmapBox" style="display:flex;flex-direction:column;gap:6px;font-size:11.5px;"></div>
+              </div>
+            </div>
+
+            <!-- 5C. RECUPERAÇÃO DE CHECKOUT R$ 197 -->
+            <div style="padding:9px 10px;border-radius:8px;border:1px solid rgba(239,68,68,.38);background:var(--card2);margin-bottom:10px;">
+              <strong style="font-size:11.5px;display:block;margin-bottom:6px;color:var(--text-strong);">🛒 Recuperação de Checkout R$ 197 (Clicou em Ativar Agora e ainda não pagou)</strong>
+              <div id="dimTelCheckoutAbandList" style="font-size:11.5px;max-height:150px;overflow-y:auto;">Nenhum abandono registrado.</div>
+            </div>
+
+            <!-- 5D. TOP FAQ + TOP CLIQUES + ORIGENS -->
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;">
+              <div style="padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--card2);">
+                <strong style="font-size:11.5px;display:block;margin-bottom:5px;color:var(--text-strong);">❓ Perguntas Mais Abertas no FAQ</strong>
+                <div id="dimTelTopFaqBox" style="font-size:11.5px;color:var(--muted);"></div>
+              </div>
+              <div style="padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--card2);">
+                <strong style="font-size:11.5px;display:block;margin-bottom:5px;color:var(--text-strong);">🖱️ Top Elementos Clicados &amp; 🌐 Origens</strong>
+                <div id="dimTelTopCliquesBox" style="font-size:11.5px;color:var(--muted);"></div>
+              </div>
+            </div>
+          </div>
         </div>
         <div id="telemetriaAdminBox" style="display:none;margin-bottom:12px;padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--card2);color:var(--text);">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
@@ -1367,7 +1416,9 @@
         const membros = resp.membros || [];
         const waitGo = resp.waitlist_go || [];
         const chats = resp.chat_duvidas || [];
-        if (resEl) resEl.textContent = `🎟️ ${cupons.length} cupons • 🔑 ${membros.length} acessos • ⏳ ${waitGo.length} na fila • 💬 ${chats.length} dúvidas IA`;
+        const tel = resp.telemetria || null;
+        if (resEl) resEl.textContent = `🎟️ ${cupons.length} cupons • 🔑 ${membros.length} acessos • ⏳ ${waitGo.length} na fila • 💬 ${chats.length} dúvidas • 📊 ${tel ? tel.sessoes_unicas : 0} sessões`;
+        renderTelemetriaDimensionsCockpit(tel);
         const chatEl = document.getElementById("dimChatDuvidasList");
         if (chatEl) {
           chatEl.innerHTML = !chats.length ? "Nenhuma pergunta registrada no Chat IA ainda." : chats.map(c => `
@@ -1444,6 +1495,108 @@
         }
       } catch (e) {
         if (cList) cList.innerHTML = `<span style="color:#f87171;">Erro: ${e.message || e}</span>`;
+      }
+    }
+
+    function renderTelemetriaDimensionsCockpit(tel) {
+      const kpiEl = document.getElementById("dimTelKpis");
+      const insEl = document.getElementById("dimTelInsightsBox");
+      const funEl = document.getElementById("dimTelFunilBox");
+      const heatEl = document.getElementById("dimTelHeatmapBox");
+      const abEl = document.getElementById("dimTelCheckoutAbandList");
+      const faqEl = document.getElementById("dimTelTopFaqBox");
+      const clkEl = document.getElementById("dimTelTopCliquesBox");
+      if (!kpiEl || !funEl || !heatEl) return;
+
+      const escT = (s) => String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+      if (!tel) {
+        kpiEl.textContent = "Implante o Code.gs atualizado no Apps Script para ativar o Funil & Mapa de Calor.";
+        if (insEl) insEl.textContent = "Aguardando atualização do backend (Code.gs).";
+        return;
+      }
+
+      kpiEl.innerHTML = `<strong>${tel.sessoes_unicas || 0}</strong> sessões únicas • <strong>${tel.total_eventos || 0}</strong> interações • 💻 Desktop <strong>${tel.desktop_pct || 0}%</strong> / 📱 Mobile <strong>${tel.mobile_pct || 0}%</strong>`;
+
+      if (insEl) {
+        const listIns = Array.isArray(tel.insights_auto) ? tel.insights_auto : [];
+        insEl.innerHTML = listIns.length
+          ? `<div style="font-weight:800;font-size:11.5px;margin-bottom:4px;color:var(--accent);">💡 Insights Automáticos Acionáveis</div>` +
+            listIns.map(i => `<div style="margin:3px 0;color:var(--text);">• ${escT(i)}</div>`).join("")
+          : "Nenhum insight gerado ainda.";
+      }
+
+      const f = tel.funil || {};
+      const baseVis = Math.max(1, Number(f.visitas || 0));
+      const steps = [
+        { lb: "1. Visitas na Vitrine", val: Number(f.visitas || 0), col: "#3b82f6" },
+        { lb: "2. Viu Formulário", val: Number(f.viu_form || 0), col: "#6366f1" },
+        { lb: "3. Iniciou Formulário", val: Number(f.iniciou_form || 0), col: "#8b5cf6" },
+        { lb: "4. Gerou Rodada 1 (3 leads)", val: Number(f.gerou_r1 || 0), col: "#0ea5e9" },
+        { lb: "5. Validou Cards (👍/⚠️/👎)", val: Number(f.validou_card || 0), col: "#14b8a6" },
+        { lb: "6. Gerou Rodada 2 (+3 confirm.)", val: Number(f.gerou_r2 || 0), col: "#10b981" },
+        { lb: "7. Exportou CSV", val: Number(f.exportou_csv || 0), col: "#22c55e" },
+        { lb: "8. Viu Oferta Nível 1 (R$ 197)", val: Number(f.viu_197 || 0), col: "#f59e0b" },
+        { lb: "9. Clicou Checkout R$ 197", val: Number(f.clicou_checkout_197 || 0), col: "#f97316" },
+        { lb: "10. Entrou na Fila Go/OS", val: Number(f.entrou_fila || 0), col: "#ec4899" },
+        { lb: "11. Pagamentos Asaas Confirmados", val: Number(f.pagou_197 || 0), col: "#059669" }
+      ];
+      funEl.innerHTML = steps.map(st => {
+        const pct = Math.min(100, Math.round((st.val / baseVis) * 100));
+        return `
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:2px;">
+              <span>${st.lb}</span>
+              <strong>${st.val} <span style="opacity:.7;font-weight:500;">(${pct}%)</span></strong>
+            </div>
+            <div style="height:7px;border-radius:999px;background:var(--border);overflow:hidden;">
+              <div style="height:100%;width:${st.val > 0 ? Math.max(4, pct) : 0}%;background:${st.col};border-radius:999px;"></div>
+            </div>
+          </div>`;
+      }).join("");
+
+      const heatArr = Array.isArray(tel.heatmap_secoes) ? tel.heatmap_secoes : [];
+      const heatColor = (pct) => pct >= 75 ? "#ef4444" : (pct >= 45 ? "#f59e0b" : (pct >= 20 ? "#10b981" : "#3b82f6"));
+      heatEl.innerHTML = heatArr.map(h => {
+        const col = heatColor(h.calor_pct || 0);
+        const pts = Array.isArray(h.pontos) ? h.pontos : [];
+        const dotsHtml = pts.map(pt => `<span title="Clique em ${pt.x}%, ${pt.y}%" style="position:absolute;left:${pt.x}%;top:${pt.y}%;width:12px;height:12px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle, rgba(239,68,68,.92) 0%, rgba(245,158,11,.55) 48%, rgba(245,158,11,0) 75%);pointer-events:none;"></span>`).join("");
+        return `
+          <div style="border:1px solid var(--border);border-radius:7px;padding:5px 7px;background:var(--card);">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
+              <strong style="font-size:11px;color:var(--text-strong);">${escT(h.label)}</strong>
+              <span style="font-size:10.5px;font-weight:800;padding:1px 7px;border-radius:999px;background:${col}22;color:${col};">${h.visualizacoes} views • ${h.cliques} cliques (${h.calor_pct}%)</span>
+            </div>
+            <div style="position:relative;height:28px;border-radius:5px;border:1px dashed var(--border);background:linear-gradient(90deg, ${col}16 0%, ${col}35 ${Math.max(10, h.calor_pct)}%, transparent 100%);overflow:hidden;">
+              ${dotsHtml || `<span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:10px;opacity:.55;">Sem cliques registrados ainda</span>`}
+            </div>
+          </div>`;
+      }).join("");
+
+      if (abEl) {
+        const ab = Array.isArray(tel.abandonos_checkout) ? tel.abandonos_checkout : [];
+        abEl.innerHTML = !ab.length
+          ? `<span style="color:var(--muted);">Nenhum clique em checkout pendente de pagamento no momento.</span>`
+          : ab.map(a => `
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 4px;border-bottom:1px solid var(--border);">
+              <div>
+                <strong style="color:var(--text-strong);">${escT(a.nome || a.sid)}</strong>${a.empresa ? " (" + escT(a.empresa) + ")" : ""}
+                <div style="font-size:10.5px;color:var(--muted);">${escT(a.data_hora)} • ${escT(a.email || "sem e-mail")}${a.whatsapp ? " • " + escT(a.whatsapp) : ""} • Origem: ${escT(a.origem)}</div>
+              </div>
+              ${(a.email || a.whatsapp) ? `<button type="button" class="pill primary" style="padding:4px 9px;font-size:11px;white-space:nowrap;" onclick="abrirModalEnviarOfertaCockpit({nome: decodeURIComponent('${encodeURIComponent(a.nome || "")}'), email: '${escT(a.email || "")}', whatsapp: '${escT(a.whatsapp || "")}', empresa: decodeURIComponent('${encodeURIComponent(a.empresa || "")}'), plano: 'Nível 1 — R$ 197 (Recuperação Pix)'})">🚀 Recuperar Oferta</button>` : `<span style="font-size:10.5px;color:var(--muted);">Anônimo (${escT(a.sid)})</span>`}
+            </div>`).join("");
+      }
+
+      if (faqEl) {
+        const fq = Array.isArray(tel.top_faq) ? tel.top_faq : [];
+        faqEl.innerHTML = !fq.length ? "Nenhuma pergunta do FAQ aberta ainda." : fq.map(x => `<div style="display:flex;justify-content:space-between;gap:6px;padding:3px 0;border-bottom:1px solid var(--border);"><span>${escT(x.pergunta)}</span><strong>${x.qtd}x</strong></div>`).join("");
+      }
+
+      if (clkEl) {
+        const ck = Array.isArray(tel.top_cliques) ? tel.top_cliques : [];
+        const og = Array.isArray(tel.origens) ? tel.origens : [];
+        const ogHtml = og.length ? `<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px;">${og.map(o => `<span style="padding:2px 7px;border-radius:999px;border:1px solid var(--border);background:var(--card);font-size:10.5px;font-weight:700;">🌐 ${escT(o.origem)}: ${o.qtd}</span>`).join("")}</div>` : "";
+        const ckHtml = !ck.length ? "Sem cliques agregados ainda." : ck.map(x => `<div style="display:flex;justify-content:space-between;gap:6px;padding:3px 0;border-bottom:1px solid var(--border);"><span>${escT(x.alvo)}</span><strong>${x.qtd}x</strong></div>`).join("");
+        clkEl.innerHTML = ogHtml + ckHtml;
       }
     }
 
