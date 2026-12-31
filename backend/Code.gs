@@ -582,6 +582,218 @@ function gerarLotePlacesLite_(body) {
   };
 }
 
+function _carregarCalibragemLicenca_(email, key) {
+  if (!key || key === "FNW-DEMO-LPLITE-024") return null;
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const sheet = ss.getSheetByName("Licencas");
+    if (!sheet) return null;
+    const rows = sheet.getDataRange().getValues();
+    const kUp = String(key).trim().toUpperCase();
+    const eLow = String(email || "").trim().toLowerCase();
+    for (let i = 1; i < rows.length; i++) {
+      if (String(rows[i][2] || "").trim().toUpperCase() === kUp && (!eLow || String(rows[i][1] || "").trim().toLowerCase() === eLow)) {
+        const cfg = safeParseJson_(String(rows[i][8] || "{}"), {});
+        return cfg.calibragem || null;
+      }
+    }
+  } catch (e) {}
+  return null;
+}
+
+function salvarCalibragemConta_(body) {
+  const key = String(body.key || "").trim().toUpperCase();
+  const email = String(body.email || "").trim().toLowerCase();
+  if (!key || key === "FNW-DEMO-LPLITE-024") {
+    return { ok: true, local_only: true, msg: "Calibragem mantida na sessao de degustacao." };
+  }
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sheet = ss.getSheetByName("Licencas");
+  if (!sheet) return { ok: false, error: "Aba Licencas nao encontrada." };
+  const rows = sheet.getDataRange().getValues();
+  for (let i = 1; i < rows.length; i++) {
+    const rKey = String(rows[i][2] || "").trim().toUpperCase();
+    const rMail = String(rows[i][1] || "").trim().toLowerCase();
+    if (rKey === key && (!email || rMail === email)) {
+      const cfg = safeParseJson_(String(rows[i][8] || "{}"), {});
+      const prev = cfg.calibragem || {};
+      const mergeUniq = (a, b, maxN) => Array.from(new Set([].concat(Array.isArray(a) ? a : [], Array.isArray(b) ? b : []).map(x => String(x || "").trim()).filter(Boolean))).slice(-maxN);
+      cfg.calibragem = {
+        approved: mergeUniq(prev.approved, body.approved, 30),
+        rejected: mergeUniq(prev.rejected, body.rejected, 30),
+        rejected_data: mergeUniq(prev.rejected_data, body.rejected_data, 20),
+        seen: mergeUniq(prev.seen, body.seen, 120),
+        hint: String(body.hint || prev.hint || "").trim().slice(0, 400),
+        updated_at: new Date().toISOString()
+      };
+      sheet.getRange(i + 1, 9).setValue(JSON.stringify(cfg));
+      return { ok: true, calibragem: cfg.calibragem };
+    }
+  }
+  return { ok: false, error: "Licenca nao encontrada para salvar calibragem." };
+}
+
+function _enriquecerPlacesSilencioso_(nome, cidade) {
+  try {
+    const q = `${nome} ${cidade || ""}`.trim();
+    if (!q) return null;
+    const res = buscarEmpresasGooglePlaces_(q, 2, [], {});
+    if (!res || !res.ok || !Array.isArray(res.places) || !res.places.length) return null;
+    const norm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "");
+    const nAlvo = norm(nome).slice(0, 10);
+    const match = res.places.find(p => norm(p.nome_fantasia).includes(nAlvo) || nAlvo.includes(norm(p.nome_fantasia).slice(0, 8)));
+    return match || null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function gerarLoteDimensionsSearch_(body) {
+  const key = String(body.key || "").trim();
+  const email = String(body.email || "").trim().toLowerCase();
+  const empresaCli = String(body.empresa || "").trim();
+  const siteCli = String(body.site || "").trim();
+  const siteResumo = String(body.site_resumo || "").trim().slice(0, 2600);
+  const perfilAlvo = String(body.perfil_alvo || "").trim();
+  const qtd = Math.min(7, Math.max(1, Number(body.qtd) || 3));
+  const paisFlag = String(body.pais || "").trim().toLowerCase();
+
+  if (!key || !email || (!perfilAlvo && !empresaCli)) {
+    return { ok: false, error: "Informe key, email e perfil_alvo/empresa." };
+  }
+
+  const ctx = checarCotaTokens_(email, key);
+  if (!ctx.ok) return ctx;
+
+  // Mescla calibragem da conta na nuvem com o historico local da sessao
+  const cloudCal = _carregarCalibragemLicenca_(email, key) || {};
+  const mergeU = (a, b, maxN) => Array.from(new Set([].concat(Array.isArray(a) ? a : [], Array.isArray(b) ? b : []).map(x => String(x || "").trim()).filter(Boolean))).slice(-maxN);
+  const seen = mergeU(cloudCal.seen, body.seen, 120);
+  const approved = mergeU(cloudCal.approved, body.approved, 25);
+  const rejected = mergeU(cloudCal.rejected, body.rejected, 25);
+  const rejectedData = mergeU(cloudCal.rejected_data, body.rejected_data, 20);
+  const hint = String(body.hint || cloudCal.hint || "").trim();
+
+  // Detecta automaticamente Brasil vs EUA / Global
+  const alvoLower = `${perfilAlvo} ${paisFlag}`.toLowerCase();
+  const isGlobal = paisFlag === "global" || paisFlag === "usa" || paisFlag === "eua" ||
+    /\b(eua|usa|u\.s\.a|united states|estados unidos|uk|united kingdom|reino unido|london|europa|europe|canada|australia|portugal|espanha|spain|mexico|colombia|chile|argentina|dubai|miami|new york|austin|texas|california|florida|chicago|boston|san francisco|seattle|atlanta|global|internacional|international)\b/i.test(alvoLower);
+
+  const schemaJson = isGlobal
+    ? '[{"nome_fantasia":"","razao_social":"","cnpj":"N/A (Global) ou Registry ID","cidade_uf":"City, State / Country","cnae_principal":"Industry / Sector","porte_estimado":"Ex: Mid-Market • 50-200 employees","principais_produtos":"","decisor_nome":"Real Founder / CEO / VP / Director name","decisor_cargo":"Real title","whatsapp_display":"Phone or empty","site":"https://...","email_corporativo":"contact@... or empty","instagram":"@handle or empty","linkedin":"https://linkedin.com/...","fato_verificavel":"Verifiable recent business fact/trigger (funding, hiring, expansion, product launch) - 1-2 sentences","dor_operacional":"Specific operational pain solved by the client offer - 1-2 sentences","argumento_roi":"Objective ROI angle connecting the client offer - 1-2 sentences","mensagem_abordagem":"Short natural first-touch message in English (or target country language) citing the real fact"}]'
+    : '[{"nome_fantasia":"","razao_social":"","cnpj":"00.000.000/0001-00 ou vazio","cidade_uf":"Cidade / UF","cnae_principal":"Setor / CNAE","porte_estimado":"Ex: PME • 30-150 pessoas","principais_produtos":"","decisor_nome":"Nome real do Sócio, Fundador ou Diretor","decisor_cargo":"Cargo real","whatsapp_display":"(XX) 9XXXX-XXXX se verificado no site ou vazio","site":"https://...","instagram":"@perfil ou vazio","linkedin":"https://linkedin.com/... ou vazio","fato_verificavel":"Fato real verificável recente (expansão, clientes, vagas, notícia, posicionamento) - 1-2 frases","dor_operacional":"Dor específica que a oferta real do cliente resolve - 1-2 frases","argumento_roi":"Argumento objetivo de ROI conectando a oferta real do cliente - 1-2 frases"}]';
+
+  const prompt = [
+    `Você é o motor oficial de inteligência comercial B2B do Dimensions Radar B2B com acesso ao Google Search ao vivo.`,
+    `A empresa cliente "${empresaCli}"${siteCli ? ` (site: ${siteCli})` : ""} busca EXATAMENTE ${qtd} empresas REAIS, ATIVAS e de ALTA QUALIDADE B2B que se encaixem no perfil alvo abaixo.`,
+    siteResumo ? `OFERTA / PERFIL DA EMPRESA CLIENTE:\n${siteResumo}` : `EMPRESA CLIENTE: ${empresaCli}`,
+    `PERFIL DE CLIENTE IDEAL (ICP / ALVO): ${perfilAlvo || `empresas B2B compatíveis com ${empresaCli}`}`,
+    isGlobal
+      ? "MERCADO-ALVO: INTERNACIONAL / EUA / GLOBAL. NÃO exija CNPJ nem WhatsApp brasileiro. Priorize empresas reais com site oficial ativo, decisor real (Founder/CEO/VP/Head) verificável no LinkedIn, e-mail corporativo/telefone e um fato real de momento."
+      : "MERCADO-ALVO: BRASIL. Priorize empresas B2B reais com operação consolidada, site oficial ativo, CNPJ verificável (14 dígitos reais se encontrar), decisor real (Sócio/CEO/Diretor via LinkedIn/QSA/Site) e WhatsApp comercial quando público no site. EVITE comércios genéricos pequenos se o alvo for B2B consultivo.",
+    seen.length ? `EMPRESAS JÁ EXIBIDAS (PROIBIDO REPETIR QUALQUER UMA): ${seen.slice(-60).join(", ")}` : "",
+    approved.length ? `CALIBRAGEM POSITIVA (NOTAS 3-5 — REPLIQUE ESTE PORTE E PERFIL): ${approved.slice(-8).join(" | ")}` : "",
+    rejected.length ? `CALIBRAGEM NEGATIVA DE PERFIL (NOTA 1 — EVITE ESTRITAMENTE ESTAS EMPRESAS E SEGMENTOS/PORTES SIMILARES): ${rejected.slice(-8).join(" | ")}` : "",
+    rejectedData.length ? `CALIBRAGEM DE QUALIDADE DE DADOS (NOTA 2 — O CLIENTE RECLAMOU DE CONTATOS/DADOS INCOMPLETOS EM: ${rejectedData.slice(-6).join(" | ")}): EXIJA MÁXIMO RIGOR EM SITE OFICIAL REAL, DECISOR REAL NOMINAL E CANAIS VERIFICÁVEIS.` : "",
+    hint ? `AJUSTE EXPLÍCITO DO CLIENTE PARA ESTA RODADA: ${hint}` : "",
+    `REGRAS INEGOCIÁVEIS:`,
+    `- Baseie Dor Operacional e Argumento de ROI EXCLUSIVAMENTE na oferta real de "${empresaCli}".`,
+    `- NUNCA invente empresas, sites, CNPJs ou nomes de decisores. Pesquise no Google Search antes de responder.`,
+    `- Retorne APENAS um array JSON válido (sem markdown, sem texto antes ou depois) com exatamente ${qtd} objetos no formato:`,
+    schemaJson
+  ].filter(Boolean).join("\n\n");
+
+  const iaRes = chamarGeminiComMedidor_(prompt, false, ctx, true);
+  if (!iaRes || !iaRes.ok || !iaRes.resultado) {
+    return { ok: false, error: (iaRes && iaRes.error) || "Motor de busca temporariamente indisponível. Tente novamente." };
+  }
+
+  let rawArr = [];
+  try {
+    const cl = String(iaRes.resultado).replace(/```(?:json)?/gi, "").replace(/```/g, "").trim();
+    const m = cl.match(/\[[\s\S]*\]/);
+    const parsed = JSON.parse((m ? m[0] : cl).replace(/,\s*([}\]])/g, "$1"));
+    if (Array.isArray(parsed)) rawArr = parsed;
+  } catch (e) {
+    return { ok: false, error: "Não foi possível estruturar os resultados agora. Tente novamente." };
+  }
+
+  if (!rawArr.length) {
+    return { ok: false, error: "Nenhuma empresa encontrada para este filtro. Tente detalhar o nicho e a cidade/país." };
+  }
+
+  // Enriquecimento silencioso pós-busca (NUNCA descarta uma boa empresa B2B!)
+  const leadsFinais = rawArr.slice(0, qtd).map(item => {
+    const nome = String(item.nome_fantasia || item.razao_social || "").trim();
+    const cid = String(item.cidade_uf || "").trim();
+    const rf = (!isGlobal && item.cnpj) ? consultarCnpjBrasilApi_(item.cnpj) : null;
+
+    // Enriquecimento silencioso via Google Places SOMENTE para completar telefone/WhatsApp ou link Maps sem descartar
+    let placeExtra = null;
+    if (!isGlobal && nome) {
+      placeExtra = _enriquecerPlacesSilencioso_(nome, cid);
+    }
+
+    const rawTel = String(item.whatsapp_display || "").trim();
+    const telIa = normalizarTelefoneBr_(rawTel);
+    const waNum = (placeExtra && placeExtra.is_mobile && placeExtra.whatsapp_num)
+      ? placeExtra.whatsapp_num
+      : (telIa.isMobile ? telIa.num : ((placeExtra && placeExtra.whatsapp_num) || telIa.num || ""));
+    const waDisp = (placeExtra && placeExtra.is_mobile && placeExtra.whatsapp_display)
+      ? placeExtra.whatsapp_display
+      : (telIa.isMobile ? telIa.display : ((placeExtra && placeExtra.whatsapp_display) || rawTel || ""));
+
+    const enrDec = String(item.decisor_nome || "").trim();
+    const isGenericDec = !enrDec || /^(diretoria|gerencia|gerência|comercial|marketing|gestão|gestao|sócio|socio|decisor|área|area)/i.test(enrDec);
+    const decisorFinal = (!isGenericDec ? enrDec : (rf && rf.socio_nome ? rf.socio_nome : (enrDec || (isGlobal ? "Executive / Leadership" : "Diretoria / Comercial"))));
+    const cargoFinal = (!isGenericDec && item.decisor_cargo)
+      ? String(item.decisor_cargo).trim()
+      : (rf && rf.socio_nome ? `${rf.socio_cargo} (QSA Receita)` : (String(item.decisor_cargo || "").trim() || "Decisor"));
+
+    return {
+      nome_fantasia: nome,
+      razao_social: (rf && rf.razao_social) || String(item.razao_social || nome).trim(),
+      cnpj: isGlobal ? String(item.cnpj || "Global").trim() : ((rf && rf.cnpj) || String(item.cnpj || "").trim()),
+      cidade_uf: cid || (placeExtra && placeExtra.cidade_uf) || (isGlobal ? "Global" : "Brasil"),
+      cnae_principal: (rf && rf.cnae) || String(item.cnae_principal || "").trim(),
+      porte_estimado: (rf && rf.porte) || String(item.porte_estimado || "").trim(),
+      principais_produtos: String(item.principais_produtos || "").trim(),
+      decisor_nome: decisorFinal,
+      decisor_cargo: cargoFinal,
+      whatsapp_num: isGlobal ? "" : waNum,
+      whatsapp_display: isGlobal ? String(item.whatsapp_display || "").trim() : waDisp,
+      email_corporativo: String(item.email_corporativo || "").trim(),
+      site: String(item.site || (placeExtra && placeExtra.site) || "").trim(),
+      maps_url: (placeExtra && placeExtra.maps_url) || "",
+      instagram: String(item.instagram || "").trim(),
+      linkedin: String(item.linkedin || "").trim(),
+      fonte_fato: String(item.site || (placeExtra && placeExtra.maps_url) || "").trim(),
+      fato_verificavel: String(item.fato_verificavel || "").trim(),
+      dor_operacional: String(item.dor_operacional || "").trim(),
+      argumento_roi: String(item.argumento_roi || "").trim(),
+      mensagem_abordagem: String(item.mensagem_abordagem || "").trim(),
+      mercado: isGlobal ? "global" : "br",
+      fit_status: "fit_limpo",
+      origem_verificada: isGlobal
+        ? "dimensions_search_global"
+        : (rf ? (placeExtra ? "dimensions_search+receita_qsa+places" : "dimensions_search+receita_qsa") : "dimensions_search")
+    };
+  });
+
+  return {
+    ok: true,
+    fonte: isGlobal ? "dimensions_search_global" : "dimensions_search_br",
+    modelo: (iaRes && iaRes.modelo) || "gemini-search",
+    mercado: isGlobal ? "global" : "br",
+    calibragem_aplicada: {
+      approved: approved.length,
+      rejected: rejected.length,
+      rejected_data: rejectedData.length,
+      has_hint: Boolean(hint)
+    },
+    leads: leadsFinais
+  };
+}
 function proxyIaLicenciado_(body) {
   const key = String(body.key || "").trim();
   const email = String(body.email || "").trim().toLowerCase();
@@ -1641,23 +1853,23 @@ function processarWebhookAsaas_(body) {
   const valor = Number(pay.value || 0);
   const desc = String(pay.description || "");
 
-  // Define plano e validade automaticamente pelo valor pago
-  let planoNome = "B2B Club — Passe 7 Dias (7/dia)";
+  // Define plano e validade automaticamente pelo valor pago (Escada Dimensions)
+  let planoNome = "Dimensions Radar B2B — 40 + 9 Bônus (49 oportunidades)";
   let dailyLimit = 7;
   let maxIcps = 1;
-  let diasValidade = 8; // 7 dias completos + 1 dia de margem
+  let diasValidade = 15; // Folga de 15 dias para consumir as 49 oportunidades sem pressa
   if (valor >= 2500 || /35\s*oport|escala/i.test(desc)) {
-    planoNome = "B2B Club — Escala (35/dia)";
+    planoNome = "Dimensions Go — Escala (35/dia • 6 ICPs)";
     dailyLimit = 35;
     maxIcps = 6;
     diasValidade = 32;
   } else if (valor >= 1500 || /21\s*oport|tra[cç][aã]o/i.test(desc)) {
-    planoNome = "B2B Club — Tração (21/dia)";
+    planoNome = "Dimensions Go — Tração (21/dia • 3 ICPs)";
     dailyLimit = 21;
     maxIcps = 3;
     diasValidade = 32;
   } else if (valor >= 500 || /mensal|essencial|999/i.test(desc)) {
-    planoNome = "B2B Club — Essencial (7/dia)";
+    planoNome = "Dimensions Go — Essencial (7/dia • 1 ICP)";
     dailyLimit = 7;
     maxIcps = 1;
     diasValidade = 32;
@@ -1767,11 +1979,11 @@ function processarWebhookAsaas_(body) {
   const magicLink = `https://fnwdoc.github.io/radar-b2b-painel/b2b_club.html?email=${encodeURIComponent(clienteEmail)}&key=${encodeURIComponent(chaveFinal)}`;
   let emailStatus = "enviado";
   try {
-    const assunto = `🎯 Seu acesso ao B2B Club está liberado! (${dailyLimit} oportunidades/dia)`;
+    const assunto = `🎯 Seu acesso ao ${planoNome} está liberado!`;
     const corpoHtml = `
       <div style="font-family:'Segoe UI',Arial,sans-serif;max-width:600px;margin:0 auto;padding:24px;background:#f8fafc;border-radius:12px;color:#0f172a;">
         <img src="https://d1yei2z3i6k35z.cloudfront.net/3119789/69971d1031628_FNWNEWLogo_26.png" alt="FNW" style="height:36px;border-radius:6px;margin-bottom:14px;" />
-        <h2 style="margin:0 0 8px;color:#1e249b;">Bem-vindo ao B2B Club, ${clienteNome}!</h2>
+        <h2 style="margin:0 0 8px;color:#1e249b;">Bem-vindo ao Dimensions Radar B2B, ${clienteNome}!</h2>
         <p style="font-size:15px;line-height:1.5;">Seu pagamento foi confirmado automaticamente e seu plano <strong>${planoNome}</strong> (${maxIcps} Nicho/ICP • válido até <strong>${validadeStr}</strong>) já está ativo.</p>
         <div style="background:#ffffff;border:1.5px solid #1e249b;border-radius:10px;padding:16px;margin:18px 0;">
           <div style="font-size:12px;font-weight:700;color:#475569;text-transform:uppercase;">Seu Código de Acesso Exclusivo:</div>
@@ -1781,7 +1993,7 @@ function processarWebhookAsaas_(body) {
         <p style="margin:18px 0;">
           <a href="${magicLink}" style="display:inline-block;background:#1e249b;color:#ffffff;text-decoration:none;font-weight:800;padding:13px 22px;border-radius:10px;font-size:15px;">🚀 Entrar Agora Já Ativado (${dailyLimit} oportunidades/dia) →</a>
         </p>
-        <p style="font-size:12.5px;color:#64748b;">Guarde este e-mail: você também pode colar o código <strong>${chaveFinal}</strong> diretamente no campo "Já é membro?" em b2b_club.html.</p>
+        <p style="font-size:12.5px;color:#64748b;">Guarde este e-mail: você pode usar o código <strong>${chaveFinal}</strong> tanto na página de entrada quanto direto no <a href="https://fnwdoc.github.io/radar-b2b-painel/" style="color:#1e249b;font-weight:700;">Painel Completo Dimensions Radar B2B</a> (com o mesmo e-mail ${clienteEmail}).</p>
       </div>
     `;
     MailApp.sendEmail({
@@ -1830,7 +2042,8 @@ function validarMembroB2bClub_(body) {
         validade: valStr,
         daily_limit: Number(cfg.daily_limit || 7),
         nichos_ativos: Number(cfg.nichos_ativos || 1),
-        plano: String(cfg.plano || "B2B Club")
+        plano: String(cfg.plano || "Dimensions Radar B2B"),
+        calibragem: cfg.calibragem || null
       };
     }
   }
@@ -2124,6 +2337,16 @@ function doPost(e) {
     // Webhook automatico do Asaas (PAYMENT_RECEIVED, PAYMENT_CONFIRMED, PAYMENT_REFUNDED, SUBSCRIPTION_DELETED)
     if (body.event && (body.payment || body.subscription)) {
       return ContentService.createTextOutput(JSON.stringify(processarWebhookAsaas_(body)))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
+    if (action === "gerar_lote_dimensions_search") {
+      return ContentService.createTextOutput(JSON.stringify(gerarLoteDimensionsSearch_(body)))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
+    if (action === "salvar_calibragem_conta") {
+      return ContentService.createTextOutput(JSON.stringify(salvarCalibragemConta_(body)))
         .setMimeType(ContentService.MimeType.JSON);
     }
 

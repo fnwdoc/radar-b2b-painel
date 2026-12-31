@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>B2B Club • 7 Oportunidades Reais Todo Dia — by FNW</title>
+<title>Dimensions Radar B2B • Oportunidades Reais Todo Dia — by FNW</title>
 <link rel="icon" type="image/png" href="https://d1yei2z3i6k35z.cloudfront.net/3119789/69971d1031628_FNWNEWLogo_26.png" />
 <style>
   :root {
@@ -263,11 +263,11 @@
   <div class="nav-inner">
     <a href="demo_lp_v2.html" class="brand dim-portal-link" id="brandDimPortalLink" title="🌀 Atravessar para o FNW Dimensions OS">
       <img src="https://d1yei2z3i6k35z.cloudfront.net/3119789/69971d1031628_FNWNEWLogo_26.png" alt="FNW" />
-      <span>B2B Club <span class="brand-sub">• by FNW</span><span class="brand-dim-hint">🌀 Dimensions OS ↗</span></span>
+      <span>Dimensions Radar B2B <span class="brand-sub">• by FNW</span><span class="brand-dim-hint">🌀 Dimensions OS ↗</span></span>
     </a>
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
       <span id="memberStatusPill" style="display:none;font-size:12px;font-weight:800;padding:4px 11px;border-radius:999px;background:rgba(4,120,87,.14);color:#047857;border:1px solid rgba(4,120,87,.4);"></span>
-      <a href="#assinar-clube" class="btn" style="padding:7px 13px;font-size:12.5px;">🎯 Planos B2B Club</a>
+      <a href="#assinar-clube" class="btn" style="padding:7px 13px;font-size:12.5px;">🎯 Planos Dimensions</a>
       <span id="fnwThemeMount"></span>
     </div>
   </div>
@@ -276,15 +276,18 @@
 <main class="wrap">
   <!-- HERO GUARDA-CHUVA + CAFETERIA -->
   <section style="margin-bottom:24px;">
-    <span class="eyebrow">🎯 B2B Club • Rotina Comercial Diária</span>
+    <span class="eyebrow">🎯 Dimensions Radar B2B • Brasil, EUA e Mundo Inteiro</span>
     <h1>Seu negócio agrega valor<br /><span>para potenciais clientes?</span></h1>
     <p class="hero-lead">
-      Comece o dia já sabendo com quem falar: no <strong>B2B Club</strong> você recebe de <strong>7 a 35 oportunidades reais do seu mercado todos os dias</strong>. Faça a <strong>degustação gratuita de 3 oportunidades para calibrar + 3 para confirmar</strong> e escolha seu plano.
+      Comece o dia já sabendo com quem falar — e por quê. No <strong>Dimensions Radar B2B</strong> você testa gratuitamente com <strong>3 oportunidades para calibrar + 3 para confirmar</strong> e evolui no seu ritmo para o <strong>Dimensions Go</strong> ou <strong>Dimensions OS</strong>.
     </p>
     <div class="pills-row">
-      <span class="hero-pill">🎯 Degustação grátis: 3 p/ calibrar + 3 p/ confirmar</span>
-      <span class="hero-pill">⏰ Janela diária (não acumula — mantém seu comercial em movimento)</span>
-      <span class="hero-pill">🎯 De 1 a 6 Nichos / ICPs dedicados conforme seu plano</span>
+      <span class="hero-pill">🎯 Cortesia gratuita: 3 p/ calibrar + 3 p/ confirmar</span>
+      <span class="hero-pill">🌎 Brasil (CNPJ/QSA + WhatsApp) ou EUA / Global (LinkedIn + E-mail)</span>
+      <span class="hero-pill">⚡ Calibragem real de 1 a 5 salva na sua conta</span>
+    </div>
+    <div style="margin-top:14px;padding:11px 14px;border-radius:11px;background:var(--fnw-card,var(--card));border:1px solid var(--fnw-border,var(--border));font-size:13px;color:var(--fnw-text,var(--text));">
+      💡 <strong>Nossa recomendação:</strong> comece pela cortesia gratuita para calibrar o seu perfil — e só avance para o pacote <strong>40 + 9 bônus</strong> ou para o <strong>Dimensions Go</strong> quando as oportunidades estiverem 100% alinhadas com a sua operação.
     </div>
   </section>
 
@@ -294,9 +297,15 @@
       <h2 style="margin:0;font-size:20px;">Prove hoje sem compromisso — só 3 dados</h2>
       <span id="quotaDayBadge" style="font-size:12px;font-weight:800;padding:4px 11px;border-radius:999px;border:1px solid var(--fnw-accent,var(--accent));color:var(--fnw-accent,var(--accent));">🎁 Etapa 1/2: 3 oportunidades grátis para calibrar</span>
     </div>
-    <p style="margin:0 0 16px;font-size:13.5px;color:var(--fnw-muted,var(--muted));">
-      Informe seu <strong>Nome</strong>, <strong>E-mail</strong> e <strong>CNPJ</strong>. Assim que você digita o CNPJ, já identificamos sua empresa automaticamente para trazer oportunidades reais do seu mercado.
-    </p>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px;">
+      <p style="margin:0;font-size:13.5px;color:var(--fnw-muted,var(--muted));flex:1;min-width:240px;">
+        Informe seu <strong>Nome</strong>, <strong>E-mail</strong> e <strong>CNPJ</strong> (ou nome/site da empresa se for atuação internacional).
+      </p>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <button type="button" id="btnMercadoBr" class="mini-btn" style="border-color:var(--fnw-accent,var(--accent));color:var(--fnw-accent,var(--accent));" onclick="setMercadoClub('br')">🇧🇷 Brasil</button>
+        <button type="button" id="btnMercadoGlobal" class="mini-btn" onclick="setMercadoClub('global')">🌎 EUA / Global</button>
+      </div>
+    </div>
 
     <form id="clubForm" onsubmit="gerarCafeDeHoje(event)">
       <div class="grid3">
@@ -309,7 +318,7 @@
           <input id="cEmail" type="email" required placeholder="ricardo@suaempresa.com.br" />
         </div>
         <div>
-          <label for="cCnpj">CNPJ da sua Empresa *</label>
+          <label for="cCnpj" id="lblCnpjEmpresa">CNPJ da sua Empresa *</label>
           <input id="cCnpj" type="text" required placeholder="00.000.000/0001-00" maxlength="18" oninput="onCnpjTyping(this)" />
         </div>
       </div>
@@ -337,6 +346,7 @@
               <button type="button" class="mini-btn" onclick="aplicarExemploIcpClub('Clínicas odontológicas e estéticas em Curitiba')">🩺 Clínicas em Curitiba</button>
               <button type="button" class="mini-btn" onclick="aplicarExemploIcpClub('Empresas de tecnologia e software B2B em Campinas')">💻 Tech / Software em Campinas</button>
               <button type="button" class="mini-btn" onclick="aplicarExemploIcpClub('Transportadoras e logística em Belo Horizonte')">🚚 Logística em BH</button>
+              <button type="button" class="mini-btn" onclick="aplicarExemploIcpClub('B2B SaaS and software companies in Austin, Texas, USA')">🇺🇸 SaaS in Austin, TX (USA)</button>
             </div>
           </div>
 
@@ -389,26 +399,26 @@
     </div>
   </section>
 
-  <!-- PASSO 3: ESCADA OFICIAL DE 3 PLANOS DIÁRIOS -->
+  <!-- PASSO 3: ESCADA OFICIAL DIMENSIONS (RADAR B2B -> DIMENSIONS GO -> DIMENSIONS OS) -->
   <section class="panel club-offer" id="assinar-clube">
     <div style="margin-bottom:16px;">
-      <span class="eyebrow">🎯 Planos B2B Club • Rotina Comercial Diária</span>
-      <h2 style="margin:0 0 6px;font-size:25px;line-height:1.15;">Escolha seu plano no B2B Club</h2>
+      <span class="eyebrow">🎯 Escada Dimensions • Do Teste Calibrado à Operação Completa</span>
+      <h2 style="margin:0 0 6px;font-size:25px;line-height:1.15;">Escale no seu ritmo — só depois de calibrar</h2>
       <p style="margin:0;font-size:14px;color:var(--fnw-muted,var(--muted));">
-        Faça a degustação gratuita de <strong>3 oportunidades para calibrar + 3 para confirmar</strong> acima e escolha o plano ideal para o seu ritmo comercial:
+        Comece pela <strong>cortesia gratuita (3 + 3)</strong> acima para calibrar seu perfil. Quando o resultado estiver alinhado à sua operação, avance para o primeiro degrau ou escolha seu plano no <strong>Dimensions Go</strong>:
       </p>
     </div>
 
-    <!-- PORTA DE ENTRADA: PASSE 7 DIAS (R$ 197 PAGAMENTO ÚNICO) -->
-    <div class="plan-card selected" id="planCardPass7" onclick="selecionarPlanoClub('pass7', '197,00')" style="margin-bottom:14px;flex-direction:row;align-items:center;flex-wrap:wrap;gap:14px;background:var(--fnw-card,var(--card));">
+    <!-- DEGRAU 1: DIMENSIONS RADAR B2B — 40 OPORTUNIDADES + 9 DE BÔNUS (= 49) POR R$ 197 -->
+    <div class="plan-card selected" id="planCardPass7" onclick="selecionarPlanoClub('pass7', '197,00')" style="margin-bottom:16px;flex-direction:row;align-items:center;flex-wrap:wrap;gap:14px;background:var(--fnw-card,var(--card));">
       <div style="flex:1;min-width:260px;">
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
-          <span style="font-size:11.5px;font-weight:900;text-transform:uppercase;color:#047857;">🔥 Entrada sem Risco • Pagamento Único</span>
-          <span style="font-size:10.5px;font-weight:800;padding:2px 9px;border-radius:999px;background:rgba(4,120,87,.14);color:#047857;">Sem fidelidade • Ativação imediata</span>
+          <span style="font-size:11.5px;font-weight:900;text-transform:uppercase;color:#047857;">🔥 Degrau 1 • Dimensions Radar B2B</span>
+          <span style="font-size:10.5px;font-weight:800;padding:2px 9px;border-radius:999px;background:rgba(4,120,87,.14);color:#047857;">Pagamento único • Sem fidelidade</span>
         </div>
-        <h3 style="margin:2px 0 6px;font-size:21px;font-weight:900;">Passe 7 Dias — 7 oportunidades / dia <span style="font-size:14px;font-weight:700;color:var(--fnw-muted,var(--muted));">(49 oportunidades reais na semana)</span></h3>
+        <h3 style="margin:2px 0 6px;font-size:21px;font-weight:900;">40 oportunidades + 9 de bônus <span style="font-size:14px;font-weight:700;color:var(--fnw-muted,var(--muted));">(49 oportunidades reais)</span></h3>
         <div style="font-size:13px;color:var(--fnw-muted,var(--muted));">
-          🎯 <strong>1 Nicho • 1 ICP dedicado</strong> • Teste no campo por 7 dias completos antes de decidir pelo plano mensal (~R$ 4,02/oportunidade).
+          🎯 <strong>1 Nicho • 1 ICP calibrado</strong> • Valide no campo com o seu comercial (Brasil ou EUA/Global) antes de evoluir para o plano recorrente (~R$ 4,02/oportunidade).
         </div>
       </div>
       <div style="text-align:right;min-width:170px;">
@@ -417,11 +427,12 @@
       </div>
     </div>
 
+    <div style="font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.05em;color:var(--fnw-accent,var(--accent));margin:4px 0 10px;">🚀 Degrau 2 • Dimensions Go (Rotina Diária Recorrente)</div>
     <div class="grid3" style="margin-bottom:18px;">
-      <!-- PLANO 1: 7/DIA -->
+      <!-- GO 1: 7/DIA -->
       <div class="plan-card" id="planCard7" onclick="selecionarPlanoClub(7, '999,90')">
         <div>
-          <div style="font-size:11.5px;font-weight:800;text-transform:uppercase;color:var(--fnw-accent,var(--accent));">Plano Essencial</div>
+          <div style="font-size:11.5px;font-weight:800;text-transform:uppercase;color:var(--fnw-accent,var(--accent));">Dimensions Go • Essencial</div>
           <h3 style="margin:4px 0 8px;font-size:20px;font-weight:900;">7 oportunidades / dia</h3>
           <div class="price-big">R$ 999,90<span style="font-size:14px;font-weight:700;color:var(--fnw-muted,var(--muted));">/mês</span></div>
           <div style="font-size:12.5px;font-weight:800;color:var(--fnw-text,var(--text));margin-top:6px;">🎯 1 Nicho • 1 ICP dedicado</div><div style="font-size:12px;font-weight:700;color:#047857;margin-top:3px;">210 oportunidades reais/mês • ~R$ 4,76/oportunidade</div>
@@ -429,11 +440,11 @@
         <div style="font-size:12px;font-weight:800;color:var(--fnw-muted,var(--muted));" id="planBadge7">Selecionar →</div>
       </div>
 
-      <!-- PLANO 2: 21/DIA -->
+      <!-- GO 2: 21/DIA -->
       <div class="plan-card" id="planCard21" onclick="selecionarPlanoClub(21, '1.899,90')">
         <div>
           <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-            <span style="font-size:11.5px;font-weight:800;text-transform:uppercase;color:var(--fnw-accent,var(--accent));">Plano Tração</span>
+            <span style="font-size:11.5px;font-weight:800;text-transform:uppercase;color:var(--fnw-accent,var(--accent));">Dimensions Go • Tração</span>
             <span style="font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:999px;background:rgba(4,120,87,.14);color:#047857;">Mais Escolhido</span>
           </div>
           <h3 style="margin:4px 0 8px;font-size:20px;font-weight:900;">21 oportunidades / dia</h3>
@@ -443,10 +454,10 @@
         <div style="font-size:12px;font-weight:800;color:var(--fnw-muted,var(--muted));" id="planBadge21">Selecionar →</div>
       </div>
 
-      <!-- PLANO 3: 35/DIA -->
+      <!-- GO 3: 35/DIA -->
       <div class="plan-card" id="planCard35" onclick="selecionarPlanoClub(35, '2.999,90')">
         <div>
-          <div style="font-size:11.5px;font-weight:800;text-transform:uppercase;color:var(--fnw-accent,var(--accent));">Plano Escala</div>
+          <div style="font-size:11.5px;font-weight:800;text-transform:uppercase;color:var(--fnw-accent,var(--accent));">Dimensions Go • Escala</div>
           <h3 style="margin:4px 0 8px;font-size:20px;font-weight:900;">35 oportunidades / dia</h3>
           <div class="price-big">R$ 2.999,90<span style="font-size:14px;font-weight:700;color:var(--fnw-muted,var(--muted));">/mês</span></div>
           <div style="font-size:12.5px;font-weight:800;color:var(--fnw-text,var(--text));margin-top:6px;">🎯 6 Nichos • 6 ICPs dedicados</div><div style="font-size:12px;font-weight:700;color:#047857;margin-top:3px;">1.050 oportunidades reais/mês • ~R$ 2,85/oportunidade</div>
@@ -454,9 +465,21 @@
         <div style="font-size:12px;font-weight:800;color:var(--fnw-muted,var(--muted));" id="planBadge35">Selecionar →</div>
       </div>
     </div>
+
+    <!-- DEGRAU 3: DIMENSIONS OS (TODOS OS ADDONS INTEGRADOS + ASSESSORIA QUINZENAL OU MENSAL) -->
+    <div style="margin-bottom:18px;padding:14px 16px;border-radius:12px;background:var(--fnw-card,var(--card));border:1px dashed var(--fnw-accent,var(--accent));display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+      <div style="flex:1;min-width:250px;">
+        <div style="font-size:11.5px;font-weight:900;text-transform:uppercase;color:var(--fnw-accent,var(--accent));">🌀 Degrau 3 • Dimensions OS (Ecossistema Completo)</div>
+        <div style="font-size:13.5px;margin-top:3px;color:var(--fnw-text,var(--text));">
+          <strong>Todos os Addons já acoplados e integrados</strong> (sem cobrar por módulo avulso) + <strong>Assessoria de Operação Quinzenal ou Mensal</strong>.
+        </div>
+      </div>
+      <a href="demo_lp_v2.html" id="linkDimOsDegrau3" class="btn dim-portal-link" style="font-size:12.5px;padding:9px 14px;">🌀 Conhecer o Dimensions OS →</a>
+    </div>
+
     <div class="grid2" style="align-items:start;">
       <div>
-        <strong style="display:block;font-size:15px;margin-bottom:8px;">O que você ganha todos os dias no B2B Club:</strong>
+        <strong style="display:block;font-size:15px;margin-bottom:8px;">O que você ganha todos os dias no Dimensions Radar B2B:</strong>
         <ul style="margin:0;padding-left:18px;font-size:14px;line-height:1.7;">
           <li><strong>Saiba com quem falar — e por quê.</strong></li>
           <li><strong>Elimine tempo perdido</strong> com conversas improdutivas.</li>
@@ -466,9 +489,9 @@
       </div>
 
       <div style="padding:18px;border-radius:14px;background:var(--fnw-card,var(--card));border:1px solid var(--fnw-border,var(--border));">
-        <div style="font-size:12px;font-weight:800;text-transform:uppercase;color:var(--fnw-accent,var(--accent));margin-bottom:6px;" id="pixPlanHeader">⚡ Ativação Imediata • Passe 7 Dias (R$ 197,00 único)</div>
+        <div style="font-size:12px;font-weight:800;text-transform:uppercase;color:var(--fnw-accent,var(--accent));margin-bottom:6px;" id="pixPlanHeader">⚡ Ativação Imediata • Dimensions Radar B2B — 40 + 9 Bônus (R$ 197,00 único)</div>
         <p style="margin:0 0 10px;font-size:13px;color:var(--fnw-muted,var(--muted));" id="pixPlanDesc">
-          Faça o Pix de <strong>R$ 197,00</strong> (7 dias • 7 oportunidades/dia), envie o comprovante ou pague via Asaas para ativar na hora:
+          Invista <strong>R$ 197,00</strong> (40 oportunidades + 9 de bônus = 49 oportunidades reais) e ative sua conta na hora:
         </p>
         <div style="padding:10px 12px;border-radius:9px;background:var(--fnw-card2,var(--card2));border:1px solid var(--fnw-border,var(--border));font-size:13.5px;margin-bottom:10px;">
           <strong>Chave Pix:</strong> <code style="font-weight:900;">sobral.pessoal@gmail.com</code>
@@ -479,7 +502,7 @@
         </div>
 
         <div style="padding-top:12px;border-top:1px dashed var(--fnw-border,var(--border));">
-          <label for="cMemberCode" style="font-size:12px;">🔑 Já é membro? Digite seu código do B2B Club:</label>
+          <label for="cMemberCode" style="font-size:12px;">🔑 Já possui código? Digite seu código Dimensions:</label>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <input id="cMemberCode" type="text" placeholder="Código de ativação..." style="flex:1;min-width:150px;padding:8px 10px;font-size:13px;" />
             <button type="button" class="btn" style="padding:8px 14px;font-size:13px;" onclick="ativarMembroClub()">🔓 Ativar Acesso</button>
@@ -549,11 +572,11 @@ function selecionarPlanoClub(planId, preco) {
   const hdr = document.getElementById("pixPlanHeader");
   const dsc = document.getElementById("pixPlanDesc");
   if (isPass7) {
-    if (hdr) hdr.textContent = `⚡ Ativação Imediata • Passe 7 Dias (R$ ${preco} único)`;
-    if (dsc) dsc.innerHTML = `Faça o Pix de <strong>R$ ${preco}</strong> (7 dias • 7 oportunidades/dia), envie o comprovante ou pague via Asaas para ativar na hora:`;
+    if (hdr) hdr.textContent = `⚡ Ativação Imediata • Dimensions Radar B2B — 40 + 9 Bônus (R$ ${preco} único)`;
+    if (dsc) dsc.innerHTML = `Invista <strong>R$ ${preco}</strong> (40 oportunidades + 9 de bônus = 49 oportunidades reais) e ative sua conta na hora:`;
   } else {
-    if (hdr) hdr.textContent = `⚡ Ativação Imediata • ${qtd} oportunidades/dia (R$ ${preco}/mês)`;
-    if (dsc) dsc.innerHTML = `Faça o Pix de <strong>R$ ${preco}</strong>/mês, envie o comprovante ou pague via Asaas para ativar na hora:`;
+    if (hdr) hdr.textContent = `⚡ Ativação Imediata • Dimensions Go ${qtd}/dia (R$ ${preco}/mês)`;
+    if (dsc) dsc.innerHTML = `Assine o <strong>Dimensions Go (${qtd}/dia)</strong> por <strong>R$ ${preco}/mês</strong> e ative sua conta automaticamente:`;
   }
 }
 
@@ -581,11 +604,40 @@ let _clubState = {
   user: null,
   leads: [],
   nps: {},
+  mercado: "br",
   seen: [],
   approved: [],
   rejected: [],
+  rejectedData: [],
   lastHint: ""
 };
+
+function setMercadoClub(m) {
+  _clubState.mercado = (m === "global") ? "global" : "br";
+  const bBr = document.getElementById("btnMercadoBr");
+  const bGl = document.getElementById("btnMercadoGlobal");
+  const lbl = document.getElementById("lblCnpjEmpresa");
+  const inp = document.getElementById("cCnpj");
+  const alvo = document.getElementById("cAlvoOpcional");
+  if (bBr) {
+    bBr.style.borderColor = _clubState.mercado === "br" ? "var(--fnw-accent,var(--accent))" : "var(--fnw-border,var(--border))";
+    bBr.style.color = _clubState.mercado === "br" ? "var(--fnw-accent,var(--accent))" : "var(--fnw-text,var(--text))";
+  }
+  if (bGl) {
+    bGl.style.borderColor = _clubState.mercado === "global" ? "var(--fnw-accent,var(--accent))" : "var(--fnw-border,var(--border))";
+    bGl.style.color = _clubState.mercado === "global" ? "var(--fnw-accent,var(--accent))" : "var(--fnw-text,var(--text))";
+  }
+  if (_clubState.mercado === "global") {
+    if (lbl) lbl.textContent = "Sua Empresa ou Site (Global/EUA) *";
+    if (inp) { inp.placeholder = "Ex.: Acme Consulting (ou seu CNPJ BR)"; inp.maxLength = 80; }
+    if (alvo && !alvo.value.trim()) alvo.placeholder = "Ex.: B2B SaaS companies in Austin, TX / Manufacturing in Florida, USA";
+  } else {
+    if (lbl) lbl.textContent = "CNPJ da sua Empresa *";
+    if (inp) { inp.placeholder = "00.000.000/0001-00"; inp.maxLength = 18; }
+    if (alvo && !alvo.value.trim()) alvo.placeholder = "Ex.: Indústrias metalúrgicas em São Paulo / Clínicas em Campinas";
+  }
+  saveClubState();
+}
 
 function escHtml(s) {
   return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
@@ -647,14 +699,24 @@ function aplicarExemploIcpClub(txt) {
 async function avancarParaClienteIdeal() {
   const nome = (document.getElementById("cNome")?.value || "").trim();
   const email = (document.getElementById("cEmail")?.value || "").trim();
-  const cnpjDigits = (document.getElementById("cCnpj")?.value || "").replace(/\D/g, "");
+  const cnpjRaw = (document.getElementById("cCnpj")?.value || "").trim();
+  const cnpjDigits = cnpjRaw.replace(/\D/g, "");
   const st = document.getElementById("clubStatus");
-  if (!nome || !email || cnpjDigits.length !== 14) {
-    if (st) { st.style.display = "block"; st.style.color = "#dc2626"; st.textContent = "Preencha seu Nome, E-mail e um CNPJ válido (14 dígitos) para identificar sua empresa."; }
+  const isGlStep = _clubState.mercado === "global";
+  if (!nome || !email || (!isGlStep && cnpjDigits.length !== 14) || (isGlStep && !cnpjRaw)) {
+    if (st) { st.style.display = "block"; st.style.color = "#dc2626"; st.textContent = isGlStep ? "Preencha seu Nome, E-mail e o nome/site da sua empresa para continuar." : "Preencha seu Nome, E-mail e um CNPJ válido (14 dígitos) para identificar sua empresa."; }
     return;
   }
   if (st) st.style.display = "none";
-  await consultarCnpjVisitante(cnpjDigits);
+  if (cnpjDigits.length === 14) {
+    await consultarCnpjVisitante(cnpjDigits);
+  } else {
+    _cnpjInfo = { cnpj: "", empresa: cnpjRaw, cidade_uf: "Global", cnae: "B2B" };
+    const boxD = document.getElementById("cnpjDetectedBox");
+    const mainD = document.getElementById("cnpjDetectedMain");
+    if (boxD) boxD.style.display = "block";
+    if (mainD) { mainD.style.color = "#047857"; mainD.innerHTML = `🌎 Empresa configurada: <strong>${escHtml(cnpjRaw)}</strong> (Busca Internacional / EUA)`; }
+  }
   const w1 = document.getElementById("step1BtnWrap");
   if (w1) w1.style.display = "none";
   document.getElementById("cAlvoOpcional")?.focus();
@@ -691,6 +753,10 @@ async function onCnpjModeloTyping(inp) {
 }
 
 async function onCnpjTyping(inp) {
+  if (_clubState.mercado === "global") {
+    saveDraft();
+    return;
+  }
   inp.value = formatCnpjMask(inp.value);
   saveDraft();
   const digits = inp.value.replace(/\D/g, "");
@@ -756,7 +822,7 @@ function atualizarBadgesModo() {
     const lim = _clubState.dailyLimit || 7;
     const used = (_clubState.lastRunDate === hoje) ? (_clubState.dailyUsedToday || 0) : 0;
     const rest = Math.max(0, lim - used);
-    if (pill) { pill.style.display = "inline-block"; pill.textContent = `🎯 B2B Club (${lim}/dia)`; }
+    if (pill) { pill.style.display = "inline-block"; pill.textContent = `🎯 Dimensions (${lim}/dia)`; }
     const jaPegouHoje = rest <= 0;
     if (badge) {
       badge.textContent = jaPegouHoje
@@ -777,7 +843,7 @@ function atualizarBadgesModo() {
     if (btn && !btn.disabled) {
       if (usedFree === 0) btn.textContent = "🚀 Gerar 3 Oportunidades Grátis (Etapa 1: Calibrar)";
       else if (usedFree === 1) btn.textContent = "🎯 Gerar +3 Oportunidades Calibradas (Etapa 2: Confirmar)";
-      else btn.textContent = "🎯 Escolher meu Plano no B2B Club ↓";
+      else btn.textContent = "🎯 Escolher meu Plano Dimensions ↓";
     }
   }
 }
@@ -806,8 +872,9 @@ async function gerarCafeDeHoje(e) {
   const btn = document.getElementById("btnGerarCafe");
   const hoje = todayStr();
 
-  if (!nome || !email || cnpjDigits.length !== 14) {
-    if (st) { st.style.display = "block"; st.style.color = "#dc2626"; st.textContent = "Informe seu Nome, E-mail e um CNPJ válido (14 dígitos)."; }
+  const isGl = _clubState.mercado === "global";
+  if (!nome || !email || (!isGl && cnpjDigits.length !== 14) || (isGl && !cnpjRaw)) {
+    if (st) { st.style.display = "block"; st.style.color = "#dc2626"; st.textContent = isGl ? "Informe seu Nome, E-mail e o nome/site da sua empresa." : "Informe seu Nome, E-mail e um CNPJ válido (14 dígitos)."; }
     return;
   }
 
@@ -829,8 +896,16 @@ async function gerarCafeDeHoje(e) {
     return;
   }
 
-  if (!_cnpjInfo || _cnpjInfo.cnpj.replace(/\D/g, "") !== cnpjDigits) {
-    await consultarCnpjVisitante(cnpjDigits);
+  if (cnpjDigits.length === 14) {
+    if (!_cnpjInfo || _cnpjInfo.cnpj.replace(/\D/g, "") !== cnpjDigits) {
+      await consultarCnpjVisitante(cnpjDigits);
+    }
+  } else {
+    _cnpjInfo = { cnpj: "", empresa: cnpjRaw, cidade_uf: "Global", cnae: "B2B" };
+    const boxD = document.getElementById("cnpjDetectedBox");
+    const mainD = document.getElementById("cnpjDetectedMain");
+    if (boxD) boxD.style.display = "block";
+    if (mainD) { mainD.style.color = "#047857"; mainD.innerHTML = `🌎 Empresa configurada: <strong>${escHtml(cnpjRaw)}</strong> (Busca Internacional / EUA)`; }
   }
 
   const empNome = (_cnpjInfo && _cnpjInfo.empresa) || `CNPJ ${formatCnpjMask(cnpjDigits)}`;
@@ -842,7 +917,8 @@ async function gerarCafeDeHoje(e) {
 
   btn.disabled = true;
   btn.textContent = `⏳ Preparando suas ${qtd} oportunidades reais...`;
-  if (st) { st.style.display = "block"; st.style.color = "var(--fnw-accent,#1e249b)"; st.textContent = `🔍 Consultando Google Maps + Receita Federal para ${empNome}...`; }
+  const paisModo = _clubState.mercado === "global" ? "global" : "br";
+  if (st) { st.style.display = "block"; st.style.color = "var(--fnw-accent,#1e249b)"; st.textContent = paisModo === "global" ? `🌎 Pesquisando empresas reais no mercado global/EUA para ${empNome}...` : `🔍 Buscando oportunidades B2B reais + cruzando Receita Federal para ${empNome}...`; }
 
   // Registra cadastro na aba dedicada LP_Lite_NPS
   fetch(API_URL, {
@@ -850,8 +926,8 @@ async function gerarCafeDeHoje(e) {
     headers: { "Content-Type": "text/plain;charset=utf-8" },
     body: JSON.stringify({
       action: "registrar_lp_lite",
-      tipo_registro: _clubState.isMember ? "B2B_CLUB_MEMBRO" : "B2B_CLUB_PROVA",
-      nome, empresa: empNome, email, whatsapp: "", site: `CNPJ: ${formatCnpjMask(cnpjDigits)}`,
+      tipo_registro: _clubState.isMember ? "DIMENSIONS_MEMBRO" : "DIMENSIONS_PROVA",
+      nome, empresa: empNome, email, whatsapp: "", site: cnpjDigits.length === 14 ? `CNPJ: ${formatCnpjMask(cnpjDigits)}` : cnpjRaw,
       regiao: alvoTxt || cid, rodada: _clubState.isMember ? ("DIA_" + hoje) : "PROVA_GRATIS"
     })
   }).catch(() => {});
@@ -861,17 +937,19 @@ async function gerarCafeDeHoje(e) {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify({
-        action: "gerar_lote_places_lite",
+        action: "gerar_lote_dimensions_search",
         key: (_clubState.isMember && _clubState.memberKey && _clubState.memberKey.startsWith("FNW-")) ? _clubState.memberKey : DEMO_KEY,
         email: (_clubState.isMember && _clubState.memberEmail) ? _clubState.memberEmail : DEMO_EMAIL,
         empresa: empNome,
         site: "",
-        site_resumo: `Empresa: ${empNome} (CNPJ ${formatCnpjMask(cnpjDigits)}) em ${cid}. Ramo/CNAE oficial na Receita Federal: ${cnae || "serviços B2B"}.`,
-        perfil_alvo: alvoTxt || `empresas B2B em ${cid}`,
+        site_resumo: cnpjDigits.length === 14 ? `Empresa: ${empNome} (CNPJ ${formatCnpjMask(cnpjDigits)}) em ${cid}. Ramo/CNAE oficial na Receita Federal: ${cnae || "serviços B2B"}.` : `Empresa: ${empNome}. Atuação B2B.`,
+        perfil_alvo: alvoTxt || (paisModo === "global" ? "B2B companies in USA" : `empresas B2B em ${cid}`),
+        pais: paisModo,
         qtd: qtd,
         seen: _clubState.seen,
         approved: _clubState.approved,
         rejected: _clubState.rejected,
+        rejected_data: _clubState.rejectedData || [],
         hint: _clubState.lastHint
       })
     });
@@ -950,9 +1028,13 @@ function renderMesaCafe() {
     const firstDec = decNome.split(/\s+/)[0];
     const isGen = /^(diretoria|gerencia|comercial|marketing|gestão|área|socio|sócio)/i.test(firstDec);
     const waMsg = `Olá${isGen ? "" : " " + firstDec}, tudo bem? Aqui é ${u.nome || "da equipe"} da ${u.empresa || "nossa empresa"} — estou falando com o responsável comercial aí na ${empAlvo}?`;
-    const waUrl = fullWa
-      ? `https://api.whatsapp.com/send?phone=${fullWa}&text=${encodeURIComponent(waMsg)}`
-      : `https://www.google.com/search?q=${encodeURIComponent('"' + empAlvo + '" ' + (l.cidade_uf || "") + " whatsapp")}`;
+    const isCardGlobal = l.mercado === "global";
+    const mailTo = l.email_corporativo ? `mailto:${l.email_corporativo}?subject=${encodeURIComponent("Quick question for " + empAlvo)}&body=${encodeURIComponent(l.mensagem_abordagem || waMsg)}` : "";
+    const waUrl = isCardGlobal
+      ? (mailTo || l.linkedin || `https://www.google.com/search?q=${encodeURIComponent('site:linkedin.com/in "' + empAlvo + '" ' + (l.decisor_cargo || "CEO"))}`)
+      : (fullWa
+        ? `https://api.whatsapp.com/send?phone=${fullWa}&text=${encodeURIComponent(waMsg)}`
+        : `https://www.google.com/search?q=${encodeURIComponent('"' + empAlvo + '" ' + (l.cidade_uf || "") + " whatsapp")}`);
 
     const siteUrl = l.site ? (/^https?:\/\//i.test(l.site) ? l.site : "https://" + l.site) : "";
     const cnpjDig = cnpj.replace(/\D/g, "");
@@ -1003,8 +1085,8 @@ function renderMesaCafe() {
         </div>
 
         <div class="card-acts">
-          <button type="button" class="btn-wa" onclick="openExt('${escHtml(waUrl).replace(/'/g, "%27")}', ${Boolean(fullWa)})">
-            ${fullWa ? "💬 WhatsApp (" + escHtml(l.whatsapp_display) + ")" : "🔍 Buscar WhatsApp"}
+          <button type="button" class="btn-wa" onclick="openExt('${escHtml(waUrl).replace(/'/g, "%27")}', ${Boolean(!isCardGlobal && fullWa)})">
+            ${isCardGlobal ? (mailTo ? "✉️ E-mail (" + escHtml(l.email_corporativo) + ")" : "💼 Abordar no LinkedIn") : (fullWa ? "💬 WhatsApp (" + escHtml(l.whatsapp_display) + ")" : "🔍 Buscar WhatsApp")}
           </button>
           <div class="chan-wrap">
             <button type="button" class="btn-chan" onclick="toggleClubChan(${idx}, event)">🌐 Canais ▾</button>
@@ -1042,10 +1124,30 @@ async function enviarNpsLeadClub() {
   _clubState.leads.forEach((l, i) => {
     const n = Number(_clubState.nps[i] || 0);
     const res = `${l.nome_fantasia || l.razao_social} (${l.cnae_principal || "B2B"})`;
+    if (!Array.isArray(_clubState.rejectedData)) _clubState.rejectedData = [];
     if (n >= 3 && !_clubState.approved.includes(res)) _clubState.approved.push(res);
     if (n === 1 && !_clubState.rejected.includes(res)) _clubState.rejected.push(res);
+    if (n === 2 && !_clubState.rejectedData.includes(res)) _clubState.rejectedData.push(res);
   });
   if (hint) _clubState.lastHint = hint;
+
+  // Persiste a calibragem na nuvem na conta do membro (quando autenticado com chave oficial)
+  if (_clubState.isMember && _clubState.memberKey && _clubState.memberKey.startsWith("FNW-")) {
+    fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        action: "salvar_calibragem_conta",
+        key: _clubState.memberKey,
+        email: _clubState.memberEmail || (u.email || ""),
+        approved: _clubState.approved,
+        rejected: _clubState.rejected,
+        rejected_data: _clubState.rejectedData || [],
+        seen: _clubState.seen,
+        hint: _clubState.lastHint
+      })
+    }).catch(() => {});
+  }
 
   btn.disabled = true;
   btn.textContent = "⏳ Salvando calibragem...";
@@ -1090,7 +1192,7 @@ async function enviarNpsLeadClub() {
     if (!_clubState.isMember && usedF === 1) {
       msgEl.innerHTML = `✅ Calibragem registrada (média ${media}/5)! <button type="button" class="btn btn-primary" style="margin-left:8px;padding:6px 12px;font-size:12.5px;" onclick="document.getElementById('btnGerarCafe').click()">🎯 Gerar agora as +3 Oportunidades para Confirmar →</button>`;
     } else if (!_clubState.isMember && usedF >= 2) {
-      msgEl.innerHTML = `✅ Confirmação concluída (média ${media}/5)! <a href="#assinar-clube" class="btn btn-primary" style="margin-left:8px;padding:6px 12px;font-size:12.5px;">🎯 Escolher meu Plano no B2B Club ↓</a>`;
+      msgEl.innerHTML = `✅ Confirmação concluída (média ${media}/5)! <a href="#assinar-clube" class="btn btn-primary" style="margin-left:8px;padding:6px 12px;font-size:12.5px;">🎯 Escolher meu Plano Dimensions ↓</a>`;
     } else {
       msgEl.textContent = `✅ Calibragem registrada (média ${media}/5)! Seus próximos lotes já virão ainda mais afinados.`;
     }
@@ -1107,8 +1209,8 @@ function enviarComprovanteClubWhats() {
   const u = _clubState.user || {};
   const emp = u.empresa || (_cnpjInfo && _cnpjInfo.empresa) || "minha empresa";
   const nom = u.nome || (document.getElementById("cNome")?.value || "").trim();
-  const planoTxt = (_selectedPlan.id === "pass7") ? `Passe 7 Dias — 7 oportunidades/dia (R$ ${_selectedPlan.preco} único)` : `Plano ${_selectedPlan.qtd} oportunidades/dia (R$ ${_selectedPlan.preco}/mês)`;
-  const txt = `Olá! Quero entrar no B2B Club — ${planoTxt} para a ${emp}${nom ? " (" + nom + ")" : ""}. Segue meu comprovante do Pix!`;
+  const planoTxt = (_selectedPlan.id === "pass7") ? `Dimensions Radar B2B — 40 + 9 Bônus (49 oportunidades) (R$ ${_selectedPlan.preco} único)` : `Plano ${_selectedPlan.qtd} oportunidades/dia (R$ ${_selectedPlan.preco}/mês)`;
+  const txt = `Olá! Quero entrar no Dimensions — ${planoTxt} para a ${emp}${nom ? " (" + nom + ")" : ""}. Segue meu comprovante do Pix!`;
   openExt(`https://api.whatsapp.com/send?phone=${FNW_WHATS}&text=${encodeURIComponent(txt)}`, true);
 }
 
@@ -1128,9 +1230,9 @@ async function ativarMembroClub(keyOverride, emailOverride) {
     _clubState.lastRunDate = "";
     saveClubState();
     if (document.getElementById("cMemberCode")) document.getElementById("cMemberCode").value = "";
-    if (msg) { msg.style.color = "#047857"; msg.textContent = `✅ Bem-vindo ao B2B Club! ${lim} oportunidades diárias liberadas.`; }
+    if (msg) { msg.style.color = "#047857"; msg.textContent = `✅ Bem-vindo ao Dimensions Radar B2B! ${lim} oportunidades diárias liberadas.`; }
     atualizarBadgesModo();
-    showToast(`🎯 B2B Club ativado (${lim}/dia)!`);
+    showToast(`🎯 Dimensions Radar B2B ativado (${lim}/dia)!`);
     document.getElementById("secProvaForm").scrollIntoView({ behavior: "smooth", block: "start" });
     return;
   }
@@ -1150,6 +1252,13 @@ async function ativarMembroClub(keyOverride, emailOverride) {
       _clubState.memberKey = d.key;
       _clubState.memberEmail = d.email;
       _clubState.dailyLimit = Number(d.daily_limit || 7);
+      if (d.calibragem && typeof d.calibragem === "object") {
+        if (Array.isArray(d.calibragem.approved)) _clubState.approved = Array.from(new Set([...(_clubState.approved || []), ...d.calibragem.approved]));
+        if (Array.isArray(d.calibragem.rejected)) _clubState.rejected = Array.from(new Set([...(_clubState.rejected || []), ...d.calibragem.rejected]));
+        if (Array.isArray(d.calibragem.rejected_data)) _clubState.rejectedData = Array.from(new Set([...(_clubState.rejectedData || []), ...d.calibragem.rejected_data]));
+        if (Array.isArray(d.calibragem.seen)) _clubState.seen = Array.from(new Set([...(_clubState.seen || []), ...d.calibragem.seen]));
+        if (d.calibragem.hint && !_clubState.lastHint) _clubState.lastHint = d.calibragem.hint;
+      }
       _clubState.dailyUsedToday = 0;
       _clubState.lastRunDate = "";
       if (d.email && document.getElementById("cEmail") && !document.getElementById("cEmail").value) {
@@ -1162,7 +1271,7 @@ async function ativarMembroClub(keyOverride, emailOverride) {
       if (document.getElementById("cMemberCode")) document.getElementById("cMemberCode").value = "";
       if (msg) { msg.style.color = "#047857"; msg.textContent = `✅ Acesso oficial ativado (${d.plano} • válido até ${d.validade})!`; }
       atualizarBadgesModo();
-      showToast(`🎯 Bem-vindo ao B2B Club! ${d.daily_limit} oportunidades/dia liberadas.`);
+      showToast(`🎯 Bem-vindo ao Dimensions Radar B2B! ${d.daily_limit} oportunidades/dia liberadas.`);
       document.getElementById("secProvaForm").scrollIntoView({ behavior: "smooth", block: "start" });
       return;
     }
