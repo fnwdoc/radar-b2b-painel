@@ -730,6 +730,27 @@
   .nav-planos-item small { font-size: 11.5px; color: var(--fnw-muted, #64748b); }
   .nav-planos-badge { font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: rgba(4,120,87,.12); color: #047857; }
   .nav-planos-badge.soon { background: rgba(217,119,6,.14); color: #b45309; }
+  .faq-scroll-wrap {
+    position: relative;
+    margin-top: 16px;
+  }
+  .faq-scroll-box {
+    max-height: 380px;
+    overflow-y: auto;
+    padding: 8px 6px 28px 0;
+    scroll-behavior: smooth;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 5%, #000 84%, transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 5%, #000 84%, transparent 100%);
+  }
+  .faq-scroll-box::-webkit-scrollbar { width: 6px; }
+  .faq-scroll-box::-webkit-scrollbar-thumb { background: var(--fnw-border, #cbd5e1); border-radius: 999px; }
+  .faq-scroll-hint {
+    text-align: center;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--fnw-muted, #64748b);
+    margin-top: 4px;
+  }
 </style>
 </head>
 <body>
@@ -1209,64 +1230,98 @@
       </div>
     </div>
   </section>
-  <!-- FAQ OFICIAL DIMENSIONS RADAR B2B -->
+  <!-- FAQ OFICIAL DIMENSIONS RADAR B2B (1 PERGUNTA POR INFORMACAO + SCROLL INTERNO COM FADE) -->
   <section class="panel block-gap reveal-block" id="secFaqDimensions">
-    <h2 style="margin:0 0 6px;font-size:22px;">Dúvidas Frequentes • FAQ</h2>
+    <h2 style="margin:0 0 4px;font-size:22px;">Dúvidas Frequentes • FAQ</h2>
 
-    <div class="faq-list">
-      <details class="faq-item" open>
-        <summary>Como funciona a cortesia gratuita (3 + 3)?</summary>
-        <div class="faq-body">
-          Você informa Nome, E-mail e CNPJ (ou nome da empresa para buscas nos EUA/Global), define seu perfil de cliente ideal e recebe <strong>3 oportunidades reais</strong> para validar. Com base nas suas marcações (Positivo, Atenção ou Negativo), o motor calibra e gera <strong>+3 oportunidades para você confirmar</strong> a melhoria — sem pedir cartão.
-        </div>
-      </details>
+    <div class="faq-scroll-wrap">
+      <div class="faq-scroll-box">
+        <div class="faq-list" style="margin-top:0;">
 
-      <details class="faq-item">
-        <summary>Por que o Decisor e o WhatsApp só aparecem depois que eu valido?</summary>
-        <div class="faq-body">
-          Para proteger tanto o seu investimento quanto a qualidade da calibragem: <strong>antes de aprovar</strong>, você pode navegar livremente em <strong>🌐 Canais ▾</strong> (Site, LinkedIn, Instagram, Google Maps e CNPJ — abrindo no popup lateral) para auditar a empresa. Só quando você confirma <strong>👍 Positivo</strong> (ou <strong>⚠️ Atenção</strong> com seu ajuste) o sistema desbloqueia o Decisor e o contato direto.
-        </div>
-      </details>
+          <details class="faq-item">
+            <summary>Como funciona a cortesia gratuita (3 + 3 oportunidades)?</summary>
+            <div class="faq-body">
+              Você informa Nome, E-mail e CNPJ (ou nome da empresa para buscas globais), define seu cliente ideal e recebe <strong>3 oportunidades reais</strong> para validar. Depois da sua calibragem, o sistema gera <strong>+3 oportunidades calibradas</strong> para você confirmar a precisão — sem pedir cartão.
+            </div>
+          </details>
 
-      <details class="faq-item">
-        <summary>O que acontece quando eu marco 👎 Negativo? Consome minha cota?</summary>
-        <div class="faq-body">
-          <strong>Não consome sua cota!</strong> Ao marcar <strong>👎 Negativo</strong>, você informa rapidamente o motivo para o motor excluir aquele perfil nas próximas rodadas — os contatos não são exibidos e sua cota fica preservada para oportunidades realmente úteis.
-        </div>
-      </details>
+          <details class="faq-item">
+            <summary>Para que servem a URL Source e a URL Destino (Cliente-Modelo)?</summary>
+            <div class="faq-body">
+              A <strong>URL Source</strong> (site da sua empresa) ajuda o motor a construir a Dor Operacional e o Argumento de ROI exatamente na voz da sua oferta real. Já a <strong>URL Destino</strong> (ou CNPJ de um cliente-modelo) diz ao motor para espelhar empresas com o mesmo perfil e porte.
+            </div>
+          </details>
 
-      <details class="faq-item">
-        <summary>Como funciona o pagamento de R$ 197,00 (40 + 9 bônus) e a liberação?</summary>
-        <div class="faq-body">
-          É um <strong>pagamento único via Asaas (Pix ou Boleto)</strong>, sem assinatura e sem fidelidade. Assim que o Pix é confirmado (em poucos segundos), o sistema gera automaticamente sua chave exclusiva e envia um <strong>e-mail com o Link Mágico</strong> que já abre sua conta ativada com 40 oportunidades + 9 de bônus (49 no total).
-        </div>
-      </details>
+          <details class="faq-item">
+            <summary>Funciona apenas no Brasil ou também nos EUA e outros países?</summary>
+            <div class="faq-body">
+              Funciona no <strong>Brasil, EUA e mundo inteiro</strong>. No Brasil, o motor cruza automaticamente <strong>Receita Federal (CNPJ, CNAE, Porte e Sócios/QSA)</strong> e WhatsApp móvel verificado. Em buscas <strong>EUA / Global</strong>, entrega empresas reais com site oficial, executivo decisor (CEO/Founder/VP), LinkedIn, e-mail corporativo e fato verificável de momento.
+            </div>
+          </details>
 
-      <details class="faq-item">
-        <summary>Posso exportar minhas oportunidades em CSV?</summary>
-        <div class="faq-body">
-          <strong>Sim — desde a primeira rodada gratuita!</strong> Assim que você valida todas as oportunidades da rodada, o botão <strong>📥 Exportar CSV</strong> é liberado para baixar todas as empresas aprovadas e desbloqueadas (prontas para Excel, CRM ou Radar completo).
-        </div>
-      </details>
+          <details class="faq-item">
+            <summary>Como funciona a auditoria nos Canais em popup lateral?</summary>
+            <div class="faq-body">
+              Em cada oportunidade você pode abrir <strong>Site Oficial, Google &amp; Google Maps, LinkedIn, Instagram e Consulta CNPJ</strong> em um popup lateral (34% da tela) sem perder a página principal — podendo ainda marcar canal por canal como certo, atenção ou erro para afinar o motor.
+            </div>
+          </details>
 
-      <details class="faq-item">
-        <summary>Funciona para encontrar empresas nos EUA e em outros países?</summary>
-        <div class="faq-body">
-          <strong>Sim!</strong> Basta selecionar <strong>🌎 EUA / Global</strong> no formulário. Em buscas internacionais o motor não exige CNPJ nem WhatsApp brasileiro — entrega empresas reais com site oficial, decisor (CEO/Founder/VP), LinkedIn, e-mail corporativo, fato verificável recente e sugestão de abordagem no idioma do país.
-        </div>
-      </details>
+          <details class="faq-item">
+            <summary>Por que o Nome do Decisor e o WhatsApp só aparecem depois que eu valido?</summary>
+            <div class="faq-body">
+              Para garantir a <strong>Regra Justa</strong> e proteger a qualidade da calibragem: primeiro você audita a empresa nos Canais para ter certeza de que ela serve para o seu negócio; só quando você confirma <strong>Positivo</strong> (ou <strong>Atenção</strong>) o sistema desbloqueia o Decisor e o contato direto.
+            </div>
+          </details>
 
-      <details class="faq-item">
-        <summary>Qual a diferença entre Dimensions Radar B2B, Dimensions Go e Dimensions OS?</summary>
-        <div class="faq-body">
-          <strong>Dimensions Radar B2B (R$ 197 único):</strong> ideal para validar no campo com 40 + 9 oportunidades calibradas.<br />
-          <strong>Dimensions Go (Em breve • Lista de Espera):</strong> rotina diária recorrente com 7, 21 ou 35 oportunidades/dia e de 1 a 6 ICPs.<br />
-          <strong>Dimensions OS (Web R$ 4.999/mês ou + Antigravity R$ 6.999/mês):</strong> ecossistema completo com todas as ferramentas e addons inclusos + assessoria mensal ou quinzenal (e Agente de IA C-Level na versão Antigravity).
+          <details class="faq-item">
+            <summary>O que acontece quando eu marco Negativo? Consome minha cota?</summary>
+            <div class="faq-body">
+              <strong>Não consome sua cota.</strong> Ao marcar <strong>Negativo</strong> e informar o motivo, o motor registra esse perfil para <strong>exclusão nas próximas rodadas</strong> — os contatos continuam ocultos e sua cota fica preservada para oportunidades realmente úteis.
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>Qual a diferença entre Positivo e Atenção?</summary>
+            <div class="faq-body">
+              <strong>Positivo</strong> confirma que a empresa tem alto fit, libera os contatos e reforça esse perfil. <strong>Atenção</strong> serve quando a empresa interessa, mas há alguma ressalva (ex.: porte, cargo ou canal específico) — você registra sua observação na calibragem e também libera os contatos.
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>A minha calibragem fica salva se eu trocar de computador?</summary>
+            <div class="faq-body">
+              <strong>Sim!</strong> Assim que você ativa sua conta (via Nível 1 ou Cupom Convite), todo o seu histórico de aprovações, atenções, exclusões e empresas já vistas fica <strong>salvo na nuvem</strong> vinculado à sua licença — acompanha você em qualquer navegador.
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>Posso exportar minhas oportunidades em CSV?</summary>
+            <div class="faq-body">
+              <strong>Sim — desde a primeira rodada gratuita.</strong> Assim que você conclui a validação de todas as oportunidades da rodada, o botão <strong>Exportar CSV</strong> é liberado para baixar todas as empresas aprovadas e desbloqueadas, prontas para Excel, CRM ou Radar completo.
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>Como funciona o Nível 1 (40 + 9 bônus por R$ 197,00) e a liberação automática?</summary>
+            <div class="faq-body">
+              É um <strong>pagamento único via Asaas (Pix ou Boleto)</strong>, sem assinatura e sem fidelidade. Assim que o Pix é confirmado (em segundos), o sistema cria automaticamente sua chave exclusiva e envia um <strong>e-mail com o Link Mágico</strong> que já abre sua conta ativada com 49 oportunidades reais.
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>Como funcionam os Níveis 2 (Dimensions Go) e 3 (Dimensions OS)?</summary>
+            <div class="faq-body">
+              <strong>Nível 2 — Dimensions Go (Em breve • Vagas Limitadas):</strong> rotina diária recorrente com 7, 21 ou 35 oportunidades/dia e de 1 a 6 ICPs dedicados.<br />
+              <strong>Nível 3 — Dimensions OS (Em breve • Vagas Limitadas):</strong> ecossistema completo com todas as ferramentas e addons integrados (sem cobrança por módulo avulso) + Assessoria Mensal (Web) ou Quinzenal + Agente de IA C-Level (+ Antigravity). Entre na Fila de Espera para ter prioridade.
+            </div>
+          </details>
+
         </div>
-      </details>
+      </div>
+      <div class="faq-scroll-hint">Role dentro da caixa para ver todas as 11 perguntas ↓</div>
     </div>
 
-    <div style="margin-top:26px;padding-top:20px;border-top:1px dashed var(--fnw-border,var(--border));display:flex;justify-content:center;">
+    <div style="margin-top:24px;padding-top:18px;border-top:1px dashed var(--fnw-border,var(--border));display:flex;justify-content:center;">
       <button type="button" class="btn btn-primary" style="padding:13px 26px;font-size:15px;" onclick="document.getElementById('assinar-clube').scrollIntoView({behavior:'smooth',block:'start'})"><span>Escale no seu ritmo</span><svg class="svg-ic" viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg></button>
     </div>
   </section>
