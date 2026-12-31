@@ -779,8 +779,11 @@
           <button type="button" class="nav-planos-item" onclick="irAncoraPlano('secDimensionsGo')">
             <strong><span>Nível 2 • Dimensions Go</span><span class="nav-planos-badge soon">Em breve</span></strong>
           </button>
-          <button type="button" class="nav-planos-item" onclick="irAncoraPlano('secDimensionsOs')">
-            <strong><span>Nível 3 • Dimensions OS</span><span class="nav-planos-badge soon">Em breve</span></strong>
+          <button type="button" class="nav-planos-item" onclick="irAncoraPlano('cardNivel3OsWeb')">
+            <strong><span>Nível 3 • Dimensions OS Web</span><span class="nav-planos-badge soon">Em breve</span></strong>
+          </button>
+          <button type="button" class="nav-planos-item" onclick="irAncoraPlano('cardNivel4OsDesktop')">
+            <strong><span>Nível 4 • Dimensions OS Desktop</span><span class="nav-planos-badge soon">Em breve</span></strong>
           </button>
           <div style="border-top:1px dashed var(--fnw-border,#cbd5e1);margin:4px 0;"></div>
           <button type="button" class="nav-planos-item" onclick="irAncoraPlano('secFaqDimensions')">
@@ -1169,7 +1172,7 @@
     <div style="margin-bottom:20px;">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px;">
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-          <span style="font-size:13px;font-weight:900;text-transform:uppercase;letter-spacing:.05em;color:var(--fnw-accent,var(--accent));">Nível 3 • Dimensions OS (Ecossistema Completo com Assessoria)</span>
+          <span style="font-size:13px;font-weight:900;text-transform:uppercase;letter-spacing:.05em;color:var(--fnw-accent,var(--accent));">Níveis 3 e 4 • Dimensions OS (Ecossistema Completo com Assessoria)</span>
           <span style="font-size:12.5px;font-weight:900;padding:4px 12px;border-radius:999px;background:rgba(217,119,6,.16);border:1px solid rgba(217,119,6,.38);color:#b45309;letter-spacing:.03em;">EM BREVE • VAGAS LIMITADAS</span>
         </div>
         <span id="waitlistOsMsg" style="font-size:13px;font-weight:800;"></span>
@@ -1180,11 +1183,11 @@
     </div>
 
     <div class="grid2" style="gap:22px;">
-      <!-- COLUNA 1: DIMENSIONS OS - WEB -->
-      <div class="plan-card" style="cursor:default;padding:24px;gap:16px;background:var(--fnw-card,var(--card));border:1px solid var(--fnw-border,var(--border));">
+      <!-- COLUNA 1: NIVEL 3 — DIMENSIONS OS WEB -->
+      <div class="plan-card" id="cardNivel3OsWeb" style="cursor:default;padding:24px;gap:16px;background:var(--fnw-card,var(--card));border:1px solid var(--fnw-border,var(--border));">
         <div>
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-            <span style="font-size:12px;font-weight:900;text-transform:uppercase;color:var(--fnw-muted,var(--muted));">🌀 Dimensions OS — Web</span>
+            <span style="font-size:12px;font-weight:900;text-transform:uppercase;color:var(--fnw-muted,var(--muted));">Nível 3 • Dimensions OS Web</span>
             <span style="font-size:12px;font-weight:900;padding:4px 11px;border-radius:999px;background:rgba(217,119,6,.16);border:1px solid rgba(217,119,6,.35);color:#b45309;">EM BREVE</span>
           </div>
           <div style="opacity:.70;">
@@ -1199,16 +1202,16 @@
           </div>
         </div>
         <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">
-          <button type="button" class="btn btn-primary" style="width:100%;font-size:13.5px;padding:11px 14px;font-weight:800;" onclick="entrarListaEsperaOs('Dimensions OS — Web (R$ 4.999/mês)')"><svg class="svg-ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>Entrar na Fila de Espera</span><svg class="svg-ic" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>
+          <button type="button" class="btn btn-primary" style="width:100%;font-size:13.5px;padding:11px 14px;font-weight:800;" onclick="entrarListaEsperaOs('Nível 3 — Dimensions OS Web (R$ 4.999/mês)')"><svg class="svg-ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>Entrar na Fila de Espera</span><svg class="svg-ic" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>
           <a href="demo_lp_v2.html" id="linkDimOsDegrau3" class="dim-portal-link" onclick="event.preventDefault();openFounderPopup(this.href, 'Dimensions OS')" style="text-align:center;font-size:12px;font-weight:700;color:var(--fnw-muted,var(--muted));text-decoration:none;">Ver detalhes do Dimensions OS ↗</a>
         </div>
       </div>
 
-      <!-- COLUNA 2: DIMENSIONS OS + ANTIGRAVITY -->
-      <div class="plan-card" style="cursor:default;padding:24px;gap:16px;background:var(--fnw-card,var(--card));border:1px solid var(--fnw-border,var(--border));">
+      <!-- COLUNA 2: NIVEL 4 — DIMENSIONS OS DESKTOP -->
+      <div class="plan-card" id="cardNivel4OsDesktop" style="cursor:default;padding:24px;gap:16px;background:var(--fnw-card,var(--card));border:1px solid var(--fnw-border,var(--border));">
         <div>
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-            <span style="font-size:12px;font-weight:900;text-transform:uppercase;color:var(--fnw-muted,var(--muted));">🌀 Dimensions OS + Antigravity</span>
+            <span style="font-size:12px;font-weight:900;text-transform:uppercase;color:var(--fnw-muted,var(--muted));">Nível 4 • Dimensions OS Desktop</span>
             <span style="font-size:12px;font-weight:900;padding:4px 11px;border-radius:999px;background:rgba(217,119,6,.16);border:1px solid rgba(217,119,6,.35);color:#b45309;">EM BREVE</span>
           </div>
           <div style="opacity:.70;">
@@ -1224,8 +1227,8 @@
           </div>
         </div>
         <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">
-          <button type="button" class="btn btn-primary" style="width:100%;font-size:13.5px;padding:11px 14px;font-weight:800;" onclick="entrarListaEsperaOs('Dimensions OS + Antigravity (R$ 6.999/mês)')"><svg class="svg-ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>Entrar na Fila de Espera</span><svg class="svg-ic" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>
-          <a href="demo_lp_v2.html" class="dim-portal-link" onclick="event.preventDefault();openFounderPopup(this.href, 'Dimensions OS + Antigravity')" style="text-align:center;font-size:12px;font-weight:700;color:var(--fnw-muted,var(--muted));text-decoration:none;">Ver detalhes do Dimensions OS ↗</a>
+          <button type="button" class="btn btn-primary" style="width:100%;font-size:13.5px;padding:11px 14px;font-weight:800;" onclick="entrarListaEsperaOs('Nível 4 — Dimensions OS Desktop (R$ 6.999/mês)')"><svg class="svg-ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>Entrar na Fila de Espera</span><svg class="svg-ic" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>
+          <a href="demo_lp_v2.html" class="dim-portal-link" onclick="event.preventDefault();openFounderPopup(this.href, 'Dimensions OS Desktop')" style="text-align:center;font-size:12px;font-weight:700;color:var(--fnw-muted,var(--muted));text-decoration:none;">Ver detalhes do Dimensions OS ↗</a>
         </div>
       </div>
     </div>
@@ -1309,10 +1312,10 @@
           </details>
 
           <details class="faq-item">
-            <summary>Como funcionam os Níveis 2 (Dimensions Go) e 3 (Dimensions OS)?</summary>
+            <summary>Como funcionam os Níveis 2 (Go), 3 (OS Web) e 4 (OS Desktop)?</summary>
             <div class="faq-body">
               <strong>Nível 2 — Dimensions Go (Em breve • Vagas Limitadas):</strong> rotina diária recorrente com 7, 21 ou 35 oportunidades/dia e de 1 a 6 ICPs dedicados.<br />
-              <strong>Nível 3 — Dimensions OS (Em breve • Vagas Limitadas):</strong> ecossistema completo com todas as ferramentas e addons integrados (sem cobrança por módulo avulso) + Assessoria Mensal (Web) ou Quinzenal + Agente de IA C-Level (+ Antigravity). Entre na Fila de Espera para ter prioridade.
+              <strong>Nível 3 — Dimensions OS Web (Em breve • Vagas Limitadas):</strong> todas as ferramentas e addons integrados na web + Assessoria Mensal.<br /><strong>Nível 4 — Dimensions OS Desktop (Em breve • Vagas Limitadas):</strong> todas as ferramentas inclusas + Agente de IA C-Level + Assessoria Quinzenal. Entre na Fila de Espera para ter prioridade.
             </div>
           </details>
 
@@ -2686,7 +2689,7 @@ async function ativarMembroClub(keyOverride, emailOverride) {
           <li><strong>Cortesia:</strong> 3 para calibrar + 3 para confirmar (Grátis)</li>
           <li><strong>Nível 1 — Dimensions Radar B2B:</strong> 40 + 9 bônus (49 oportunidades) → <strong>R$ 197,00 único</strong></li>
           <li><strong>Nível 2 — Dimensions Go (Fila de Espera):</strong> 7/dia (999,90) • 21/dia (1.899,90) • 35/dia (2.999,90)</li>
-          <li><strong>Dimensions OS (Fila de Espera):</strong> Web (R$ 4.999/mês • Assessoria Mensal) • + Antigravity (R$ 6.999/mês • Agente C-Level + Assessoria Quinzenal)</li>
+          <li><strong>Nível 3 — Dimensions OS Web:</strong> R$ 4.999/mês (Assessoria Mensal) • <strong>Nível 4 — Dimensions OS Desktop:</strong> R$ 6.999/mês (Agente C-Level + Assessoria Quinzenal)</li>
           <li><strong>Códigos rápidos locais de teste:</strong> <code>b2b197</code> (7/dia) • <code>b2b199</code> (21/dia) • <code>b2b299</code> (35/dia)</li>
         </ul>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
