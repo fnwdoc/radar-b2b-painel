@@ -1,14 +1,18 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Redirecionando para B2B Club • by FNW</title>
-<script>
-  window.location.replace("b2b_club.html" + window.location.search);
-</script>
+  <meta charset="utf-8" />
+  <title>Dimensions Radar B2B — by FNW</title>
+  <script>
+    (function(){
+      var qs = window.location.search || "";
+      var hs = window.location.hash || "";
+      window.location.replace("dimensions_radar.html" + qs + hs);
+    })();
+  </script>
+  <meta http-equiv="refresh" content="0; url=dimensions_radar.html" />
 </head>
-<body style="font-family:system-ui,sans-serif;padding:40px;text-align:center;">
-  Abrindo B2B Club...
+<body>
+  <p>Redirecionando para <a href="dimensions_radar.html">Dimensions Radar B2B</a>...</p>
 </body>
 </html>

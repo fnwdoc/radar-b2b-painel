@@ -1986,7 +1986,7 @@ function processarWebhookAsaas_(body) {
   }
 
   // Dispara e-mail automático instantâneo com o código e link mágico já ativado!
-  const magicLink = `https://fnwdoc.github.io/radar-b2b-painel/b2b_club.html?email=${encodeURIComponent(clienteEmail)}&key=${encodeURIComponent(chaveFinal)}`;
+  const magicLink = `https://fnwdoc.github.io/radar-b2b-painel/dimensions_radar.html?email=${encodeURIComponent(clienteEmail)}&key=${encodeURIComponent(chaveFinal)}`;
   let emailStatus = "enviado";
   try {
     const assunto = `🎯 Seu acesso ao ${planoNome} está liberado!`;
@@ -2150,7 +2150,7 @@ function resgatarCupomDimensions_(body) {
   }
 
   // Envia e-mail automatico com o link magico
-  const magicLink = `https://fnwdoc.github.io/radar-b2b-painel/b2b_club.html?email=${encodeURIComponent(email)}&key=${encodeURIComponent(chaveFinal)}`;
+  const magicLink = `https://fnwdoc.github.io/radar-b2b-painel/dimensions_radar.html?email=${encodeURIComponent(email)}&key=${encodeURIComponent(chaveFinal)}`;
   let emailStatus = "enviado";
   try {
     const assunto = `🎁 Seu convite ${cupInfo.cupom} no Dimensions Radar B2B está ativo!`;
