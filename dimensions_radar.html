@@ -541,6 +541,67 @@
     border-color: var(--fnw-accent, var(--accent));
     color: #fff;
   }
+  /* Design executivo refinado para botões e ícones SVG (sem cara genérica de IA) */
+  .svg-ic {
+    width: 15px; height: 15px;
+    stroke: currentColor; fill: none; stroke-width: 1.85;
+    stroke-linecap: round; stroke-linejoin: round;
+    flex-shrink: 0; display: inline-block; vertical-align: -2px;
+  }
+  .btn, .fnw-ap-btn {
+    border-radius: 9px !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.01em !important;
+    transition: background .18s ease, border-color .18s ease, transform .15s ease, box-shadow .18s ease !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+  }
+  .btn:hover, .fnw-ap-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(15, 23, 42, .08);
+  }
+  .btn-primary {
+    box-shadow: 0 4px 14px rgba(30, 36, 155, .20);
+  }
+  .btn-primary:hover {
+    box-shadow: 0 8px 22px rgba(30, 36, 155, .28) !important;
+  }
+  .nav-clean-btn {
+    background: transparent !important;
+    border: 1px solid var(--fnw-border, var(--border)) !important;
+    color: var(--fnw-text, var(--text)) !important;
+    padding: 7px 14px !important;
+    font-size: 13px !important;
+    border-radius: 9px !important;
+    text-decoration: none !important;
+  }
+  .nav-clean-btn:hover {
+    background: var(--fnw-card, #ffffff) !important;
+    border-color: var(--fnw-accent, var(--accent)) !important;
+    color: var(--fnw-accent, var(--accent)) !important;
+  }
+  #fnwThemeMount .fnw-ap-btn {
+    background: transparent !important;
+    border: 1px solid var(--fnw-border, var(--border)) !important;
+    color: var(--fnw-text, var(--text)) !important;
+    padding: 7px 13px !important;
+    font-size: 13px !important;
+    height: auto !important;
+    line-height: 1.2 !important;
+  }
+  #fnwThemeMount .fnw-ap-btn:hover {
+    background: var(--fnw-card, #ffffff) !important;
+    border-color: var(--fnw-accent, var(--accent)) !important;
+  }
+  .hero-ic-badge {
+    width: 26px; height: 26px; border-radius: 7px;
+    background: rgba(30, 36, 155, .08);
+    color: var(--fnw-accent, var(--accent));
+    display: inline-flex; align-items: center; justify-content: center;
+    flex-shrink: 0; margin-top: 1px;
+  }
 </style>
 </head>
 <body>
@@ -553,7 +614,7 @@
     </a>
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
       <span id="memberStatusPill" style="display:none;font-size:12px;font-weight:800;padding:4px 11px;border-radius:999px;background:rgba(4,120,87,.14);color:#047857;border:1px solid rgba(4,120,87,.4);"></span>
-      <a href="#assinar-clube" class="btn" style="padding:7px 13px;font-size:12.5px;">🎯 Planos Dimensions</a>
+      <a href="#assinar-clube" class="btn nav-clean-btn"><svg class="svg-ic" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>Planos</span></a>
       <span id="fnwThemeMount"></span>
     </div>
   </div>
@@ -563,20 +624,20 @@
   <!-- HERO EXECUTIVO 2 COLUNAS (COM RESPIRO + VISUAL GLOBAL) -->
   <section class="hero-split reveal-block in-view">
     <div>
-      <span class="eyebrow" style="margin-bottom:14px;">🎯 Dimensions Radar B2B • Brasil, EUA e Global</span>
+      <span class="eyebrow" style="margin-bottom:14px;">Dimensions Radar B2B • Brasil, EUA e Global</span>
       <h1 style="margin:0 0 18px;line-height:1.08;">Descubra Empresas que<br /><span>ainda não descobriram seu negócio.</span></h1>
       <p class="hero-lead" style="margin:0;font-size:18px;line-height:1.55;">
         Enxergue para quem ofertar seu produto ou serviço e por quê.
       </p>
 
       <ul class="hero-bullets">
-        <li><span>🎯</span><span><strong>Cortesia gratuita:</strong> 3 oportunidades para calibrar + 3 para confirmar.</span></li>
-        <li><span>🌎</span><span><strong>Brasil, EUA e Global:</strong> empresas reais, decisores e fato de momento.</span></li>
-        <li><span>⚡</span><span><strong>Vá com calma:</strong> audite nos canais antes de liberar contatos ou escalar para o <strong>Dimensions Go</strong> / <strong>OS</strong>.</span></li>
+        <li><span class="hero-ic-badge"><svg class="svg-ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg></span><span><strong>Cortesia gratuita:</strong> 3 oportunidades para calibrar + 3 para confirmar.</span></li>
+        <li><span class="hero-ic-badge"><svg class="svg-ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span><span><strong>Brasil, EUA e Global:</strong> empresas reais, decisores e fato de momento.</span></li>
+        <li><span class="hero-ic-badge"><svg class="svg-ic" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg></span><span><strong>Vá com calma:</strong> audite nos canais antes de liberar contatos ou escalar para o <strong>Dimensions Go</strong> / <strong>OS</strong>.</span></li>
       </ul>
 
       <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
-        <a href="#secProvaForm" class="btn btn-primary" style="padding:12px 20px;font-size:14.5px;text-decoration:none;">🚀 Testar Cortesia Grátis Agora ↓</a>
+        <a href="#secProvaForm" class="btn btn-primary" style="padding:12px 22px;font-size:14.5px;text-decoration:none;"><span>Testar Cortesia Grátis</span><svg class="svg-ic" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg></a>
         <span style="font-size:12.5px;color:var(--fnw-muted,var(--muted));">Sem cartão • Calibragem salva na sua conta</span>
       </div>
     </div>
@@ -705,7 +766,7 @@
 
       <!-- BOTÃO PASSO 1 (ANTES DE IDENTIFICAR A EMPRESA) -->
       <div id="step1BtnWrap" style="margin-top:16px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
-        <button type="button" id="btnIdentificarEmpresa" class="btn btn-primary" onclick="avancarParaClienteIdeal()">⚡ Identificar minha Empresa e Começar →</button>
+        <button type="button" id="btnIdentificarEmpresa" class="btn btn-primary" onclick="avancarParaClienteIdeal()"><span>Identificar minha Empresa</span><svg class="svg-ic" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>
         <span style="font-size:12px;color:var(--fnw-muted,var(--muted));">Sem cartão • Degustação imediata direto no sistema</span>
       </div>
 
@@ -796,7 +857,7 @@
   <!-- PASSO 3: ESCADA OFICIAL DIMENSIONS (LAYOUT LIMPO: NÍVEL 1 COM CTA COLADO -> NÍVEL 2 GO -> NÍVEL 3 OS) -->
   <section class="panel club-offer block-gap reveal-block" id="assinar-clube">
     <div style="margin-bottom:16px;">
-      <span class="eyebrow">🎯 Escada Dimensions • Do Teste Calibrado à Operação Completa</span>
+      <span class="eyebrow">Escada Dimensions • Do Teste Calibrado à Operação Completa</span>
       <h2 style="margin:0 0 6px;font-size:25px;line-height:1.15;">Escale no seu ritmo — só depois de calibrar</h2>
       <p style="margin:0;font-size:14px;color:var(--fnw-muted,var(--muted));">
         Comece pela <strong>cortesia gratuita</strong> acima para calibrar seu perfil. Quando os resultados estiverem alinhados com a sua operação, ative o <strong>Nível 1</strong> abaixo:
@@ -808,7 +869,7 @@
       <div class="grid2" style="align-items:center;gap:20px;">
         <div>
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
-            <span style="font-size:11.5px;font-weight:900;text-transform:uppercase;color:#047857;">🔥 Recomendado (Vá com calma!) • Nível 1: Dimensions Radar B2B</span>
+            <span style="font-size:11.5px;font-weight:900;text-transform:uppercase;color:#047857;">Recomendado (Vá com calma) • Nível 1 — Dimensions Radar B2B</span>
             <span style="font-size:10.5px;font-weight:800;padding:2px 9px;border-radius:999px;background:rgba(4,120,87,.14);color:#047857;">Pagamento único • Sem fidelidade</span>
           </div>
           <h3 style="margin:2px 0 8px;font-size:22px;font-weight:900;line-height:1.2;">40 oportunidades + 9 de bônus <span style="font-size:14px;font-weight:700;color:var(--fnw-muted,var(--muted));">(49 oportunidades reais)</span></h3>
@@ -831,17 +892,17 @@
           <p style="margin:0 0 12px;font-size:12.5px;color:var(--fnw-muted,var(--muted));">
             Checkout oficial <strong>Asaas (Pix / Boleto)</strong>. Assim que o Pix confirmar, seu código exclusivo e link mágico de acesso chegam no seu e-mail em segundos:
           </p>
-          <button type="button" class="btn btn-primary" style="width:100%;font-size:14.5px;padding:12px 16px;margin-bottom:8px;" onclick="abrirCheckoutAsaasPlano()">⚡ Pagar R$ 197,00 via Pix / Boleto (Ativar Agora) →</button>
+          <button type="button" class="btn btn-primary" style="width:100%;font-size:14.5px;padding:12px 16px;margin-bottom:8px;" onclick="abrirCheckoutAsaasPlano()"><svg class="svg-ic" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg><span>Ativar Agora — R$ 197,00 (Pix / Boleto)</span><svg class="svg-ic" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:11.5px;color:var(--fnw-muted,var(--muted));margin-bottom:12px;">
             <span>🔒 Pagamento seguro Asaas • Liberação imediata</span>
-            <button type="button" class="mini-btn" onclick="document.getElementById('secFaqDimensions').scrollIntoView({behavior:'smooth',block:'start'})">❓ Dúvidas — FAQ</button>
+            <button type="button" class="mini-btn" onclick="document.getElementById('secFaqDimensions').scrollIntoView({behavior:'smooth',block:'start'})"><svg class="svg-ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>Dúvidas — FAQ</span></button>
           </div>
 
           <div style="padding-top:11px;border-top:1px dashed var(--fnw-border,var(--border));">
             <label for="cMemberCode" style="font-size:12px;">🔑 Tem um Código de Acesso ou Cupom Convite?</label>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <input id="cMemberCode" type="text" placeholder="Ex.: FNW-CLUB-... ou VIP-ASTOR" style="flex:1;min-width:140px;padding:8px 10px;font-size:13px;" />
-              <button type="button" class="btn" style="padding:8px 13px;font-size:12.5px;" onclick="ativarMembroClub()">🔓 Ativar / Resgatar</button>
+              <button type="button" class="btn" style="padding:8px 13px;font-size:12.5px;" onclick="ativarMembroClub()"><svg class="svg-ic" viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg><span>Ativar / Resgatar</span></button>
             </div>
             <div id="memberCodeMsg" style="margin-top:6px;font-size:12px;font-weight:700;"></div>
           </div>
@@ -856,8 +917,8 @@
       <div style="margin-bottom:20px;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px;">
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-            <span style="font-size:13px;font-weight:900;text-transform:uppercase;letter-spacing:.05em;color:var(--fnw-accent,var(--accent));">🚀 Nível 2 • Dimensions Go</span>
-            <span style="font-size:12.5px;font-weight:900;padding:4px 12px;border-radius:999px;background:rgba(217,119,6,.16);border:1px solid rgba(217,119,6,.38);color:#b45309;letter-spacing:.03em;">⏳ EM BREVE • VAGAS LIMITADAS</span>
+            <span style="font-size:13px;font-weight:900;text-transform:uppercase;letter-spacing:.05em;color:var(--fnw-accent,var(--accent));">Nível 2 • Dimensions Go</span>
+            <span style="font-size:12.5px;font-weight:900;padding:4px 12px;border-radius:999px;background:rgba(217,119,6,.16);border:1px solid rgba(217,119,6,.38);color:#b45309;letter-spacing:.03em;">EM BREVE • VAGAS LIMITADAS</span>
           </div>
           <span id="waitlistGoMsg" style="font-size:13px;font-weight:800;"></span>
         </div>
@@ -872,7 +933,7 @@
           <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
               <span style="font-size:11.5px;font-weight:800;text-transform:uppercase;color:var(--fnw-muted,var(--muted));">Dimensions Go • Essencial</span>
-              <span style="font-size:12px;font-weight:900;padding:4px 11px;border-radius:999px;background:rgba(217,119,6,.16);border:1px solid rgba(217,119,6,.35);color:#b45309;">⏳ EM BREVE</span>
+              <span style="font-size:12px;font-weight:900;padding:4px 11px;border-radius:999px;background:rgba(217,119,6,.16);border:1px solid rgba(217,119,6,.35);color:#b45309;">EM BREVE</span>
             </div>
             <div style="opacity:.68;">
               <h3 style="margin:0 0 8px;font-size:19px;font-weight:800;color:var(--fnw-muted,var(--muted));">7 oportunidades / dia</h3>
@@ -881,7 +942,7 @@
               <div style="font-size:12px;font-weight:600;color:#4f8f7b;margin-top:3px;">210 oportunidades reais/mês</div>
             </div>
           </div>
-          <button type="button" class="btn btn-primary" style="width:100%;font-size:13.5px;padding:11px 14px;font-weight:800;" onclick="entrarListaEsperaGoPlano(7, '999,90')">⏳ Entrar na Fila de Espera →</button>
+          <button type="button" class="btn btn-primary" style="width:100%;font-size:13.5px;padding:11px 14px;font-weight:800;" onclick="entrarListaEsperaGoPlano(7, '999,90')"><svg class="svg-ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>Entrar na Fila de Espera</span><svg class="svg-ic" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>
         </div>
 
         <!-- GO 2: 21/DIA -->
@@ -889,7 +950,7 @@
           <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
               <span style="font-size:11.5px;font-weight:800;text-transform:uppercase;color:var(--fnw-muted,var(--muted));">Dimensions Go • Tração</span>
-              <span style="font-size:12px;font-weight:900;padding:4px 11px;border-radius:999px;background:rgba(217,119,6,.16);border:1px solid rgba(217,119,6,.35);color:#b45309;">⏳ EM BREVE</span>
+              <span style="font-size:12px;font-weight:900;padding:4px 11px;border-radius:999px;background:rgba(217,119,6,.16);border:1px solid rgba(217,119,6,.35);color:#b45309;">EM BREVE</span>
             </div>
             <div style="opacity:.68;">
               <h3 style="margin:0 0 8px;font-size:19px;font-weight:800;color:var(--fnw-muted,var(--muted));">21 oportunidades / dia</h3>
@@ -898,7 +959,7 @@
               <div style="font-size:12px;font-weight:600;color:#4f8f7b;margin-top:3px;">630 oportunidades reais/mês</div>
             </div>
           </div>
-          <button type="button" class="btn btn-primary" style="width:100%;font-size:13.5px;padding:11px 14px;font-weight:800;" onclick="entrarListaEsperaGoPlano(21, '1.899,90')">⏳ Entrar na Fila de Espera →</button>
+          <button type="button" class="btn btn-primary" style="width:100%;font-size:13.5px;padding:11px 14px;font-weight:800;" onclick="entrarListaEsperaGoPlano(21, '1.899,90')"><svg class="svg-ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>Entrar na Fila de Espera</span><svg class="svg-ic" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>
         </div>
 
         <!-- GO 3: 35/DIA -->
@@ -906,7 +967,7 @@
           <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
               <span style="font-size:11.5px;font-weight:800;text-transform:uppercase;color:var(--fnw-muted,var(--muted));">Dimensions Go • Escala</span>
-              <span style="font-size:12px;font-weight:900;padding:4px 11px;border-radius:999px;background:rgba(217,119,6,.16);border:1px solid rgba(217,119,6,.35);color:#b45309;">⏳ EM BREVE</span>
+              <span style="font-size:12px;font-weight:900;padding:4px 11px;border-radius:999px;background:rgba(217,119,6,.16);border:1px solid rgba(217,119,6,.35);color:#b45309;">EM BREVE</span>
             </div>
             <div style="opacity:.68;">
               <h3 style="margin:0 0 8px;font-size:19px;font-weight:800;color:var(--fnw-muted,var(--muted));">35 oportunidades / dia</h3>
@@ -915,7 +976,7 @@
               <div style="font-size:12px;font-weight:600;color:#4f8f7b;margin-top:3px;">1.050 oportunidades reais/mês</div>
             </div>
           </div>
-          <button type="button" class="btn btn-primary" style="width:100%;font-size:13.5px;padding:11px 14px;font-weight:800;" onclick="entrarListaEsperaGoPlano(35, '2.999,90')">⏳ Entrar na Fila de Espera →</button>
+          <button type="button" class="btn btn-primary" style="width:100%;font-size:13.5px;padding:11px 14px;font-weight:800;" onclick="entrarListaEsperaGoPlano(35, '2.999,90')"><svg class="svg-ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>Entrar na Fila de Espera</span><svg class="svg-ic" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>
         </div>
       </div>
   </section>
@@ -925,8 +986,8 @@
     <div style="margin-bottom:20px;">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px;">
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-          <span style="font-size:13px;font-weight:900;text-transform:uppercase;letter-spacing:.05em;color:var(--fnw-accent,var(--accent));">🌀 Nível 3 • Dimensions OS (Ecossistema Completo com Assessoria)</span>
-          <span style="font-size:12.5px;font-weight:900;padding:4px 12px;border-radius:999px;background:rgba(217,119,6,.16);border:1px solid rgba(217,119,6,.38);color:#b45309;letter-spacing:.03em;">⏳ EM BREVE • VAGAS LIMITADAS</span>
+          <span style="font-size:13px;font-weight:900;text-transform:uppercase;letter-spacing:.05em;color:var(--fnw-accent,var(--accent));">Nível 3 • Dimensions OS (Ecossistema Completo com Assessoria)</span>
+          <span style="font-size:12.5px;font-weight:900;padding:4px 12px;border-radius:999px;background:rgba(217,119,6,.16);border:1px solid rgba(217,119,6,.38);color:#b45309;letter-spacing:.03em;">EM BREVE • VAGAS LIMITADAS</span>
         </div>
         <span id="waitlistOsMsg" style="font-size:13px;font-weight:800;"></span>
       </div>
@@ -941,7 +1002,7 @@
         <div>
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
             <span style="font-size:12px;font-weight:900;text-transform:uppercase;color:var(--fnw-muted,var(--muted));">🌀 Dimensions OS — Web</span>
-            <span style="font-size:12px;font-weight:900;padding:4px 11px;border-radius:999px;background:rgba(217,119,6,.16);border:1px solid rgba(217,119,6,.35);color:#b45309;">⏳ EM BREVE</span>
+            <span style="font-size:12px;font-weight:900;padding:4px 11px;border-radius:999px;background:rgba(217,119,6,.16);border:1px solid rgba(217,119,6,.35);color:#b45309;">EM BREVE</span>
           </div>
           <div style="opacity:.70;">
             <p style="margin:4px 0 10px;font-size:13px;color:var(--fnw-muted,var(--muted));line-height:1.5;">
@@ -955,7 +1016,7 @@
           </div>
         </div>
         <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">
-          <button type="button" class="btn btn-primary" style="width:100%;font-size:13.5px;padding:11px 14px;font-weight:800;" onclick="entrarListaEsperaOs('Dimensions OS — Web (R$ 4.999/mês)')">⏳ Entrar na Fila de Espera →</button>
+          <button type="button" class="btn btn-primary" style="width:100%;font-size:13.5px;padding:11px 14px;font-weight:800;" onclick="entrarListaEsperaOs('Dimensions OS — Web (R$ 4.999/mês)')"><svg class="svg-ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>Entrar na Fila de Espera</span><svg class="svg-ic" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>
           <a href="demo_lp_v2.html" id="linkDimOsDegrau3" class="dim-portal-link" style="text-align:center;font-size:12px;font-weight:700;color:var(--fnw-muted,var(--muted));text-decoration:none;">🌀 Ver detalhes do Dimensions OS ↗</a>
         </div>
       </div>
@@ -965,7 +1026,7 @@
         <div>
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
             <span style="font-size:12px;font-weight:900;text-transform:uppercase;color:var(--fnw-muted,var(--muted));">🌀 Dimensions OS + Antigravity</span>
-            <span style="font-size:12px;font-weight:900;padding:4px 11px;border-radius:999px;background:rgba(217,119,6,.16);border:1px solid rgba(217,119,6,.35);color:#b45309;">⏳ EM BREVE</span>
+            <span style="font-size:12px;font-weight:900;padding:4px 11px;border-radius:999px;background:rgba(217,119,6,.16);border:1px solid rgba(217,119,6,.35);color:#b45309;">EM BREVE</span>
           </div>
           <div style="opacity:.70;">
             <p style="margin:4px 0 10px;font-size:13px;color:var(--fnw-muted,var(--muted));line-height:1.5;">
@@ -980,7 +1041,7 @@
           </div>
         </div>
         <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">
-          <button type="button" class="btn btn-primary" style="width:100%;font-size:13.5px;padding:11px 14px;font-weight:800;" onclick="entrarListaEsperaOs('Dimensions OS + Antigravity (R$ 6.999/mês)')">⏳ Entrar na Fila de Espera →</button>
+          <button type="button" class="btn btn-primary" style="width:100%;font-size:13.5px;padding:11px 14px;font-weight:800;" onclick="entrarListaEsperaOs('Dimensions OS + Antigravity (R$ 6.999/mês)')"><svg class="svg-ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>Entrar na Fila de Espera</span><svg class="svg-ic" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>
           <a href="demo_lp_v2.html" class="dim-portal-link" style="text-align:center;font-size:12px;font-weight:700;color:var(--fnw-muted,var(--muted));text-decoration:none;">🌀 Ver detalhes do Dimensions OS ↗</a>
         </div>
       </div>
@@ -988,7 +1049,7 @@
   </section>
   <!-- FAQ OFICIAL DIMENSIONS RADAR B2B -->
   <section class="panel block-gap reveal-block" id="secFaqDimensions">
-    <h2 style="margin:0 0 6px;font-size:22px;">❓ Dúvidas Frequentes • FAQ</h2>
+    <h2 style="margin:0 0 6px;font-size:22px;">Dúvidas Frequentes • FAQ</h2>
 
     <div class="faq-list">
       <details class="faq-item" open>
@@ -1044,7 +1105,7 @@
     </div>
 
     <div style="margin-top:26px;padding-top:20px;border-top:1px dashed var(--fnw-border,var(--border));display:flex;justify-content:center;">
-      <button type="button" class="btn btn-primary" style="padding:13px 26px;font-size:15px;" onclick="document.getElementById('assinar-clube').scrollIntoView({behavior:'smooth',block:'start'})">🚀 Escale no seu ritmo ↑</button>
+      <button type="button" class="btn btn-primary" style="padding:13px 26px;font-size:15px;" onclick="document.getElementById('assinar-clube').scrollIntoView({behavior:'smooth',block:'start'})"><span>Escale no seu ritmo</span><svg class="svg-ic" viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg></button>
     </div>
   </section>
 </main>
@@ -2533,6 +2594,13 @@ function setHeroScene(idx) {
   st.addEventListener("mouseenter", () => clearInterval(_heroSceneTimer));
   st.addEventListener("mouseleave", start);
   start();
+})();
+// Substitui o emoji 🎨 do botão Aparência por ícone SVG limpo (100% compatível com FNWThemeKit)
+(function refineAparenciaBtn() {
+  const apBtn = document.querySelector("#fnwThemeMount .fnw-ap-btn");
+  if (apBtn) {
+    apBtn.innerHTML = `<svg class="svg-ic" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg><span>Aparência</span><svg class="svg-ic" style="width:12px;height:12px;opacity:.7;" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>`;
+  }
 })();
 </script>
 </body>
