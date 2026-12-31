@@ -709,6 +709,14 @@
     gap: 3px;
   }
   .nav-planos-menu.open { display: flex; }
+  @media (max-width: 680px) {
+    .nav-planos-menu {
+      left: 0 !important;
+      right: auto !important;
+      min-width: 235px !important;
+      max-width: calc(100vw - 24px) !important;
+    }
+  }
   .nav-planos-item {
     display: flex; flex-direction: column; gap: 2px;
     padding: 9px 11px; border-radius: 9px;
@@ -742,25 +750,20 @@
         </button>
         <div class="nav-planos-menu" id="navPlanosMenu" onclick="event.stopPropagation()">
           <button type="button" class="nav-planos-item" onclick="irAncoraPlano('secProvaForm')">
-            <strong><span>Cortesia Gratuita</span><span class="nav-planos-badge">Grátis</span></strong>
-            <small>3 p/ calibrar + 3 p/ confirmar • Sem cartão</small>
+            <strong><span>Cortesia Gratuita</span></strong>
           </button>
           <button type="button" class="nav-planos-item" onclick="irAncoraPlano('assinar-clube')">
-            <strong><span>Nível 1 • Dimensions Radar B2B</span><span class="nav-planos-badge">R$ 197</span></strong>
-            <small>40 + 9 bônus (49 oportunidades) • Pagamento único</small>
+            <strong><span>Nível 1 • Dimensions Radar B2B</span></strong>
           </button>
           <button type="button" class="nav-planos-item" onclick="irAncoraPlano('secDimensionsGo')">
             <strong><span>Nível 2 • Dimensions Go</span><span class="nav-planos-badge soon">Em breve</span></strong>
-            <small>7, 21 ou 35 oportunidades/dia • Fila de Espera</small>
           </button>
           <button type="button" class="nav-planos-item" onclick="irAncoraPlano('secDimensionsOs')">
             <strong><span>Nível 3 • Dimensions OS</span><span class="nav-planos-badge soon">Em breve</span></strong>
-            <small>Web (4.999) ou + Antigravity (6.999) • Assessoria</small>
           </button>
-          <div style="border-top:1px dashed var(--fnw-border,#cbd5e1);margin:3px 0;"></div>
+          <div style="border-top:1px dashed var(--fnw-border,#cbd5e1);margin:4px 0;"></div>
           <button type="button" class="nav-planos-item" onclick="irAncoraPlano('secFaqDimensions')">
-            <strong><span>Dúvidas Frequentes (FAQ)</span></strong>
-            <small>Regra justa, CSV, Brasil &amp; Global</small>
+            <strong><span>Dúvidas (FAQ)</span></strong>
           </button>
         </div>
       </div>
