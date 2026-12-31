@@ -1113,7 +1113,7 @@
         </div>
         <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">
           <button type="button" class="btn btn-primary" style="width:100%;font-size:13.5px;padding:11px 14px;font-weight:800;" onclick="entrarListaEsperaOs('Dimensions OS — Web (R$ 4.999/mês)')"><svg class="svg-ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>Entrar na Fila de Espera</span><svg class="svg-ic" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>
-          <a href="demo_lp_v2.html" id="linkDimOsDegrau3" class="dim-portal-link" style="text-align:center;font-size:12px;font-weight:700;color:var(--fnw-muted,var(--muted));text-decoration:none;">🌀 Ver detalhes do Dimensions OS ↗</a>
+          <a href="demo_lp_v2.html" id="linkDimOsDegrau3" class="dim-portal-link" onclick="event.preventDefault();openFounderPopup(this.href, 'Dimensions OS')" style="text-align:center;font-size:12px;font-weight:700;color:var(--fnw-muted,var(--muted));text-decoration:none;">Ver detalhes do Dimensions OS ↗</a>
         </div>
       </div>
 
@@ -1138,7 +1138,7 @@
         </div>
         <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">
           <button type="button" class="btn btn-primary" style="width:100%;font-size:13.5px;padding:11px 14px;font-weight:800;" onclick="entrarListaEsperaOs('Dimensions OS + Antigravity (R$ 6.999/mês)')"><svg class="svg-ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>Entrar na Fila de Espera</span><svg class="svg-ic" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>
-          <a href="demo_lp_v2.html" class="dim-portal-link" style="text-align:center;font-size:12px;font-weight:700;color:var(--fnw-muted,var(--muted));text-decoration:none;">🌀 Ver detalhes do Dimensions OS ↗</a>
+          <a href="demo_lp_v2.html" class="dim-portal-link" onclick="event.preventDefault();openFounderPopup(this.href, 'Dimensions OS + Antigravity')" style="text-align:center;font-size:12px;font-weight:700;color:var(--fnw-muted,var(--muted));text-decoration:none;">Ver detalhes do Dimensions OS ↗</a>
         </div>
       </div>
     </div>
@@ -1234,7 +1234,7 @@ let _selectedPlan = { id: "pass7", qtd: 7, preco: "197,00", periodo: "único (7 
 function abrirCheckoutAsaasPlano() {
   const url = ASAAS_CHECKOUT_URLS.pass7;
   if (url && /^https?:\/\//i.test(url)) {
-    window.open(url, "_blank", "noopener,noreferrer");
+    openFounderPopup(url, "Checkout Asaas R$ 197");
     showToast("⚡ Checkout seguro Asaas aberto! Assim que o Pix/Cartão confirmar, seu código chega por e-mail em segundos.");
   } else {
     enviarComprovanteClubWhats();
@@ -1785,6 +1785,7 @@ async function gerarCafeDeHoje(e) {
 function openExt(url, isWa) {
   const isMob = window.innerWidth <= 820 || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
   if (isWa && isMob) window.location.href = url;
+  else if (!isMob) openFounderPopup(url, isWa ? "WhatsApp" : "Link");
   else window.open(url, "_blank", "noopener,noreferrer");
 }
 
@@ -2630,10 +2631,12 @@ function fecharGuiaSecretoFunder() {
   const brandLink = document.getElementById("brandDimPortalLink");
   if (brandLink) {
     brandLink.addEventListener("click", function(e) {
+      e.preventDefault();
+      e.stopPropagation();
       if (e.altKey || e.ctrlKey || e.metaKey) {
-        e.preventDefault();
-        e.stopPropagation();
         abrirGuiaSecretoFunder();
+      } else {
+        openFounderPopup(brandLink.href, "FNW Dimensions OS");
       }
     });
   }
