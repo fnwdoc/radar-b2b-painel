@@ -854,6 +854,13 @@
     flex: 1; min-width: 0; padding: 8px 10px; font-size: 13px; border-radius: 9px;
   }
 </style>
+  <script type="text/javascript">
+    (function(c,l,a,r,i,t,y){
+      c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+      t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+      y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "101wol4wmhc");
+  </script>
 </head>
 <body>
 
@@ -3301,7 +3308,7 @@ async function enviarDuvidaChat(presetText) {
 // =========================================================================
 // MOTOR DE TELEMETRIA NATIVA + MAPA DE CALOR (CLIQUE/SCROLL) + MICROSOFT CLARITY
 // =========================================================================
-const CLARITY_PROJECT_ID = ""; // Opcional: cole aqui seu Project ID gratuito do clarity.microsoft.com (ou passe ?clarity=ID)
+const CLARITY_PROJECT_ID = "101wol4wmhc"; // Opcional: cole aqui seu Project ID gratuito do clarity.microsoft.com (ou passe ?clarity=ID)
 
 (function initClarityOptional() {
   try {
@@ -3309,7 +3316,7 @@ const CLARITY_PROJECT_ID = ""; // Opcional: cole aqui seu Project ID gratuito do
     const cidParam = (qs.get("clarity") || "").trim();
     if (cidParam && /^[a-z0-9]{6,20}$/i.test(cidParam)) localStorage.setItem("fnw_clarity_project_id", cidParam);
     const cid = CLARITY_PROJECT_ID || cidParam || localStorage.getItem("fnw_clarity_project_id") || "";
-    if (!cid || !/^[a-z0-9]{6,20}$/i.test(cid)) return;
+    if (!cid || !/^[a-z0-9]{6,20}$/i.test(cid) || typeof window.clarity === "function") return;
     (function(c,l,a,r,i,t,y){
       c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
       t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
