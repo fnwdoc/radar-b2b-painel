@@ -400,34 +400,67 @@
     position: absolute;
     bottom: calc(100% + 6px);
     right: 0;
-    min-width: 235px;
-    background: #0f172a;
-    border: 1px solid #334155;
+    min-width: 315px;
+    background: var(--fnw-card, #0f172a);
+    border: 1px solid var(--fnw-border, #334155);
     border-radius: 10px;
-    padding: 6px;
-    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55);
+    padding: 7px;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
     z-index: 60;
     flex-direction: column;
-    gap: 3px;
+    gap: 4px;
+    color: var(--fnw-text, #e2e8f0);
   }
   .channels-menu.open { display: flex; }
+  .chan-row { display: flex; align-items: center; gap: 4px; }
   .chan-item {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    padding: 7px 9px;
+    gap: 6px;
+    padding: 6px 8px;
     border-radius: 7px;
     border: none;
     background: transparent;
-    color: #e2e8f0;
+    color: var(--fnw-text, #e2e8f0);
     font-size: 12px;
     font-weight: 600;
     text-align: left;
     cursor: pointer;
-    width: 100%;
+    flex: 1;
+    min-width: 0;
   }
   .chan-item:hover { background: rgba(56, 189, 248, 0.14); }
+  .chan-audit-grp { display: inline-flex; gap: 2px; flex-shrink: 0; }
+  .chan-audit-btn {
+    width: 24px; height: 24px; border-radius: 6px;
+    border: 1px solid var(--fnw-border, #334155);
+    background: var(--fnw-card2, rgba(15,23,42,.4));
+    color: var(--fnw-text, #e2e8f0);
+    font-size: 11px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    padding: 0;
+  }
+  .chan-audit-btn:hover { transform: scale(1.06); }
+  .chan-audit-btn.on-ok { background: #047857; border-color: #047857; color: #fff; }
+  .chan-audit-btn.on-warn { background: #d97706; border-color: #d97706; color: #fff; }
+  .chan-audit-btn.on-no { background: #dc2626; border-color: #dc2626; color: #fff; }
+  .chan-audit-obs-row {
+    display: flex; gap: 4px; padding: 4px 4px 6px; border-bottom: 1px dashed var(--fnw-border, #334155);
+  }
+  .chan-audit-obs-row input {
+    flex: 1; min-width: 0; padding: 4px 7px; font-size: 11px; border-radius: 6px;
+    border: 1px solid var(--fnw-input-border, #475569);
+    background: var(--fnw-input-bg, #0f172a);
+    color: var(--fnw-input-text, #f8fafc);
+  }
+  .chan-expand-filiais {
+    margin-top: 4px; padding: 7px 9px; border-radius: 7px;
+    border: 1px dashed var(--fnw-accent, #38bdf8);
+    background: rgba(14, 165, 233, .1);
+    color: var(--fnw-accent, #38bdf8);
+    font-size: 11.5px; font-weight: 800; cursor: pointer; text-align: center;
+  }
+  .chan-expand-filiais:hover { background: rgba(14, 165, 233, .2); }
   .chan-item .chan-tag { font-size: 10.5px; color: #94a3b8; font-weight: 500; }
   .chan-item.visited .chan-tag { color: #10b981; font-weight: 700; }
     cursor: pointer;
@@ -1158,6 +1191,15 @@
 
     <!-- ABA 1: COLAR TUDO (EXTRATOR AUTOMÁTICO) -->
     <div id="injectPanePaste" style="display:none;">
+      <div style="margin-bottom:10px;padding:10px 12px;border-radius:10px;border:1px dashed var(--fnw-accent,#38bdf8);background:var(--fnw-card2,rgba(14,165,233,.08));">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div style="font-size:12px;flex:1;min-width:210px;">
+            <strong style="color:var(--fnw-accent,#38bdf8);">🌀 Captura 1-Clique do Google / Maps / Lista de Filiais</strong>
+            <div style="font-size:11px;color:var(--fnw-muted,#94a3b8);margin-top:2px;">Arraste o botão ao lado para sua barra de favoritos do Chrome. Quando estiver em qualquer pesquisa do Google ou página de filiais, clique nele para puxar direto pra cá (sem copiar na mão)!</div>
+          </div>
+          <a id="fnwGoogleCaptureBookmarklet" href="#" class="btn btn-primary" style="font-size:11.5px;padding:7px 11px;text-decoration:none;cursor:grab;" title="Arraste este botão para a barra de favoritos do Chrome!" onclick="event.preventDefault();showToast('👆 Arraste este botão até a barra de favoritos do Chrome!');">🌀 Capturar p/ Dimensions</a>
+        </div>
+      </div>
       <div style="margin-bottom:10px;">
         <label style="display:block;font-size:11.5px;font-weight:700;margin-bottom:4px;">ICP / Categoria (opcional — agrupa no filtro do painel)</label>
         <input type="text" id="injectPasteIcp" placeholder="Ex.: Indicações, Evento SP, Bandas & Igrejas..." style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--fnw-in-border,#475569);background:var(--fnw-in-bg,#0f172a);color:var(--fnw-in-text,#f8fafc);font-size:12.5px;" />
@@ -2830,11 +2872,31 @@ function render() {
       ? String(l.fonte_fato).trim()
       : `https://www.google.com/search?q=${encodeURIComponent(`"${l.nome_fantasia || l.razao_social || ""}" ${l.cidade_uf || ""} ${String(l.fato_verificavel || "").slice(0, 60)}`.trim())}`;
     const visitedList = Array.isArray(l.opened_channels) ? l.opened_channels : [];
+    const chanAudit = (l.channel_audit && typeof l.channel_audit === "object") ? l.channel_audit : {};
+    const auditValues = Object.values(chanAudit);
+    const cntOk = auditValues.filter(a => a && a.status === "ok").length;
+    const cntWarn = auditValues.filter(a => a && a.status === "warn").length;
+    const cntNo = auditValues.filter(a => a && a.status === "no").length;
+    const auditSummaryHtml = (cntOk + cntWarn + cntNo) > 0
+      ? `<span title="Auditoria dos canais deste lead" style="font-size:10px;padding:2px 7px;border-radius:99px;background:var(--fnw-card2,rgba(15,23,42,.35));border:1px solid var(--fnw-border,#334155);font-weight:800;">${cntOk ? "👍 " + cntOk : ""}${cntWarn ? (cntOk ? " • " : "") + "⚠️ " + cntWarn : ""}${cntNo ? ((cntOk || cntWarn) ? " • " : "") + "👎 " + cntNo : ""}</span>`
+      : "";
     const chanItemsHtml = channels.map(ch => {
       const isVis = visitedList.includes(ch.key);
-      const tagTxt = isVis ? "✅ aberto" : (ch.direct ? "direto" : "buscar");
-      return `<button type="button" class="chan-item ${isVis ? "visited" : ""}" data-chan-key="${ch.key}" data-chan-url="${escHtml(ch.url)}" data-chan-label="${escHtml(ch.label)}"><span>${ch.icon} ${escHtml(ch.label)}</span><span class="chan-tag">${tagTxt}</span></button>`;
-    }).join("");
+      const au = chanAudit[ch.key] || {};
+      const tagTxt = isVis ? "✓" : (ch.direct ? "↗" : "🔍");
+      const obsLine = (au.status === "warn" || au.status === "no") && au.obs
+        ? `<div style="font-size:10.5px;padding:2px 8px 4px;color:${au.status === "no" ? "#f87171" : "#f59e0b"};">${au.status === "no" ? "👎" : "⚠️"} ${escHtml(au.obs)}</div>`
+        : "";
+      return `
+        <div class="chan-row" data-chan-wrap="${ch.key}">
+          <button type="button" class="chan-item ${isVis ? "visited" : ""}" data-chan-key="${ch.key}" data-chan-url="${escHtml(ch.url)}" data-chan-label="${escHtml(ch.label)}"><span>${ch.icon} ${escHtml(ch.label)}</span><span class="chan-tag">${tagTxt}</span></button>
+          <span class="chan-audit-grp">
+            <button type="button" class="chan-audit-btn ${au.status === "ok" ? "on-ok" : ""}" data-aud-key="${ch.key}" data-aud-label="${escHtml(ch.label)}" data-aud-st="ok" title="Canal certo / confirmado">👍</button>
+            <button type="button" class="chan-audit-btn ${au.status === "warn" ? "on-warn" : ""}" data-aud-key="${ch.key}" data-aud-label="${escHtml(ch.label)}" data-aud-st="warn" title="Atenção / inconsistência comercial (abre observação para calibragem)">⚠️</button>
+            <button type="button" class="chan-audit-btn ${au.status === "no" ? "on-no" : ""}" data-aud-key="${ch.key}" data-aud-label="${escHtml(ch.label)}" data-aud-st="no" title="Canal errado / excluir na calibragem (abre motivo)">👎</button>
+          </span>
+        </div>${obsLine}`;
+    }).join("") + `<button type="button" class="chan-expand-filiais" data-expand-idx="${idx}" title="Buscar automaticamente filiais, unidades ou sedes ligadas a esta matriz (sem copy-paste)">🏢 Expandir Filiais / Unidades desta Matriz</button>`;
     const stOpts = CRM_STATUSES.map(s => `<option value="${s}" ${l.crm_status === s ? "selected" : ""}>${s}</option>`).join("");
 
     card.innerHTML = `
@@ -2846,6 +2908,7 @@ function render() {
         <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
           <span class="city-pill">${escHtml(l.cidade_uf)}</span>
           <span title="Categoria / ICP deste lead" style="font-size:10px;padding:2px 7px;border-radius:99px;background:rgba(14,165,233,.12);border:1px solid rgba(14,165,233,.35);color:var(--fnw-accent,#0284c7);font-weight:700;max-width:170px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">🎯 ${escHtml(getLeadCategory(l))}</span>
+          ${auditSummaryHtml}
         </div>
       </div>
 
@@ -2994,6 +3057,20 @@ function render() {
         openChannelPopup(idx, btn.dataset.chanKey, btn.dataset.chanUrl, btn.dataset.chanLabel);
       });
     });
+    chanMenu.querySelectorAll(".chan-audit-btn").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        registrarAuditoriaCanalLead(idx, btn.dataset.audKey, btn.dataset.audLabel, btn.dataset.audSt, chanMenu);
+      });
+    });
+    const expFilBtn = chanMenu.querySelector(".chan-expand-filiais");
+    if (expFilBtn) {
+      expFilBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        chanMenu.classList.remove("open");
+        abrirExpandirFiliaisModal(idx);
+      });
+    }
 
     if (typeof IS_LITE_MODE !== "undefined" && IS_LITE_MODE) {
       appendLiteNpsToCard(card, idx);
@@ -6694,6 +6771,255 @@ if (window.FNWDimensions) {
     </div>
   </div>
 </div>
+<!-- MODAL: EXPANDIR FILIAIS / UNIDADES DA MATRIZ -->
+<div id="filiaisModal" class="modal-backdrop" style="display:none;position:fixed;inset:0;background:rgba(2,6,23,.72);z-index:220;align-items:center;justify-content:center;padding:16px;" onclick="if(event.target===this)this.style.display='none'">
+  <div style="width:100%;max-width:680px;max-height:86vh;overflow-y:auto;border-radius:14px;padding:18px 20px;background:var(--fnw-card,#0f172a);border:1px solid var(--fnw-border,#334155);color:var(--fnw-text,#f8fafc);box-shadow:0 24px 60px rgba(0,0,0,.55);">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
+      <div>
+        <strong style="font-size:16px;" id="filiaisModalTitle">🏢 Expandir Filiais / Unidades</strong>
+        <div style="font-size:12px;color:var(--fnw-muted,#94a3b8);" id="filiaisModalSub">Buscando unidades, sedes e filiais vinculadas à matriz...</div>
+      </div>
+      <button type="button" class="btn" style="padding:5px 10px;" onclick="document.getElementById('filiaisModal').style.display='none'">✕</button>
+    </div>
+    <div id="filiaisModalStatus" style="font-size:12.5px;font-weight:700;margin-bottom:10px;color:var(--fnw-accent,#38bdf8);"></div>
+    <div id="filiaisModalList" style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;"></div>
+    <div id="filiaisModalActions" style="display:none;gap:8px;flex-wrap:wrap;justify-content:flex-end;border-top:1px solid var(--fnw-border,#334155);padding-top:12px;">
+      <button type="button" class="btn" onclick="baixarCsvFiliaisEncontradas()">📥 Baixar CSV das Selecionadas</button>
+      <button type="button" class="btn btn-primary" onclick="injetarFiliaisNoRadar()">➕ Injetar Selecionadas no Radar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== AUDITORIA POR CANAL (👍 / ⚠️ / 👎 + CALIBRAGEM + CONTEXTO CRM) =====
+function registrarAuditoriaCanalLead(idx, chanKey, chanLabel, status, menuEl) {
+  const lead = leads[idx];
+  if (!lead) return;
+  if (!lead.channel_audit || typeof lead.channel_audit !== "object") lead.channel_audit = {};
+
+  if (status === "ok") {
+    lead.channel_audit[chanKey] = { status: "ok", label: chanLabel, obs: "", at: new Date().toISOString() };
+    saveLeads();
+    render();
+    showToast(`👍 Canal "${chanLabel}" confirmado!`);
+    return;
+  }
+
+  // Para ⚠️ Atenção ou 👎 Negativo: abre campo inline dentro do menu de canais para informar observação/motivo
+  const existingRow = menuEl.querySelector(".chan-audit-obs-row");
+  if (existingRow) existingRow.remove();
+
+  const wrap = menuEl.querySelector(`[data-chan-wrap="${chanKey}"]`);
+  if (!wrap) return;
+  const prevObs = (lead.channel_audit[chanKey] && lead.channel_audit[chanKey].obs) || "";
+  const obsRow = document.createElement("div");
+  obsRow.className = "chan-audit-obs-row";
+  obsRow.addEventListener("click", ev => ev.stopPropagation());
+  const ph = status === "no"
+    ? `Motivo p/ excluir (${chanLabel}): ex. número errado / fora do ar`
+    : `Ponto de atenção (${chanLabel}): ex. WhatsApp de outro setor`;
+  obsRow.innerHTML = `<input type="text" placeholder="${escHtml(ph)}" value="${escHtml(prevObs)}" /><button type="button" class="btn btn-primary" style="padding:4px 9px;font-size:11px;">Salvar</button>`;
+  wrap.insertAdjacentElement("afterend", obsRow);
+
+  const inp = obsRow.querySelector("input");
+  const btnSave = obsRow.querySelector("button");
+  const doSave = () => {
+    const obsTxt = (inp.value || "").trim();
+    if (!obsTxt) {
+      inp.focus();
+      showToast(status === "no" ? "Informe o motivo do erro para calibrar o motor." : "Informe o ponto de atenção para registrar na calibragem.");
+      return;
+    }
+    lead.channel_audit[chanKey] = { status, label: chanLabel, obs: obsTxt, at: new Date().toISOString() };
+
+    // Integra observação ao CRM/contexto do card para apoiar a abordagem
+    const tag = status === "no" ? `[👎 ${chanLabel}: ${obsTxt}]` : `[⚠️ ${chanLabel}: ${obsTxt}]`;
+    const curNotes = String(lead.crm_notes || "").trim();
+    if (!curNotes.includes(tag)) {
+      lead.crm_notes = curNotes ? `${curNotes} | ${tag}` : tag;
+    }
+
+    // Salva histórico de calibragem de canais no localStorage para futuras rodadas
+    try {
+      const calKey = "fnw_radar_chan_calib_v1";
+      const arr = JSON.parse(localStorage.getItem(calKey) || "[]");
+      arr.push({
+        empresa: lead.nome_fantasia || lead.razao_social || "",
+        canal: chanLabel,
+        status,
+        obs: obsTxt,
+        at: new Date().toISOString()
+      });
+      localStorage.setItem(calKey, JSON.stringify(arr.slice(-80)));
+    } catch (e) {}
+
+    saveLeads();
+    render();
+    showToast(status === "no" ? `👎 "${chanLabel}" marcado como erro (salvo na calibragem).` : `⚠️ Atenção em "${chanLabel}" salva na calibragem e no CRM!`);
+  };
+  btnSave.addEventListener("click", doSave);
+  inp.addEventListener("keydown", ev => { if (ev.key === "Enter") { ev.preventDefault(); doSave(); } });
+  setTimeout(() => inp.focus(), 20);
+}
+
+// ===== EXPANDIR FILIAIS / UNIDADES DA MATRIZ (SEM COPY-PASTE) =====
+let _filiaisFoundList = [];
+let _filiaisMatrizNome = "";
+
+async function abrirExpandirFiliaisModal(idx) {
+  const l = leads[idx];
+  if (!l) return;
+  const matrizNome = l.nome_fantasia || l.razao_social || "Matriz";
+  const cnpjDig = String(l.cnpj || "").replace(/\D/g, "");
+  const cnpjRaiz = cnpjDig.length >= 8 ? `${cnpjDig.slice(0,2)}.${cnpjDig.slice(2,5)}.${cnpjDig.slice(5,8)}` : "";
+  _filiaisMatrizNome = matrizNome;
+  _filiaisFoundList = [];
+
+  const modal = document.getElementById("filiaisModal");
+  const tit = document.getElementById("filiaisModalTitle");
+  const sub = document.getElementById("filiaisModalSub");
+  const st = document.getElementById("filiaisModalStatus");
+  const listEl = document.getElementById("filiaisModalList");
+  const actEl = document.getElementById("filiaisModalActions");
+
+  if (tit) tit.textContent = `🏢 Filiais / Unidades — ${matrizNome}`;
+  if (sub) sub.textContent = cnpjRaiz ? `Matriz: ${matrizNome} • Raiz CNPJ ${cnpjRaiz}/... • ${l.cidade_uf || ""}` : `Matriz: ${matrizNome} • ${l.cidade_uf || ""}`;
+  if (st) { st.style.color = "var(--fnw-accent,#38bdf8)"; st.textContent = "🔍 Pesquisando filiais, unidades, sedes e campus reais vinculados a esta matriz..."; }
+  if (listEl) listEl.innerHTML = "";
+  if (actEl) actEl.style.display = "none";
+  if (modal) modal.style.display = "flex";
+
+  const prompt = [
+    `Você é um pesquisador B2B com Google Search ao vivo. Encontre as FILIAIS, UNIDADES, SEDES ou IGREJAS-FILHAS reais ligadas à matriz abaixo:`,
+    `MATRIZ: ${matrizNome}${l.razao_social ? " (" + l.razao_social + ")" : ""}`,
+    cnpjRaiz ? `CNPJ RAIZ DA MATRIZ: ${cnpjRaiz}/0002-... (busque filiais com a mesma raiz de CNPJ ou unidades oficiais divulgadas no site/Google)` : "",
+    `CIDADE/UF DA MATRIZ: ${l.cidade_uf || "Brasil"} | SITE: ${l.site || "não informado"}`,
+    `Liste até 12 unidades/filiais REAIS encontradas (não invente nenhuma). Retorne APENAS um array JSON válido sem markdown:`,
+    `[{"nome_fantasia":"Nome da Filial / Unidade","razao_social":"","cnpj":"00.000.000/0002-00 ou vazio","cidade_uf":"Cidade / UF","decisor_nome":"Responsável/Pastor/Gerente se público ou Diretoria Local","decisor_cargo":"Cargo","whatsapp_display":"Telefone/WhatsApp se público ou vazio","site":"URL da unidade ou matriz","fato_verificavel":"Endereço/bairro ou confirmação oficial da unidade"}]`
+  ].filter(Boolean).join("\n");
+
+  try {
+    let rawOut = "";
+    if (activeLicense && activeLicense.key && activeLicense.email) {
+      const r = await fetch(LICENSE_API, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "proxy_ia_licenciado", key: activeLicense.key, email: activeLicense.email, prompt, pedido: prompt, expectJson: false, useSearch: true })
+      });
+      const d = await r.json();
+      rawOut = (d && (d.resultado || d.text)) || "";
+    } else if (window.FNWIAKit && typeof window.FNWIAKit.call === "function") {
+      rawOut = await window.FNWIAKit.call(prompt, { expectJson: false });
+    } else {
+      throw new Error("Conecte sua licença ou chave em 🔑 IA para expandir filiais automaticamente.");
+    }
+
+    const cl = String(rawOut || "").replace(/```(?:json)?/gi, "").replace(/```/g, "").trim();
+    const m = cl.match(/\[[\s\S]*\]/);
+    const arr = JSON.parse((m ? m[0] : cl).replace(/,\s*([}\]])/g, "$1"));
+    if (!Array.isArray(arr) || !arr.length) {
+      throw new Error("Nenhuma filial pública localizada automaticamente para esta matriz.");
+    }
+    _filiaisFoundList = arr;
+    if (st) { st.style.color = "#10b981"; st.textContent = `✅ ${arr.length} filial(is) / unidade(s) encontrada(s)! Marque as que deseja injetar ou baixar em CSV:`; }
+    if (listEl) {
+      listEl.innerHTML = arr.map((f, i) => `
+        <label style="display:flex;gap:10px;align-items:flex-start;padding:9px 11px;border-radius:9px;border:1px solid var(--fnw-border,#334155);background:var(--fnw-card2,rgba(15,23,42,.35));cursor:pointer;">
+          <input type="checkbox" class="chk-filial-item" data-fidx="${i}" checked style="margin-top:3px;width:16px;height:16px;" />
+          <div style="flex:1;min-width:0;font-size:12.5px;">
+            <strong>${escHtml(f.nome_fantasia || f.razao_social || "Unidade")}</strong>
+            <span style="margin-left:6px;font-size:11px;color:var(--fnw-muted,#94a3b8);">📍 ${escHtml(f.cidade_uf || "")}</span>
+            <div style="font-size:11.5px;color:var(--fnw-muted,#94a3b8);margin-top:2px;">
+              ${f.cnpj ? `CNPJ: ${escHtml(f.cnpj)} • ` : ""}${f.whatsapp_display ? `Tel/WA: ${escHtml(f.whatsapp_display)} • ` : ""}${escHtml(f.fato_verificavel || "")}
+            </div>
+          </div>
+        </label>
+      `).join("");
+    }
+    if (actEl) actEl.style.display = "flex";
+  } catch (err) {
+    if (st) { st.style.color = "#f87171"; st.textContent = "⚠️ " + (err && err.message ? err.message : "Erro ao buscar filiais."); }
+  }
+}
+
+function _getSelectedFiliais() {
+  const chks = Array.from(document.querySelectorAll(".chk-filial-item:checked"));
+  return chks.map(c => _filiaisFoundList[Number(c.dataset.fidx)]).filter(Boolean);
+}
+
+function injetarFiliaisNoRadar() {
+  const sel = _getSelectedFiliais();
+  if (!sel.length) { showToast("Marque pelo menos 1 unidade."); return; }
+  const cat = `Filiais — ${_filiaisMatrizNome}`;
+  sel.forEach(f => {
+    const waDig = String(f.whatsapp_display || "").replace(/\D/g, "");
+    leads.unshift({
+      nome_fantasia: f.nome_fantasia || f.razao_social || "Unidade",
+      razao_social: f.razao_social || f.nome_fantasia || "",
+      cnpj: f.cnpj || "",
+      cidade_uf: f.cidade_uf || "Brasil",
+      cnae_principal: "Unidade / Filial",
+      faturamento_estimado: "-",
+      funcionarios_estimado: "-",
+      principais_produtos: `Unidade vinculada à matriz ${_filiaisMatrizNome}`,
+      decisor_nome: f.decisor_nome || "Diretoria Local",
+      decisor_cargo: f.decisor_cargo || "Responsável da Unidade",
+      whatsapp_num: waDig ? (waDig.startsWith("55") ? waDig : "55" + waDig) : "",
+      whatsapp_display: f.whatsapp_display || "",
+      site: f.site || "",
+      fato_verificavel: f.fato_verificavel || `Filial/Unidade oficial vinculada a ${_filiaisMatrizNome}.`,
+      dor_operacional: `Expansão e padronização comercial da unidade vinculada à rede ${_filiaisMatrizNome}.`,
+      argumento_roi: `Solução replicável da matriz para a unidade local com ganho imediato de previsibilidade.`,
+      crm_status: "Novo",
+      icp_nome: cat,
+      icp_categoria: cat
+    });
+  });
+  saveLeads();
+  render();
+  document.getElementById("filiaisModal").style.display = "none";
+  showToast(`✅ ${sel.length} filial(is) injetada(s) em "${cat}"!`);
+}
+
+function baixarCsvFiliaisEncontradas() {
+  const sel = _getSelectedFiliais();
+  if (!sel.length) { showToast("Marque pelo menos 1 unidade."); return; }
+  const hdr = ["Nome Fantasia", "Razao Social", "CNPJ", "Cidade/UF", "Decisor", "Cargo", "Telefone/WhatsApp", "Site", "Fato / Endereco"];
+  const escCsv = v => `"${String(v || "").replace(/"/g, '""')}"`;
+  const lines = [hdr.join(";")].concat(sel.map(f => [
+    f.nome_fantasia, f.razao_social, f.cnpj, f.cidade_uf, f.decisor_nome, f.decisor_cargo, f.whatsapp_display, f.site, f.fato_verificavel
+  ].map(escCsv).join(";")));
+  const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `filiais_${_filiaisMatrizNome.toLowerCase().replace(/[^a-z0-9]+/g, "_")}.csv`;
+  a.click();
+  showToast(`📥 CSV com ${sel.length} filial(is) baixado!`);
+}
+
+// ===== BOOKMARKLET 1-CLIQUE (CAPTURA DO GOOGLE / MAPS / SITE -> RADAR) =====
+(function initGoogleCaptureBookmarklet() {
+  const bmLink = document.getElementById("fnwGoogleCaptureBookmarklet");
+  const radarBase = "https://fnwdoc.github.io/radar-b2b-painel/";
+  const bmCode = `javascript:(function(){var t=(document.body.innerText||"").replace(/\\s+/g," ").trim().slice(0,5500);var payload="ORIGEM: "+location.href+"\\nTITULO: "+document.title+"\\n\\n"+t;window.open("${radarBase}#capture="+encodeURIComponent(payload),"_blank");})();`;
+  if (bmLink) bmLink.href = bmCode;
+
+  // Receptor automatico quando o Bookmarklet abre o Radar com #capture=...
+  if (location.hash && location.hash.indexOf("#capture=") === 0) {
+    try {
+      const captured = decodeURIComponent(location.hash.slice("#capture=".length));
+      history.replaceState(null, "", location.pathname + location.search);
+      setTimeout(() => {
+        if (typeof openInjectModal === "function") openInjectModal("paste");
+        const ta = document.getElementById("injectPasteRaw");
+        if (ta) ta.value = captured;
+        showToast("🌀 Conteúdo capturado da página! Clique em Extrair ou aguarde...");
+        if (typeof extrairProspectsDoTexto === "function") extrairProspectsDoTexto();
+      }, 650);
+    } catch (e) {}
+  }
+})();
+</script>
 </body>
 </html>
 
