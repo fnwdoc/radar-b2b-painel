@@ -314,18 +314,49 @@
         </div>
       </div>
 
-      <!-- MOMENTO UAU: DADOS PUROS DA RECEITA FEDERAL EM 2 SEGUNDOS -->
-      <div id="cnpjDetectedBox" class="cnpj-detected">
-        <div id="cnpjDetectedMain" style="font-weight:800;color:#047857;"></div>
-        <div style="margin-top:8px;">
-          <label for="cAlvoOpcional" style="margin-bottom:3px;font-size:12px;">🎯 Perfil / Cidade que você quer prospectar hoje (opcional — já sugerimos abaixo, edite se quiser):</label>
-          <input id="cAlvoOpcional" type="text" placeholder="Ex.: indústrias em São Paulo / clínicas em Campinas" style="padding:8px 10px;font-size:13.5px;" />
-        </div>
+      <!-- BOTÃO PASSO 1 (ANTES DE IDENTIFICAR A EMPRESA) -->
+      <div id="step1BtnWrap" style="margin-top:16px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
+        <button type="button" id="btnIdentificarEmpresa" class="btn btn-primary" onclick="avancarParaClienteIdeal()">⚡ Identificar minha Empresa e Começar →</button>
+        <span style="font-size:12px;color:var(--fnw-muted,var(--muted));">Sem cartão • Degustação imediata direto no sistema</span>
       </div>
 
-      <div style="margin-top:16px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
-        <button type="submit" id="btnGerarCafe" class="btn btn-primary">🚀 Ver minhas 3 Oportunidades de Hoje (Grátis)</button>
-        <span style="font-size:12px;color:var(--fnw-muted,var(--muted));">Empresa real • Sócio-decisor • WhatsApp verificado no Google Maps</span>
+      <!-- PASSO 2: EMPRESA IDENTIFICADA + DEFINIR CLIENTE IDEAL (DESCRIÇÃO E/OU CNPJ-MODELO) -->
+      <div id="cnpjDetectedBox" class="cnpj-detected" style="margin-top:16px;">
+        <div id="cnpjDetectedMain" style="font-weight:800;color:#047857;margin-bottom:12px;"></div>
+
+        <div style="padding:14px;border-radius:11px;background:var(--fnw-card,var(--card));border:1px solid var(--fnw-border,var(--border));">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <strong style="font-size:14px;color:var(--fnw-text,var(--text));">🎯 Agora defina seu Perfil de Cliente Ideal (ICP)</strong>
+            <button type="button" class="mini-btn" onclick="toggleExemplosIcpClub()">💡 Ver exemplos</button>
+          </div>
+
+          <div id="clubIcpExamplesBox" style="display:none;margin-bottom:10px;padding:10px 12px;border-radius:9px;background:var(--fnw-card2,var(--card2));border:1px dashed var(--fnw-accent,var(--accent));font-size:12px;">
+            <div style="font-weight:800;margin-bottom:6px;color:var(--fnw-accent,var(--accent));">Clique em um exemplo para testar ou adapte para o seu negócio:</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="mini-btn" onclick="aplicarExemploIcpClub('Indústrias de embalagens e plásticos em São Paulo')">🏭 Indústrias em SP</button>
+              <button type="button" class="mini-btn" onclick="aplicarExemploIcpClub('Clínicas odontológicas e estéticas em Curitiba')">🩺 Clínicas em Curitiba</button>
+              <button type="button" class="mini-btn" onclick="aplicarExemploIcpClub('Empresas de tecnologia e software B2B em Campinas')">💻 Tech / Software em Campinas</button>
+              <button type="button" class="mini-btn" onclick="aplicarExemploIcpClub('Transportadoras e logística em Belo Horizonte')">🚚 Logística em BH</button>
+            </div>
+          </div>
+
+          <div class="grid2">
+            <div>
+              <label for="cAlvoOpcional" style="margin-bottom:4px;font-size:12px;">Descrição do Cliente Ideal + Cidade/Região *</label>
+              <input id="cAlvoOpcional" type="text" placeholder="Ex.: Indústrias metalúrgicas em São Paulo / Clínicas em Campinas" style="padding:10px 12px;font-size:13.5px;" />
+            </div>
+            <div>
+              <label for="cCnpjModelo" style="margin-bottom:4px;font-size:12px;">Ou cole o CNPJ de 1 Cliente-Modelo (opcional)</label>
+              <input id="cCnpjModelo" type="text" placeholder="00.000.000/0001-00 (buscamos parecidos!)" maxlength="18" oninput="onCnpjModeloTyping(this)" style="padding:10px 12px;font-size:13.5px;" />
+              <div id="cnpjModeloFeedback" style="font-size:11.5px;font-weight:700;margin-top:4px;display:none;"></div>
+            </div>
+          </div>
+
+          <div style="margin-top:14px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
+            <button type="submit" id="btnGerarCafe" class="btn btn-primary">🚀 Gerar 3 Oportunidades Grátis (Etapa 1: Calibrar)</button>
+            <span style="font-size:12px;color:var(--fnw-muted,var(--muted));">Empresa real • Sócio-decisor • WhatsApp comercial</span>
+          </div>
+        </div>
       </div>
       <div id="clubStatus" class="status-line"></div>
     </form>
@@ -535,7 +566,7 @@ function saveDraft() {
       nome: document.getElementById("cNome")?.value || "",
       email: document.getElementById("cEmail")?.value || "",
       cnpj: document.getElementById("cCnpj")?.value || "",
-      alvo: document.getElementById("cAlvoOpcional")?.value || ""
+      alvo: document.getElementById("cAlvoOpcional")?.value || "", cnpjModelo: document.getElementById("cCnpjModelo")?.value || ""
     }));
   } catch (e) {}
 }
@@ -547,6 +578,67 @@ function formatCnpjMask(val) {
   if (d.length <= 8) return d.slice(0,2) + "." + d.slice(2,5) + "." + d.slice(5);
   if (d.length <= 12) return d.slice(0,2) + "." + d.slice(2,5) + "." + d.slice(5,8) + "/" + d.slice(8);
   return d.slice(0,2) + "." + d.slice(2,5) + "." + d.slice(5,8) + "/" + d.slice(8,12) + "-" + d.slice(12);
+}
+
+let _lastCnpjModeloLookup = "";
+
+function toggleExemplosIcpClub() {
+  const box = document.getElementById("clubIcpExamplesBox");
+  if (!box) return;
+  box.style.display = (box.style.display === "none" || !box.style.display) ? "block" : "none";
+}
+
+function aplicarExemploIcpClub(txt) {
+  const inp = document.getElementById("cAlvoOpcional");
+  if (inp) { inp.value = txt; saveDraft(); inp.focus(); }
+  const box = document.getElementById("clubIcpExamplesBox");
+  if (box) box.style.display = "none";
+}
+
+async function avancarParaClienteIdeal() {
+  const nome = (document.getElementById("cNome")?.value || "").trim();
+  const email = (document.getElementById("cEmail")?.value || "").trim();
+  const cnpjDigits = (document.getElementById("cCnpj")?.value || "").replace(/\D/g, "");
+  const st = document.getElementById("clubStatus");
+  if (!nome || !email || cnpjDigits.length !== 14) {
+    if (st) { st.style.display = "block"; st.style.color = "#dc2626"; st.textContent = "Preencha seu Nome, E-mail e um CNPJ válido (14 dígitos) para identificar sua empresa."; }
+    return;
+  }
+  if (st) st.style.display = "none";
+  await consultarCnpjVisitante(cnpjDigits);
+  const w1 = document.getElementById("step1BtnWrap");
+  if (w1) w1.style.display = "none";
+  document.getElementById("cAlvoOpcional")?.focus();
+}
+
+async function onCnpjModeloTyping(inp) {
+  inp.value = formatCnpjMask(inp.value);
+  saveDraft();
+  const digits = inp.value.replace(/\D/g, "");
+  const fb = document.getElementById("cnpjModeloFeedback");
+  if (digits.length === 14 && digits !== _lastCnpjModeloLookup) {
+    _lastCnpjModeloLookup = digits;
+    if (fb) { fb.style.display = "block"; fb.style.color = "var(--fnw-accent,#1e249b)"; fb.textContent = "⏳ Lendo perfil do cliente-modelo na Receita Federal..."; }
+    try {
+      const r = await fetch(`https://brasilapi.com.br/api/cnpj/v1/${digits}`);
+      if (!r.ok) throw new Error("not found");
+      const d = await r.json();
+      const nomeMod = String(d.nome_fantasia || d.razao_social || "").trim();
+      const cidMod = [d.municipio, d.uf].filter(Boolean).join(" / ");
+      const cnaeMod = String(d.cnae_fiscal_descricao || "").trim();
+      const alvoInp = document.getElementById("cAlvoOpcional");
+      if (alvoInp && cnaeMod) {
+        alvoInp.value = `${cnaeMod} em ${cidMod || "Brasil"}`;
+        saveDraft();
+      }
+      if (fb) {
+        fb.style.color = "#047857";
+        fb.textContent = `✅ Cliente-modelo: ${nomeMod} (${cidMod}) — perfil preenchido automaticamente!`;
+      }
+    } catch (e) {
+      if (fb) { fb.style.color = "#b45309"; fb.textContent = "CNPJ não localizado automaticamente — descreva o perfil no campo ao lado."; }
+    }
+  }
 }
 
 async function onCnpjTyping(inp) {
@@ -566,6 +658,7 @@ async function consultarCnpjVisitante(digits) {
   if (!box || !main) return;
 
   box.style.display = "block";
+  const w1 = document.getElementById("step1BtnWrap"); if (w1) w1.style.display = "none";
   main.style.color = "var(--fnw-accent, #1e249b)";
   main.textContent = "⏳ Identificando sua empresa na Receita Federal...";
 
@@ -1011,7 +1104,7 @@ function ativarMembroClub() {
     if (d) {
       if (d.nome) document.getElementById("cNome").value = d.nome;
       if (d.email) document.getElementById("cEmail").value = d.email;
-      if (d.alvo) document.getElementById("cAlvoOpcional").value = d.alvo;
+      if (d.alvo) document.getElementById("cAlvoOpcional").value = d.alvo; if (d.cnpjModelo && document.getElementById("cCnpjModelo")) document.getElementById("cCnpjModelo").value = d.cnpjModelo;
       if (d.cnpj) {
         document.getElementById("cCnpj").value = d.cnpj;
         const dig = d.cnpj.replace(/\D/g, "");
