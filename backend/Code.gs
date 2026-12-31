@@ -2237,6 +2237,7 @@ function listarDimensionsAdmin_(body) {
       const nome = String(r[2] || "").trim();
       const emp = String(r[3] || "").trim();
       const mail = String(r[4] || "").trim().toLowerCase();
+      const whatsCol = String(r[5] || "").trim();
       const siteCol = String(r[6] || "").trim();
       const regiao = String(r[7] || "").trim();
       const leadGer = String(r[9] || "").trim();
@@ -2245,11 +2246,12 @@ function listarDimensionsAdmin_(body) {
 
       if (tipo === "LISTA_ESPERA_GO") {
         if (waitlistGo.length < 60) {
-          waitlistGo.push({ data_hora: dt, nome, empresa: emp, email: mail, plano: siteCol, regiao });
+          waitlistGo.push({ data_hora: dt, nome, empresa: emp, email: mail, whatsapp: whatsCol, plano: siteCol, regiao });
         }
       } else if (tipo.indexOf("NPS") >= 0 && nota > 0) {
         if (mail) {
-          if (!npsByEmail[mail]) npsByEmail[mail] = { count: 0, sum: 0, lastComment: "", lastDate: dt };
+          if (!npsByEmail[mail]) npsByEmail[mail] = { count: 0, sum: 0, lastComment: "", lastDate: dt, whatsapp: whatsCol };
+          if (whatsCol && !npsByEmail[mail].whatsapp) npsByEmail[mail].whatsapp = whatsCol;
           npsByEmail[mail].count++;
           npsByEmail[mail].sum += nota;
           if (!npsByEmail[mail].lastComment && coment) npsByEmail[mail].lastComment = coment;
@@ -2258,7 +2260,8 @@ function listarDimensionsAdmin_(body) {
           ultimosNps.push({ data_hora: dt, nome, empresa: emp, email: mail, lead_gerado: leadGer, nota, comentario: coment });
         }
       } else if (mail && (tipo.indexOf("MEMBRO") >= 0 || tipo.indexOf("PROVA") >= 0)) {
-        if (!npsByEmail[mail]) npsByEmail[mail] = { count: 0, sum: 0, lastComment: "", lastDate: dt };
+        if (!npsByEmail[mail]) npsByEmail[mail] = { count: 0, sum: 0, lastComment: "", lastDate: dt, whatsapp: whatsCol };
+          if (whatsCol && !npsByEmail[mail].whatsapp) npsByEmail[mail].whatsapp = whatsCol;
       }
     }
   }
@@ -2288,6 +2291,7 @@ function listarDimensionsAdmin_(body) {
         origem: cfg.origem_cupom ? ("Cupom " + cfg.origem_cupom) : (cfg.asaas_last_payment ? "Asaas Pix" : "Manual"),
         feedbacks_nps: statNps.count,
         media_nps: statNps.count ? (statNps.sum / statNps.count).toFixed(1) : "-",
+        whatsapp: statNps.whatsapp || "",
         ultimo_comentario: statNps.lastComment || ""
       });
     }
@@ -2296,6 +2300,41 @@ function listarDimensionsAdmin_(body) {
   return { ok: true, cupons, membros, waitlist_go: waitlistGo, ultimos_nps: ultimosNps };
 }
 
+function enviarOfertaEmailAdmin_(body) {
+  const op = validateOperator_(body.token);
+  if (!op.ok) return { ok: false, error: op.error };
+  if (op.perfil !== "admin" && op.perfil !== "franqueado" && op.perfil !== "comercial") {
+    return getUpgradeInfo_(op.perfil, "comercial");
+  }
+  const to = String(body.to || "").trim().toLowerCase();
+  const assunto = String(body.assunto || "Sua oferta personalizada — FNW Dimensions").trim();
+  const mensagem = String(body.mensagem || "").trim();
+  const ctaUrl = String(body.cta_url || "").trim();
+  const ctaLabel = String(body.cta_label || "Acessar Agora →").trim();
+  if (!to || !to.includes("@") || !mensagem) {
+    return { ok: false, error: "Informe e-mail do destinatário e texto da oferta." };
+  }
+  const safeHtml = mensagem
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/\r?\n/g, "<br/>");
+  const ctaHtml = ctaUrl && /^https?:\/\//i.test(ctaUrl)
+    ? `<p style="margin:20px 0;"><a href="${ctaUrl}" style="display:inline-block;background:#1e249b;color:#ffffff;text-decoration:none;font-weight:800;padding:12px 22px;border-radius:10px;font-size:14.5px;">${ctaLabel}</a></p>`
+    : "";
+  const corpoHtml = `
+    <div style="font-family:'Segoe UI',Arial,sans-serif;max-width:600px;margin:0 auto;padding:24px;background:#f8fafc;border-radius:12px;color:#0f172a;">
+      <img src="https://d1yei2z3i6k35z.cloudfront.net/3119789/69971d1031628_FNWNEWLogo_26.png" alt="FNW" style="height:36px;border-radius:6px;margin-bottom:14px;" />
+      <div style="font-size:15px;line-height:1.65;">${safeHtml}</div>
+      ${ctaHtml}
+      <p style="margin-top:20px;font-size:12px;color:#64748b;border-top:1px solid #e2e8f0;padding-top:12px;">FNW Dimensions • Inteligência Comercial B2B</p>
+    </div>
+  `;
+  try {
+    MailApp.sendEmail({ to, subject: assunto, htmlBody: corpoHtml });
+    return { ok: true, to, assunto };
+  } catch (err) {
+    return { ok: false, error: "Erro ao enviar e-mail: " + String(err) };
+  }
+}
 function salvarCupomAdmin_(body) {
   const op = validateOperator_(body.token);
   if (!op.ok) return { ok: false, error: op.error };
@@ -2402,6 +2441,35 @@ function registrarLpLite_(body) {
     String(body.media_rodada || "").trim(),
     String(body.comentario_calibragem || "").trim()
   ]);
+
+  const tipoReg = String(body.tipo_registro || "").trim().toUpperCase();
+  if (tipoReg === "LISTA_ESPERA_GO") {
+    try {
+      const adminEmail = PropertiesService.getScriptProperties().getProperty("ADMIN_ALERT_EMAIL") || "sobral.pessoal@gmail.com";
+      const planoEsc = String(body.site || "Dimensions Go / OS").trim();
+      const nomeEsc = String(body.nome || "Interessado").trim();
+      const empEsc = String(body.empresa || "-").trim();
+      const mailEsc = String(body.email || "-").trim();
+      const waEsc = String(body.whatsapp || "-").trim();
+      MailApp.sendEmail({
+        to: adminEmail,
+        subject: `⏳ [Fila de Espera] ${nomeEsc} entrou em: ${planoEsc}`,
+        htmlBody: `
+          <div style="font-family:'Segoe UI',Arial,sans-serif;max-width:580px;margin:0 auto;padding:20px;background:#f8fafc;border-radius:12px;color:#0f172a;">
+            <img src="https://d1yei2z3i6k35z.cloudfront.net/3119789/69971d1031628_FNWNEWLogo_26.png" alt="FNW" style="height:32px;margin-bottom:10px;" />
+            <h3 style="margin:0 0 10px;color:#1e249b;">Novo interessado na Fila de Espera Dimensions</h3>
+            <p style="margin:0 0 6px;"><strong>Fila / Nível:</strong> ${planoEsc}</p>
+            <p style="margin:0 0 6px;"><strong>Nome:</strong> ${nomeEsc}</p>
+            <p style="margin:0 0 6px;"><strong>Empresa:</strong> ${empEsc}</p>
+            <p style="margin:0 0 6px;"><strong>E-mail:</strong> ${mailEsc}</p>
+            <p style="margin:0 0 14px;"><strong>WhatsApp:</strong> ${waEsc}</p>
+            <a href="https://fnwdoc.github.io/radar-b2b-painel/cockpit.html" style="display:inline-block;background:#1e249b;color:#fff;text-decoration:none;font-weight:700;padding:10px 18px;border-radius:8px;">🎛️ Abrir Cockpit e Enviar Oferta →</a>
+          </div>
+        `
+      });
+    } catch (e) {}
+  }
+
   return { ok: true, aba: "LP_Lite_NPS", registrado_em: nowStr };
 }
 
@@ -2674,6 +2742,11 @@ function doPost(e) {
 
     if (action === "listar_dimensions_admin") {
       return ContentService.createTextOutput(JSON.stringify(listarDimensionsAdmin_(body)))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
+    if (action === "enviar_oferta_email_admin") {
+      return ContentService.createTextOutput(JSON.stringify(enviarOfertaEmailAdmin_(body)))
         .setMimeType(ContentService.MimeType.JSON);
     }
 

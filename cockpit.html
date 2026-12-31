@@ -566,7 +566,8 @@
 
           <!-- 3. LISTA DE ESPERA DIMENSIONS GO -->
           <div style="padding:10px;border-radius:8px;border:1px solid var(--border);background:var(--card);">
-            <strong style="font-size:12px;display:block;margin-bottom:6px;color:var(--text-strong);">⏳ Lista de Espera — Dimensions Go (999,90 / 1.899,90 / 2.999,90)</strong>
+            <strong style="font-size:12px;display:block;margin-bottom:6px;color:var(--text-strong);">⏳ Fila de Espera — Dimensions Go &amp; OS (Web / Desktop)</strong>
+            <div id="dimWaitlistPlacar" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;"></div>
             <div id="dimWaitlistGoList" style="font-size:12px;max-height:160px;overflow-y:auto;">Carregando lista de espera...</div>
           </div>
         </div>
@@ -1396,19 +1397,30 @@
                   ${m.ultimo_comentario ? `<div style="font-size:11px;color:var(--accent);margin-top:2px;">💬 "${m.ultimo_comentario}"</div>` : ""}
                 </div>
                 <div>
+                  <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                  <button type="button" class="pill primary" style="padding:4px 9px;font-size:11px;" onclick="abrirModalEnviarOfertaCockpit({nome: decodeURIComponent('${encodeURIComponent(m.cliente || "")}'), email: '${m.email}', whatsapp: '${m.whatsapp || ""}', empresa: decodeURIComponent('${encodeURIComponent(m.cliente || "")}'), plano: decodeURIComponent('${encodeURIComponent(m.plano || "Dimensions Go")}')})">🚀 Enviar Oferta</button>
                   <button type="button" class="pill" style="padding:4px 10px;font-size:11px;border-color:${ativo ? "rgba(239,68,68,.6)" : "rgba(16,185,129,.6)"};color:${ativo ? "#f87171" : "#10b981"};" onclick="revogarOuReativarMembroDim('${m.chave}', '${ativo ? "inativo" : "ativo"}')">${ativo ? "🚫 Travar / Revogar" : "✅ Reativar"}</button>
+                </div>
                 </div>
               </div>`;
           }).join("");
         }
 
+        const placarEl = document.getElementById("dimWaitlistPlacar");
+        if (placarEl) {
+          const counts = {};
+          waitGo.forEach(w => { const k = w.plano || "Outros"; counts[k] = (counts[k] || 0) + 1; });
+          const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+          placarEl.innerHTML = entries.map(([k, v]) => `<span style="padding:3px 9px;border-radius:999px;background:rgba(30,36,155,.14);border:1px solid var(--accent);font-size:11px;font-weight:800;">${k}: ${v}</span>`).join("");
+        }
         if (wList) {
-          wList.innerHTML = !waitGo.length ? "Ninguém na Lista de Espera do Dimensions Go ainda." : waitGo.map(w => `
-            <div style="display:grid;grid-template-columns:115px 1.2fr 1.3fr 1fr;gap:8px;align-items:center;padding:5px 4px;border-bottom:1px solid var(--border);">
+          wList.innerHTML = !waitGo.length ? "Ninguém na Fila de Espera ainda." : waitGo.map(w => `
+            <div style="display:grid;grid-template-columns:105px 1.2fr 1.2fr 0.9fr auto;gap:8px;align-items:center;padding:6px 4px;border-bottom:1px solid var(--border);">
               <span style="font-size:11px;color:var(--muted);">${w.data_hora}</span>
-              <div><strong>${w.nome || w.email}</strong><div style="font-size:10.5px;color:var(--muted);">${w.email}</div></div>
+              <div><strong>${w.nome || w.email}</strong><div style="font-size:10.5px;color:var(--muted);">${w.email}${w.whatsapp ? " • " + w.whatsapp : ""}</div></div>
               <div><strong>${w.plano}</strong></div>
               <span style="font-size:11px;color:var(--muted);">${w.empresa || w.regiao || ""}</span>
+              <button type="button" class="pill primary" style="padding:4px 9px;font-size:11px;white-space:nowrap;" onclick="abrirModalEnviarOfertaCockpit({nome: decodeURIComponent('${encodeURIComponent(w.nome || "")}'), email: '${w.email}', whatsapp: '${w.whatsapp || ""}', empresa: decodeURIComponent('${encodeURIComponent(w.empresa || "")}'), plano: decodeURIComponent('${encodeURIComponent(w.plano || "")}')})">🚀 Enviar Oferta</button>
             </div>`).join("");
         }
       } catch (e) {
@@ -4329,5 +4341,175 @@
       } catch {}
     });
   </script>
+<!-- MODAL: ENVIAR OFERTA (E-MAIL DIRETO + WHATSAPP POPUP) -->
+<div id="modalOfertaCockpit" style="display:none;position:fixed;inset:0;z-index:9995;background:rgba(2,6,23,.76);align-items:center;justify-content:center;padding:16px;" onclick="if(event.target===this)this.style.display='none'">
+  <div style="width:100%;max-width:640px;max-height:88vh;overflow-y:auto;border-radius:14px;padding:20px 22px;background:var(--card,#0f172a);border:1.5px solid var(--accent,#38bdf8);color:var(--text,#f8fafc);box-shadow:0 24px 60px rgba(0,0,0,.55);">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+      <div>
+        <strong style="font-size:15.5px;color:var(--text-strong);">🚀 Enviar Oferta Personalizada (E-mail &amp; WhatsApp)</strong>
+        <div class="small" id="ofCtxSub" style="margin-top:2px;">Dispare a oferta por e-mail oficial FNW ou abra direto no WhatsApp.</div>
+      </div>
+      <button type="button" class="pill" style="padding:4px 10px;" onclick="document.getElementById('modalOfertaCockpit').style.display='none'">✕</button>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+      <div>
+        <label class="small" style="display:block;margin-bottom:3px;">Nome do Destinatário</label>
+        <input id="ofNome" type="text" class="search-inp" style="width:100%;background:var(--fnw-input-bg,var(--card2));color:var(--fnw-input-text,var(--text));border-color:var(--fnw-input-border,var(--border));" />
+      </div>
+      <div>
+        <label class="small" style="display:block;margin-bottom:3px;">E-mail *</label>
+        <input id="ofEmail" type="email" class="search-inp" style="width:100%;background:var(--fnw-input-bg,var(--card2));color:var(--fnw-input-text,var(--text));border-color:var(--fnw-input-border,var(--border));" />
+      </div>
+      <div>
+        <label class="small" style="display:block;margin-bottom:3px;">WhatsApp (com DDD)</label>
+        <input id="ofWhats" type="tel" class="search-inp" placeholder="(11) 99999-9999" style="width:100%;background:var(--fnw-input-bg,var(--card2));color:var(--fnw-input-text,var(--text));border-color:var(--fnw-input-border,var(--border));" />
+      </div>
+      <div>
+        <label class="small" style="display:block;margin-bottom:3px;">Modelo de Oferta</label>
+        <select id="ofPreset" class="search-inp" onchange="aplicarPresetOfertaCockpit()" style="width:100%;background:var(--fnw-input-bg,var(--card2));color:var(--fnw-input-text,var(--text));border-color:var(--fnw-input-border,var(--border));">
+          <option value="nivel1">Nível 1 — 40 + 9 Bônus (R$ 197 Asaas)</option>
+          <option value="go">Nível 2 — Dimensions Go (Vaga Liberada)</option>
+          <option value="os_web">Nível 3 — Dimensions OS Web (R$ 4.999/mês)</option>
+          <option value="os_desk">Nível 4 — Dimensions OS Desktop (R$ 6.999/mês)</option>
+          <option value="cupom">Convite VIP com Cupom</option>
+        </select>
+      </div>
+    </div>
+
+    <div style="margin-bottom:8px;">
+      <label class="small" style="display:block;margin-bottom:3px;">Assunto do E-mail</label>
+      <input id="ofAssunto" type="text" class="search-inp" style="width:100%;background:var(--fnw-input-bg,var(--card2));color:var(--fnw-input-text,var(--text));border-color:var(--fnw-input-border,var(--border));" />
+    </div>
+    <div style="margin-bottom:8px;">
+      <label class="small" style="display:block;margin-bottom:3px;">Link do Botão CTA (opcional — aparece como botão no e-mail e link no WhatsApp)</label>
+      <input id="ofCtaUrl" type="url" class="search-inp" style="width:100%;background:var(--fnw-input-bg,var(--card2));color:var(--fnw-input-text,var(--text));border-color:var(--fnw-input-border,var(--border));" />
+    </div>
+    <div style="margin-bottom:12px;">
+      <label class="small" style="display:block;margin-bottom:3px;">Mensagem da Oferta (editável)</label>
+      <textarea id="ofMsg" rows="6" class="search-inp" style="width:100%;resize:vertical;font-family:inherit;line-height:1.5;background:var(--fnw-input-bg,var(--card2));color:var(--fnw-input-text,var(--text));border-color:var(--fnw-input-border,var(--border));"></textarea>
+    </div>
+
+    <div id="ofStatus" class="small" style="margin-bottom:10px;font-weight:700;"></div>
+
+    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
+      <button type="button" class="pill" style="padding:8px 14px;font-size:12px;border-color:#10b981;color:#10b981;" onclick="dispararOfertaWhatsappCockpit()">💬 Enviar no WhatsApp (Popup)</button>
+      <button type="button" id="btnDispararEmailOferta" class="pill primary" style="padding:8px 15px;font-size:12px;" onclick="dispararOfertaEmailCockpit()">✉️ Enviar por E-mail Agora</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let _ofCtxLead = {};
+
+function abrirModalEnviarOfertaCockpit(info) {
+  _ofCtxLead = info || {};
+  const m = document.getElementById("modalOfertaCockpit");
+  if (!m) return;
+  document.getElementById("ofNome").value = _ofCtxLead.nome || "";
+  document.getElementById("ofEmail").value = _ofCtxLead.email || "";
+  document.getElementById("ofWhats").value = _ofCtxLead.whatsapp || "";
+  const pl = String(_ofCtxLead.plano || "").toLowerCase();
+  const sel = document.getElementById("ofPreset");
+  if (sel) {
+    if (pl.includes("desktop") || pl.includes("6.999")) sel.value = "os_desk";
+    else if (pl.includes("web") || pl.includes("4.999")) sel.value = "os_web";
+    else if (pl.includes("go") || pl.includes("999") || pl.includes("1.899") || pl.includes("2.999")) sel.value = "go";
+    else sel.value = "nivel1";
+  }
+  const st = document.getElementById("ofStatus");
+  if (st) st.textContent = "";
+  aplicarPresetOfertaCockpit();
+  m.style.display = "flex";
+}
+
+function aplicarPresetOfertaCockpit() {
+  const preset = document.getElementById("ofPreset")?.value || "nivel1";
+  const nome = (document.getElementById("ofNome")?.value || _ofCtxLead.nome || "").trim().split(/\s+/)[0] || "tudo bem";
+  const emp = _ofCtxLead.empresa ? ` para a ${ _ofCtxLead.empresa }` : "";
+  const planoOrig = _ofCtxLead.plano || "Dimensions";
+  const saud = nome === "tudo bem" ? "Olá, tudo bem?" : `Olá, ${nome}! Tudo bem?`;
+
+  let assunto = "", ctaUrl = "", msg = "";
+  if (preset === "nivel1") {
+    assunto = "🎯 Seu acesso ao Dimensions Radar B2B (40 + 9 bônus por R$ 197)";
+    ctaUrl = "https://www.asaas.com/000/c/yhzbqbuhrmrto8mg";
+    msg = `${saud}\n\nVi seu interesse no Dimensions Radar B2B${emp}. Segue o link direto do Nível 1 — 40 oportunidades reais + 9 de bônus (49 no total) por R$ 197,00 (pagamento único, sem fidelidade).\n\nLembrando da nossa regra justa: você audita nos canais antes e só consome cota nas oportunidades que aprovar. Assim que o Pix confirmar, seu acesso chega na hora por e-mail!`;
+  } else if (preset === "go") {
+    assunto = `🚀 Vaga liberada na Fila de Espera — ${planoOrig}`;
+    ctaUrl = "https://fnwdoc.github.io/radar-b2b-painel/dimensions_radar.html";
+    msg = `${saud}\n\nVocê entrou na nossa Fila de Espera para o ${planoOrig}${emp} e abrimos uma janela de atendimento para ativar sua rotina diária contínua.\n\nPodemos fazer uma conversa rápida de 10 minutos para alinhar seus ICPs e liberar seu acesso?`;
+  } else if (preset === "os_web") {
+    assunto = "🌀 Vaga aberta — Nível 3: Dimensions OS Web (com Assessoria Mensal)";
+    ctaUrl = "https://fnwdoc.github.io/radar-b2b-painel/demo_lp_v2.html";
+    msg = `${saud}\n\nRecebi seu interesse no Nível 3 — Dimensions OS Web (R$ 4.999/mês)${emp}: todas as ferramentas e addons integrados + Assessoria Mensal inclusa.\n\nVamos alinhar o melhor horário desta semana para apresentar o ecossistema aplicado à sua operação?`;
+  } else if (preset === "os_desk") {
+    assunto = "🌀 Vaga aberta — Nível 4: Dimensions OS Desktop (Agente C-Level + Assessoria Quinzenal)";
+    ctaUrl = "https://fnwdoc.github.io/radar-b2b-painel/demo_lp_v2.html";
+    msg = `${saud}\n\nRecebi seu interesse no Nível 4 — Dimensions OS Desktop (R$ 6.999/mês)${emp}: todas as ferramentas inclusas + Agente de IA C-Level dedicado no seu desktop + Assessoria Quinzenal.\n\nQual o melhor dia/horário para fazermos um bate-papo executivo de 15 minutos?`;
+  } else {
+    assunto = "🎁 Convite VIP — Teste o Dimensions Radar B2B com cupom exclusivo";
+    ctaUrl = "https://fnwdoc.github.io/radar-b2b-painel/dimensions_radar.html";
+    msg = `${saud}\n\nLiberei um convite VIP para você testar o Dimensions Radar B2B${emp} com o cupom VIP-ASTOR.\n\nBasta acessar o link, preencher seus dados e digitar o cupom no campo "Código de acesso ou cupom". Depois me conta o que achou da calibragem!`;
+  }
+  document.getElementById("ofAssunto").value = assunto;
+  document.getElementById("ofCtaUrl").value = ctaUrl;
+  document.getElementById("ofMsg").value = msg;
+}
+
+async function dispararOfertaEmailCockpit() {
+  const to = (document.getElementById("ofEmail")?.value || "").trim();
+  const assunto = (document.getElementById("ofAssunto")?.value || "").trim();
+  const mensagem = (document.getElementById("ofMsg")?.value || "").trim();
+  const ctaUrl = (document.getElementById("ofCtaUrl")?.value || "").trim();
+  const st = document.getElementById("ofStatus");
+  const btn = document.getElementById("btnDispararEmailOferta");
+  if (!to || !to.includes("@") || !mensagem) {
+    if (st) { st.style.color = "#f87171"; st.textContent = "Preencha um e-mail válido e o texto da oferta."; }
+    return;
+  }
+  let token = "";
+  try { token = (localStorage.getItem(TOKEN_KEY) || "").trim(); } catch {}
+  if (!token) { alert("Token Admin não encontrado."); return; }
+  if (btn) { btn.disabled = true; btn.textContent = "⏳ Enviando e-mail..."; }
+  if (st) { st.style.color = "var(--accent)"; st.textContent = "Disparando e-mail oficial FNW..."; }
+  try {
+    const resp = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "enviar_oferta_email_admin", token, to, assunto, mensagem, cta_url: ctaUrl, cta_label: "Acessar Oferta Agora →" })
+    }).then(r => r.json());
+    if (resp && resp.ok) {
+      if (st) { st.style.color = "#10b981"; st.textContent = `✅ E-mail enviado com sucesso para ${to}!`; }
+    } else {
+      if (st) { st.style.color = "#f87171"; st.textContent = "⚠️ " + ((resp && resp.error) || "Implante o novo Code.gs com enviar_oferta_email_admin."); }
+    }
+  } catch (e) {
+    if (st) { st.style.color = "#f87171"; st.textContent = "Erro: " + (e.message || e); }
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = "✉️ Enviar por E-mail Agora"; }
+  }
+}
+
+function dispararOfertaWhatsappCockpit() {
+  const rawW = (document.getElementById("ofWhats")?.value || "").replace(/\D/g, "");
+  const msg = (document.getElementById("ofMsg")?.value || "").trim();
+  const ctaUrl = (document.getElementById("ofCtaUrl")?.value || "").trim();
+  const fullTxt = ctaUrl ? `${msg}\n\n${ctaUrl}` : msg;
+  const fullPhone = rawW ? (rawW.startsWith("55") ? rawW : "55" + rawW) : "";
+  const waUrl = fullPhone
+    ? `https://api.whatsapp.com/send?phone=${fullPhone}&text=${encodeURIComponent(fullTxt)}`
+    : `https://api.whatsapp.com/send?text=${encodeURIComponent(fullTxt)}`;
+  const isMob = window.innerWidth <= 820 || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+  if (isMob) {
+    window.location.href = waUrl;
+  } else {
+    const w = Math.max(420, Math.round(window.screen.availWidth * 0.34));
+    const h = window.screen.availHeight;
+    const left = Math.max(0, window.screen.availWidth - w);
+    window.open(waUrl, "radarB2BSidePopup", `width=${w},height=${h},left=${left},top=0,resizable=yes,scrollbars=yes`);
+  }
+}
+</script>
 </body>
 </html>

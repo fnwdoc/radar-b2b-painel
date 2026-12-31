@@ -998,12 +998,12 @@
   <!-- PASSO 1: SÓ 3 CAMPOS (NOME, E-MAIL, CNPJ COM LOOKUP RECEITA FEDERAL) -->
   <section class="panel block-gap reveal-block" id="secProvaForm">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
-      <h2 style="margin:0;font-size:20px;">Prove hoje sem compromisso — só 3 dados</h2>
+      <h2 style="margin:0;font-size:20px;">Prove hoje sem compromisso</h2>
       <span id="quotaDayBadge" style="font-size:12px;font-weight:800;padding:4px 11px;border-radius:999px;border:1px solid var(--fnw-accent,var(--accent));color:var(--fnw-accent,var(--accent));">🎁 Etapa 1/2: 3 oportunidades grátis para calibrar</span>
     </div>
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px;">
       <p style="margin:0;font-size:13.5px;color:var(--fnw-muted,var(--muted));flex:1;min-width:240px;">
-        Informe seu <strong>Nome</strong>, <strong>E-mail</strong> e <strong>CNPJ</strong> (ou nome/site da empresa se for atuação internacional).
+        Informe seu <strong>Nome</strong>, <strong>E-mail</strong>, <strong>WhatsApp</strong> e <strong>CNPJ</strong> (ou nome/site da empresa para buscas globais).
       </p>
       <div style="display:flex;gap:6px;align-items:center;">
         <button type="button" id="btnMercadoBr" class="mini-btn" style="border-color:var(--fnw-accent,var(--accent));color:var(--fnw-accent,var(--accent));" onclick="setMercadoClub('br')">🇧🇷 Brasil</button>
@@ -1012,7 +1012,7 @@
     </div>
 
     <form id="clubForm" onsubmit="gerarCafeDeHoje(event)">
-      <div class="grid3">
+      <div class="grid2" style="gap:12px;">
         <div>
           <label for="cNome">Seu Nome *</label>
           <input id="cNome" type="text" required placeholder="Ex.: Ricardo Almeida" />
@@ -1020,6 +1020,10 @@
         <div>
           <label for="cEmail">Seu E-mail *</label>
           <input id="cEmail" type="email" required placeholder="ricardo@suaempresa.com.br" />
+        </div>
+        <div>
+          <label for="cWhats">Seu WhatsApp (com DDD) *</label>
+          <input id="cWhats" type="tel" required placeholder="(11) 99999-9999" oninput="saveDraft()" />
         </div>
         <div>
           <label for="cCnpj" id="lblCnpjEmpresa">CNPJ da sua Empresa *</label>
@@ -1524,7 +1528,7 @@ async function entrarListaEsperaOs(planoLabel) {
         nome: nome || "Interessado Dimensions OS",
         empresa: emp || "",
         email: email,
-        whatsapp: "",
+        whatsapp: (document.getElementById("cWhats")?.value || (_clubState.user && _clubState.user.whats) || "").trim(),
         site: planoLabel,
         regiao: (_clubState.user && _clubState.user.alvo) || (document.getElementById("cAlvoOpcional")?.value || "").trim(),
         rodada: "WAITLIST_OS",
@@ -1572,7 +1576,7 @@ async function registrarListaEsperaGo() {
         nome: nome || "Interessado Go",
         empresa: emp || "",
         email: email,
-        whatsapp: "",
+        whatsapp: (document.getElementById("cWhats")?.value || (_clubState.user && _clubState.user.whats) || "").trim(),
         site: planoLabel,
         regiao: (_clubState.user && _clubState.user.alvo) || (document.getElementById("cAlvoOpcional")?.value || "").trim(),
         rodada: "WAITLIST_GO_" + _selectedPlan.qtd,
@@ -1677,6 +1681,7 @@ function saveDraft() {
     localStorage.setItem(CLUB_DRAFT_KEY, JSON.stringify({
       nome: document.getElementById("cNome")?.value || "",
       email: document.getElementById("cEmail")?.value || "",
+      whats: document.getElementById("cWhats")?.value || "",
       cnpj: document.getElementById("cCnpj")?.value || "",
       alvo: document.getElementById("cAlvoOpcional")?.value || "", cnpjModelo: document.getElementById("cCnpjModelo")?.value || "", urlSource: document.getElementById("cUrlSource")?.value || "", urlDestino: document.getElementById("cUrlDestino")?.value || ""
     }));
@@ -1926,7 +1931,7 @@ async function gerarCafeDeHoje(e) {
   const cnae = (_cnpjInfo && _cnpjInfo.cnae) || "";
   const qtd = _clubState.isMember ? 7 : 3;
 
-  _clubState.user = { nome, email, cnpj: formatCnpjMask(cnpjDigits), empresa: empNome, cidade: cid, cnae, alvo: alvoTxt };
+  _clubState.user = { nome, email, whats: (document.getElementById("cWhats")?.value || "").trim(), cnpj: formatCnpjMask(cnpjDigits), empresa: empNome, cidade: cid, cnae, alvo: alvoTxt };
 
   if (btn) { btn.disabled = true; btn.textContent = `⏳ Preparando suas ${qtd} oportunidades reais...`; }
   const msgFooterEl = document.getElementById("clubNpsMsg"); if (msgFooterEl && msgFooterEl.innerHTML.includes("Confirmar")) { msgFooterEl.style.color = "var(--fnw-accent,#1e249b)"; msgFooterEl.textContent = "⏳ Gerando suas +3 oportunidades calibradas com base nas suas validações..."; }
@@ -1940,7 +1945,7 @@ async function gerarCafeDeHoje(e) {
     body: JSON.stringify({
       action: "registrar_lp_lite",
       tipo_registro: _clubState.isMember ? "DIMENSIONS_MEMBRO" : "DIMENSIONS_PROVA",
-      nome, empresa: empNome, email, whatsapp: "", site: cnpjDigits.length === 14 ? `CNPJ: ${formatCnpjMask(cnpjDigits)}` : cnpjRaw,
+      nome, empresa: empNome, email, whatsapp: (document.getElementById("cWhats")?.value || (_clubState.user && _clubState.user.whats) || "").trim(), site: cnpjDigits.length === 14 ? `CNPJ: ${formatCnpjMask(cnpjDigits)}` : cnpjRaw,
       regiao: alvoTxt || cid, rodada: _clubState.isMember ? ("DIA_" + hoje) : "PROVA_GRATIS"
     })
   }).catch(() => {});
@@ -2483,7 +2488,7 @@ async function enviarNpsLeadClub() {
           nome: u.nome || "",
           empresa: u.empresa || "",
           email: u.email || "",
-          whatsapp: "",
+          whatsapp: (document.getElementById("cWhats")?.value || (_clubState.user && _clubState.user.whats) || "").trim(),
           site: `CNPJ: ${u.cnpj || ""}`,
           regiao: u.alvo || u.cidade || "",
           rodada: _clubState.isMember ? ("DIA_" + todayStr()) : "PROVA_GRATIS",
@@ -2630,6 +2635,7 @@ async function ativarMembroClub(keyOverride, emailOverride) {
     if (d) {
       if (d.nome) document.getElementById("cNome").value = d.nome;
       if (d.email) document.getElementById("cEmail").value = d.email;
+      if (d.whats && document.getElementById("cWhats")) document.getElementById("cWhats").value = d.whats;
       if (d.alvo) document.getElementById("cAlvoOpcional").value = d.alvo; if (d.cnpjModelo && document.getElementById("cCnpjModelo")) document.getElementById("cCnpjModelo").value = d.cnpjModelo; if (d.urlSource && document.getElementById("cUrlSource")) document.getElementById("cUrlSource").value = d.urlSource; if (d.urlDestino && document.getElementById("cUrlDestino")) document.getElementById("cUrlDestino").value = d.urlDestino;
       if (d.cnpj) {
         document.getElementById("cCnpj").value = d.cnpj;
