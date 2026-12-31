@@ -489,7 +489,23 @@ const MEMBER_CODE_LIMITS = {
   "b2b199": 21, "club21": 21,
   "b2b299": 35, "club35": 35
 };
+// Cole aqui os 3 Links de Pagamento (Assinatura Mensal) gerados no seu painel Asaas:
+const ASAAS_CHECKOUT_URLS = {
+  7: "",   // Plano Essencial — R$ 999,90/mês (7 oportunidades/dia • 1 Nicho/ICP)
+  21: "",  // Plano Tração — R$ 1.899,90/mês (21 oportunidades/dia • 3 Nichos/ICPs)
+  35: ""   // Plano Escala — R$ 2.999,90/mês (35 oportunidades/dia • 6 Nichos/ICPs)
+};
 let _selectedPlan = { qtd: 7, preco: "999,90" };
+
+function abrirCheckoutAsaasPlano() {
+  const url = ASAAS_CHECKOUT_URLS[_selectedPlan.qtd];
+  if (url && /^https?:\/\//i.test(url)) {
+    window.open(url, "_blank", "noopener,noreferrer");
+    showToast("⚡ Checkout seguro Asaas aberto! Assim que o Pix/Cartão confirmar, seu código chega por e-mail em segundos.");
+  } else {
+    enviarComprovanteClubWhats();
+  }
+}
 
 function selecionarPlanoClub(qtd, preco) {
   _selectedPlan = { qtd, preco };
@@ -813,8 +829,8 @@ async function gerarCafeDeHoje(e) {
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify({
         action: "gerar_lote_places_lite",
-        key: DEMO_KEY,
-        email: DEMO_EMAIL,
+        key: (_clubState.isMember && _clubState.memberKey && _clubState.memberKey.startsWith("FNW-")) ? _clubState.memberKey : DEMO_KEY,
+        email: (_clubState.isMember && _clubState.memberEmail) ? _clubState.memberEmail : DEMO_EMAIL,
         empresa: empNome,
         site: "",
         site_resumo: `Empresa: ${empNome} (CNPJ ${formatCnpjMask(cnpjDigits)}) em ${cid}. Ramo/CNAE oficial na Receita Federal: ${cnae || "serviços B2B"}.`,
@@ -842,7 +858,12 @@ async function gerarCafeDeHoje(e) {
     });
 
     saveClubState();
-    atualizarBadgesModo();
+    const magicKey = (qs.get("key") || "").trim();
+  const magicEmail = (qs.get("email") || "").trim();
+  if (magicKey) {
+    ativarMembroClub(magicKey, magicEmail);
+  }
+  atualizarBadgesModo();
     atualizarLinksCroissants();
     renderMesaCafe();
     if (st) st.style.display = "none";
@@ -851,7 +872,12 @@ async function gerarCafeDeHoje(e) {
     if (st) { st.style.display = "block"; st.style.color = "#dc2626"; st.textContent = "Não foi possível gerar agora: " + (err?.message || "tente novamente."); }
   } finally {
     btn.disabled = false;
-    atualizarBadgesModo();
+    const magicKey = (qs.get("key") || "").trim();
+  const magicEmail = (qs.get("email") || "").trim();
+  if (magicKey) {
+    ativarMembroClub(magicKey, magicEmail);
+  }
+  atualizarBadgesModo();
   }
 }
 
@@ -1034,6 +1060,11 @@ async function enviarNpsLeadClub() {
   btn.textContent = "✅ Calibragem Salva!";
   _clubState.lastRoundRated = true;
   saveClubState();
+  const magicKey = (qs.get("key") || "").trim();
+  const magicEmail = (qs.get("email") || "").trim();
+  if (magicKey) {
+    ativarMembroClub(magicKey, magicEmail);
+  }
   atualizarBadgesModo();
   if (msgEl) {
     msgEl.style.color = "#047857";
@@ -1062,26 +1093,75 @@ function enviarComprovanteClubWhats() {
   openExt(`https://api.whatsapp.com/send?phone=${FNW_WHATS}&text=${encodeURIComponent(txt)}`, true);
 }
 
-function ativarMembroClub() {
-  const code = (document.getElementById("cMemberCode")?.value || "").trim().toLowerCase();
+async function ativarMembroClub(keyOverride, emailOverride) {
+  const codeRaw = (keyOverride || document.getElementById("cMemberCode")?.value || "").trim();
+  const codeLower = codeRaw.toLowerCase();
   const msg = document.getElementById("memberCodeMsg");
-  const lim = MEMBER_CODE_LIMITS[code];
-  if (!lim) {
-    if (msg) { msg.style.color = "#dc2626"; msg.textContent = "Código inválido. Envie o comprovante no WhatsApp para receber seu acesso."; }
+  if (!codeRaw) return;
+
+  // 1. Códigos rápidos internos de teste
+  if (MEMBER_CODE_LIMITS[codeLower]) {
+    const lim = MEMBER_CODE_LIMITS[codeLower];
+    _clubState.isMember = true;
+    _clubState.memberKey = codeRaw.toUpperCase();
+    _clubState.dailyLimit = lim;
+    _clubState.dailyUsedToday = 0;
+    _clubState.lastRunDate = "";
+    saveClubState();
+    if (document.getElementById("cMemberCode")) document.getElementById("cMemberCode").value = "";
+    if (msg) { msg.style.color = "#047857"; msg.textContent = `✅ Bem-vindo ao B2B Club! ${lim} oportunidades diárias liberadas.`; }
+    const magicKey = (qs.get("key") || "").trim();
+  const magicEmail = (qs.get("email") || "").trim();
+  if (magicKey) {
+    ativarMembroClub(magicKey, magicEmail);
+  }
+  atualizarBadgesModo();
+    showToast(`🎯 B2B Club ativado (${lim}/dia)!`);
+    document.getElementById("secProvaForm").scrollIntoView({ behavior: "smooth", block: "start" });
     return;
   }
-  _clubState.isMember = true;
-  _clubState.dailyLimit = lim;
-  _clubState.dailyUsedToday = 0;
-  _clubState.lastRunDate = "";
-  saveClubState();
-  document.getElementById("cMemberCode").value = "";
-  if (msg) { msg.style.color = "#047857"; msg.textContent = `✅ Bem-vindo ao B2B Club! ${lim} oportunidades diárias liberadas agora.`; }
-  atualizarBadgesModo();
-  showToast(`🎯 B2B Club ativado (${lim}/dia)! Gere seu lote de hoje lá em cima.`);
-  document.getElementById("secProvaForm").scrollIntoView({ behavior: "smooth", block: "start" });
-}
 
+  // 2. Validação oficial online na aba Licencas (chaves geradas automaticamente pelo Webhook Asaas: FNW-CLUB-...)
+  if (msg) { msg.style.color = "var(--fnw-accent,#1e249b)"; msg.textContent = "⏳ Validando sua chave oficial no servidor..."; }
+  const mailTry = (emailOverride || document.getElementById("cEmail")?.value || "").trim().toLowerCase();
+  try {
+    const r = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "validar_membro_b2b_club", key: codeRaw, email: mailTry })
+    });
+    const d = await r.json();
+    if (d && d.ok) {
+      _clubState.isMember = true;
+      _clubState.memberKey = d.key;
+      _clubState.memberEmail = d.email;
+      _clubState.dailyLimit = Number(d.daily_limit || 7);
+      _clubState.dailyUsedToday = 0;
+      _clubState.lastRunDate = "";
+      if (d.email && document.getElementById("cEmail") && !document.getElementById("cEmail").value) {
+        document.getElementById("cEmail").value = d.email;
+      }
+      if (d.cliente && document.getElementById("cNome") && !document.getElementById("cNome").value) {
+        document.getElementById("cNome").value = d.cliente;
+      }
+      saveClubState();
+      if (document.getElementById("cMemberCode")) document.getElementById("cMemberCode").value = "";
+      if (msg) { msg.style.color = "#047857"; msg.textContent = `✅ Acesso oficial ativado (${d.plano} • válido até ${d.validade})!`; }
+      const magicKey = (qs.get("key") || "").trim();
+  const magicEmail = (qs.get("email") || "").trim();
+  if (magicKey) {
+    ativarMembroClub(magicKey, magicEmail);
+  }
+  atualizarBadgesModo();
+      showToast(`🎯 Bem-vindo ao B2B Club! ${d.daily_limit} oportunidades/dia liberadas.`);
+      document.getElementById("secProvaForm").scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
+    if (msg) { msg.style.color = "#dc2626"; msg.textContent = (d && d.error) || "Código inválido ou vencido."; }
+  } catch (e) {
+    if (msg) { msg.style.color = "#dc2626"; msg.textContent = "Não foi possível validar agora. Tente novamente."; }
+  }
+}
 // Boot
 (function initLeadClub() {
   const qs = new URLSearchParams(window.location.search);
@@ -1123,6 +1203,11 @@ function ativarMembroClub() {
     }
   } catch (e) {}
 
+  const magicKey = (qs.get("key") || "").trim();
+  const magicEmail = (qs.get("email") || "").trim();
+  if (magicKey) {
+    ativarMembroClub(magicKey, magicEmail);
+  }
   atualizarBadgesModo();
   atualizarLinksCroissants();
 })();

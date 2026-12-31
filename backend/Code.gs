@@ -1585,6 +1585,250 @@ function salvarPerfilMonitoramento_(body) {
   return { ok: false, error: "Linha da licenca nao encontrada." };
 }
 
+function _asaasFetchCustomer_(customerId) {
+  if (!customerId) return null;
+  const props = PropertiesService.getScriptProperties();
+  const asaasKey = (props.getProperty("ASAAS_API_KEY") || "").trim();
+  if (!asaasKey) return null;
+  const isSandbox = String(props.getProperty("ASAAS_SANDBOX") || "").toLowerCase() === "true";
+  const baseUrl = isSandbox ? "https://sandbox.asaas.com/api/v3" : "https://api.asaas.com/v3";
+  try {
+    const resp = UrlFetchApp.fetch(`${baseUrl}/customers/${encodeURIComponent(customerId)}`, {
+      method: "get",
+      headers: { "access_token": asaasKey, "User-Agent": "FNW-B2BClub/1.0" },
+      muteHttpExceptions: true
+    });
+    if (resp.getResponseCode() !== 200) return null;
+    return safeParseJson_(resp.getContentText(), null);
+  } catch (e) {
+    return null;
+  }
+}
+
+function _logAsaasPagamento_(info) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = ss.getSheetByName("Asaas_Pagamentos");
+  if (!sheet) {
+    sheet = ss.insertSheet("Asaas_Pagamentos");
+    sheet.appendRow([
+      "data_hora", "evento", "payment_id", "customer_id", "nome", "email",
+      "valor", "plano", "daily_limit", "icps", "chave_licenca", "status_acao"
+    ]);
+    sheet.setFrozenRows(1);
+  }
+  const nowStr = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy-MM-dd HH:mm:ss");
+  sheet.appendRow([
+    nowStr,
+    String(info.evento || ""),
+    String(info.payment_id || ""),
+    String(info.customer_id || ""),
+    String(info.nome || ""),
+    String(info.email || ""),
+    String(info.valor || ""),
+    String(info.plano || ""),
+    String(info.daily_limit || ""),
+    String(info.icps || ""),
+    String(info.chave_licenca || ""),
+    String(info.status_acao || "")
+  ]);
+}
+
+function processarWebhookAsaas_(body) {
+  const evt = String(body.event || "").trim().toUpperCase();
+  const pay = body.payment || {};
+  const payId = String(pay.id || "");
+  const custId = String(pay.customer || "");
+  const valor = Number(pay.value || 0);
+  const desc = String(pay.description || "");
+
+  // Define plano automaticamente pelo valor pago
+  let planoNome = "B2B Club — Essencial (7/dia)";
+  let dailyLimit = 7;
+  let maxIcps = 1;
+  if (valor >= 2500 || /35\s*oport|escala/i.test(desc)) {
+    planoNome = "B2B Club — Escala (35/dia)";
+    dailyLimit = 35;
+    maxIcps = 6;
+  } else if (valor >= 1500 || /21\s*oport|tra[cç][aã]o/i.test(desc)) {
+    planoNome = "B2B Club — Tração (21/dia)";
+    dailyLimit = 21;
+    maxIcps = 3;
+  }
+
+  // Busca dados completos do cliente no Asaas (nome, email, telefone, cpfCnpj)
+  const cust = _asaasFetchCustomer_(custId);
+  const clienteNome = String((cust && cust.name) || pay.customerName || "Membro B2B Club").trim();
+  const clienteEmail = String((cust && cust.email) || pay.customerEmail || "").trim().toLowerCase();
+
+  // Eventos de cancelamento / estorno -> inativa licença
+  if (evt === "PAYMENT_REFUNDED" || evt === "SUBSCRIPTION_DELETED" || evt === "PAYMENT_DELETED") {
+    let chaveInat = "";
+    if (clienteEmail) {
+      const ss = SpreadsheetApp.getActiveSpreadsheet();
+      const licSheet = ss.getSheetByName("Licencas");
+      if (licSheet) {
+        const rows = licSheet.getDataRange().getValues();
+        for (let i = 1; i < rows.length; i++) {
+          if (String(rows[i][1] || "").trim().toLowerCase() === clienteEmail && String(rows[i][2] || "").indexOf("FNW-CLUB-") === 0) {
+            licSheet.getRange(i + 1, 4).setValue("inativo");
+            chaveInat = String(rows[i][2] || "");
+            break;
+          }
+        }
+      }
+    }
+    _logAsaasPagamento_({ evento: evt, payment_id: payId, customer_id: custId, nome: clienteNome, email: clienteEmail, valor, plano: planoNome, daily_limit: dailyLimit, icps: maxIcps, chave_licenca: chaveInat, status_acao: "inativado" });
+    return { ok: true, evento: evt, acao: "inativado", chave: chaveInat };
+  }
+
+  // Só ativa em pagamento efetivamente confirmado ou recebido
+  if (evt !== "PAYMENT_RECEIVED" && evt !== "PAYMENT_CONFIRMED") {
+    _logAsaasPagamento_({ evento: evt, payment_id: payId, customer_id: custId, nome: clienteNome, email: clienteEmail, valor, plano: planoNome, daily_limit: dailyLimit, icps: maxIcps, chave_licenca: "", status_acao: "ignorado_aguardando_pagamento" });
+    return { ok: true, evento: evt, acao: "registrado_aguardando_pagamento" };
+  }
+
+  if (!clienteEmail) {
+    _logAsaasPagamento_({ evento: evt, payment_id: payId, customer_id: custId, nome: clienteNome, email: "", valor, plano: planoNome, daily_limit: dailyLimit, icps: maxIcps, chave_licenca: "", status_acao: "erro_sem_email_configure_ASAAS_API_KEY" });
+    return { ok: false, error: "E-mail do cliente nao encontrado. Cadastre ASAAS_API_KEY nas Propriedades do Script." };
+  }
+
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const licSheet = ss.getSheetByName("Licencas");
+  if (!licSheet) {
+    return { ok: false, error: "Aba Licencas nao encontrada." };
+  }
+
+  const rows = licSheet.getDataRange().getValues();
+  const headers = (rows[0] || []).map(h => String(h || "").trim().toLowerCase());
+  const dVal = new Date();
+  dVal.setDate(dVal.getDate() + 32); // 30 dias + 2 dias de tolerância
+  const validadeStr = Utilities.formatDate(dVal, Session.getScriptTimeZone(), "yyyy-MM-dd");
+
+  // Procura se já existe licença B2B Club para este e-mail (renovação)
+  let foundRow = -1;
+  let chaveFinal = "";
+  for (let i = 1; i < rows.length; i++) {
+    const rEmail = String(rows[i][1] || "").trim().toLowerCase();
+    const rKey = String(rows[i][2] || "").trim();
+    if (rEmail === clienteEmail && rKey.indexOf("FNW-CLUB-") === 0) {
+      foundRow = i + 1;
+      chaveFinal = rKey;
+      break;
+    }
+  }
+
+  const cfgObj = {
+    plano: planoNome,
+    daily_limit: dailyLimit,
+    nichos_ativos: maxIcps,
+    lotes_mes: 0,
+    asaas_customer: custId,
+    asaas_last_payment: payId
+  };
+
+  if (foundRow > 0) {
+    // Renova licença existente (+32 dias + status ativo + atualiza plano se fez upgrade)
+    licSheet.getRange(foundRow, 4).setValue("ativo");
+    licSheet.getRange(foundRow, 5).setValue(validadeStr);
+    licSheet.getRange(foundRow, 9).setValue(JSON.stringify(cfgObj));
+  } else {
+    // Gera nova chave exclusiva FNW-CLUB-XXXX-NNN
+    const cleanSlug = clienteNome.toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Z0-9]/g, "").slice(0, 5) || "MEMB";
+    const numSeq = String(rows.length + 100).slice(-3);
+    chaveFinal = `FNW-CLUB-${cleanSlug}-${numSeq}`;
+
+    const newRow = new Array(Math.max(headers.length, 9)).fill("");
+    newRow[0] = clienteNome;
+    newRow[1] = clienteEmail;
+    newRow[2] = chaveFinal;
+    newRow[3] = "ativo";
+    newRow[4] = validadeStr;
+    newRow[5] = "B2B Club — Motor Diario";
+    newRow[6] = JSON.stringify({ version: 2, activeId: "icp_1", icps: [{ id: "icp_1", nome: clienteNome, incluir: [], excluir: [], regiao: "Brasil", observacao: planoNome }] });
+    newRow[7] = "B2B Club";
+    newRow[8] = JSON.stringify(cfgObj);
+    const idxFree = headers.indexOf("addons_free");
+    if (idxFree >= 0) newRow[idxFree] = "dim:fnw-vendas,refinar-texto,termos-contrato";
+    const idxLimTok = headers.indexOf("tokens_limite_mes");
+    if (idxLimTok >= 0) newRow[idxLimTok] = dailyLimit >= 35 ? 1200000 : (dailyLimit >= 21 ? 700000 : 300000);
+
+    licSheet.appendRow(newRow);
+  }
+
+  // Dispara e-mail automático instantâneo com o código e link mágico já ativado!
+  const magicLink = `https://fnwdoc.github.io/radar-b2b-painel/b2b_club.html?email=${encodeURIComponent(clienteEmail)}&key=${encodeURIComponent(chaveFinal)}`;
+  let emailStatus = "enviado";
+  try {
+    const assunto = `🎯 Seu acesso ao B2B Club está liberado! (${dailyLimit} oportunidades/dia)`;
+    const corpoHtml = `
+      <div style="font-family:'Segoe UI',Arial,sans-serif;max-width:600px;margin:0 auto;padding:24px;background:#f8fafc;border-radius:12px;color:#0f172a;">
+        <img src="https://d1yei2z3i6k35z.cloudfront.net/3119789/69971d1031628_FNWNEWLogo_26.png" alt="FNW" style="height:36px;border-radius:6px;margin-bottom:14px;" />
+        <h2 style="margin:0 0 8px;color:#1e249b;">Bem-vindo ao B2B Club, ${clienteNome}!</h2>
+        <p style="font-size:15px;line-height:1.5;">Seu pagamento foi confirmado automaticamente e seu plano <strong>${planoNome}</strong> (${maxIcps} Nicho/ICP • válido até <strong>${validadeStr}</strong>) já está ativo.</p>
+        <div style="background:#ffffff;border:1.5px solid #1e249b;border-radius:10px;padding:16px;margin:18px 0;">
+          <div style="font-size:12px;font-weight:700;color:#475569;text-transform:uppercase;">Seu Código de Acesso Exclusivo:</div>
+          <div style="font-size:22px;font-weight:900;color:#1e249b;letter-spacing:1px;margin:4px 0 10px;">${chaveFinal}</div>
+          <div style="font-size:13px;color:#475569;"><strong>E-mail cadastrado:</strong> ${clienteEmail}</div>
+        </div>
+        <p style="margin:18px 0;">
+          <a href="${magicLink}" style="display:inline-block;background:#1e249b;color:#ffffff;text-decoration:none;font-weight:800;padding:13px 22px;border-radius:10px;font-size:15px;">🚀 Entrar Agora Já Ativado (${dailyLimit} oportunidades/dia) →</a>
+        </p>
+        <p style="font-size:12.5px;color:#64748b;">Guarde este e-mail: você também pode colar o código <strong>${chaveFinal}</strong> diretamente no campo "Já é membro?" em b2b_club.html.</p>
+      </div>
+    `;
+    MailApp.sendEmail({
+      to: clienteEmail,
+      subject: assunto,
+      htmlBody: corpoHtml
+    });
+  } catch (mailErr) {
+    emailStatus = "erro_email: " + String(mailErr);
+  }
+
+  _logAsaasPagamento_({
+    evento: evt, payment_id: payId, customer_id: custId, nome: clienteNome, email: clienteEmail,
+    valor, plano: planoNome, daily_limit: dailyLimit, icps: maxIcps, chave_licenca: chaveFinal,
+    status_acao: (foundRow > 0 ? "renovado" : "criado") + " | " + emailStatus
+  });
+
+  return { ok: true, evento: evt, chave: chaveFinal, validade: validadeStr, daily_limit: dailyLimit, icps: maxIcps, email_status: emailStatus };
+}
+
+function validarMembroB2bClub_(body) {
+  const key = String(body.key || "").trim().toUpperCase();
+  const email = String(body.email || "").trim().toLowerCase();
+  if (!key) return { ok: false, error: "Informe o código de acesso." };
+
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sheet = ss.getSheetByName("Licencas");
+  if (!sheet) return { ok: false, error: "Base de licencas indisponivel." };
+  const rows = sheet.getDataRange().getValues();
+  const today = new Date().toISOString().slice(0, 10);
+
+  for (let i = 1; i < rows.length; i++) {
+    const [cliente, rowEmail, chave, status, validade, , , , codigoConfig] = rows[i];
+    const rKey = String(chave || "").trim().toUpperCase();
+    const rMail = String(rowEmail || "").trim().toLowerCase();
+    if (rKey === key && (!email || rMail === email)) {
+      const valStr = validade instanceof Date ? validade.toISOString().slice(0, 10) : String(validade).slice(0, 10);
+      const ativo = String(status || "").trim().toLowerCase() === "ativo" && valStr >= today;
+      if (!ativo) return { ok: false, error: "Licença inativa ou vencida (" + valStr + ")." };
+      const cfg = safeParseJson_(String(codigoConfig || "{}"), {});
+      return {
+        ok: true,
+        cliente: String(cliente || ""),
+        email: rMail,
+        key: rKey,
+        validade: valStr,
+        daily_limit: Number(cfg.daily_limit || 7),
+        nichos_ativos: Number(cfg.nichos_ativos || 1),
+        plano: String(cfg.plano || "B2B Club")
+      };
+    }
+  }
+  return { ok: false, error: "Código não encontrado ou e-mail não confere." };
+}
+
 function registrarLpLite_(body) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let sheet = ss.getSheetByName("LP_Lite_NPS");
