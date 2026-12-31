@@ -3088,14 +3088,14 @@ document.addEventListener("click", () => {
 
   <div class="dim-chat-msgs" id="dimChatMsgs">
     <div class="dim-msg bot">
-      Olá! Posso te ajudar a entender se o <strong>Dimensions Radar B2B</strong> funciona para o seu mercado (Brasil, EUA ou Global), como funciona a <strong>Regra Justa</strong> ou qual nível faz mais sentido para você. Qual é a sua dúvida?
+      Olá! Sou o <strong>Concierge Dimensions</strong>. Posso tirar qualquer dúvida sobre os níveis e a Regra Justa — ou, se preferir, <strong>posso preparar e gerar sua cortesia gratuita (3 + 3 oportunidades) conversando por aqui</strong>, sem você precisar preencher formulário. Como prefere começar?
     </div>
   </div>
 
   <div class="dim-chat-chips">
+    <button type="button" class="dim-chip-q" style="border-color:var(--fnw-accent,#1e249b);color:var(--fnw-accent,#1e249b);" onclick="enviarDuvidaChat('Quero gerar minha cortesia gratuita conversando por aqui!')">Gerar cortesia por aqui</button>
     <button type="button" class="dim-chip-q" onclick="enviarDuvidaChat('Funciona para o meu segmento B2B?')">Funciona pro meu segmento?</button>
-    <button type="button" class="dim-chip-q" onclick="enviarDuvidaChat('Como funciona a Regra Justa e o desbloqueio?')">Como funciona a Regra Justa?</button>
-    <button type="button" class="dim-chip-q" onclick="enviarDuvidaChat('Qual a diferença entre Nível 1, Go, OS Web e OS Desktop?')">Diferença entre os Níveis</button>
+    <button type="button" class="dim-chip-q" onclick="enviarDuvidaChat('Como funciona a Regra Justa e o desbloqueio?')">Regra Justa</button>
   </div>
 
   <form class="dim-chat-foot" onsubmit="event.preventDefault();enviarDuvidaChat();">
@@ -3144,8 +3144,8 @@ async function enviarDuvidaChat(presetText) {
   // Trava leve anti-abuso: 10 perguntas/dia por visitante
   let usedToday = 0;
   try { usedToday = Number(localStorage.getItem(DIM_CHAT_LIMIT_KEY) || 0); } catch (e) {}
-  if (usedToday >= 10) {
-    appendDimChatMsg("bot", "Você atingiu o limite de 10 perguntas hoje por aqui. Confira nosso <a href='#secFaqDimensions' onclick='toggleDimChat()' style='color:var(--fnw-accent,#1e249b);font-weight:700;'>FAQ completo</a> ou faça a <a href='#secProvaForm' onclick='toggleDimChat()' style='color:var(--fnw-accent,#1e249b);font-weight:700;'>cortesia gratuita</a>!");
+  if (usedToday >= 18) {
+    appendDimChatMsg("bot", "Você atingiu o limite de 18 mensagens hoje por aqui. Confira nosso <a href='#secFaqDimensions' onclick='toggleDimChat()' style='color:var(--fnw-accent,#1e249b);font-weight:700;'>FAQ completo</a> ou faça a <a href='#secProvaForm' onclick='toggleDimChat()' style='color:var(--fnw-accent,#1e249b);font-weight:700;'>cortesia gratuita</a>!");
     return;
   }
 
@@ -3167,9 +3167,15 @@ async function enviarDuvidaChat(presetText) {
     "- NÍVEL 3 (Dimensions OS Web — Em breve, Vagas Limitadas, Fila de Espera): R$ 4.999/mês — todas as ferramentas e addons inclusos (sem cobrar addon avulso) + Assessoria Mensal.",
     "- NÍVEL 4 (Dimensions OS Desktop — Em breve, Vagas Limitadas, Fila de Espera): R$ 6.999/mês — todas as ferramentas inclusas + Agente de IA C-Level dedicado no desktop + Assessoria Quinzenal.",
     "- UPGRADE: A mesma chave do Nível 1 (R$ 197) e todo o histórico de calibragem na nuvem migram automaticamente no upgrade.",
-    empVis ? `EMPRESA DO VISITANTE ATUAL: ${empVis}` : "",
-    _dimChatHistory.length ? `HISTÓRICO RECENTE:\n${_dimChatHistory.slice(-4).map(x => `${x.r}: ${x.t}`).join("\n")}` : "",
-    `PERGUNTA DO VISITANTE: ${q}`
+    "CAPACIDADE DE GERAR A CORTESIA PELO CHAT:",
+    "Você PODE conduzir o visitante passo a passo para gerar a cortesia gratuita (3 oportunidades reais) direto por esta conversa! Para disparar a geração automática, você precisa coletar naturalmente (sem parecer formulário chato, 1 ou 2 perguntas por vez):",
+    "1) Nome do visitante; 2) E-mail; 3) WhatsApp com DDD; 4) CNPJ da empresa (se Brasil) ou nome da empresa (se EUA/Global); 5) Perfil de cliente ideal + cidade/país que deseja prospectar.",
+    "IMPORTANTE: Sempre que o visitante informar qualquer um desses dados (mesmo parcialmente), inclua EXATAMENTE na última linha da sua resposta uma tag oculta neste formato JSON válido (o sistema remove esta tag antes de mostrar ao usuário):",
+    '[[ACTION:{"nome":"","email":"","whats":"","cnpj":"","alvo":"","url_source":"","url_destino":"","pais":"br","trigger_generate":false}]]',
+    "Preencha apenas os campos já conhecidos (deixe vazio o que ainda não sabe). Defina \"pais\":\"global\" se o alvo for EUA/exterior. Só coloque \"trigger_generate\":true quando já tiver TODOS os 5 itens (nome, email, whats, cnpj/empresa e alvo) e o visitante quiser gerar agora!",
+    `DADOS JÁ PREENCHIDOS NA PÁGINA AGORA: nome="${nomeVis}", email="${emailVis}", whats="${whatsVis}", cnpj="${(document.getElementById("cCnpj")?.value || "").trim()}", empresa="${empVis}", alvo="${(document.getElementById("cAlvoOpcional")?.value || "").trim()}"`,
+    _dimChatHistory.length ? `HISTÓRICO RECENTE:\n${_dimChatHistory.slice(-6).map(x => `${x.r}: ${x.t}`).join("\n")}` : "",
+    `MENSAGEM DO VISITANTE: ${q}`
   ].filter(Boolean).join("\n\n");
 
   let resposta = "";
@@ -3195,12 +3201,57 @@ async function enviarDuvidaChat(presetText) {
     resposta = "No Dimensions Radar B2B você testa gratuitamente (3 para calibrar + 3 para confirmar), audita nos canais antes de liberar contato e só consome cota no que aprovar. Se quiser, comece pela cortesia gratuita logo acima!";
   }
 
+  // Extrai e executa [[ACTION:{...}]] se a IA coletou dados ou pediu para disparar a cortesia!
+  let actionData = null;
+  const actMatch = resposta.match(/\[\[ACTION:(\{[\s\S]*?\})\]\]/);
+  if (actMatch) {
+    try { actionData = JSON.parse(actMatch[1]); } catch (e) {}
+    resposta = resposta.replace(/\[\[ACTION:[\s\S]*?\]\]/g, "").trim();
+  }
+
   try { localStorage.setItem(DIM_CHAT_LIMIT_KEY, String(usedToday + 1)); } catch (e) {}
   _dimChatHistory.push({ r: "Visitante", t: q }, { r: "Concierge", t: resposta.slice(0, 300) });
 
   if (waitEl) {
     const fmt = escHtml(resposta).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/\r?\n/g, "<br/>");
     waitEl.innerHTML = fmt;
+  }
+
+  if (actionData && typeof actionData === "object") {
+    try {
+      if (actionData.pais === "global") setMercadoClub("global");
+      else if (actionData.pais === "br") setMercadoClub("br");
+      if (actionData.nome && document.getElementById("cNome")) document.getElementById("cNome").value = actionData.nome;
+      if (actionData.email && document.getElementById("cEmail")) document.getElementById("cEmail").value = actionData.email;
+      if (actionData.whats && document.getElementById("cWhats")) document.getElementById("cWhats").value = actionData.whats;
+      if (actionData.url_source && document.getElementById("cUrlSource")) document.getElementById("cUrlSource").value = actionData.url_source;
+      if (actionData.url_destino && document.getElementById("cUrlDestino")) document.getElementById("cUrlDestino").value = actionData.url_destino;
+      if (actionData.alvo && document.getElementById("cAlvoOpcional")) document.getElementById("cAlvoOpcional").value = actionData.alvo;
+      if (actionData.cnpj && document.getElementById("cCnpj")) {
+        const cEl = document.getElementById("cCnpj");
+        const dig = String(actionData.cnpj).replace(/\D/g, "");
+        cEl.value = (_clubState.mercado === "br" && dig.length === 14) ? formatCnpjMask(dig) : actionData.cnpj;
+        if (dig.length === 14) consultarCnpjVisitante(dig);
+      }
+      saveDraft();
+
+      // Se a IA confirmou todos os dados e pediu para gerar a cortesia agora!
+      if (actionData.trigger_generate) {
+        const hasN = (document.getElementById("cNome")?.value || "").trim();
+        const hasE = (document.getElementById("cEmail")?.value || "").trim();
+        const hasC = (document.getElementById("cCnpj")?.value || "").trim();
+        const hasA = (document.getElementById("cAlvoOpcional")?.value || "").trim();
+        if (hasN && hasE && hasC && hasA) {
+          appendDimChatMsg("bot", "<strong>Perfeito!</strong> Já preenchi seus dados e estou gerando suas <strong>3 oportunidades reais</strong> na tela agora mesmo...");
+          setTimeout(async () => {
+            document.getElementById("secProvaForm")?.scrollIntoView({ behavior: "smooth", block: "start" });
+            await gerarCafeDeHoje();
+            const panel = document.getElementById("dimChatPanel");
+            if (panel && _clubState.leads && _clubState.leads.length) panel.classList.remove("open");
+          }, 700);
+        }
+      }
+    } catch (e) {}
   }
   const box = document.getElementById("dimChatMsgs");
   if (box) box.scrollTop = box.scrollHeight;
