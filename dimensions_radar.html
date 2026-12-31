@@ -314,6 +314,44 @@
     background: rgba(4, 120, 87, .12); border: 1px solid rgba(4, 120, 87, .35);
     color: #047857; font-weight: 800; vertical-align: middle; margin-left: 5px;
   }
+  .hero-split {
+    display: grid;
+    grid-template-columns: 1.12fr 0.88fr;
+    gap: 40px;
+    align-items: center;
+    padding: 18px 0 34px;
+  }
+  .hero-visual-card {
+    border-radius: 20px;
+    overflow: hidden;
+    border: 1px solid var(--fnw-border, var(--border));
+    box-shadow: 0 22px 48px rgba(15, 23, 42, .10);
+    background: #f4f6fb;
+  }
+  .hero-visual-card img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .hero-bullets {
+    list-style: none;
+    padding: 0;
+    margin: 26px 0 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--fnw-text, var(--text));
+  }
+  .hero-bullets li {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+  }
+  @media (max-width: 860px) {
+    .hero-split { grid-template-columns: 1fr; gap: 24px; padding: 10px 0 22px; }
+  }
 </style>
 </head>
 <body>
@@ -333,26 +371,31 @@
 </nav>
 
 <main class="wrap">
-  <!-- HERO GUARDA-CHUVA + CAFETERIA -->
-  <section style="margin-bottom:24px;">
-    <span class="eyebrow">🎯 Dimensions Radar B2B • Brasil, EUA e Mundo Inteiro</span>
-    <h1>Descubra quem ainda<br /><span>não descobriu seu negócio.</span></h1>
-    <p class="hero-lead" style="margin-bottom:8px;">
-      Enxergue para quem ofertar seu produto ou serviço e por quê.
-    </p>
-    <p class="hero-lead" style="font-size:15.5px;margin-top:0;">
-      No <strong>Dimensions Radar B2B</strong> você testa gratuitamente com <strong>3 oportunidades para calibrar + 3 para confirmar</strong> e evolui no seu ritmo para o <strong>Dimensions Go</strong> ou <strong>Dimensions OS</strong>.
-    </p>
-    <ul style="list-style:none;padding:0;margin:18px 0 18px;display:flex;flex-direction:column;gap:11px;font-size:15px;font-weight:600;color:var(--fnw-text,var(--text));">
-      <li style="display:flex;align-items:center;gap:10px;"><span>🎯</span><span><strong>Cortesia gratuita:</strong> 3 oportunidades para calibrar + 3 calibradas para confirmar</span></li>
-      <li style="display:flex;align-items:center;gap:10px;"><span>🌎</span><span><strong>Brasil, EUA e Global:</strong> CNPJ/QSA + WhatsApp no Brasil ou LinkedIn + E-mail no exterior</span></li>
-      <li style="display:flex;align-items:center;gap:10px;"><span>⚡</span><span><strong>Calibragem inteligente:</strong> Positivo, Atenção ou Negativo — salvo automaticamente na sua conta</span></li>
-    </ul>
-    <div style="margin-top:14px;padding:11px 14px;border-radius:11px;background:var(--fnw-card,var(--card));border:1px solid var(--fnw-border,var(--border));font-size:13px;color:var(--fnw-text,var(--text));">
-      💡 <strong>Recomendado — VÁ COM CALMA!</strong> Comece pela cortesia gratuita para calibrar o seu perfil — e só avance para o pacote <strong>40 + 9 bônus</strong> ou para o <strong>Dimensions Go</strong> quando as oportunidades estiverem 100% alinhadas com a sua operação.
+  <!-- HERO EXECUTIVO 2 COLUNAS (COM RESPIRO + VISUAL GLOBAL) -->
+  <section class="hero-split">
+    <div>
+      <span class="eyebrow" style="margin-bottom:14px;">🎯 Dimensions Radar B2B • Brasil, EUA e Global</span>
+      <h1 style="margin:0 0 18px;line-height:1.08;">Descubra quem ainda<br /><span>não descobriu seu negócio.</span></h1>
+      <p class="hero-lead" style="margin:0;font-size:18px;line-height:1.55;">
+        Enxergue para quem ofertar seu produto ou serviço e por quê.
+      </p>
+
+      <ul class="hero-bullets">
+        <li><span>🎯</span><span><strong>Cortesia gratuita:</strong> 3 oportunidades para calibrar + 3 para confirmar.</span></li>
+        <li><span>🌎</span><span><strong>Brasil, EUA e Global:</strong> empresas reais, decisores e fato de momento.</span></li>
+        <li><span>⚡</span><span><strong>Vá com calma:</strong> audite nos canais antes de liberar contatos ou escalar para o <strong>Dimensions Go</strong> / <strong>OS</strong>.</span></li>
+      </ul>
+
+      <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
+        <a href="#secProvaForm" class="btn btn-primary" style="padding:12px 20px;font-size:14.5px;text-decoration:none;">🚀 Testar Cortesia Grátis Agora ↓</a>
+        <span style="font-size:12.5px;color:var(--fnw-muted,var(--muted));">Sem cartão • Calibragem salva na sua conta</span>
+      </div>
+    </div>
+
+    <div class="hero-visual-card">
+      <img src="assets/hero_dimensions_radar.jpg" alt="Dimensions Radar B2B — Descoberta de oportunidades reais no Brasil, EUA e Global" />
     </div>
   </section>
-
   <!-- PASSO 1: SÓ 3 CAMPOS (NOME, E-MAIL, CNPJ COM LOOKUP RECEITA FEDERAL) -->
   <section class="panel" id="secProvaForm">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
