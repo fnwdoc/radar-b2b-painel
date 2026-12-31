@@ -2082,67 +2082,159 @@ async function ativarMembroClub(keyOverride, emailOverride) {
 })();
 </script>
 <!-- EASTER EGG SECRETO DO FUNDADOR (Alt+Clique ou Ctrl+Clique na Logo FNW do topo, ou Alt+Shift+D) -->
-<div id="easterEggGuideModal" style="display:none;position:fixed;inset:0;z-index:9998;background:rgba(2,6,23,.76);align-items:center;justify-content:center;padding:18px;" onclick="if(event.target===this)fecharGuiaSecretoFunder()">
-  <div style="width:100%;max-width:740px;max-height:88vh;overflow-y:auto;border-radius:16px;padding:22px 24px;background:var(--fnw-card,#ffffff);border:2px solid var(--fnw-accent,#1e249b);color:var(--fnw-text,#0f172a);box-shadow:0 26px 70px rgba(0,0,0,.55);">
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px dashed var(--fnw-border,#cbd5e1);">
-      <div>
-        <div style="font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.06em;color:var(--fnw-accent,#1e249b);">🔒 Modo Fundador • Guia Operacional Secreto (FNW)</div>
-        <h2 style="margin:4px 0 2px;font-size:20px;">Passo a Passo Completo — Dimensions Radar B2B</h2>
-        <div style="font-size:12px;color:var(--fnw-muted,#475569);">Atalho secreto: <strong>Alt + Clique</strong> ou <strong>Ctrl + Clique</strong> na logo FNW do topo (ou <strong>Alt + Shift + D</strong>)</div>
+<div id="easterEggGuideModal" style="display:none;position:fixed;inset:0;z-index:9998;background:rgba(2,6,23,.78);align-items:center;justify-content:center;padding:18px;" onclick="if(event.target===this)fecharGuiaSecretoFunder()">
+  <div style="width:100%;max-width:780px;max-height:88vh;display:flex;flex-direction:column;overflow:hidden;border-radius:16px;background:var(--fnw-card,#ffffff);border:2px solid var(--fnw-accent,#1e249b);color:var(--fnw-text,#0f172a);box-shadow:0 26px 70px rgba(0,0,0,.55);">
+
+    <!-- TOPO FIXO: CABEÇALHO + TIMELINE COM ÂNCORAS -->
+    <div style="flex-shrink:0;padding:18px 24px 14px;background:var(--fnw-card,#ffffff);border-bottom:1px solid var(--fnw-border,#cbd5e1);z-index:2;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px;">
+        <div>
+          <div style="font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.06em;color:var(--fnw-accent,#1e249b);">🔒 Modo Fundador • Manual Operacional Secreto (FNW)</div>
+          <h2 style="margin:3px 0 2px;font-size:20px;">Passo a Passo — Dimensions Radar B2B</h2>
+          <div style="font-size:12px;color:var(--fnw-muted,#475569);">Atalho: <strong>Alt + Clique</strong> ou <strong>Ctrl + Clique</strong> na logo FNW (ou <strong>Alt + Shift + D</strong>) • Links abrem no popup lateral padrão</div>
+        </div>
+        <button type="button" class="btn" style="padding:6px 11px;font-size:13px;" onclick="fecharGuiaSecretoFunder()">✕</button>
       </div>
-      <button type="button" class="btn" style="padding:6px 11px;font-size:13px;" onclick="fecharGuiaSecretoFunder()">✕</button>
+
+      <!-- TIMELINE FIXA NO TOPO -->
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;position:relative;" id="eggTimelineNav">
+        <button type="button" class="egg-step-pill active" data-target="eggPasso1" onclick="irParaPassoEgg('eggPasso1', this)" style="padding:8px 10px;border-radius:10px;border:1px solid var(--fnw-accent,#1e249b);background:var(--fnw-accent,#1e249b);color:#fff;font-size:11.5px;font-weight:800;cursor:pointer;text-align:left;">
+          <div style="font-size:10px;opacity:.85;">PASSO 1</div>
+          <div>Cortesia &amp; Triagem</div>
+        </button>
+        <button type="button" class="egg-step-pill" data-target="eggPasso2" onclick="irParaPassoEgg('eggPasso2', this)" style="padding:8px 10px;border-radius:10px;border:1px solid var(--fnw-border,#cbd5e1);background:var(--fnw-card2,#f8fafc);color:var(--fnw-text,#0f172a);font-size:11.5px;font-weight:800;cursor:pointer;text-align:left;">
+          <div style="font-size:10px;opacity:.7;">PASSO 2</div>
+          <div>Asaas R$ 197 &amp; E-mail</div>
+        </button>
+        <button type="button" class="egg-step-pill" data-target="eggPasso3" onclick="irParaPassoEgg('eggPasso3', this)" style="padding:8px 10px;border-radius:10px;border:1px solid var(--fnw-border,#cbd5e1);background:var(--fnw-card2,#f8fafc);color:var(--fnw-text,#0f172a);font-size:11.5px;font-weight:800;cursor:pointer;text-align:left;">
+          <div style="font-size:10px;opacity:.7;">PASSO 3</div>
+          <div>Cupons &amp; Cockpit</div>
+        </button>
+        <button type="button" class="egg-step-pill" data-target="eggPasso4" onclick="irParaPassoEgg('eggPasso4', this)" style="padding:8px 10px;border-radius:10px;border:1px solid var(--fnw-border,#cbd5e1);background:var(--fnw-card2,#f8fafc);color:var(--fnw-text,#0f172a);font-size:11.5px;font-weight:800;cursor:pointer;text-align:left;">
+          <div style="font-size:10px;opacity:.7;">PASSO 4</div>
+          <div>Escada &amp; Atalhos</div>
+        </button>
+      </div>
     </div>
 
-    <div style="display:flex;flex-direction:column;gap:12px;font-size:13.5px;line-height:1.6;">
-      <div style="padding:13px 15px;border-radius:11px;background:var(--fnw-card2,#f8fafc);border:1px solid var(--fnw-border,#cbd5e1);">
-        <strong style="color:var(--fnw-accent,#1e249b);">1. Fluxo do Visitante (Cortesia 3 + 3 → Anti-Burla → Calibragem)</strong>
-        <ol style="margin:6px 0 0;padding-left:18px;">
-          <li>Visitante escolhe <strong>🇧🇷 Brasil</strong> (CNPJ puxa Receita automaticamente) ou <strong>🌎 EUA / Global</strong> (sem CNPJ, busca no mundo inteiro).</li>
-          <li>Pode opcionalmente informar <strong>URL Source</strong> (oferta real) + <strong>URL Destino / CNPJ-Modelo</strong> (espelhar perfil).</li>
-          <li>Motor <strong>Gemini 3.x + Google Search</strong> busca empresas B2B reais e enriquece silenciosamente com <strong>Receita Federal (QSA)</strong> + <strong>Google Places</strong> (sem filtrar pelo Maps).</li>
-          <li>Nos 3 cards, <strong>🌐 Canais ▾</strong> abre livre no <strong>popup lateral (34% da tela)</strong> com auditoria <code>👍 / ⚠️ / 👎</code> por canal — mas <strong>Decisor + WhatsApp móvel verificado ficam ocultos</strong> até aprovar.</li>
-          <li><strong>👍 Positivo</strong> ou <strong>⚠️ Atenção (+ observação)</strong> libera Decisor + WhatsApp (somente celular móvel 11 dígitos; se fixo/vazio, mostra <em>Validar no Maps</em>). <strong>👎 Negativo (+ motivo)</strong> exclui o perfil na calibragem, mantém contatos ocultos e <strong>não consome cota</strong>.</li>
-          <li>Após validar todas as oportunidades da rodada, libera <strong>📥 Exportar CSV</strong> (somente aprovadas) e o botão <strong>🎯 Gerar +3 Oportunidades para Confirmar</strong>.</li>
+    <!-- CORPO ROLÁVEL COM BASTANTE ESPAÇO ENTRE OS PASSOS -->
+    <div id="eggScrollBody" style="flex:1;overflow-y:auto;padding:26px 24px 36px;display:flex;flex-direction:column;gap:36px;font-size:14px;line-height:1.72;scroll-behavior:smooth;">
+
+      <!-- PASSO 1 -->
+      <div id="eggPasso1" style="padding:20px 22px;border-radius:14px;background:var(--fnw-card2,#f8fafc);border:1px solid var(--fnw-border,#cbd5e1);">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+          <strong style="font-size:16px;color:var(--fnw-accent,#1e249b);">1. Cortesia 3 + 3, Triagem Anti-Burla &amp; Calibragem</strong>
+          <span style="font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;background:rgba(30,36,155,.12);color:var(--fnw-accent,#1e249b);">Entrada Gratuita</span>
+        </div>
+        <ol style="margin:0 0 16px;padding-left:20px;display:flex;flex-direction:column;gap:9px;">
+          <li>Visitante escolhe <strong>🇧🇷 Brasil</strong> (CNPJ consulta Receita Federal na hora) ou <strong>🌎 EUA / Global</strong> (sem exigir CNPJ/WhatsApp).</li>
+          <li>Pode informar <strong>URL Source</strong> (oferta real da empresa dele) e <strong>URL Destino / CNPJ-Modelo</strong> (espelhar cliente ideal).</li>
+          <li>Motor <strong>Gemini 3.x + Google Search</strong> descobre empresas B2B reais e enriquece silenciosamente com <strong>Receita Federal (QSA)</strong> + <strong>Google Places</strong>.</li>
+          <li><strong>🌐 Canais ▾</strong> fica 100% liberado no <strong>popup lateral (34% da tela)</strong> com auditoria <code>👍 / ⚠️ / 👎</code> por canal — mas <strong>Decisor + WhatsApp ficam ocultos</strong> antes de validar.</li>
+          <li><strong>👍 Positivo</strong> ou <strong>⚠️ Atenção (+ observação)</strong> libera Decisor + contato (só exibe botão verde de WhatsApp se for celular móvel 11 dígitos; se fixo, abre <em>Validar Tel. no Maps</em>). <strong>👎 Negativo (+ motivo)</strong> exclui o perfil da calibragem e <strong>não consome cota</strong>.</li>
+          <li>Validou a rodada inteira → libera <strong>📥 Exportar CSV</strong> (somente aprovadas) e o botão <strong>🎯 Gerar +3 para Confirmar</strong>.</li>
         </ol>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="mini-btn" onclick="openFounderPopup('https://fnwdoc.github.io/radar-b2b-painel/dimensions_radar.html?reset=1', 'Testar Vitrine do Zero')">🔄 Testar Vitrine do Zero (Popup) ↗</button>
+          <button type="button" class="mini-btn" onclick="openFounderPopup('https://fnwdoc.github.io/radar-b2b-painel/index.html', 'Radar B2B Completo')">📡 Abrir Radar Completo (Popup) ↗</button>
+        </div>
       </div>
 
-      <div style="padding:13px 15px;border-radius:11px;background:var(--fnw-card2,#f8fafc);border:1px solid var(--fnw-border,#cbd5e1);">
-        <strong style="color:#047857;">2. Pagamento Automático Asaas (Degrau 1 — R$ 197,00 • 40 + 9 Bônus)</strong>
-        <ol style="margin:6px 0 0;padding-left:18px;">
-          <li>Cliente clica em <strong>⚡ Pagar R$ 197,00 via Pix / Boleto</strong> → abre o link oficial Asaas (Pix cai R$ 195,01 líquido em segundos).</li>
-          <li>Asaas dispara Webhook <code>PAYMENT_RECEIVED</code> pro Google Apps Script (<code>Code.gs</code>).</li>
-          <li>O servidor gera automaticamente chave exclusiva <code>FNW-CLUB-...</code> na aba <code>Licencas</code> (15 dias, 7/dia, 1 ICP), registra em <code>Asaas_Pagamentos</code> e <strong>envia e-mail automático com a logo FNW e Link Mágico</strong> (<code>dimensions_radar.html?email=...&amp;key=...</code>).</li>
-          <li>Calibragem do membro fica <strong>salva na nuvem</strong> na linha da licença (acompanha em qualquer computador). Em caso de estorno, o Webhook inativa a chave automaticamente.</li>
+      <!-- PASSO 2 -->
+      <div id="eggPasso2" style="padding:20px 22px;border-radius:14px;background:var(--fnw-card2,#f8fafc);border:1px solid var(--fnw-border,#cbd5e1);">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+          <strong style="font-size:16px;color:#047857;">2. Pagamento Automático Asaas (R$ 197,00 — 40 + 9 Bônus)</strong>
+          <span style="font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;background:rgba(4,120,87,.14);color:#047857;">100% Automático</span>
+        </div>
+        <ol style="margin:0 0 16px;padding-left:20px;display:flex;flex-direction:column;gap:9px;">
+          <li>Cliente clica em <strong>⚡ Pagar R$ 197,00 via Pix / Boleto</strong> → checkout Asaas (Pix cai <strong>R$ 195,01 líquido</strong> em segundos).</li>
+          <li>Asaas dispara o Webhook <code>PAYMENT_RECEIVED</code> automaticamente para o Google Apps Script (<code>Code.gs</code>).</li>
+          <li>O servidor cria/renova a chave exclusiva <code>FNW-CLUB-...</code> na aba <code>Licencas</code> (15 dias • 7/dia • 1 ICP), registra em <code>Asaas_Pagamentos</code> e <strong>dispara o e-mail oficial com a logo FNW + Link Mágico</strong>.</li>
+          <li>Calibragem do membro fica <strong>salva na nuvem</strong> na linha da licença (acompanha o cliente em qualquer computador). Se houver estorno, o Webhook desativa a licença automaticamente.</li>
         </ol>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="mini-btn" onclick="openFounderPopup('https://www.asaas.com/000/c/yhzbqbuhrmrto8mg', 'Checkout Asaas R$ 197')">💳 Abrir Checkout Asaas R$ 197 (Popup) ↗</button>
+          <button type="button" class="mini-btn" onclick="openFounderPopup('https://www.asaas.com/login/auth', 'Painel Asaas')">🏦 Abrir Painel Asaas (Popup) ↗</button>
+        </div>
       </div>
 
-      <div style="padding:13px 15px;border-radius:11px;background:var(--fnw-card2,#f8fafc);border:1px solid var(--fnw-border,#cbd5e1);">
-        <strong style="color:var(--fnw-accent,#1e249b);">3. Cupons VIP, Revogação em 1 Clique &amp; Fila de Espera (Tudo pelo Cockpit!)</strong>
-        <ul style="margin:6px 0 0;padding-left:18px;">
-          <li>Abra o <strong>Cockpit Admin → 🎟️ Cupons &amp; Dimensions</strong> (zero precisar abrir planilha!).</li>
-          <li>Crie ou pause cupons (já existem <code>VIP-ASTOR</code> e <code>CONVITE-FNW49</code>) e clique em <strong>📋 Copiar Convite</strong> pro WhatsApp.</li>
-          <li>Acompanhe quem deu feedback (<code>✅ X nota(s)</code> vs <code>⚠️ 0 feedbacks</code>) — se alguém só estiver aproveitando sem dar retorno, clique <strong>🚫 Travar / Revogar</strong> e o bloqueio é imediato.</li>
-          <li>Veja todos os interessados da <strong>Fila de Espera</strong> do <strong>Dimensions Go</strong> (999,90 / 1.899,90 / 2.999,90) e <strong>Dimensions OS</strong> (Web 4.999 / + Antigravity 6.999).</li>
+      <!-- PASSO 3 -->
+      <div id="eggPasso3" style="padding:20px 22px;border-radius:14px;background:var(--fnw-card2,#f8fafc);border:1px solid var(--fnw-border,#cbd5e1);">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+          <strong style="font-size:16px;color:var(--fnw-accent,#1e249b);">3. Cupons VIP, Revogação em 1 Clique &amp; Fila de Espera</strong>
+          <span style="font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;background:rgba(30,36,155,.12);color:var(--fnw-accent,#1e249b);">Tudo no Cockpit</span>
+        </div>
+        <ul style="margin:0 0 16px;padding-left:20px;display:flex;flex-direction:column;gap:9px;">
+          <li>Abra <strong>Cockpit Admin → 🎟️ Cupons &amp; Dimensions</strong> (sem precisar abrir planilha).</li>
+          <li>Crie/pause cupons (já ativos: <code>VIP-ASTOR</code> e <code>CONVITE-FNW49</code>) e clique <strong>📋 Copiar Convite</strong> já com mensagem pronta pro WhatsApp.</li>
+          <li>Monitore quem devolve feedback (<code>✅ X nota(s)</code> vs <code>⚠️ 0 feedbacks</code>): se alguém só estiver aproveitando sem dar retorno, clique <strong>🚫 Travar / Revogar</strong> e bloqueie no segundo seguinte.</li>
+          <li>Veja toda a <strong>Fila de Espera</strong> em tempo real de <strong>Dimensions Go</strong> (999,90 / 1.899,90 / 2.999,90) e <strong>Dimensions OS</strong> (Web 4.999 / + Antigravity 6.999).</li>
         </ul>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="mini-btn" onclick="openFounderPopup('https://fnwdoc.github.io/radar-b2b-painel/cockpit.html', 'Cockpit Admin FNW')">🎛️ Abrir Cockpit Admin (Popup) ↗</button>
+          <button type="button" class="mini-btn" onclick="openFounderPopup('https://fnwdoc.github.io/radar-b2b-painel/gerador_licencas_fnw.html', 'LicGen FNW')">🔑 Abrir LicGen (Popup) ↗</button>
+        </div>
       </div>
 
-      <div style="padding:11px 14px;border-radius:11px;background:var(--fnw-card2,#f8fafc);border:1px dashed var(--fnw-accent,#1e249b);font-size:12.5px;">
-        <strong>🔑 Códigos rápidos internos de teste local:</strong> <code>b2b197</code> (7/dia) • <code>b2b199</code> (21/dia) • <code>b2b299</code> (35/dia)
+      <!-- PASSO 4 -->
+      <div id="eggPasso4" style="padding:20px 22px;border-radius:14px;background:var(--fnw-card2,#f8fafc);border:1px solid var(--fnw-border,#cbd5e1);">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+          <strong style="font-size:16px;color:var(--fnw-accent,#1e249b);">4. Escada Oficial, Códigos Internos &amp; Links Rápidos</strong>
+          <span style="font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;background:rgba(4,120,87,.14);color:#047857;">Referência Rápida</span>
+        </div>
+        <ul style="margin:0 0 14px;padding-left:20px;display:flex;flex-direction:column;gap:8px;">
+          <li><strong>Cortesia:</strong> 3 para calibrar + 3 para confirmar (Grátis)</li>
+          <li><strong>Degrau 1 — Dimensions Radar B2B:</strong> 40 + 9 bônus (49 oportunidades) → <strong>R$ 197,00 único</strong></li>
+          <li><strong>Degrau 2 — Dimensions Go (Fila de Espera):</strong> 7/dia (999,90) • 21/dia (1.899,90) • 35/dia (2.999,90)</li>
+          <li><strong>Dimensions OS (Fila de Espera):</strong> Web (R$ 4.999/mês • Assessoria Mensal) • + Antigravity (R$ 6.999/mês • Agente C-Level + Assessoria Quinzenal)</li>
+          <li><strong>Códigos rápidos locais de teste:</strong> <code>b2b197</code> (7/dia) • <code>b2b199</code> (21/dia) • <code>b2b299</code> (35/dia)</li>
+        </ul>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="mini-btn" onclick="openFounderPopup('https://fnwdoc.github.io/radar-b2b-painel/demo_lp_v2.html', 'LP Dimensions OS')">🌀 Abrir LP Dimensions OS (Popup) ↗</button>
+          <button type="button" class="mini-btn" onclick="openFounderPopup('https://fnwdoc.github.io/radar-b2b-painel/auto_geriah_icp.html', 'Auto-GERIAH ICP')">⚡ Abrir Auto-GERIAH (Popup) ↗</button>
+        </div>
       </div>
+
     </div>
 
-    <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--fnw-border,#cbd5e1);display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center;">
+    <!-- RODAPÉ FIXO -->
+    <div style="flex-shrink:0;padding:12px 24px;border-top:1px solid var(--fnw-border,#cbd5e1);background:var(--fnw-card,#ffffff);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <a href="cockpit.html" target="_blank" class="btn btn-primary" style="padding:8px 13px;font-size:12.5px;text-decoration:none;">🎛️ Abrir Cockpit Admin</a>
-        <a href="index.html" target="_blank" class="btn" style="padding:8px 13px;font-size:12.5px;text-decoration:none;">📡 Radar Completo</a>
-        <a href="dimensions_radar.html?reset=1" class="btn" style="padding:8px 13px;font-size:12.5px;text-decoration:none;">🔄 Resetar Teste (?reset=1)</a>
+        <button type="button" class="btn btn-primary" style="padding:8px 13px;font-size:12.5px;" onclick="openFounderPopup('https://fnwdoc.github.io/radar-b2b-painel/cockpit.html', 'Cockpit Admin FNW')">🎛️ Cockpit (Popup)</button>
+        <button type="button" class="btn" style="padding:8px 13px;font-size:12.5px;" onclick="openFounderPopup('https://fnwdoc.github.io/radar-b2b-painel/index.html', 'Radar B2B Completo')">📡 Radar (Popup)</button>
       </div>
-      <button type="button" class="btn" style="padding:8px 14px;font-size:12.5px;" onclick="fecharGuiaSecretoFunder()">Fechar</button>
+      <button type="button" class="btn" style="padding:8px 14px;font-size:12.5px;" onclick="fecharGuiaSecretoFunder()">Fechar (ESC)</button>
     </div>
   </div>
 </div>
 
 <script>
+function openFounderPopup(url, label) {
+  if (window.innerWidth > 820) {
+    const w = Math.max(420, Math.round(window.screen.availWidth * 0.34));
+    const h = window.screen.availHeight;
+    const left = Math.max(0, window.screen.availWidth - w);
+    window.open(url, "radarB2BSidePopup", `width=${w},height=${h},left=${left},top=0,resizable=yes,scrollbars=yes`);
+  } else {
+    window.open(url, "_blank", "noopener,noreferrer");
+  }
+  if (typeof showToast === "function") showToast(`🔎 ${label} aberto no popup lateral!`);
+}
+
+function irParaPassoEgg(targetId, btnEl) {
+  const el = document.getElementById(targetId);
+  const body = document.getElementById("eggScrollBody");
+  if (el && body) {
+    body.scrollTo({ top: Math.max(0, el.offsetTop - 16), behavior: "smooth" });
+  }
+  document.querySelectorAll("#eggTimelineNav .egg-step-pill").forEach(b => {
+    const isAct = (b === btnEl) || (b.dataset.target === targetId);
+    b.style.background = isAct ? "var(--fnw-accent,#1e249b)" : "var(--fnw-card2,#f8fafc)";
+    b.style.color = isAct ? "#fff" : "var(--fnw-text,#0f172a)";
+    b.style.borderColor = isAct ? "var(--fnw-accent,#1e249b)" : "var(--fnw-border,#cbd5e1)";
+  });
+}
+
 function abrirGuiaSecretoFunder() {
   const m = document.getElementById("easterEggGuideModal");
   if (m) m.style.display = "flex";
@@ -2160,6 +2252,23 @@ function fecharGuiaSecretoFunder() {
         e.stopPropagation();
         abrirGuiaSecretoFunder();
       }
+    });
+  }
+  const body = document.getElementById("eggScrollBody");
+  if (body) {
+    body.addEventListener("scroll", function() {
+      const ids = ["eggPasso1", "eggPasso2", "eggPasso3", "eggPasso4"];
+      let current = ids[0];
+      ids.forEach(id => {
+        const sec = document.getElementById(id);
+        if (sec && sec.offsetTop - 90 <= body.scrollTop) current = id;
+      });
+      document.querySelectorAll("#eggTimelineNav .egg-step-pill").forEach(b => {
+        const isAct = b.dataset.target === current;
+        b.style.background = isAct ? "var(--fnw-accent,#1e249b)" : "var(--fnw-card2,#f8fafc)";
+        b.style.color = isAct ? "#fff" : "var(--fnw-text,#0f172a)";
+        b.style.borderColor = isAct ? "var(--fnw-accent,#1e249b)" : "var(--fnw-border,#cbd5e1)";
+      });
     });
   }
   document.addEventListener("keydown", function(e) {
