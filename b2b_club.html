@@ -399,16 +399,34 @@
       </p>
     </div>
 
+    <!-- PORTA DE ENTRADA: PASSE 7 DIAS (R$ 197 PAGAMENTO ÚNICO) -->
+    <div class="plan-card selected" id="planCardPass7" onclick="selecionarPlanoClub('pass7', '197,00')" style="margin-bottom:14px;flex-direction:row;align-items:center;flex-wrap:wrap;gap:14px;background:var(--fnw-card,var(--card));">
+      <div style="flex:1;min-width:260px;">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+          <span style="font-size:11.5px;font-weight:900;text-transform:uppercase;color:#047857;">🔥 Entrada sem Risco • Pagamento Único</span>
+          <span style="font-size:10.5px;font-weight:800;padding:2px 9px;border-radius:999px;background:rgba(4,120,87,.14);color:#047857;">Sem fidelidade • Ativação imediata</span>
+        </div>
+        <h3 style="margin:2px 0 6px;font-size:21px;font-weight:900;">Passe 7 Dias — 7 oportunidades / dia <span style="font-size:14px;font-weight:700;color:var(--fnw-muted,var(--muted));">(49 oportunidades reais na semana)</span></h3>
+        <div style="font-size:13px;color:var(--fnw-muted,var(--muted));">
+          🎯 <strong>1 Nicho • 1 ICP dedicado</strong> • Teste no campo por 7 dias completos antes de decidir pelo plano mensal (~R$ 4,02/oportunidade).
+        </div>
+      </div>
+      <div style="text-align:right;min-width:170px;">
+        <div class="price-big">R$ 197,00<span style="font-size:13px;font-weight:700;color:var(--fnw-muted,var(--muted));"> único</span></div>
+        <div style="font-size:12px;font-weight:800;color:var(--fnw-accent,var(--accent));margin-top:4px;" id="planBadgePass7">✓ Selecionado</div>
+      </div>
+    </div>
+
     <div class="grid3" style="margin-bottom:18px;">
       <!-- PLANO 1: 7/DIA -->
-      <div class="plan-card selected" id="planCard7" onclick="selecionarPlanoClub(7, '999,90')">
+      <div class="plan-card" id="planCard7" onclick="selecionarPlanoClub(7, '999,90')">
         <div>
           <div style="font-size:11.5px;font-weight:800;text-transform:uppercase;color:var(--fnw-accent,var(--accent));">Plano Essencial</div>
           <h3 style="margin:4px 0 8px;font-size:20px;font-weight:900;">7 oportunidades / dia</h3>
           <div class="price-big">R$ 999,90<span style="font-size:14px;font-weight:700;color:var(--fnw-muted,var(--muted));">/mês</span></div>
           <div style="font-size:12.5px;font-weight:800;color:var(--fnw-text,var(--text));margin-top:6px;">🎯 1 Nicho • 1 ICP dedicado</div><div style="font-size:12px;font-weight:700;color:#047857;margin-top:3px;">210 oportunidades reais/mês • ~R$ 4,76/oportunidade</div>
         </div>
-        <div style="font-size:12px;font-weight:800;color:var(--fnw-accent,var(--accent));" id="planBadge7">✓ Selecionado</div>
+        <div style="font-size:12px;font-weight:800;color:var(--fnw-muted,var(--muted));" id="planBadge7">Selecionar →</div>
       </div>
 
       <!-- PLANO 2: 21/DIA -->
@@ -448,9 +466,9 @@
       </div>
 
       <div style="padding:18px;border-radius:14px;background:var(--fnw-card,var(--card));border:1px solid var(--fnw-border,var(--border));">
-        <div style="font-size:12px;font-weight:800;text-transform:uppercase;color:var(--fnw-accent,var(--accent));margin-bottom:6px;" id="pixPlanHeader">⚡ Ativação Imediata via Pix • 7 oportunidades/dia (R$ 999,90/mês)</div>
+        <div style="font-size:12px;font-weight:800;text-transform:uppercase;color:var(--fnw-accent,var(--accent));margin-bottom:6px;" id="pixPlanHeader">⚡ Ativação Imediata • Passe 7 Dias (R$ 197,00 único)</div>
         <p style="margin:0 0 10px;font-size:13px;color:var(--fnw-muted,var(--muted));" id="pixPlanDesc">
-          Faça o Pix de <strong>R$ 999,90</strong>, envie o comprovante no WhatsApp e receba na hora seu código de membro:
+          Faça o Pix de <strong>R$ 197,00</strong> (7 dias • 7 oportunidades/dia), envie o comprovante ou pague via Asaas para ativar na hora:
         </p>
         <div style="padding:10px 12px;border-radius:9px;background:var(--fnw-card2,var(--card2));border:1px solid var(--fnw-border,var(--border));font-size:13.5px;margin-bottom:10px;">
           <strong>Chave Pix:</strong> <code style="font-weight:900;">sobral.pessoal@gmail.com</code>
@@ -485,20 +503,21 @@ const DEMO_EMAIL = "demo@fnw.com.br";
 const PIX_CHAVE = "sobral.pessoal@gmail.com";
 const FNW_WHATS = "5511911595028";
 const MEMBER_CODE_LIMITS = {
-  "b2b99": 7, "b2bclub": 7, "club99": 7, "fnw99": 7, "vipclub": 7,
+  "b2b197": 7, "passe7": 7, "b2b99": 7, "b2bclub": 7, "club99": 7, "fnw99": 7, "vipclub": 7,
   "b2b199": 21, "club21": 21,
   "b2b299": 35, "club35": 35
 };
-// Cole aqui os 3 Links de Pagamento (Assinatura Mensal) gerados no seu painel Asaas:
+// Cole aqui os Links de Pagamento gerados no seu painel Asaas (Passe 7 Dias + 3 Mensais):
 const ASAAS_CHECKOUT_URLS = {
-  7: "",   // Plano Essencial — R$ 999,90/mês (7 oportunidades/dia • 1 Nicho/ICP)
-  21: "",  // Plano Tração — R$ 1.899,90/mês (21 oportunidades/dia • 3 Nichos/ICPs)
-  35: ""   // Plano Escala — R$ 2.999,90/mês (35 oportunidades/dia • 6 Nichos/ICPs)
+  pass7: "", // Passe 7 Dias — R$ 197,00 pagamento único (7 oportunidades/dia por 7 dias • 1 Nicho/ICP)
+  7: "",     // Plano Essencial — R$ 999,90/mês (7 oportunidades/dia • 1 Nicho/ICP)
+  21: "",    // Plano Tração — R$ 1.899,90/mês (21 oportunidades/dia • 3 Nichos/ICPs)
+  35: ""     // Plano Escala — R$ 2.999,90/mês (35 oportunidades/dia • 6 Nichos/ICPs)
 };
-let _selectedPlan = { qtd: 7, preco: "999,90" };
+let _selectedPlan = { id: "pass7", qtd: 7, preco: "197,00", periodo: "único (7 dias)" };
 
 function abrirCheckoutAsaasPlano() {
-  const url = ASAAS_CHECKOUT_URLS[_selectedPlan.qtd];
+  const url = ASAAS_CHECKOUT_URLS[_selectedPlan.id] || ASAAS_CHECKOUT_URLS[_selectedPlan.qtd];
   if (url && /^https?:\/\//i.test(url)) {
     window.open(url, "_blank", "noopener,noreferrer");
     showToast("⚡ Checkout seguro Asaas aberto! Assim que o Pix/Cartão confirmar, seu código chega por e-mail em segundos.");
@@ -507,21 +526,35 @@ function abrirCheckoutAsaasPlano() {
   }
 }
 
-function selecionarPlanoClub(qtd, preco) {
-  _selectedPlan = { qtd, preco };
-  [7, 21, 35].forEach(n => {
-    const card = document.getElementById("planCard" + n);
-    const bdg = document.getElementById("planBadge" + n);
-    if (card) card.classList.toggle("selected", n === qtd);
+function selecionarPlanoClub(planId, preco) {
+  const isPass7 = String(planId) === "pass7";
+  const qtd = isPass7 ? 7 : Number(planId);
+  _selectedPlan = { id: planId, qtd, preco, periodo: isPass7 ? "único (7 dias)" : "/mês" };
+  const mapIds = [
+    { key: "pass7", cardId: "planCardPass7", bdgId: "planBadgePass7" },
+    { key: 7, cardId: "planCard7", bdgId: "planBadge7" },
+    { key: 21, cardId: "planCard21", bdgId: "planBadge21" },
+    { key: 35, cardId: "planCard35", bdgId: "planBadge35" }
+  ];
+  mapIds.forEach(item => {
+    const active = String(item.key) === String(planId);
+    const card = document.getElementById(item.cardId);
+    const bdg = document.getElementById(item.bdgId);
+    if (card) card.classList.toggle("selected", active);
     if (bdg) {
-      bdg.textContent = (n === qtd) ? "✓ Selecionado" : "Selecionar →";
-      bdg.style.color = (n === qtd) ? "var(--fnw-accent,var(--accent))" : "var(--fnw-muted,var(--muted))";
+      bdg.textContent = active ? "✓ Selecionado" : "Selecionar →";
+      bdg.style.color = active ? "var(--fnw-accent,var(--accent))" : "var(--fnw-muted,var(--muted))";
     }
   });
   const hdr = document.getElementById("pixPlanHeader");
   const dsc = document.getElementById("pixPlanDesc");
-  if (hdr) hdr.textContent = `⚡ Ativação Imediata via Pix • ${qtd} oportunidades/dia (R$ ${preco}/mês)`;
-  if (dsc) dsc.innerHTML = `Faça o Pix de <strong>R$ ${preco}</strong>, envie o comprovante no WhatsApp e receba na hora seu código de membro:`;
+  if (isPass7) {
+    if (hdr) hdr.textContent = `⚡ Ativação Imediata • Passe 7 Dias (R$ ${preco} único)`;
+    if (dsc) dsc.innerHTML = `Faça o Pix de <strong>R$ ${preco}</strong> (7 dias • 7 oportunidades/dia), envie o comprovante ou pague via Asaas para ativar na hora:`;
+  } else {
+    if (hdr) hdr.textContent = `⚡ Ativação Imediata • ${qtd} oportunidades/dia (R$ ${preco}/mês)`;
+    if (dsc) dsc.innerHTML = `Faça o Pix de <strong>R$ ${preco}</strong>/mês, envie o comprovante ou pague via Asaas para ativar na hora:`;
+  }
 }
 
 const CLUB_STORAGE_KEY = "fnw_lead_club_state_v1";
@@ -1089,7 +1122,8 @@ function enviarComprovanteClubWhats() {
   const u = _clubState.user || {};
   const emp = u.empresa || (_cnpjInfo && _cnpjInfo.empresa) || "minha empresa";
   const nom = u.nome || (document.getElementById("cNome")?.value || "").trim();
-  const txt = `Olá! Quero entrar no B2B Club — Plano ${_selectedPlan.qtd} oportunidades/dia (R$ ${_selectedPlan.preco}/mês) para a ${emp}${nom ? " (" + nom + ")" : ""}. Segue meu comprovante do Pix!`;
+  const planoTxt = (_selectedPlan.id === "pass7") ? `Passe 7 Dias — 7 oportunidades/dia (R$ ${_selectedPlan.preco} único)` : `Plano ${_selectedPlan.qtd} oportunidades/dia (R$ ${_selectedPlan.preco}/mês)`;
+  const txt = `Olá! Quero entrar no B2B Club — ${planoTxt} para a ${emp}${nom ? " (" + nom + ")" : ""}. Segue meu comprovante do Pix!`;
   openExt(`https://api.whatsapp.com/send?phone=${FNW_WHATS}&text=${encodeURIComponent(txt)}`, true);
 }
 

@@ -1641,18 +1641,26 @@ function processarWebhookAsaas_(body) {
   const valor = Number(pay.value || 0);
   const desc = String(pay.description || "");
 
-  // Define plano automaticamente pelo valor pago
-  let planoNome = "B2B Club — Essencial (7/dia)";
+  // Define plano e validade automaticamente pelo valor pago
+  let planoNome = "B2B Club — Passe 7 Dias (7/dia)";
   let dailyLimit = 7;
   let maxIcps = 1;
+  let diasValidade = 8; // 7 dias completos + 1 dia de margem
   if (valor >= 2500 || /35\s*oport|escala/i.test(desc)) {
     planoNome = "B2B Club — Escala (35/dia)";
     dailyLimit = 35;
     maxIcps = 6;
+    diasValidade = 32;
   } else if (valor >= 1500 || /21\s*oport|tra[cç][aã]o/i.test(desc)) {
     planoNome = "B2B Club — Tração (21/dia)";
     dailyLimit = 21;
     maxIcps = 3;
+    diasValidade = 32;
+  } else if (valor >= 500 || /mensal|essencial|999/i.test(desc)) {
+    planoNome = "B2B Club — Essencial (7/dia)";
+    dailyLimit = 7;
+    maxIcps = 1;
+    diasValidade = 32;
   }
 
   // Busca dados completos do cliente no Asaas (nome, email, telefone, cpfCnpj)
@@ -1701,7 +1709,7 @@ function processarWebhookAsaas_(body) {
   const rows = licSheet.getDataRange().getValues();
   const headers = (rows[0] || []).map(h => String(h || "").trim().toLowerCase());
   const dVal = new Date();
-  dVal.setDate(dVal.getDate() + 32); // 30 dias + 2 dias de tolerância
+  dVal.setDate(dVal.getDate() + diasValidade); // 8 dias (Passe 7 Dias) ou 32 dias (Mensal)
   const validadeStr = Utilities.formatDate(dVal, Session.getScriptTimeZone(), "yyyy-MM-dd");
 
   // Procura se já existe licença B2B Club para este e-mail (renovação)
