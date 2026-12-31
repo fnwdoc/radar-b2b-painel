@@ -407,6 +407,140 @@
   html { scroll-behavior: smooth; scroll-padding-top: 90px; }
   section[id], div[id] { scroll-margin-top: 90px; }
   .fnw-home-btn, .fnw-lp-btn { display: none !important; }
+  .hero-stage {
+    position: relative;
+    border-radius: 20px;
+    overflow: hidden;
+    border: 1px solid var(--fnw-border, var(--border));
+    box-shadow: 0 22px 48px rgba(15, 23, 42, .11);
+    background: var(--fnw-card, #ffffff);
+  }
+  .hero-stage-viewport {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: #f4f6fb;
+  }
+  .hero-scene {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transform: scale(1.02);
+    transition: opacity .85s cubic-bezier(.16, 1, .3, 1), transform .85s cubic-bezier(.16, 1, .3, 1);
+    pointer-events: none;
+  }
+  .hero-scene.active {
+    opacity: 1;
+    transform: scale(1);
+    pointer-events: auto;
+  }
+  /* Cena 1: Globo + feixe radar + pulsos */
+  .radar-sweep-ring {
+    position: absolute;
+    left: 50%; top: 50%;
+    width: 66%; aspect-ratio: 1 / 1;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: conic-gradient(from 0deg, rgba(30,36,155,.26) 0deg, rgba(4,120,87,.12) 48deg, transparent 92deg, transparent 360deg);
+    animation: radarSpin 4.8s linear infinite;
+    pointer-events: none;
+  }
+  @keyframes radarSpin {
+    from { transform: translate(-50%, -50%) rotate(0deg); }
+    to   { transform: translate(-50%, -50%) rotate(360deg); }
+  }
+  .radar-pin-pulse {
+    position: absolute;
+    width: 16px; height: 16px; border-radius: 50%;
+    background: rgba(4, 120, 87, .28);
+    animation: pinPulse 2.2s ease-out infinite;
+    pointer-events: none;
+  }
+  .radar-pin-pulse::after {
+    content: ""; position: absolute; inset: 4px; border-radius: 50%; background: #047857;
+  }
+  @keyframes pinPulse {
+    0%   { transform: scale(.75); opacity: 1; }
+    100% { transform: scale(2.4); opacity: 0; }
+  }
+  /* Cena 2: Varredura real em um card */
+  .mock-scene-pad {
+    position: absolute; inset: 0; padding: 16px;
+    background: linear-gradient(155deg, var(--fnw-card2, #f1f5f9), var(--fnw-card, #ffffff));
+    display: flex; flex-direction: column; justify-content: center;
+    color: var(--fnw-text, #0f172a);
+  }
+  .mock-card {
+    position: relative; overflow: hidden;
+    background: var(--fnw-card, #ffffff);
+    border: 1px solid var(--fnw-border, #cbd5e1);
+    border-radius: 14px; padding: 14px 16px;
+    box-shadow: 0 12px 28px rgba(15,23,42,.08);
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .scan-beam {
+    position: absolute; left: 0; right: 0; height: 42px;
+    background: linear-gradient(180deg, transparent, rgba(30,36,155,.16), rgba(4,120,87,.22), transparent);
+    border-bottom: 2px solid rgba(4,120,87,.55);
+    animation: scanDown 3.2s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes scanDown {
+    0%   { top: -44px; opacity: .2; }
+    15%  { opacity: 1; }
+    85%  { opacity: 1; }
+    100% { top: 105%; opacity: .1; }
+  }
+  .mock-row {
+    padding: 7px 10px; border-radius: 8px;
+    background: var(--fnw-card2, #f8fafc);
+    border: 1px solid var(--fnw-border, #e2e8f0);
+    font-size: 11.5px; line-height: 1.4;
+  }
+  /* Cena 3: Canais + Auditoria + Desbloqueio */
+  .mock-chan-line {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 6px 10px; border-radius: 8px;
+    background: var(--fnw-card2, #f8fafc);
+    border: 1px solid var(--fnw-border, #e2e8f0);
+    font-size: 11.5px; font-weight: 700;
+  }
+  .mock-ok-tag {
+    font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 999px;
+    background: rgba(4,120,87,.14); color: #047857;
+  }
+  .mock-unlock-bar {
+    padding: 9px 11px; border-radius: 9px;
+    background: linear-gradient(135deg, rgba(4,120,87,.14), rgba(30,36,155,.10));
+    border: 1.5px solid #047857;
+    font-size: 11.5px; font-weight: 800; color: #047857;
+    display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    animation: unlockGlow 2.4s ease-in-out infinite;
+  }
+  @keyframes unlockGlow {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(4,120,87,.0); }
+    50%      { box-shadow: 0 0 0 6px rgba(4,120,87,.14); }
+  }
+  .hero-stage-bar {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+    padding: 10px 12px;
+    background: var(--fnw-card, #ffffff);
+    border-top: 1px solid var(--fnw-border, var(--border));
+  }
+  .stage-tab {
+    border: 1px solid var(--fnw-border, var(--border));
+    background: var(--fnw-card2, var(--card2));
+    color: var(--fnw-muted, var(--muted));
+    border-radius: 8px; padding: 6px 8px;
+    font-size: 11px; font-weight: 800; cursor: pointer;
+    text-align: center; transition: .2s ease;
+  }
+  .stage-tab.active {
+    background: var(--fnw-accent, var(--accent));
+    border-color: var(--fnw-accent, var(--accent));
+    color: #fff;
+  }
 </style>
 </head>
 <body>
@@ -447,8 +581,91 @@
       </div>
     </div>
 
-    <div class="hero-visual-card">
-      <img src="assets/hero_dimensions_radar.jpg" alt="Dimensions Radar B2B — Descoberta de oportunidades reais no Brasil, EUA e Global" />
+    <div class="hero-stage" id="heroLiveStage">
+      <div class="hero-stage-viewport">
+
+        <!-- CENA 1: GLOBO RADAR VIVO (BRASIL • EUA • GLOBAL) -->
+        <div class="hero-scene active" data-scene="0">
+          <img src="assets/hero_dimensions_radar.jpg" alt="Dimensions Radar B2B — Radar Global" style="width:100%;height:100%;object-fit:cover;display:block;" />
+          <div class="radar-sweep-ring"></div>
+          <div class="radar-pin-pulse" style="left:49.5%;top:64.5%;"></div>
+          <div class="radar-pin-pulse" style="left:41%;top:40%;animation-delay:.7s;"></div>
+          <div class="radar-pin-pulse" style="left:62.5%;top:34.5%;animation-delay:1.3s;"></div>
+          <div style="position:absolute;left:14px;bottom:14px;padding:6px 12px;border-radius:999px;background:rgba(15,23,42,.82);color:#f8fafc;font-size:11.5px;font-weight:800;backdrop-filter:blur(6px);">
+            📡 Radar ativo • Brasil, EUA &amp; Global
+          </div>
+        </div>
+
+        <!-- CENA 2: VARREDURA EM UM CARD REAL DO DIMENSIONS RADAR -->
+        <div class="hero-scene" data-scene="1">
+          <div class="mock-scene-pad">
+            <div class="mock-card">
+              <div class="scan-beam"></div>
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+                <div>
+                  <div style="font-size:14px;font-weight:900;">Converplast Embalagens <span style="font-size:10px;padding:2px 6px;border-radius:999px;background:rgba(4,120,87,.14);color:#047857;margin-left:4px;">🟢 Fit Limpo</span></div>
+                  <div style="font-size:10.5px;color:var(--fnw-muted,#64748b);">CONVERPLAST EMBALAGENS LTDA • CNPJ 52.616.232/0001-72</div>
+                </div>
+                <span style="font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:999px;border:1px solid var(--fnw-border,#cbd5e1);">📍 Guarulhos / SP</span>
+              </div>
+              <div class="mock-row">
+                <strong style="color:var(--fnw-accent,#1e249b);">📌 Fato Verificável:</strong> Fornecedora homologada ABRE • Capital Social R$ 17,5M
+              </div>
+              <div class="mock-row">
+                <strong style="color:#b45309;">⚠️ Dor Operacional:</strong> Atrito comercial no lead time de contas industriais sob demanda
+              </div>
+              <div class="mock-row">
+                <strong style="color:#047857;">💰 Argumento de ROI:</strong> Fluxo previsível de contas corporativas alinhado à oferta real
+              </div>
+              <div style="font-size:11px;font-weight:800;color:var(--fnw-muted,#64748b);padding:6px 10px;border-radius:8px;border:1px dashed var(--fnw-border,#cbd5e1);display:flex;justify-content:space-between;">
+                <span>🔒 Decisor + WhatsApp protegidos até validação</span>
+                <span style="color:var(--fnw-accent,#1e249b);">🔍 Varrendo...</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CENA 3: AUDITORIA NOS CANAIS -> 👍 POSITIVO -> DESBLOQUEIO REAL -->
+        <div class="hero-scene" data-scene="2">
+          <div class="mock-scene-pad">
+            <div class="mock-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong style="font-size:13px;">🌐 Canais auditados no popup lateral</strong>
+                <span style="font-size:10.5px;font-weight:800;color:#047857;">👍 3/3 confirmados</span>
+              </div>
+              <div class="mock-chan-line">
+                <span>🌐 Site Oficial (converplast.com.br)</span>
+                <span class="mock-ok-tag">✓ 👍 Certo</span>
+              </div>
+              <div class="mock-chan-line">
+                <span>💼 LinkedIn Empresa &amp; Diretoria</span>
+                <span class="mock-ok-tag">✓ 👍 Certo</span>
+              </div>
+              <div class="mock-chan-line">
+                <span>🏢 Receita Federal (CNPJ / QSA)</span>
+                <span class="mock-ok-tag">✓ 👍 Ativo</span>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:2px;">
+                <div style="padding:6px;border-radius:8px;background:#047857;color:#fff;font-size:11px;font-weight:800;text-align:center;">👍 Positivo</div>
+                <div style="padding:6px;border-radius:8px;border:1px solid var(--fnw-border,#cbd5e1);font-size:11px;font-weight:700;text-align:center;opacity:.6;">⚠️ Atenção</div>
+                <div style="padding:6px;border-radius:8px;border:1px solid var(--fnw-border,#cbd5e1);font-size:11px;font-weight:700;text-align:center;opacity:.6;">👎 Negativo</div>
+              </div>
+              <div class="mock-unlock-bar">
+                <span>🔓 Mauro Murer (Diretor Industrial)</span>
+                <span>💬 WhatsApp Verificado ✅</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- SELETOR DAS 3 CENAS -->
+      <div class="hero-stage-bar">
+        <button type="button" class="stage-tab active" onclick="setHeroScene(0)">1. Radar Global</button>
+        <button type="button" class="stage-tab" onclick="setHeroScene(1)">2. Varredura Real</button>
+        <button type="button" class="stage-tab" onclick="setHeroScene(2)">3. Canais &amp; Contato</button>
+      </div>
     </div>
   </section>
   <!-- PASSO 1: SÓ 3 CAMPOS (NOME, E-MAIL, CNPJ COM LOOKUP RECEITA FEDERAL) -->
@@ -2284,6 +2501,29 @@ function fecharGuiaSecretoFunder() {
       abrirGuiaSecretoFunder();
     }
   });
+})();
+// Palco animado 3 cenas no Hero (Globo Radar -> Varredura no Card -> Canais & Desbloqueio)
+let _heroSceneIdx = 0;
+let _heroSceneTimer = null;
+function setHeroScene(idx) {
+  _heroSceneIdx = idx % 3;
+  document.querySelectorAll("#heroLiveStage .hero-scene").forEach(el => {
+    el.classList.toggle("active", Number(el.dataset.scene) === _heroSceneIdx);
+  });
+  document.querySelectorAll("#heroLiveStage .stage-tab").forEach((b, i) => {
+    b.classList.toggle("active", i === _heroSceneIdx);
+  });
+}
+(function initHeroStageLoop() {
+  const st = document.getElementById("heroLiveStage");
+  if (!st) return;
+  const start = () => {
+    clearInterval(_heroSceneTimer);
+    _heroSceneTimer = setInterval(() => setHeroScene(_heroSceneIdx + 1), 4200);
+  };
+  st.addEventListener("mouseenter", () => clearInterval(_heroSceneTimer));
+  st.addEventListener("mouseleave", start);
+  start();
 })();
 </script>
 </body>
