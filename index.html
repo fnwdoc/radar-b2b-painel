@@ -2359,9 +2359,24 @@ function buildMessage(lead, mode) {
   return `Oi, ${saudacao}! Com quem eu falo aí na ${emp}?${intro}\n\nQueria falar com ${firstName || "o responsável"} (ou com quem cuida do comercial) sobre uma oportunidade para trazer novos clientes recorrentes para vocês. Já adiantando: não somos agência.\n\nConsegue me direcionar?`;
 }
 
+function isSuspiciousFakePhone(raw) {
+  const digits = String(raw || "").replace(/\D/g, "");
+  if (!digits || digits.length < 10) return true;
+  // Remove DDI 55 e DDD (2 digitos) para inspecionar o numero local (8 ou 9 digitos)
+  const local = digits.startsWith("55") && digits.length >= 12 ? digits.slice(4) : digits.slice(2);
+  const last8 = local.slice(-8);
+  if (/(1234567|2345678|3456789|9876543|8765432|7654321|0000000|1111111|2222222|3333333|4444444|5555555|6666666|7777777|8888888|9999999|12345678|1234455|91234455)/.test(digits)) return true;
+  // Pares repetidos (ex: 7711-2233, 8877-6655, 5544-3322, 9988-1122, 1122-3344)
+  if (/(\d)\1(\d)\2(\d)\3/.test(local)) return true;
+  if (/^(\d)\1(\d)\2(\d)\3(\d)\4$/.test(last8)) return true;
+  // Menos de 3 digitos unicos nos ultimos 8 digitos (ex: 9999-8888)
+  if (new Set(last8.split("")).size <= 2) return true;
+  return false;
+}
+
 function getWaUrl(lead) {
   const digits = String(lead.whatsapp_num || lead.whatsapp_display || "").replace(/\D/g, "");
-  if (!digits) return "#";
+  if (!digits || isSuspiciousFakePhone(digits)) return "#";
   const full = digits.startsWith("55") ? digits : "55" + digits;
   return `https://api.whatsapp.com/send?phone=${full}&text=${encodeURIComponent(buildMessage(lead, getAbordagem()))}`;
 }
@@ -2885,7 +2900,9 @@ function render() {
       </div>
 
       <div class="actions">
-        <a class="btn-wa" href="${waHref}" target="_blank" rel="noopener noreferrer">💬 WhatsApp (${escHtml(l.whatsapp_display)})</a>
+        ${waHref !== "#"
+          ? `<a class="btn-wa" href="${waHref}" target="_blank" rel="noopener noreferrer">💬 WhatsApp (${escHtml(l.whatsapp_display)})</a>`
+          : `<a class="btn-site btn-wa-maps" href="${channels.mapsUrl}" target="_blank" rel="noopener noreferrer" style="flex:1;text-align:center;" title="WhatsApp não confirmado ou número suspeito — abre o Google Maps da empresa para localizar o telefone real">📍 Buscar Tel. no Maps</a>`}
         <button type="button" class="btn-site btn-aida-sample" title="Gerar Print PNG personalizado + Link AIDA da LP para enviar ao decisor">🎁 Amostra</button>
         <div class="channels-wrap">
           <button type="button" class="btn-site btn-channels-toggle">🌐 Canais${visitedList.length ? ` (${visitedList.length})` : ""} ▾</button>
@@ -2952,7 +2969,10 @@ function render() {
         openChannelPopup(idx, "fonte_fato", fatoBtn.dataset.srcUrl, hasDirectFatoSrc ? "Fonte do Fato" : "Auditoria do Fato");
       });
     }
-    card.querySelector(".btn-wa").addEventListener("click", (e) => handleExternalClick(getWaUrl(l), e, idx, true));
+    const waBtnEl = card.querySelector(".btn-wa");
+    if (waBtnEl) waBtnEl.addEventListener("click", (e) => handleExternalClick(getWaUrl(l), e, idx, true));
+    const waMapsEl = card.querySelector(".btn-wa-maps");
+    if (waMapsEl) waMapsEl.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); openChannelPopup(idx, "maps", channels.mapsUrl, "Google Maps (Buscar Telefone)"); });
     const aidaBtn = card.querySelector(".btn-aida-sample");
     if (aidaBtn) {
       aidaBtn.addEventListener("click", (e) => {
@@ -3620,7 +3640,7 @@ async function runWebBatchGeneration() {
       if (cleanCnpj && existingSet.has(cleanCnpj)) return;
       if (cleanCnpj) existingSet.add(cleanCnpj);
       const rawWaDigits = String(item.whatsapp_num || item.whatsapp_display || "").replace(/\D/g, "");
-      const isFakePhone = /(1234567|2345678|9876543|0000000|1111111|9999999|12345678)/.test(rawWaDigits);
+      const isFakePhone = isSuspiciousFakePhone(rawWaDigits);
       const waDigits = isFakePhone ? "" : rawWaDigits;
       const batchIcpTag = getActiveIcpLabel();
       leads.push({
