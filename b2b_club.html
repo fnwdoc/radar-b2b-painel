@@ -217,6 +217,19 @@
   .price-big {
     font-size: clamp(28px, 3.6vw, 40px); font-weight: 900; color: var(--fnw-accent, var(--accent)); line-height: 1.05;
   }
+  .plan-card {
+    background: var(--fnw-card, var(--card));
+    border: 1.5px solid var(--fnw-border, var(--border));
+    border-radius: 14px; padding: 18px;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+    cursor: pointer; transition: border-color .16s ease, transform .12s ease, box-shadow .16s ease;
+  }
+  .plan-card:hover { border-color: var(--fnw-accent, var(--accent)); transform: translateY(-2px); }
+  .plan-card.selected {
+    border: 2px solid var(--fnw-accent, var(--accent));
+    box-shadow: 0 12px 28px rgba(30, 36, 155, .14);
+  }
+  .price-old { font-size: 13px; color: var(--fnw-muted, var(--muted)); text-decoration: line-through; font-weight: 600; }
   .croissant-card {
     background: var(--fnw-card2, var(--card2));
     border: 1px solid var(--fnw-border, var(--border));
@@ -254,7 +267,7 @@
     </a>
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
       <span id="memberStatusPill" style="display:none;font-size:12px;font-weight:800;padding:4px 11px;border-radius:999px;background:rgba(4,120,87,.14);color:#047857;border:1px solid rgba(4,120,87,.4);"></span>
-      <a href="#assinar-clube" class="btn" style="padding:7px 13px;font-size:12.5px;">🎯 R$ 99,90/mês</a>
+      <a href="#assinar-clube" class="btn" style="padding:7px 13px;font-size:12.5px;">🎯 Planos de Lançamento</a>
       <span id="fnwThemeMount"></span>
     </div>
   </div>
@@ -266,7 +279,7 @@
     <span class="eyebrow">🎯 B2B Club • Rotina Comercial Diária</span>
     <h1>Seu negócio agrega valor<br /><span>para potenciais clientes?</span></h1>
     <p class="hero-lead">
-      Comece o dia já sabendo com quem falar: no <strong>B2B Club</strong> você recebe <strong>7 oportunidades reais do seu mercado todos os dias</strong> — com empresa verificada, sócio-decisor e WhatsApp real — por apenas <strong>R$ 99,90/mês</strong> (R$ 3,33 por dia).
+      Comece o dia já sabendo com quem falar: no <strong>B2B Club</strong> você recebe de <strong>7 a 35 oportunidades reais do seu mercado todos os dias</strong> — condição especial de lançamento &amp; feedback a partir de <strong>R$ 99,90/mês</strong> (de <span style="text-decoration:line-through;opacity:.75;">R$ 999/mês</span>).
     </p>
     <div class="pills-row">
       <span class="hero-pill">🎯 7 oportunidades reais todo dia (210/mês • R$ 0,47/oportunidade)</span>
@@ -345,29 +358,73 @@
     </div>
   </section>
 
-  <!-- PASSO 3: ASSINATURA LEAD CLUB R$ 99,90/MÊS -->
+  <!-- PASSO 3: ESCADA DE 3 PLANOS DIÁRIOS (CONDIÇÃO DE LANÇAMENTO & FEEDBACK) -->
   <section class="panel club-offer" id="assinar-clube">
-    <div class="grid2" style="align-items:center;">
-      <div>
-        <span class="eyebrow">🎯 Clube de Prospecção Diária</span>
-        <h2 style="margin:0 0 8px;font-size:26px;line-height:1.15;">Entre no B2B Club: 7 oportunidades reais todo santo dia</h2>
-        <div class="price-big">R$ 99,90<span style="font-size:15px;font-weight:700;color:var(--fnw-muted,var(--muted));"> /mês</span></div>
-        <div style="font-size:13px;font-weight:700;color:#047857;margin:6px 0 12px;">
-          210 oportunidades reais por mês • R$ 3,33 por dia • 100% vira crédito no Dimensions OS
+    <div style="margin-bottom:16px;">
+      <span class="eyebrow">🎯 Condição Especial por Tempo Limitado • Lançamento &amp; Feedback</span>
+      <h2 style="margin:0 0 6px;font-size:25px;line-height:1.15;">Escolha seu ritmo diário no B2B Club</h2>
+      <p style="margin:0;font-size:14px;color:var(--fnw-muted,var(--muted));">
+        Valores promocionais de lançamento válidos mediante feedback (sua pontuação de 1 a 5 ajuda a calibrar o sistema). Clique no plano para ativar via Pix:
+      </p>
+    </div>
+
+    <div class="grid3" style="margin-bottom:18px;">
+      <!-- PLANO 1: 7/DIA -->
+      <div class="plan-card selected" id="planCard7" onclick="selecionarPlanoClub(7, '99,90', 'R$ 999')">
+        <div>
+          <div style="font-size:11.5px;font-weight:800;text-transform:uppercase;color:var(--fnw-accent,var(--accent));">Plano Essencial</div>
+          <h3 style="margin:4px 0 8px;font-size:20px;font-weight:900;">7 oportunidades / dia</h3>
+          <div class="price-old">De R$ 999,00/mês</div>
+          <div class="price-big">R$ 99,90<span style="font-size:14px;font-weight:700;color:var(--fnw-muted,var(--muted));">/mês</span></div>
+          <div style="font-size:12px;font-weight:700;color:#047857;margin-top:4px;">210 oportunidades reais/mês • R$ 0,47/oportunidade</div>
         </div>
+        <div style="font-size:12px;font-weight:800;color:var(--fnw-accent,var(--accent));" id="planBadge7">✓ Selecionado</div>
+      </div>
+
+      <!-- PLANO 2: 21/DIA -->
+      <div class="plan-card" id="planCard21" onclick="selecionarPlanoClub(21, '199,90', 'R$ 1.999')">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <span style="font-size:11.5px;font-weight:800;text-transform:uppercase;color:var(--fnw-accent,var(--accent));">Plano Tração</span>
+            <span style="font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:999px;background:rgba(4,120,87,.14);color:#047857;">Mais Escolhido</span>
+          </div>
+          <h3 style="margin:4px 0 8px;font-size:20px;font-weight:900;">21 oportunidades / dia</h3>
+          <div class="price-old">De R$ 1.999,00/mês</div>
+          <div class="price-big">R$ 199,90<span style="font-size:14px;font-weight:700;color:var(--fnw-muted,var(--muted));">/mês</span></div>
+          <div style="font-size:12px;font-weight:700;color:#047857;margin-top:4px;">630 oportunidades reais/mês • R$ 0,31/oportunidade</div>
+        </div>
+        <div style="font-size:12px;font-weight:800;color:var(--fnw-muted,var(--muted));" id="planBadge21">Selecionar →</div>
+      </div>
+
+      <!-- PLANO 3: 35/DIA -->
+      <div class="plan-card" id="planCard35" onclick="selecionarPlanoClub(35, '299,90', 'R$ 2.999')">
+        <div>
+          <div style="font-size:11.5px;font-weight:800;text-transform:uppercase;color:var(--fnw-accent,var(--accent));">Plano Escala</div>
+          <h3 style="margin:4px 0 8px;font-size:20px;font-weight:900;">35 oportunidades / dia</h3>
+          <div class="price-old">De R$ 2.999,00/mês</div>
+          <div class="price-big">R$ 299,90<span style="font-size:14px;font-weight:700;color:var(--fnw-muted,var(--muted));">/mês</span></div>
+          <div style="font-size:12px;font-weight:700;color:#047857;margin-top:4px;">1.050 oportunidades reais/mês • R$ 0,28/oportunidade</div>
+        </div>
+        <div style="font-size:12px;font-weight:800;color:var(--fnw-muted,var(--muted));" id="planBadge35">Selecionar →</div>
+      </div>
+    </div>
+
+    <div class="grid2" style="align-items:start;">
+      <div>
+        <strong style="display:block;font-size:15px;margin-bottom:8px;">O que você ganha todos os dias no B2B Club:</strong>
         <ul style="margin:0;padding-left:18px;font-size:14px;line-height:1.7;">
           <li><strong>Saiba com quem falar — e por quê.</strong></li>
           <li><strong>Elimine tempo perdido</strong> com conversas improdutivas.</li>
           <li><strong>Enxergue informações sobre o momento</strong> real do cliente.</li>
           <li><strong>Marque a pontuação</strong> e o sistema calibra automaticamente a próxima rodada para você.</li>
-          <li><strong>100% vira crédito integral</strong> quando você decidir evoluir para o Dimensions OS.</li>
+          <li><strong>100% vira crédito integral</strong> se decidir evoluir para o Dimensions OS.</li>
         </ul>
       </div>
 
       <div style="padding:18px;border-radius:14px;background:var(--fnw-card,var(--card));border:1px solid var(--fnw-border,var(--border));">
-        <div style="font-size:12px;font-weight:800;text-transform:uppercase;color:var(--fnw-accent,var(--accent));margin-bottom:6px;">⚡ Ativação Imediata via Pix</div>
-        <p style="margin:0 0 10px;font-size:13px;color:var(--fnw-muted,var(--muted));">
-          Faça o Pix de <strong>R$ 99,90</strong>, envie o comprovante no WhatsApp e receba na hora seu código de membro para liberar <strong>7 oportunidades todo dia</strong> aqui mesmo:
+        <div style="font-size:12px;font-weight:800;text-transform:uppercase;color:var(--fnw-accent,var(--accent));margin-bottom:6px;" id="pixPlanHeader">⚡ Ativação Imediata via Pix • 7 oportunidades/dia (R$ 99,90/mês)</div>
+        <p style="margin:0 0 10px;font-size:13px;color:var(--fnw-muted,var(--muted));" id="pixPlanDesc">
+          Faça o Pix de <strong>R$ 99,90</strong> (condição de lançamento, de R$ 999), envie o comprovante no WhatsApp e receba na hora seu código de membro:
         </p>
         <div style="padding:10px 12px;border-radius:9px;background:var(--fnw-card2,var(--card2));border:1px solid var(--fnw-border,var(--border));font-size:13.5px;margin-bottom:10px;">
           <strong>Chave Pix:</strong> <code style="font-weight:900;">sobral.pessoal@gmail.com</code>
@@ -381,50 +438,11 @@
           <label for="cMemberCode" style="font-size:12px;">🔑 Já é membro? Digite seu código do B2B Club:</label>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <input id="cMemberCode" type="text" placeholder="Código de ativação..." style="flex:1;min-width:150px;padding:8px 10px;font-size:13px;" />
-            <button type="button" class="btn" style="padding:8px 14px;font-size:13px;" onclick="ativarMembroClub()">🔓 Ativar 7/dia</button>
+            <button type="button" class="btn" style="padding:8px 14px;font-size:13px;" onclick="ativarMembroClub()">🔓 Ativar Acesso</button>
           </div>
           <div id="memberCodeMsg" style="margin-top:6px;font-size:12px;font-weight:700;"></div>
         </div>
       </div>
-    </div>
-  </section>
-
-  <!-- VITRINE DISCRETA DOS "CROISSANTS" (SO QUANDO ELE SENTIR FOME!) -->
-  <section class="panel">
-    <span class="eyebrow">🌀 Quer ir além das oportunidades diárias?</span>
-    <h2 style="margin:0 0 6px;font-size:20px;">Recursos disponíveis quando sua operação pedir mais escala</h2>
-    <p style="margin:0 0 16px;font-size:13.5px;color:var(--fnw-muted,var(--muted));">
-      Você não precisa de nada disso para começar hoje. Mas quando quiser fechar mais rápido as oportunidades que chegam todo dia, tudo já existe integrado no <strong>Dimensions OS</strong> — e 100% do seu B2B Club vira crédito:
-    </p>
-    <div class="grid4">
-      <a id="linkCroisMapa" href="demo_lp_v2.html" class="croissant-card dim-portal-link">
-        <div>
-          <strong style="font-size:15px;">🗺️ Mapa Territorial</strong>
-          <p style="margin:5px 0 0;font-size:12.5px;color:var(--fnw-muted,var(--muted));">Veja todos os seus prospects plotados no mapa por cidade e bairro para montar rotas presenciais ou regionais.</p>
-        </div>
-        <span style="font-size:12px;font-weight:800;color:var(--fnw-accent,var(--accent));">Conhecer →</span>
-      </a>
-      <a id="linkCroisProposta" href="demo_lp_v2.html" class="croissant-card dim-portal-link">
-        <div>
-          <strong style="font-size:15px;">📑 Proposta, Contrato &amp; Pix</strong>
-          <p style="margin:5px 0 0;font-size:12.5px;color:var(--fnw-muted,var(--muted));">Gere proposta executiva, minuta de contrato (LGPD) e cobrança Pix pronta em minutos para fechar na hora.</p>
-        </div>
-        <span style="font-size:12px;font-weight:800;color:var(--fnw-accent,var(--accent));">Conhecer →</span>
-      </a>
-      <a id="linkCroisDeck" href="demo_lp_v2.html" class="croissant-card dim-portal-link">
-        <div>
-          <strong style="font-size:15px;">🎬 SmartCloser &amp; Vídeo Pitch</strong>
-          <p style="margin:5px 0 0;font-size:12.5px;color:var(--fnw-muted,var(--muted));">Apresentações personalizadas e vídeos curtos para WhatsApp colocarem sua oferta em outra prateleira.</p>
-        </div>
-        <span style="font-size:12px;font-weight:800;color:var(--fnw-accent,var(--accent));">Conhecer →</span>
-      </a>
-      <a id="linkCroisDim" href="demo_lp_v2.html" class="croissant-card dim-portal-link" style="border-color:var(--fnw-accent,var(--accent));">
-        <div>
-          <strong style="font-size:15px;color:var(--fnw-accent,var(--accent));">🌀 Dimensions OS Completo</strong>
-          <p style="margin:5px 0 0;font-size:12.5px;color:var(--fnw-muted,var(--muted));">CRM, Multi-ICPs, BI Executivo e seu Portal completo — usando 100% do que você pagou no B2B Club como crédito.</p>
-        </div>
-        <span style="font-size:12px;font-weight:800;color:var(--fnw-accent,var(--accent));">Ver Demo Cortesia →</span>
-      </a>
     </div>
   </section>
 </main>
@@ -440,7 +458,29 @@ const DEMO_KEY = "FNW-DEMO-LPLITE-024";
 const DEMO_EMAIL = "demo@fnw.com.br";
 const PIX_CHAVE = "sobral.pessoal@gmail.com";
 const FNW_WHATS = "5511911595028";
-const MEMBER_CODES = ["b2b99", "b2bclub", "club99", "fnw99", "vipclub"];
+const MEMBER_CODE_LIMITS = {
+  "b2b99": 7, "b2bclub": 7, "club99": 7, "fnw99": 7, "vipclub": 7,
+  "b2b199": 21, "club21": 21,
+  "b2b299": 35, "club35": 35
+};
+let _selectedPlan = { qtd: 7, preco: "99,90", de: "R$ 999" };
+
+function selecionarPlanoClub(qtd, preco, de) {
+  _selectedPlan = { qtd, preco, de };
+  [7, 21, 35].forEach(n => {
+    const card = document.getElementById("planCard" + n);
+    const bdg = document.getElementById("planBadge" + n);
+    if (card) card.classList.toggle("selected", n === qtd);
+    if (bdg) {
+      bdg.textContent = (n === qtd) ? "✓ Selecionado" : "Selecionar →";
+      bdg.style.color = (n === qtd) ? "var(--fnw-accent,var(--accent))" : "var(--fnw-muted,var(--muted))";
+    }
+  });
+  const hdr = document.getElementById("pixPlanHeader");
+  const dsc = document.getElementById("pixPlanDesc");
+  if (hdr) hdr.textContent = `⚡ Ativação Imediata via Pix • ${qtd} oportunidades/dia (R$ ${preco}/mês)`;
+  if (dsc) dsc.innerHTML = `Faça o Pix de <strong>R$ ${preco}</strong> (condição de lançamento, de ${de}), envie o comprovante no WhatsApp e receba na hora seu código de membro:`;
+}
 
 const CLUB_STORAGE_KEY = "fnw_lead_club_state_v1";
 const CLUB_DRAFT_KEY = "fnw_lead_club_draft_v1";
@@ -457,6 +497,8 @@ let _cnpjInfo = null;
 let _lastCnpjLookup = "";
 let _clubState = {
   isMember: false,
+  dailyLimit: 7,
+  dailyUsedToday: 0,
   lastRunDate: "", // YYYY-MM-DD (regra 1x por dia — não acumula!)
   freeTrialDone: false,
   user: null,
@@ -572,15 +614,18 @@ function atualizarBadgesModo() {
   const hoje = todayStr();
 
   if (_clubState.isMember) {
-    if (pill) { pill.style.display = "inline-block"; pill.textContent = "🎯 Membro B2B Club (7/dia)"; }
-    const jaPegouHoje = _clubState.lastRunDate === hoje;
+    const lim = _clubState.dailyLimit || 7;
+    const used = (_clubState.lastRunDate === hoje) ? (_clubState.dailyUsedToday || 0) : 0;
+    const rest = Math.max(0, lim - used);
+    if (pill) { pill.style.display = "inline-block"; pill.textContent = `🎯 B2B Club (${lim}/dia)`; }
+    const jaPegouHoje = rest <= 0;
     if (badge) {
       badge.textContent = jaPegouHoje
-        ? "✅ Lote de hoje já entregue (7 oportunidades) — volte amanhã!"
-        : "🎯 Membro Ativo: 7 oportunidades reais disponíveis hoje";
+        ? `✅ Cota de hoje concluída (${lim}/${lim}) — volte amanhã!`
+        : `🎯 Membro Ativo: restam ${rest} de ${lim} oportunidades hoje (lotes de 7)`;
     }
     if (btn && !btn.disabled) {
-      btn.textContent = jaPegouHoje ? "✅ Lote de hoje já entregue (volte amanhã)" : "🚀 Ver minhas 7 Oportunidades de Hoje";
+      btn.textContent = jaPegouHoje ? "✅ Cota de hoje concluída (volte amanhã)" : `🚀 Gerar Lote de 7 Oportunidades (${used}/${lim} hoje)`;
     }
   } else {
     if (pill) pill.style.display = "none";
@@ -632,7 +677,7 @@ async function gerarCafeDeHoje(e) {
     showToast("✅ Sua degustação grátis já foi entregue! Ative o B2B Club (R$ 99,90/mês) para pegar 7 oportunidades todo dia.");
     return;
   }
-  if (_clubState.isMember && _clubState.lastRunDate === hoje) {
+  if (_clubState.isMember && _clubState.lastRunDate !== hoje) { _clubState.dailyUsedToday = 0; } if (_clubState.isMember && _clubState.dailyUsedToday >= (_clubState.dailyLimit || 7)) {
     document.getElementById("secMesaCafe").scrollIntoView({ behavior: "smooth", block: "start" });
     showToast("✅ Suas 7 oportunidades de hoje já estão prontas! Volte amanhã para o próximo lote.");
     return;
@@ -692,6 +737,7 @@ async function gerarCafeDeHoje(e) {
     _clubState.leads = data.leads.slice(0, qtd);
     _clubState.nps = {};
     _clubState.lastRunDate = hoje;
+    if (_clubState.isMember) _clubState.dailyUsedToday = (_clubState.dailyUsedToday || 0) + _clubState.leads.length;
     if (!_clubState.isMember) _clubState.freeTrialDone = true;
     _clubState.leads.forEach(x => {
       const nm = (x.nome_fantasia || x.razao_social || "").trim();
@@ -902,24 +948,27 @@ function enviarComprovanteClubWhats() {
   const u = _clubState.user || {};
   const emp = u.empresa || (_cnpjInfo && _cnpjInfo.empresa) || "minha empresa";
   const nom = u.nome || (document.getElementById("cNome")?.value || "").trim();
-  const txt = `Olá! Quero entrar no B2B Club (R$ 99,90/mês — 7 oportunidades reais todo dia) para a ${emp}${nom ? " (" + nom + ")" : ""}. Segue meu comprovante do Pix!`;
+  const txt = `Olá! Quero entrar no B2B Club — Plano ${_selectedPlan.qtd} oportunidades/dia (R$ ${_selectedPlan.preco}/mês • condição de lançamento) para a ${emp}${nom ? " (" + nom + ")" : ""}. Segue meu comprovante do Pix!`;
   openExt(`https://api.whatsapp.com/send?phone=${FNW_WHATS}&text=${encodeURIComponent(txt)}`, true);
 }
 
 function ativarMembroClub() {
   const code = (document.getElementById("cMemberCode")?.value || "").trim().toLowerCase();
   const msg = document.getElementById("memberCodeMsg");
-  if (!MEMBER_CODES.includes(code)) {
+  const lim = MEMBER_CODE_LIMITS[code];
+  if (!lim) {
     if (msg) { msg.style.color = "#dc2626"; msg.textContent = "Código inválido. Envie o comprovante no WhatsApp para receber seu acesso."; }
     return;
   }
   _clubState.isMember = true;
-  _clubState.lastRunDate = ""; // libera imediatamente o 1o lote de 7 de hoje!
+  _clubState.dailyLimit = lim;
+  _clubState.dailyUsedToday = 0;
+  _clubState.lastRunDate = "";
   saveClubState();
   document.getElementById("cMemberCode").value = "";
-  if (msg) { msg.style.color = "#047857"; msg.textContent = "✅ Bem-vindo ao B2B Club! 7 oportunidades diárias liberadas agora."; }
+  if (msg) { msg.style.color = "#047857"; msg.textContent = `✅ Bem-vindo ao B2B Club! ${lim} oportunidades diárias liberadas agora.`; }
   atualizarBadgesModo();
-  showToast("🎯 B2B Club ativado! Gere suas 7 oportunidades de hoje lá em cima.");
+  showToast(`🎯 B2B Club ativado (${lim}/dia)! Gere seu lote de hoje lá em cima.`);
   document.getElementById("secProvaForm").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
