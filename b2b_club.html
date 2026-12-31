@@ -891,12 +891,7 @@ async function gerarCafeDeHoje(e) {
     });
 
     saveClubState();
-    const magicKey = (qs.get("key") || "").trim();
-  const magicEmail = (qs.get("email") || "").trim();
-  if (magicKey) {
-    ativarMembroClub(magicKey, magicEmail);
-  }
-  atualizarBadgesModo();
+    atualizarBadgesModo();
     atualizarLinksCroissants();
     renderMesaCafe();
     if (st) st.style.display = "none";
@@ -905,12 +900,7 @@ async function gerarCafeDeHoje(e) {
     if (st) { st.style.display = "block"; st.style.color = "#dc2626"; st.textContent = "Não foi possível gerar agora: " + (err?.message || "tente novamente."); }
   } finally {
     btn.disabled = false;
-    const magicKey = (qs.get("key") || "").trim();
-  const magicEmail = (qs.get("email") || "").trim();
-  if (magicKey) {
-    ativarMembroClub(magicKey, magicEmail);
-  }
-  atualizarBadgesModo();
+    atualizarBadgesModo();
   }
 }
 
@@ -1093,11 +1083,6 @@ async function enviarNpsLeadClub() {
   btn.textContent = "✅ Calibragem Salva!";
   _clubState.lastRoundRated = true;
   saveClubState();
-  const magicKey = (qs.get("key") || "").trim();
-  const magicEmail = (qs.get("email") || "").trim();
-  if (magicKey) {
-    ativarMembroClub(magicKey, magicEmail);
-  }
   atualizarBadgesModo();
   if (msgEl) {
     msgEl.style.color = "#047857";
@@ -1144,12 +1129,7 @@ async function ativarMembroClub(keyOverride, emailOverride) {
     saveClubState();
     if (document.getElementById("cMemberCode")) document.getElementById("cMemberCode").value = "";
     if (msg) { msg.style.color = "#047857"; msg.textContent = `✅ Bem-vindo ao B2B Club! ${lim} oportunidades diárias liberadas.`; }
-    const magicKey = (qs.get("key") || "").trim();
-  const magicEmail = (qs.get("email") || "").trim();
-  if (magicKey) {
-    ativarMembroClub(magicKey, magicEmail);
-  }
-  atualizarBadgesModo();
+    atualizarBadgesModo();
     showToast(`🎯 B2B Club ativado (${lim}/dia)!`);
     document.getElementById("secProvaForm").scrollIntoView({ behavior: "smooth", block: "start" });
     return;
@@ -1181,12 +1161,7 @@ async function ativarMembroClub(keyOverride, emailOverride) {
       saveClubState();
       if (document.getElementById("cMemberCode")) document.getElementById("cMemberCode").value = "";
       if (msg) { msg.style.color = "#047857"; msg.textContent = `✅ Acesso oficial ativado (${d.plano} • válido até ${d.validade})!`; }
-      const magicKey = (qs.get("key") || "").trim();
-  const magicEmail = (qs.get("email") || "").trim();
-  if (magicKey) {
-    ativarMembroClub(magicKey, magicEmail);
-  }
-  atualizarBadgesModo();
+      atualizarBadgesModo();
       showToast(`🎯 Bem-vindo ao B2B Club! ${d.daily_limit} oportunidades/dia liberadas.`);
       document.getElementById("secProvaForm").scrollIntoView({ behavior: "smooth", block: "start" });
       return;
