@@ -785,6 +785,74 @@
   .card-canais-cta.flash-hit .card-canais-tip {
     opacity: 1; transform: translateY(0);
   }
+  /* Chat Flutuante IA (Concierge Dimensions — design limpo com SVG fino) */
+  .dim-chat-fab {
+    position: fixed; right: 22px; bottom: 22px; z-index: 9900;
+    height: 48px; padding: 0 18px; border-radius: 999px;
+    border: 1px solid rgba(255,255,255,.18);
+    background: var(--fnw-accent, #1e249b); color: #ffffff;
+    font-size: 13.5px; font-weight: 600; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 9px;
+    box-shadow: 0 14px 34px rgba(30, 36, 155, .34);
+    transition: transform .18s ease, box-shadow .18s ease;
+  }
+  .dim-chat-fab:hover { transform: translateY(-2px); box-shadow: 0 18px 40px rgba(30, 36, 155, .42); }
+  .dim-chat-panel {
+    display: none; position: fixed; right: 22px; bottom: 80px; z-index: 9901;
+    width: 370px; max-width: calc(100vw - 28px); max-height: 540px;
+    border-radius: 16px; overflow: hidden;
+    background: var(--fnw-card, #ffffff);
+    border: 1.5px solid var(--fnw-accent, #1e249b);
+    color: var(--fnw-text, #0f172a);
+    box-shadow: 0 24px 64px rgba(15, 23, 42, .28);
+    flex-direction: column;
+  }
+  .dim-chat-panel.open { display: flex; }
+  .dim-chat-head {
+    padding: 13px 16px;
+    background: var(--fnw-accent, #1e249b); color: #fff;
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  }
+  .dim-chat-msgs {
+    flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px;
+    min-height: 220px; max-height: 330px;
+    background: var(--fnw-card2, #f8fafc);
+  }
+  .dim-msg {
+    max-width: 88%; padding: 9px 12px; border-radius: 12px;
+    font-size: 13px; line-height: 1.5; word-wrap: break-word;
+  }
+  .dim-msg.bot {
+    align-self: flex-start;
+    background: var(--fnw-card, #ffffff);
+    border: 1px solid var(--fnw-border, #e2e8f0);
+    color: var(--fnw-text, #0f172a);
+  }
+  .dim-msg.usr {
+    align-self: flex-end;
+    background: var(--fnw-accent, #1e249b); color: #ffffff;
+  }
+  .dim-chat-chips {
+    display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 12px;
+    border-top: 1px solid var(--fnw-border, #e2e8f0);
+    background: var(--fnw-card, #ffffff);
+  }
+  .dim-chip-q {
+    border: 1px solid var(--fnw-border, #cbd5e1);
+    background: var(--fnw-card2, #f8fafc);
+    color: var(--fnw-text, #0f172a);
+    border-radius: 999px; padding: 4px 10px;
+    font-size: 11.5px; font-weight: 600; cursor: pointer;
+  }
+  .dim-chip-q:hover { border-color: var(--fnw-accent, #1e249b); color: var(--fnw-accent, #1e249b); }
+  .dim-chat-foot {
+    display: flex; gap: 7px; padding: 10px 12px;
+    border-top: 1px solid var(--fnw-border, #e2e8f0);
+    background: var(--fnw-card, #ffffff);
+  }
+  .dim-chat-foot input {
+    flex: 1; min-width: 0; padding: 8px 10px; font-size: 13px; border-radius: 9px;
+  }
 </style>
 </head>
 <body>
@@ -3002,6 +3070,160 @@ document.addEventListener("click", () => {
   const m = document.getElementById("navPlanosMenu");
   if (m) m.classList.remove("open");
 });
+</script>
+<!-- CHAT FLUTUANTE IA (CONCIERGE DIMENSIONS COM TRACKEAMENTO COMPLETO) -->
+<button type="button" class="dim-chat-fab" id="dimChatFab" onclick="toggleDimChat()" title="Tirar dúvidas sobre o Dimensions Radar B2B">
+  <svg class="svg-ic" style="width:17px;height:17px;" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+  <span>Tirar Dúvidas</span>
+</button>
+
+<div class="dim-chat-panel" id="dimChatPanel">
+  <div class="dim-chat-head">
+    <div>
+      <div style="font-size:13.5px;font-weight:800;">Concierge Dimensions</div>
+      <div style="font-size:11px;opacity:.85;">Tire dúvidas sobre cortesia, regra justa e níveis</div>
+    </div>
+    <button type="button" onclick="toggleDimChat()" style="border:none;background:rgba(255,255,255,.16);color:#fff;width:28px;height:28px;border-radius:8px;cursor:pointer;font-weight:700;">✕</button>
+  </div>
+
+  <div class="dim-chat-msgs" id="dimChatMsgs">
+    <div class="dim-msg bot">
+      Olá! Posso te ajudar a entender se o <strong>Dimensions Radar B2B</strong> funciona para o seu mercado (Brasil, EUA ou Global), como funciona a <strong>Regra Justa</strong> ou qual nível faz mais sentido para você. Qual é a sua dúvida?
+    </div>
+  </div>
+
+  <div class="dim-chat-chips">
+    <button type="button" class="dim-chip-q" onclick="enviarDuvidaChat('Funciona para o meu segmento B2B?')">Funciona pro meu segmento?</button>
+    <button type="button" class="dim-chip-q" onclick="enviarDuvidaChat('Como funciona a Regra Justa e o desbloqueio?')">Como funciona a Regra Justa?</button>
+    <button type="button" class="dim-chip-q" onclick="enviarDuvidaChat('Qual a diferença entre Nível 1, Go, OS Web e OS Desktop?')">Diferença entre os Níveis</button>
+  </div>
+
+  <form class="dim-chat-foot" onsubmit="event.preventDefault();enviarDuvidaChat();">
+    <input id="dimChatInput" type="text" placeholder="Digite sua dúvida..." autocomplete="off" />
+    <button type="submit" id="dimChatSendBtn" class="btn btn-primary" style="padding:8px 13px;font-size:12.5px;">Enviar</button>
+  </form>
+</div>
+
+<script>
+const DIM_CHAT_LIMIT_KEY = "fnw_dim_chat_count_" + (new Date().toISOString().slice(0, 10));
+const DIM_CHAT_SID = (function(){
+  try {
+    let s = localStorage.getItem("fnw_dim_chat_sid");
+    if (!s) { s = "VIS-" + Math.random().toString(36).slice(2, 8).toUpperCase(); localStorage.setItem("fnw_dim_chat_sid", s); }
+    return s;
+  } catch (e) { return "VIS-ANON"; }
+})();
+let _dimChatHistory = [];
+
+function toggleDimChat() {
+  const p = document.getElementById("dimChatPanel");
+  if (!p) return;
+  const opening = !p.classList.contains("open");
+  p.classList.toggle("open", opening);
+  if (opening) setTimeout(() => document.getElementById("dimChatInput")?.focus(), 80);
+}
+
+function appendDimChatMsg(role, htmlTxt) {
+  const box = document.getElementById("dimChatMsgs");
+  if (!box) return null;
+  const d = document.createElement("div");
+  d.className = "dim-msg " + role;
+  d.innerHTML = htmlTxt;
+  box.appendChild(d);
+  box.scrollTop = box.scrollHeight;
+  return d;
+}
+
+async function enviarDuvidaChat(presetText) {
+  const inp = document.getElementById("dimChatInput");
+  const btn = document.getElementById("dimChatSendBtn");
+  const q = String(presetText || (inp && inp.value) || "").trim();
+  if (!q) return;
+  if (inp && !presetText) inp.value = "";
+
+  // Trava leve anti-abuso: 10 perguntas/dia por visitante
+  let usedToday = 0;
+  try { usedToday = Number(localStorage.getItem(DIM_CHAT_LIMIT_KEY) || 0); } catch (e) {}
+  if (usedToday >= 10) {
+    appendDimChatMsg("bot", "Você atingiu o limite de 10 perguntas hoje por aqui. Confira nosso <a href='#secFaqDimensions' onclick='toggleDimChat()' style='color:var(--fnw-accent,#1e249b);font-weight:700;'>FAQ completo</a> ou faça a <a href='#secProvaForm' onclick='toggleDimChat()' style='color:var(--fnw-accent,#1e249b);font-weight:700;'>cortesia gratuita</a>!");
+    return;
+  }
+
+  appendDimChatMsg("usr", escHtml(q));
+  const waitEl = appendDimChatMsg("bot", "Pensando...");
+  if (btn) btn.disabled = true;
+
+  const nomeVis = (document.getElementById("cNome")?.value || (_clubState.user && _clubState.user.nome) || "").trim();
+  const emailVis = (document.getElementById("cEmail")?.value || (_clubState.user && _clubState.user.email) || "").trim();
+  const whatsVis = (document.getElementById("cWhats")?.value || (_clubState.user && _clubState.user.whats) || "").trim();
+  const empVis = (_cnpjInfo && _cnpjInfo.empresa) || (_clubState.user && _clubState.user.empresa) || "";
+
+  const sysContext = [
+    "Você é o Concierge Comercial oficial do Dimensions Radar B2B (by FNW). Responda em português do Brasil, de forma curta (máx. 4-5 linhas), consultiva, elegante e honesta. NUNCA invente preços ou recursos fora dos fatos abaixo:",
+    "- CORTESIA GRATUITA: 3 oportunidades reais para calibrar + 3 calibradas para confirmar (sem cartão). Funciona no Brasil (Receita Federal CNPJ/QSA + WhatsApp móvel verificado) e nos EUA / Global (Site, LinkedIn, CEO/Founder, E-mail corporativo, Fato de momento).",
+    "- REGRA JUSTA & DESBLOQUEIO: Antes de aprovar, o usuário navega livre em Canais (Site, Google/Maps, LinkedIn, Instagram, CNPJ) no popup lateral. Decisor e WhatsApp só são liberados ao clicar Positivo ou Atenção (+ observação). Negativo (+ motivo) exclui o perfil da calibragem e NÃO consome cota. Exportação CSV liberada após validar a rodada (desde a cortesia).",
+    "- NÍVEL 1 (Dimensions Radar B2B): 40 oportunidades + 9 de bônus (49 reais), 1 Nicho / 1 ICP, pagamento único R$ 197,00 via Asaas (Pix ou Boleto), sem fidelidade, ativação automática por e-mail com Link Mágico. Recomendação: vá com calma, calibre primeiro na cortesia.",
+    "- NÍVEL 2 (Dimensions Go — Em breve, Vagas Limitadas, Fila de Espera): rotina diária recorrente — 7/dia (1 ICP, R$ 999,90/mês), 21/dia (3 ICPs, R$ 1.899,90/mês), 35/dia (6 ICPs, R$ 2.999,90/mês).",
+    "- NÍVEL 3 (Dimensions OS Web — Em breve, Vagas Limitadas, Fila de Espera): R$ 4.999/mês — todas as ferramentas e addons inclusos (sem cobrar addon avulso) + Assessoria Mensal.",
+    "- NÍVEL 4 (Dimensions OS Desktop — Em breve, Vagas Limitadas, Fila de Espera): R$ 6.999/mês — todas as ferramentas inclusas + Agente de IA C-Level dedicado no desktop + Assessoria Quinzenal.",
+    "- UPGRADE: A mesma chave do Nível 1 (R$ 197) e todo o histórico de calibragem na nuvem migram automaticamente no upgrade.",
+    empVis ? `EMPRESA DO VISITANTE ATUAL: ${empVis}` : "",
+    _dimChatHistory.length ? `HISTÓRICO RECENTE:\n${_dimChatHistory.slice(-4).map(x => `${x.r}: ${x.t}`).join("\n")}` : "",
+    `PERGUNTA DO VISITANTE: ${q}`
+  ].filter(Boolean).join("\n\n");
+
+  let resposta = "";
+  try {
+    const r = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        action: "proxy_ia_licenciado",
+        key: (_clubState.isMember && _clubState.memberKey && _clubState.memberKey.startsWith("FNW-")) ? _clubState.memberKey : DEMO_KEY,
+        email: (_clubState.isMember && _clubState.memberEmail) ? _clubState.memberEmail : DEMO_EMAIL,
+        prompt: sysContext,
+        pedido: sysContext,
+        expectJson: false,
+        useSearch: false
+      })
+    });
+    const d = await r.json();
+    resposta = String((d && (d.resultado || d.text)) || "").trim();
+  } catch (e) {}
+
+  if (!resposta) {
+    resposta = "No Dimensions Radar B2B você testa gratuitamente (3 para calibrar + 3 para confirmar), audita nos canais antes de liberar contato e só consome cota no que aprovar. Se quiser, comece pela cortesia gratuita logo acima!";
+  }
+
+  try { localStorage.setItem(DIM_CHAT_LIMIT_KEY, String(usedToday + 1)); } catch (e) {}
+  _dimChatHistory.push({ r: "Visitante", t: q }, { r: "Concierge", t: resposta.slice(0, 300) });
+
+  if (waitEl) {
+    const fmt = escHtml(resposta).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/\r?\n/g, "<br/>");
+    waitEl.innerHTML = fmt;
+  }
+  const box = document.getElementById("dimChatMsgs");
+  if (box) box.scrollTop = box.scrollHeight;
+  if (btn) btn.disabled = false;
+
+  // TRACKEAMENTO 100% AUTOMÁTICO NA PLANILHA / COCKPIT (LP_Lite_NPS -> CHAT_DUVIDA_IA)
+  fetch(API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({
+      action: "registrar_lp_lite",
+      tipo_registro: "CHAT_DUVIDA_IA",
+      nome: nomeVis || DIM_CHAT_SID,
+      empresa: empVis || "Visitante Vitrine",
+      email: emailVis || "",
+      whatsapp: whatsVis || "",
+      site: q.slice(0, 300),
+      regiao: (_clubState.mercado === "global") ? "Global" : "Brasil",
+      rodada: DIM_CHAT_SID,
+      comentario_calibragem: resposta.slice(0, 350)
+    })
+  }).catch(() => {});
+}
 </script>
 </body>
 </html>

@@ -2226,6 +2226,7 @@ function listarDimensionsAdmin_(body) {
   // Lê feedbacks NPS e Lista de Espera Dimensions Go da aba LP_Lite_NPS
   const npsByEmail = {};
   const waitlistGo = [];
+  const chatDuvidas = [];
   const ultimosNps = [];
   const npsSheet = ss.getSheetByName("LP_Lite_NPS");
   if (npsSheet) {
@@ -2244,7 +2245,11 @@ function listarDimensionsAdmin_(body) {
       const nota = Number(r[11] || 0);
       const coment = String(r[14] || "").trim();
 
-      if (tipo === "LISTA_ESPERA_GO") {
+      if (tipo === "CHAT_DUVIDA_IA") {
+        if (chatDuvidas.length < 40) {
+          chatDuvidas.push({ data_hora: dt, nome, empresa: emp, email: mail, whatsapp: whatsCol, pergunta: siteCol, resposta: coment });
+        }
+      } else if (tipo === "LISTA_ESPERA_GO") {
         if (waitlistGo.length < 60) {
           waitlistGo.push({ data_hora: dt, nome, empresa: emp, email: mail, whatsapp: whatsCol, plano: siteCol, regiao });
         }
@@ -2297,7 +2302,7 @@ function listarDimensionsAdmin_(body) {
     }
   }
 
-  return { ok: true, cupons, membros, waitlist_go: waitlistGo, ultimos_nps: ultimosNps };
+  return { ok: true, cupons, membros, waitlist_go: waitlistGo, ultimos_nps: ultimosNps, chat_duvidas: chatDuvidas };
 }
 
 function enviarOfertaEmailAdmin_(body) {

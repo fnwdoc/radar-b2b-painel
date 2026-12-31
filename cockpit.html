@@ -570,6 +570,12 @@
             <div id="dimWaitlistPlacar" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;"></div>
             <div id="dimWaitlistGoList" style="font-size:12px;max-height:160px;overflow-y:auto;">Carregando lista de espera...</div>
           </div>
+
+          <!-- 4. DÚVIDAS NO CHAT IA (RADAR DE OBJEÇÕES DOS VISITANTES) -->
+          <div style="margin-top:10px;padding:10px;border-radius:8px;border:1px solid var(--border);background:var(--card);">
+            <strong style="font-size:12px;display:block;margin-bottom:6px;color:var(--text-strong);">💬 Dúvidas no Chat IA (Trackeamento de Objeções em Tempo Real)</strong>
+            <div id="dimChatDuvidasList" style="font-size:12px;max-height:180px;overflow-y:auto;">Carregando perguntas do chat...</div>
+          </div>
         </div>
         <div id="telemetriaAdminBox" style="display:none;margin-bottom:12px;padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--card2);color:var(--text);">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
@@ -1360,7 +1366,20 @@
         const cupons = resp.cupons || [];
         const membros = resp.membros || [];
         const waitGo = resp.waitlist_go || [];
-        if (resEl) resEl.textContent = `🎟️ ${cupons.length} cupons • 🔑 ${membros.length} acessos • ⏳ ${waitGo.length} na fila Go`;
+        const chats = resp.chat_duvidas || [];
+        if (resEl) resEl.textContent = `🎟️ ${cupons.length} cupons • 🔑 ${membros.length} acessos • ⏳ ${waitGo.length} na fila • 💬 ${chats.length} dúvidas IA`;
+        const chatEl = document.getElementById("dimChatDuvidasList");
+        if (chatEl) {
+          chatEl.innerHTML = !chats.length ? "Nenhuma pergunta registrada no Chat IA ainda." : chats.map(c => `
+            <div style="padding:7px 4px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;">
+              <div style="flex:1;min-width:220px;">
+                <div style="font-size:11px;color:var(--muted);">${c.data_hora} • <strong>${c.nome || "Visitante"}</strong>${c.empresa ? " (" + c.empresa + ")" : ""}${c.email ? " • " + c.email : ""}${c.whatsapp ? " • " + c.whatsapp : ""}</div>
+                <div style="margin-top:2px;font-weight:700;color:var(--text-strong);">❓ ${c.pergunta}</div>
+                ${c.resposta ? `<div style="margin-top:2px;font-size:11px;color:var(--muted);">🤖 ${c.resposta}</div>` : ""}
+              </div>
+              ${(c.email || c.whatsapp) ? `<button type="button" class="pill primary" style="padding:4px 9px;font-size:11px;white-space:nowrap;" onclick="abrirModalEnviarOfertaCockpit({nome: decodeURIComponent('${encodeURIComponent(c.nome || "")}'), email: '${c.email || ""}', whatsapp: '${c.whatsapp || ""}', empresa: decodeURIComponent('${encodeURIComponent(c.empresa || "")}'), plano: 'Nível 1'})">🚀 Enviar Oferta</button>` : ""}
+            </div>`).join("");
+        }
 
         if (cList) {
           cList.innerHTML = !cupons.length ? "Nenhum cupom cadastrado." : cupons.map(c => {
