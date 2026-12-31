@@ -692,6 +692,36 @@
     82%, 96% { opacity: 1; transform: translateY(0) scale(1); }
     100%     { opacity: 0; transform: translateY(-4px) scale(.96); }
   }
+  .nav-planos-wrap { position: relative; display: inline-flex; }
+  .nav-planos-menu {
+    display: none;
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    min-width: 285px;
+    padding: 8px;
+    border-radius: 12px;
+    background: var(--fnw-card, #ffffff);
+    border: 1px solid var(--fnw-border, #cbd5e1);
+    box-shadow: 0 18px 42px rgba(15, 23, 42, .16);
+    z-index: 200;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .nav-planos-menu.open { display: flex; }
+  .nav-planos-item {
+    display: flex; flex-direction: column; gap: 2px;
+    padding: 9px 11px; border-radius: 9px;
+    border: none; background: transparent;
+    color: var(--fnw-text, #0f172a);
+    text-align: left; cursor: pointer; width: 100%;
+    transition: background .15s ease;
+  }
+  .nav-planos-item:hover { background: var(--fnw-card2, #f1f5f9); }
+  .nav-planos-item strong { font-size: 13px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .nav-planos-item small { font-size: 11.5px; color: var(--fnw-muted, #64748b); }
+  .nav-planos-badge { font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: rgba(4,120,87,.12); color: #047857; }
+  .nav-planos-badge.soon { background: rgba(217,119,6,.14); color: #b45309; }
 </style>
 </head>
 <body>
@@ -704,7 +734,36 @@
     </a>
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
       <span id="memberStatusPill" style="display:none;font-size:12px;font-weight:800;padding:4px 11px;border-radius:999px;background:rgba(4,120,87,.14);color:#047857;border:1px solid rgba(4,120,87,.4);"></span>
-      <a href="#assinar-clube" class="btn nav-clean-btn"><svg class="svg-ic" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>Planos</span></a>
+      <div class="nav-planos-wrap" id="navPlanosWrap">
+        <button type="button" class="btn nav-clean-btn" onclick="toggleNavPlanosMenu(event)">
+          <svg class="svg-ic" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+          <span>Planos</span>
+          <svg class="svg-ic" style="width:12px;height:12px;opacity:.7;" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="nav-planos-menu" id="navPlanosMenu" onclick="event.stopPropagation()">
+          <button type="button" class="nav-planos-item" onclick="irAncoraPlano('secProvaForm')">
+            <strong><span>Cortesia Gratuita</span><span class="nav-planos-badge">Grátis</span></strong>
+            <small>3 p/ calibrar + 3 p/ confirmar • Sem cartão</small>
+          </button>
+          <button type="button" class="nav-planos-item" onclick="irAncoraPlano('assinar-clube')">
+            <strong><span>Nível 1 • Dimensions Radar B2B</span><span class="nav-planos-badge">R$ 197</span></strong>
+            <small>40 + 9 bônus (49 oportunidades) • Pagamento único</small>
+          </button>
+          <button type="button" class="nav-planos-item" onclick="irAncoraPlano('secDimensionsGo')">
+            <strong><span>Nível 2 • Dimensions Go</span><span class="nav-planos-badge soon">Em breve</span></strong>
+            <small>7, 21 ou 35 oportunidades/dia • Fila de Espera</small>
+          </button>
+          <button type="button" class="nav-planos-item" onclick="irAncoraPlano('secDimensionsOs')">
+            <strong><span>Nível 3 • Dimensions OS</span><span class="nav-planos-badge soon">Em breve</span></strong>
+            <small>Web (4.999) ou + Antigravity (6.999) • Assessoria</small>
+          </button>
+          <div style="border-top:1px dashed var(--fnw-border,#cbd5e1);margin:3px 0;"></div>
+          <button type="button" class="nav-planos-item" onclick="irAncoraPlano('secFaqDimensions')">
+            <strong><span>Dúvidas Frequentes (FAQ)</span></strong>
+            <small>Regra justa, CSV, Brasil &amp; Global</small>
+          </button>
+        </div>
+      </div>
       <span id="fnwThemeMount"></span>
     </div>
   </div>
@@ -2760,6 +2819,21 @@ function setHeroScene(idx) {
     apBtn.innerHTML = `<svg class="svg-ic" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg><span>Aparência</span><svg class="svg-ic" style="width:12px;height:12px;opacity:.7;" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>`;
   }
 })();
+function toggleNavPlanosMenu(ev) {
+  if (ev) ev.stopPropagation();
+  const m = document.getElementById("navPlanosMenu");
+  if (m) m.classList.toggle("open");
+}
+function irAncoraPlano(id) {
+  const m = document.getElementById("navPlanosMenu");
+  if (m) m.classList.remove("open");
+  const el = document.getElementById(id);
+  if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+document.addEventListener("click", () => {
+  const m = document.getElementById("navPlanosMenu");
+  if (m) m.classList.remove("open");
+});
 </script>
 </body>
 </html>
