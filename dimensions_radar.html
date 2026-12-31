@@ -523,7 +523,7 @@
     50%      { box-shadow: 0 0 0 6px rgba(4,120,87,.14); }
   }
   .hero-stage-bar {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px;
     padding: 10px 12px;
     background: var(--fnw-card, #ffffff);
     border-top: 1px solid var(--fnw-border, var(--border));
@@ -533,7 +533,7 @@
     background: var(--fnw-card2, var(--card2));
     color: var(--fnw-muted, var(--muted));
     border-radius: 8px; padding: 6px 8px;
-    font-size: 11px; font-weight: 800; cursor: pointer;
+    font-size: 10.5px; font-weight: 700; cursor: pointer;
     text-align: center; transition: .2s ease;
   }
   .stage-tab.active {
@@ -881,12 +881,47 @@
           </div>
         </div>
 
-        <!-- CENA 3: AUDITORIA PASSO A PASSO NOS CANAIS -> POSITIVO -> DESBLOQUEIO AO VIVO -->
+        <!-- CENA 3: O CARD PRONTO NO PAINEL (VISUAL REAL COM BOTAO CANAIS EM DESTAQUE) -->
         <div class="hero-scene" data-scene="2">
+          <div class="mock-scene-pad">
+            <div class="mock-card" style="gap:7px;">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+                <div>
+                  <div style="font-size:13.5px;font-weight:900;">Converplast Embalagens <span style="font-size:9.5px;padding:2px 6px;border-radius:999px;background:rgba(4,120,87,.14);color:#047857;margin-left:3px;">Fit Limpo</span></div>
+                  <div style="font-size:10px;color:var(--fnw-muted,#64748b);">CONVERPLAST EMBALAGENS LTDA • Guarulhos / SP</div>
+                </div>
+                <span style="font-size:10px;font-weight:700;padding:2px 7px;border-radius:6px;border:1px solid var(--fnw-border,#cbd5e1);background:var(--fnw-card2,#f8fafc);">CNPJ 52.616.232/0001-72</span>
+              </div>
+              <div class="mock-row" style="padding:6px 9px;">
+                <strong style="color:var(--fnw-accent,#1e249b);">Fato Verificável:</strong> Fornecedora homologada ABRE • Capital R$ 17,5M
+                <span style="display:inline-block;margin-left:6px;font-size:10px;font-weight:700;color:var(--fnw-accent,#1e249b);text-decoration:underline;">Auditar no Google ↗</span>
+              </div>
+              <div class="mock-row" style="padding:6px 9px;">
+                <strong>Dor &amp; ROI:</strong> Pipeline previsível de contas industriais alinhado à sua oferta real.
+              </div>
+              <div style="display:flex;gap:7px;align-items:center;margin-top:2px;">
+                <div style="flex:1;padding:7px 9px;border-radius:8px;border:1px dashed var(--fnw-border,#cbd5e1);font-size:10.5px;font-weight:700;color:var(--fnw-muted,#64748b);text-align:center;">
+                  Validar para liberar contato
+                </div>
+                <div style="padding:7px 11px;border-radius:8px;background:var(--fnw-accent,#1e249b);color:#fff;font-size:11px;font-weight:700;box-shadow:0 0 0 4px rgba(30,36,155,.16);animation:unlockGlow 2s ease-in-out infinite;">
+                  Canais ▾
+                </div>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;">
+                <div class="s3-pos-btn" style="padding:5px;font-size:10.5px;">Positivo</div>
+                <div class="s3-pos-btn" style="padding:5px;font-size:10.5px;">Atenção</div>
+                <div class="s3-pos-btn" style="padding:5px;font-size:10.5px;">Negativo</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CENA 4: CANAIS AUDITAVEIS NO MENU LATERAL DO CARD -> POSITIVO -> DESBLOQUEIO AO VIVO -->
+        <div class="hero-scene" data-scene="3">
           <div class="mock-scene-pad">
             <div class="mock-card">
               <div style="display:flex;justify-content:space-between;align-items:center;">
-                <strong style="font-size:13px;display:inline-flex;align-items:center;gap:6px;"><svg class="svg-ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>Canais auditados no popup lateral</strong>
+                <strong style="font-size:13px;display:inline-flex;align-items:center;gap:6px;"><svg class="svg-ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>Canais auditáveis no menu lateral do card</strong>
                 <span id="s3Counter" style="font-size:10.5px;font-weight:800;color:var(--fnw-muted,#64748b);">0/4 auditados</span>
               </div>
               <div class="mock-chan-line s3-chan" id="s3Ch1" style="padding:5px 9px;">
@@ -919,11 +954,12 @@
         </div>
       </div>
 
-      <!-- SELETOR DAS 3 CENAS -->
+      <!-- SELETOR DAS 4 CENAS -->
       <div class="hero-stage-bar">
-        <button type="button" class="stage-tab active" onclick="setHeroScene(0)">1. Radar Global</button>
-        <button type="button" class="stage-tab" onclick="setHeroScene(1)">2. Varredura Real</button>
-        <button type="button" class="stage-tab" onclick="setHeroScene(2)">3. Canais &amp; Contato</button>
+        <button type="button" class="stage-tab active" onclick="setHeroScene(0)">1. Radar</button>
+        <button type="button" class="stage-tab" onclick="setHeroScene(1)">2. Varredura</button>
+        <button type="button" class="stage-tab" onclick="setHeroScene(2)">3. O Card</button>
+        <button type="button" class="stage-tab" onclick="setHeroScene(3)">4. Canais &amp; Contato</button>
       </div>
     </div>
   </section>
@@ -2872,14 +2908,14 @@ function playScene3Choreography() {
 }
 
 function setHeroScene(idx) {
-  _heroSceneIdx = idx % 3;
+  _heroSceneIdx = idx % 4;
   document.querySelectorAll("#heroLiveStage .hero-scene").forEach(el => {
     el.classList.toggle("active", Number(el.dataset.scene) === _heroSceneIdx);
   });
   document.querySelectorAll("#heroLiveStage .stage-tab").forEach((b, i) => {
     b.classList.toggle("active", i === _heroSceneIdx);
   });
-  if (_heroSceneIdx === 2) playScene3Choreography();
+  if (_heroSceneIdx === 3) playScene3Choreography();
 }
 (function initHeroStageLoop() {
   const vid = document.getElementById("heroBgVideo");
