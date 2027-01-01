@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Vitrine Dimensions — As 4 Máquinas Comerciais • by FNW</title>
+  <title>Vitrine &amp; Marketplace Dimensions — As 4 Máquinas • by FNW</title>
   <link rel="icon" type="image/png" href="https://d1yei2z3i6k35z.cloudfront.net/3119789/69971d1031628_FNWNEWLogo_26.png" />
   <link rel="apple-touch-icon" href="https://d1yei2z3i6k35z.cloudfront.net/3119789/69971d1031628_FNWNEWLogo_26.png" />
   <style>
@@ -60,9 +60,7 @@
       border-color: var(--fnw-accent, var(--accent));
       color: #ffffff !important;
     }
-    .btn-ok {
-      background: #047857; border-color: #047857; color: #ffffff !important;
-    }
+    .btn-ok { background: #047857; border-color: #047857; color: #ffffff !important; }
     .btn-sm { padding: 7px 11px; font-size: 12px; }
     .wrap { max-width: 1160px; margin: 0 auto; padding: 34px 18px 80px; }
     .panel {
@@ -79,8 +77,19 @@
       background: var(--accent-soft);
       padding: 4px 10px; border-radius: 999px;
     }
-    h1 { font-size: clamp(26px, 3.6vw, 40px); line-height: 1.1; margin: 12px 0 10px; letter-spacing: -0.025em; }
-    .hero-sub { font-size: 16px; color: var(--fnw-muted, var(--muted)); max-width: 780px; margin: 0; }
+    .eyebrow-warn {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: .05em;
+      color: #b45309; background: rgba(217, 119, 6, .14); border: 1px solid rgba(217, 119, 6, .32);
+      padding: 4px 10px; border-radius: 999px;
+    }
+    h1 { font-size: clamp(25px, 3.5vw, 39px); line-height: 1.1; margin: 12px 0 10px; letter-spacing: -0.025em; }
+    .hero-sub { font-size: 15.5px; color: var(--fnw-muted, var(--muted)); max-width: 820px; margin: 0; }
+    .prereq-banner {
+      margin-top: 16px; padding: 12px 14px; border-radius: 11px;
+      background: rgba(30, 36, 155, .06); border: 1px solid rgba(30, 36, 155, .24);
+      font-size: 13px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
     input, select, textarea {
       background: var(--fnw-input-bg, #ffffff);
       color: var(--fnw-input-text, #0f172a);
@@ -89,14 +98,14 @@
     }
     input::placeholder, textarea::placeholder { color: var(--fnw-placeholder, #64748b); }
     .lic-bar {
-      margin-top: 20px;
+      margin-top: 16px;
       display: grid; grid-template-columns: 1.1fr 1fr auto; gap: 10px; align-items: end;
       padding: 16px; border-radius: 13px;
       background: var(--fnw-card2, var(--card2));
       border: 1px solid var(--fnw-border, var(--border));
     }
     .lic-bar label { display: block; font-size: 11.5px; font-weight: 800; margin-bottom: 4px; color: var(--fnw-muted, var(--muted)); }
-    .sticky-bonus-bar {
+    .sticky-calc-bar {
       position: sticky; top: 62px; z-index: 30;
       margin: 24px 0 28px;
       padding: 14px 18px; border-radius: 14px;
@@ -104,6 +113,17 @@
       border: 1.5px solid var(--fnw-accent, var(--accent));
       box-shadow: 0 14px 32px rgba(15, 23, 42, .10);
       display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    }
+    .mode-switch {
+      display: inline-flex; gap: 4px; padding: 3px; border-radius: 10px;
+      background: var(--fnw-card2, var(--card2)); border: 1px solid var(--fnw-border, var(--border));
+    }
+    .mode-tab {
+      border: none; background: transparent; color: var(--fnw-muted, var(--muted));
+      padding: 6px 11px; border-radius: 8px; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .mode-tab.active {
+      background: var(--fnw-accent, var(--accent)); color: #ffffff;
     }
     .machine-sec { margin-top: 34px; }
     .machine-head {
@@ -151,7 +171,7 @@
       background: var(--fnw-card2, var(--card2)); border: 1px dashed var(--fnw-border, var(--border));
       color: var(--fnw-text, var(--text));
     }
-    .offer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; margin-top: 18px; }
+    .offer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; margin-top: 18px; }
     .offer-card {
       padding: 22px; border-radius: 14px;
       background: var(--fnw-card2, var(--card2));
@@ -163,8 +183,13 @@
       border-color: var(--fnw-accent, var(--accent));
       box-shadow: 0 14px 32px rgba(30, 36, 155, .10);
     }
-    .price-big { font-size: 30px; font-weight: 900; letter-spacing: -0.02em; line-height: 1.1; }
-    .strike { text-decoration: line-through; opacity: .6; font-size: 13px; font-weight: 700; }
+    .price-big { font-size: 29px; font-weight: 900; letter-spacing: -0.02em; line-height: 1.1; }
+    .strike { text-decoration: line-through; opacity: .62; font-size: 12.5px; font-weight: 700; }
+    .mkt-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin-top: 16px; }
+    .mkt-step {
+      padding: 16px; border-radius: 12px;
+      background: var(--fnw-card2, var(--card2)); border: 1px solid var(--fnw-border, var(--border));
+    }
     .toast {
       position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
       background: #0f172a; color: #ffffff; padding: 10px 18px; border-radius: 10px;
@@ -176,7 +201,7 @@
       background: rgba(2, 6, 23, .72); align-items: center; justify-content: center; padding: 16px;
     }
     .modal-box {
-      width: 100%; max-width: 520px; border-radius: 16px; padding: 22px;
+      width: 100%; max-width: 540px; border-radius: 16px; padding: 22px;
       background: var(--fnw-card, var(--card));
       border: 1.5px solid var(--fnw-accent, var(--accent));
       color: var(--fnw-text, var(--text));
@@ -184,7 +209,7 @@
     }
     @media (max-width: 820px) {
       .lic-bar { grid-template-columns: 1fr; }
-      .sticky-bonus-bar { position: static; }
+      .sticky-calc-bar { position: static; }
     }
   </style>
   <script type="text/javascript">
@@ -201,8 +226,8 @@
   <a href="dimensions_radar.html" class="brand">
     <img src="https://d1yei2z3i6k35z.cloudfront.net/3119789/69971d1031628_FNWNEWLogo_26.png" alt="FNW" />
     <div>
-      <div class="brand-title">Vitrine Dimensions • As 4 Máquinas</div>
-      <div class="brand-sub">Mesma licença para todo o ecossistema FNW</div>
+      <div class="brand-title">Vitrine &amp; Marketplace Dimensions</div>
+      <div class="brand-sub">As 4 Máquinas Comerciais • Mesma Licença FNW</div>
     </div>
   </a>
   <div class="top-actions">
@@ -211,8 +236,12 @@
       <span>Voltar ao Radar</span>
     </a>
     <a href="#secPacotes" class="btn btn-sm">
-      <svg class="svg-ic" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
-      <span>Comparativo &amp; All-Access</span>
+      <svg class="svg-ic" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="12" y2="14"/></svg>
+      <span>Tabela &amp; All-Access</span>
+    </a>
+    <a href="#secMarketplace" class="btn btn-sm">
+      <svg class="svg-ic" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/></svg>
+      <span>Coautoria &amp; SDK</span>
     </a>
     <span id="fnwThemeMount"></span>
   </div>
@@ -221,50 +250,69 @@
 <main class="wrap">
   <!-- HERO DA VITRINE -->
   <section class="panel">
-    <span class="eyebrow">Vitrine Oficial • 10 Ferramentas em 4 Máquinas</span>
-    <h1>Escolha 3 ferramentas como bônus por 30 dias — usando a mesma chave.</h1>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+      <span class="eyebrow">Vitrine Oficial • 10 Ferramentas em 4 Máquinas</span>
+      <span class="eyebrow-warn">Condição Especial de Pré-Lançamento • Tempo Limitado</span>
+    </div>
+    <h1>Expanda sua licença Dimensions com as 4 Máquinas Comerciais.</h1>
     <p class="hero-sub">
-      Não precisa criar outra conta nem contratar 10 assinaturas separadas. Conecte sua licença do <strong>Dimensions Radar B2B</strong>, escolha os <strong>3 módulos</strong> que mais aceleram sua operação agora e teste grátis por 30 dias.
+      Durante o <strong>pré-lançamento</strong>, clientes com conta ativa no <strong>Dimensions Radar B2B</strong> podem experimentar em <strong>rodízio semanal (3 ferramentas por 7 dias, até 3 semanas)</strong> ou montar seu próprio pacote na calculadora abaixo — sempre usando a <strong>mesma chave</strong>.
     </p>
+
+    <!-- PRÉ-REQUISITO RIGOROSO -->
+    <div class="prereq-banner">
+      <div>
+        <strong>Pré-requisito de acesso:</strong> a ativação de qualquer ferramenta exige uma <strong>conta ativa do Dimensions Radar B2B</strong> (a partir do <strong>Nível 1 — R$ 197,00 único</strong>). Visitantes da cortesia gratuita podem explorar a vitrine e simular valores antes de ativar.
+      </div>
+      <a href="dimensions_radar.html#assinar-clube" class="btn btn-sm btn-primary" style="white-space:nowrap;">
+        <span>Ativar Conta Nível 1 (R$ 197) →</span>
+      </a>
+    </div>
 
     <!-- BARRA DE CONEXÃO COM A MESMA LICENÇA -->
     <div class="lic-bar">
       <div>
-        <label for="vEmail">Seu E-mail da Licença</label>
+        <label for="vEmail">E-mail da sua Conta Ativa</label>
         <input id="vEmail" type="email" placeholder="seu@email.com.br" />
       </div>
       <div>
-        <label for="vKey">Sua Chave Dimensions (ex.: FNW-CLUB-...)</label>
+        <label for="vKey">Chave Dimensions Ativa (ex.: FNW-CLUB-...)</label>
         <input id="vKey" type="text" placeholder="FNW-CLUB-..." />
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <button type="button" id="btnConectarLic" class="btn btn-primary" onclick="conectarLicencaVitrine()">
           <svg class="svg-ic" viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
-          <span>Conectar Chave</span>
+          <span>Validar Licença</span>
         </button>
       </div>
     </div>
     <div id="vLicStatus" style="margin-top:10px;font-size:12.5px;font-weight:700;color:var(--fnw-muted,var(--muted));">
-      Dica: se você já ativou seu código no Dimensions Radar B2B neste navegador, ele carrega automaticamente aqui.
+      Se você já ativou sua chave Dimensions neste navegador, ela é reconhecida automaticamente.
     </div>
   </section>
 
-  <!-- BARRA FIXA DO SELETOR DE 3 ADDONS BÔNUS (30 DIAS) -->
-  <div class="sticky-bonus-bar" id="stickyBonusBar">
-    <div>
-      <div style="font-size:14px;font-weight:900;" id="bonusBarTitle">Seleção Bônus 30 Dias: 0 de 3 ferramentas escolhidas</div>
-      <div style="font-size:12px;color:var(--fnw-muted,var(--muted));" id="bonusBarSub">
-        Valor avulso selecionado: <strong>R$ 0/mês</strong> • Grátis por 30 dias com sua licença ativa.
+  <!-- BARRA FIXA: MODO RODÍZIO 7 DIAS vs CALCULADORA MONTE O SEU -->
+  <div class="sticky-calc-bar" id="stickyCalcBar">
+    <div style="display:flex;flex-direction:column;gap:5px;">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div class="mode-switch">
+          <button type="button" class="mode-tab active" id="tabModoRodizio" onclick="setVitrineMode('rodizio')">Rodízio 7 Dias (3/sem)</button>
+          <button type="button" class="mode-tab" id="tabModoCalc" onclick="setVitrineMode('calc')">Calculadora: Monte o Seu (1–10)</button>
+        </div>
+        <strong style="font-size:13.5px;" id="calcBarTitle">Rodízio Semanal: 0 de 3 escolhidas</strong>
+      </div>
+      <div style="font-size:12px;color:var(--fnw-muted,var(--muted));" id="calcBarSub">
+        Tabela avulsa selecionada: <strong>R$ 0/mês</strong> • Selecione até 3 módulos para experimentar por 7 dias (Pré-lançamento).
       </div>
     </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-      <button type="button" id="btnAtivar3Bonus" class="btn btn-primary" onclick="ativarBonus3Addons()" disabled style="opacity:.6;">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;" id="calcBarActions">
+      <button type="button" id="btnAtivarRodizio7d" class="btn btn-primary" onclick="ativarRodizio7Dias()" disabled style="opacity:.55;">
         <svg class="svg-ic" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
-        <span>Ativar meus 3 Addons por 30 dias</span>
+        <span>Ativar 3 Addons por 7 dias</span>
       </button>
-      <button type="button" id="btnManter197Top" class="btn btn-ok" style="display:none;" onclick="abrirModalPix3Addons()">
+      <button type="button" id="btnFecharMonteSeu" class="btn btn-ok" style="display:none;" onclick="abrirModalResumoMonteSeu()">
         <svg class="svg-ic" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-        <span>Manter os 3 (+R$ 197 Pix)</span>
+        <span id="btnFecharMonteSeuTxt">Contratar Seleção →</span>
       </button>
     </div>
   </div>
@@ -272,90 +320,123 @@
   <!-- AS 4 MÁQUINAS RENDERIZADAS DINAMICAMENTE -->
   <div id="machinesContainer"></div>
 
-  <!-- ANCORAGEM DE VALOR + CONTINUIDADE + PACOTE ALL-ACCESS -->
+  <!-- CONTA INTEIRA & COMPARATIVO COMPLETO -->
   <section class="panel" id="secPacotes" style="margin-top:46px;">
-    <span class="eyebrow">Conta Transparente • Valor Avulso vs Pacotes</span>
-    <h2 style="margin:10px 0 6px;font-size:26px;line-height:1.15;">Quanto custariam todas as ferramentas separadas?</h2>
-    <p style="margin:0;font-size:14.5px;color:var(--fnw-muted,var(--muted));max-width:780px;">
-      Somando as <strong>10 ferramentas prontas</strong> das 4 Máquinas no valor avulso individual, o conjunto soma <strong style="color:var(--fnw-text,var(--text));">R$ 1.620/mês (R$ 19.440/ano)</strong> — sem contar o motor do Dimensions Radar B2B nem os novos módulos que entram no roadmap. Escolha o caminho mais inteligente para a sua fase:
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">
+      <span class="eyebrow">Conta Transparente • Tabela Oficial vs Pré-Lançamento</span>
+      <span class="eyebrow-warn">Condição de Pré-Lançamento por Tempo Limitado</span>
+    </div>
+    <h2 style="margin:4px 0 6px;font-size:26px;line-height:1.15;">Visão completa de valores — sem surpresas</h2>
+    <p style="margin:0;font-size:14.5px;color:var(--fnw-muted,var(--muted));max-width:840px;">
+      No valor individual de tabela, as <strong>10 ferramentas das 4 Máquinas</strong> somam <strong style="color:var(--fnw-text,var(--text));">R$ 1.620/mês (R$ 19.440/ano)</strong>. Para clientes com conta Dimensions ativa nesta fase de pré-lançamento, você escolhe o formato ideal — e se subir para o <strong>Dimensions OS (Web ou Desktop)</strong>, <strong>todas as ferramentas já vêm 100% incorporadas</strong>.
     </p>
 
     <div class="offer-grid">
-      <!-- CAMINHO 1: PACK 3 ADDONS (+R$ 197) -->
+      <!-- 1. COMBO 3 ADDONS / MONTE O SEU -->
       <div class="offer-card">
         <div>
-          <span class="badge-sel">Continuidade dos 3 Escolhidos</span>
-          <h3 style="margin:10px 0 4px;font-size:20px;">Manter seus 3 Addons</h3>
-          <div class="strike" id="pack3Ancora">Valor avulso estimado: até R$ 641/mês</div>
-          <div class="price-big" style="margin:6px 0 10px;">+ R$ 197<span style="font-size:13px;font-weight:600;color:var(--fnw-muted,var(--muted));"> / ciclo</span></div>
-          <ul style="margin:0;padding-left:18px;font-size:13px;color:var(--fnw-muted,var(--muted));display:flex;flex-direction:column;gap:6px;">
-            <li>Mantém os <strong>3 módulos escolhidos</strong> ativos na sua mesma chave.</li>
-            <li>Liberação imediata via <strong>QR Code Pix / Asaas</strong>.</li>
-            <li>Pode trocar de módulos ou migrar para o All-Access quando quiser.</li>
+          <span class="badge-sel">Pré-Lançamento • Conta Ativa</span>
+          <h3 style="margin:10px 0 4px;font-size:19px;">Combo 3 Addons (ou Monte o Seu)</h3>
+          <div class="strike">Tabela individual: R$ 341 a R$ 641/mês</div>
+          <div class="price-big" style="margin:6px 0 8px;">+ R$ 197<span style="font-size:13px;font-weight:600;color:var(--fnw-muted,var(--muted));">/mês (3 módulos)</span></div>
+          <ul style="margin:0;padding-left:18px;font-size:12.5px;color:var(--fnw-muted,var(--muted));display:flex;flex-direction:column;gap:5px;">
+            <li><strong>Requer conta Dimensions ativa</strong> (mínimo Nível 1 R$ 197).</li>
+            <li>Escolha <strong>3 módulos</strong> por R$ 197/mês — ou adicione extras por <strong>+R$ 65/mês cada</strong> na calculadora.</li>
+            <li>Liberação na mesma chave via <strong>Pix / Asaas</strong>.</li>
           </ul>
         </div>
-        <button type="button" class="btn btn-primary" style="width:100%;" onclick="abrirModalPix3Addons()">
-          <svg class="svg-ic" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-          <span>Gerar QR Code Pix (+R$ 197)</span>
+        <button type="button" class="btn btn-primary" style="width:100%;" onclick="setVitrineMode('calc');abrirModalResumoMonteSeu()">
+          <span>Simular / Contratar Seleção →</span>
         </button>
       </div>
 
-      <!-- CAMINHO 2: PACOTE ALL-ACCESS (TODAS + FUTURAS ENQUANTO CONTRATO ATIVO) -->
+      <!-- 2. PACOTE ALL-ACCESS (10 FERRAMENTAS + FUTURAS ENQUANTO CONTRATO ATIVO) -->
       <div class="offer-card featured">
         <div>
-          <span class="badge-ok">Acesso Total • Contrato Ativo</span>
-          <h3 style="margin:10px 0 4px;font-size:20px;">Pacote All-Access (4 Máquinas)</h3>
-          <div class="strike">10 ferramentas separadas: R$ 1.620/mês</div>
-          <div class="price-big" style="margin:6px 0 10px;color:var(--fnw-accent,var(--accent));">Todas + Futuras<span style="font-size:13px;font-weight:600;color:var(--fnw-muted,var(--muted));"> liberadas</span></div>
-          <ul style="margin:0;padding-left:18px;font-size:13px;color:var(--fnw-text,var(--text));display:flex;flex-direction:column;gap:6px;">
-            <li><strong>Todas as 10 ferramentas</strong> das 4 Máquinas desbloqueadas hoje.</li>
-            <li><strong>Acesso Lifetime às novidades:</strong> todo novo addon desenvolvido entra automaticamente enquanto seu contrato estiver ativo.</li>
-            <li><strong>1 única chave</strong> unificada + histórico na nuvem + prioridade em evoluções.</li>
+          <span class="badge-ok">Melhor Custo-Benefício • Pré-Lançamento</span>
+          <h3 style="margin:10px 0 4px;font-size:19px;">All-Access (Todas + Futuras)</h3>
+          <div class="strike">Tabela das 10 ferramentas: R$ 1.620/mês</div>
+          <div class="price-big" style="margin:6px 0 8px;color:var(--fnw-accent,var(--accent));">R$ 497<span style="font-size:13px;font-weight:600;color:var(--fnw-muted,var(--muted));">/mês (pré-lançamento)</span></div>
+          <ul style="margin:0;padding-left:18px;font-size:12.5px;color:var(--fnw-text,var(--text));display:flex;flex-direction:column;gap:5px;">
+            <li><strong>Todas as 10 ferramentas Web</strong> das 4 Máquinas liberadas hoje.</li>
+            <li><strong>Futuras ferramentas inclusas (Lifetime de Contrato):</strong> cada novo addon lançado entra automaticamente enquanto seu contrato estiver ativo.</li>
+            <li>Ideal para quem usa <strong>7+ módulos</strong> (economia imediata vs avulso).</li>
           </ul>
         </div>
         <button type="button" class="btn btn-primary" style="width:100%;" onclick="solicitarAllAccess()">
-          <svg class="svg-ic" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
-          <span>Solicitar Proposta All-Access →</span>
+          <span>Quero All-Access (R$ 497 Pré-Lançamento) →</span>
         </button>
       </div>
 
-      <!-- CAMINHO 3: DIMENSIONS OS (TUDO + ASSESSORIA) -->
+      <!-- 3. DIMENSIONS OS WEB & DESKTOP (TUDO INCORPORADO + ASSESSORIA + ANTIGRAVITY) -->
       <div class="offer-card">
         <div>
-          <span class="price-pill" style="color:#b45309;border-color:rgba(180,83,9,.35);">Em breve • Vagas Limitadas</span>
-          <h3 style="margin:10px 0 4px;font-size:20px;">Dimensions OS (Web ou Desktop)</h3>
-          <div class="strike">All-Access + Radar Multi-ICP + Assessoria</div>
-          <div class="price-big" style="margin:6px 0 10px;">R$ 4.999<span style="font-size:13px;font-weight:600;color:var(--fnw-muted,var(--muted));"> a 6.999/mês</span></div>
-          <ul style="margin:0;padding-left:18px;font-size:13px;color:var(--fnw-muted,var(--muted));display:flex;flex-direction:column;gap:6px;">
-            <li><strong>Todas as ferramentas e futuras novidades inclusas</strong> sem cobrança por addon.</li>
-            <li><strong>Assessoria Mensal (Web)</strong> ou <strong>Quinzenal + Agente IA C-Level (Desktop)</strong>.</li>
-            <li>Mesma chave do Nível 1 migra com toda a calibragem.</li>
+          <span class="price-pill" style="color:#b45309;border-color:rgba(180,83,9,.35);">100% Incorporado • Fila de Espera</span>
+          <h3 style="margin:10px 0 4px;font-size:19px;">Dimensions OS (Web ou Desktop)</h3>
+          <div class="strike">Radar Multi-ICP + All-Access + Assessoria</div>
+          <div class="price-big" style="margin:6px 0 8px;">R$ 4.999<span style="font-size:13px;font-weight:600;color:var(--fnw-muted,var(--muted));"> a 6.999/mês</span></div>
+          <ul style="margin:0;padding-left:18px;font-size:12.5px;color:var(--fnw-muted,var(--muted));display:flex;flex-direction:column;gap:5px;">
+            <li><strong>OS Web (R$ 4.999/mês):</strong> Radar completo + <strong>100% dos addons e futuras ferramentas já incorporados</strong> + Assessoria Mensal.</li>
+            <li><strong>OS Desktop (R$ 6.999/mês):</strong> tudo do Web + <strong>Assistente IA Antigravity Desktop</strong> (download direto autenticado) + Assessoria Quinzenal.</li>
           </ul>
         </div>
         <a href="dimensions_radar.html#secDimensionsOs" class="btn" style="width:100%;">
-          <span>Ver Níveis 3 e 4 (Fila de Espera)</span>
-          <svg class="svg-ic" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          <span>Ver Níveis 3 e 4 (Dimensions OS) →</span>
         </a>
       </div>
     </div>
   </section>
+
+  <!-- MARKETPLACE DE FERRAMENTAS & PROGRAMA DE COAUTORIA (SDK HOMOLOGADO ANTIGRAVITY) -->
+  <section class="panel" id="secMarketplace" style="margin-top:34px;border-color:rgba(30,36,155,.35);">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">
+      <span class="eyebrow">Marketplace Dimensions • Programa de Coautoria</span>
+      <span class="eyebrow-warn">Exclusivo para Clientes Ativos • SDK Homologado Antigravity</span>
+    </div>
+    <h2 style="margin:4px 0 6px;font-size:25px;line-height:1.15;">Ganhe fôlego na sua mensalidade criando ferramentas no ecossistema.</h2>
+    <p style="margin:0;font-size:14.5px;color:var(--fnw-muted,var(--muted));max-width:840px;">
+      Criou um fluxo, diagnóstico ou ferramenta poderosa para o seu nicho? A partir de qualquer conta ativa (rodando o <strong>SDK oficial no Antigravity homologado pela FNW</strong>), você pode desenvolver em coautoria conosco, publicar no Marketplace Dimensions e gerar <strong>abatimento na sua mensalidade ou receita extra recorrente</strong> toda vez que outros clientes usarem sua ferramenta.
+    </p>
+
+    <div class="mkt-grid">
+      <div class="mkt-step">
+        <strong style="font-size:13.5px;color:var(--fnw-accent,var(--accent));display:block;margin-bottom:4px;">1. Baixe o SDK no Antigravity</strong>
+        <div style="font-size:12.5px;color:var(--fnw-muted,var(--muted));">Clientes com Antigravity homologado recebem o SDK oficial FNW (padrão visual, licenciamento e FNWIAKit prontos).</div>
+      </div>
+      <div class="mkt-step">
+        <strong style="font-size:13.5px;color:var(--fnw-accent,var(--accent));display:block;margin-bottom:4px;">2. Homologação &amp; Coautoria</strong>
+        <div style="font-size:12.5px;color:var(--fnw-muted,var(--muted));">Nosso time valida qualidade, segurança e aderência comercial — e publica sua ferramenta com crédito oficial de <strong>Coautor</strong>.</div>
+      </div>
+      <div class="mkt-step">
+        <strong style="font-size:13.5px;color:#047857;display:block;margin-bottom:4px;">3. Fôlego na Mensalidade &amp; Receita</strong>
+        <div style="font-size:12.5px;color:var(--fnw-muted,var(--muted));">A cada assinatura/ativação da sua ferramenta no Marketplace, você acumula créditos na mensalidade ou participação de receita.</div>
+      </div>
+    </div>
+
+    <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+      <button type="button" class="btn btn-primary" onclick="solicitarCoautoriaSdk()">
+        <svg class="svg-ic" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        <span>Quero ser Coautor / Solicitar SDK Antigravity →</span>
+      </button>
+      <span id="coautorMsg" style="font-size:12.5px;font-weight:700;color:var(--fnw-muted,var(--muted));"></span>
+    </div>
+  </section>
 </main>
 
-<!-- MODAL QR CODE PIX +R$ 197 (MANTER 3 ADDONS) -->
-<div class="modal-bg" id="modalPix3" onclick="if(event.target===this)fecharModalPix3()">
+<!-- MODAL RESUMO / PIX (COMBO 3, MONTE O SEU OU ALL-ACCESS) -->
+<div class="modal-bg" id="modalPixCalc" onclick="if(event.target===this)fecharModalPixCalc()">
   <div class="modal-box">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
-      <strong style="font-size:16px;">Manter seus 3 Addons (+R$ 197,00)</strong>
-      <button type="button" class="btn btn-sm" onclick="fecharModalPix3()">✕</button>
+      <strong style="font-size:16px;" id="modalPixTitulo">Resumo da sua Seleção — Pré-Lançamento</strong>
+      <button type="button" class="btn btn-sm" onclick="fecharModalPixCalc()">✕</button>
     </div>
-    <p style="margin:0 0 12px;font-size:13px;color:var(--fnw-muted,var(--muted));">
-      Você escolheu manter ativos na mesma licença os módulos abaixo. Pague via <strong>Asaas (Pix / Boleto)</strong> ou copie a chave Pix direta e envie o comprovante para liberação imediata:
-    </p>
-    <div id="modalPix3Lista" style="padding:10px 12px;border-radius:10px;background:var(--fnw-card2,var(--card2));border:1px solid var(--fnw-border,var(--border));font-size:12.5px;font-weight:700;margin-bottom:14px;"></div>
+    <p style="margin:0 0 10px;font-size:13px;color:var(--fnw-muted,var(--muted));" id="modalPixDesc"></p>
+    <div id="modalPixLista" style="padding:10px 12px;border-radius:10px;background:var(--fnw-card2,var(--card2));border:1px solid var(--fnw-border,var(--border));font-size:12.5px;font-weight:700;margin-bottom:12px;"></div>
+    <div id="modalPixTotalBox" style="padding:10px 12px;border-radius:10px;background:rgba(4,120,87,.10);border:1px solid rgba(4,120,87,.32);color:#047857;font-size:13.5px;font-weight:800;margin-bottom:14px;"></div>
 
     <div style="display:flex;flex-direction:column;gap:8px;">
       <button type="button" class="btn btn-primary" style="width:100%;padding:12px;" onclick="abrirCheckoutAsaasAddons()">
-        <span>Abrir Checkout Asaas — R$ 197,00 (Pix / Boleto) ↗</span>
+        <span>Abrir Checkout Asaas (Pix / Boleto) ↗</span>
       </button>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <button type="button" class="btn" style="flex:1;" onclick="copiarPixDiretoVitrine()">Copiar Chave Pix (sobral.pessoal@gmail.com)</button>
@@ -374,7 +455,10 @@ if (window.FNWThemeKit) window.FNWThemeKit.mount("#fnwThemeMount", { showIa: tru
 const API_URL = "https://script.google.com/macros/s/AKfycby2_Ac3uSksuJCybRcX1djvKyD2c86oX44hwrG2kNYdYNcP5giT-grBu5u8tvpz6_nU/exec";
 const PIX_CHAVE = "sobral.pessoal@gmail.com";
 const FNW_WHATS = "5511911595028";
-const ASAAS_PACK3_URL = "https://www.asaas.com/000/c/yhzbqbuhrmrto8mg"; // Pode trocar por link dedicado Pack 3 Addons no Asaas
+const ASAAS_PACK3_URL = "https://www.asaas.com/000/c/yhzbqbuhrmrto8mg";
+const PRECO_ALL_ACCESS = 497;
+const PRECO_COMBO_3 = 197;
+const PRECO_EXTRA_POR_ADDON = 65;
 
 const MACHINES_CATALOG = [
   {
@@ -488,16 +572,18 @@ const MACHINES_CATALOG = [
 ];
 
 const ALL_ADDONS = MACHINES_CATALOG.flatMap(m => m.addons.map(a => ({ ...a, machine: m.titulo })));
-const STORAGE_VITRINE_KEY = "fnw_vitrine_addons_state_v1";
+const STORAGE_VITRINE_KEY = "fnw_vitrine_addons_state_v2";
 
 let _vState = {
+  mode: "rodizio",    // "rodizio" (3 por 7 dias, até 3 ciclos) | "calc" (Monte o Seu livre 1..10)
   email: "",
   key: "",
   cliente: "",
   connected: false,
-  selected: [],       // até 3 IDs selecionados antes de ativar
-  unlocked: [],       // IDs já liberados na licença (bônus 30d ou pagos)
-  bonusExpiraEm: "",  // YYYY-MM-DD
+  selected: [],       // seleção atual
+  unlocked: [],       // addons ativos na licença
+  cicloAtual: 0,      // 1..3
+  cicloExpiraEm: "",  // YYYY-MM-DD
   allAccess: false
 };
 
@@ -511,7 +597,7 @@ function showToast(msg) {
   el.textContent = msg;
   el.style.display = "block";
   clearTimeout(window._tToast);
-  window._tToast = setTimeout(() => { el.style.display = "none"; }, 3200);
+  window._tToast = setTimeout(() => { el.style.display = "none"; }, 3400);
 }
 
 function openSidePopup(url, label) {
@@ -525,6 +611,39 @@ function openSidePopup(url, label) {
     window.open(url, "_blank", "noopener,noreferrer");
   }
   if (label) showToast(`Abrindo ${label}...`);
+}
+
+function calcularPrecoSelecao(ids) {
+  const items = ids.map(id => ALL_ADDONS.find(a => a.id === id)).filter(Boolean);
+  const qtd = items.length;
+  const somaTabela = items.reduce((s, a) => s + a.preco, 0);
+  if (qtd === 0) return { qtd: 0, somaTabela: 0, precoFinal: 0, label: "Selecione 1 ou mais módulos", recomendaAllAccess: false };
+  if (qtd <= 2) return { qtd, somaTabela, precoFinal: somaTabela, label: `Avulso (${qtd} módulo${qtd === 1 ? "" : "s"}): R$ ${somaTabela}/mês`, recomendaAllAccess: false };
+  if (qtd === 3) return { qtd, somaTabela, precoFinal: PRECO_COMBO_3, label: `Combo 3 Addons (Pré-Lançamento): R$ ${PRECO_COMBO_3}/mês`, recomendaAllAccess: false };
+  const calcProg = PRECO_COMBO_3 + (qtd - 3) * PRECO_EXTRA_POR_ADDON;
+  if (calcProg >= PRECO_ALL_ACCESS || qtd >= 8) {
+    return {
+      qtd, somaTabela, precoFinal: PRECO_ALL_ACCESS,
+      label: `All-Access (Todas as 10 + Futuras): R$ ${PRECO_ALL_ACCESS}/mês (mais barato que ${qtd} soltos!)`,
+      recomendaAllAccess: true
+    };
+  }
+  return {
+    qtd, somaTabela, precoFinal: calcProg,
+    label: `Monte o Seu (${qtd} módulos • Pré-Lançamento): R$ ${calcProg}/mês`,
+    recomendaAllAccess: qtd >= 7
+  };
+}
+
+function setVitrineMode(mode) {
+  _vState.mode = (mode === "calc") ? "calc" : "rodizio";
+  if (_vState.mode === "rodizio" && _vState.selected.length > 3) {
+    _vState.selected = _vState.selected.slice(0, 3);
+  }
+  document.getElementById("tabModoRodizio")?.classList.toggle("active", _vState.mode === "rodizio");
+  document.getElementById("tabModoCalc")?.classList.toggle("active", _vState.mode === "calc");
+  saveVitrineLocal();
+  renderVitrine();
 }
 
 function saveVitrineLocal() {
@@ -542,7 +661,7 @@ function loadSavedIdentity() {
       if (!_vState.email && (club.memberEmail || (club.user && club.user.email))) {
         _vState.email = club.memberEmail || club.user.email;
       }
-      if (!_vState.key && club.memberKey && /^FNW-/i.test(club.memberKey)) {
+      if (!_vState.key && club.memberKey && /^FNW-/i.test(club.memberKey) && !/^FNW-DEMO/i.test(club.memberKey)) {
         _vState.key = club.memberKey;
       }
     }
@@ -561,10 +680,16 @@ async function conectarLicencaVitrine(silent) {
   const key = (document.getElementById("vKey")?.value || "").trim().toUpperCase();
   const stEl = document.getElementById("vLicStatus");
   if (!key) {
-    if (!silent && stEl) { stEl.style.color = "#dc2626"; stEl.textContent = "Informe sua chave Dimensions (ex.: FNW-CLUB-...) para conectar."; }
+    if (!silent && stEl) { stEl.style.color = "#dc2626"; stEl.textContent = "Informe sua chave ativa (ex.: FNW-CLUB-...) para liberar os módulos."; }
     return;
   }
-  if (stEl) { stEl.style.color = "var(--fnw-accent,#1e249b)"; stEl.textContent = "Validando sua licença na nuvem..."; }
+  if (/^FNW-DEMO/i.test(key)) {
+    _vState.connected = false;
+    if (stEl) { stEl.style.color = "#dc2626"; stEl.textContent = "Chaves de demonstração não liberam addons. Ative sua conta Nível 1 (R$ 197) para destravar o rodízio semanal."; }
+    renderVitrine();
+    return;
+  }
+  if (stEl) { stEl.style.color = "var(--fnw-accent,#1e249b)"; stEl.textContent = "Validando sua conta Dimensions na nuvem..."; }
   try {
     const r = await fetch(API_URL, {
       method: "POST",
@@ -574,7 +699,7 @@ async function conectarLicencaVitrine(silent) {
     const d = await r.json();
     if (!d || !d.ok) {
       _vState.connected = false;
-      if (stEl) { stEl.style.color = "#dc2626"; stEl.textContent = (d && d.error) || "Chave não encontrada ou inativa."; }
+      if (stEl) { stEl.style.color = "#dc2626"; stEl.textContent = (d && d.error) || "Conta não encontrada ou inativa."; }
       renderVitrine();
       return;
     }
@@ -582,21 +707,19 @@ async function conectarLicencaVitrine(silent) {
     _vState.email = d.email || email;
     _vState.key = d.key || key;
     _vState.cliente = d.cliente || "";
-    _vState.unlocked = Array.isArray(d.addons_liberados) ? d.addons_liberados : _vState.unlocked;
+    _vState.unlocked = Array.isArray(d.addons_liberados) ? d.addons_liberados : [];
     _vState.allAccess = Boolean(d.all_access || _vState.unlocked.includes("*"));
     if (d.bonus_addons_30d && d.bonus_addons_30d.expira_em) {
-      _vState.bonusExpiraEm = d.bonus_addons_30d.expira_em;
-      if (Array.isArray(d.bonus_addons_30d.addons)) {
-        d.bonus_addons_30d.addons.forEach(a => { if (!_vState.unlocked.includes(a)) _vState.unlocked.push(a); });
-      }
+      _vState.cicloExpiraEm = d.bonus_addons_30d.expira_em;
+      _vState.cicloAtual = Number(d.bonus_addons_30d.ciclo || 1);
     }
     saveVitrineLocal();
     if (stEl) {
       stEl.style.color = "#047857";
-      const extraExp = _vState.bonusExpiraEm ? ` • Bônus 30 dias ativo até ${_vState.bonusExpiraEm}` : "";
-      stEl.innerHTML = `✅ Licença conectada: <strong>${escHtml(_vState.cliente || _vState.email)}</strong> (${escHtml(_vState.key)})${extraExp}`;
+      const extraExp = _vState.cicloExpiraEm ? ` • Rodízio Semana ${_vState.cicloAtual || 1}/3 ativo até ${_vState.cicloExpiraEm}` : "";
+      stEl.innerHTML = `✅ Conta ativa validada: <strong>${escHtml(_vState.cliente || _vState.email)}</strong> (${escHtml(_vState.key)})${extraExp}`;
     }
-    if (!silent) showToast("Licença conectada! Escolha até 3 ferramentas para ativar por 30 dias.");
+    if (!silent) showToast("Conta validada! Escolha 3 ferramentas para testar por 7 dias ou monte seu pacote.");
     renderVitrine();
   } catch (e) {
     if (stEl) { stEl.style.color = "#dc2626"; stEl.textContent = "Não foi possível validar agora. Tente novamente."; }
@@ -604,13 +727,13 @@ async function conectarLicencaVitrine(silent) {
 }
 
 function toggleSelectAddon(addonId) {
-  if (_vState.allAccess || _vState.unlocked.includes(addonId)) return;
+  if (_vState.mode === "rodizio" && (_vState.allAccess || _vState.unlocked.includes(addonId))) return;
   const idx = _vState.selected.indexOf(addonId);
   if (idx >= 0) {
     _vState.selected.splice(idx, 1);
   } else {
-    if (_vState.selected.length >= 3) {
-      showToast("Você já selecionou 3 ferramentas para o bônus de 30 dias. Desmarque uma para trocar — ou conheça o All-Access abaixo.");
+    if (_vState.mode === "rodizio" && _vState.selected.length >= 3) {
+      showToast("No Rodízio Semanal você escolhe 3 por semana (e troca após 7 dias). Para simular 4 a 10 módulos, mude para 'Calculadora: Monte o Seu'!");
       return;
     }
     _vState.selected.push(addonId);
@@ -620,28 +743,32 @@ function toggleSelectAddon(addonId) {
 }
 
 function abrirFerramentaAddon(addonId) {
+  if (!_vState.connected || !_vState.key) {
+    showToast("Pré-requisito: conecte sua conta ativa Dimensions (mínimo Nível 1 — R$ 197) para abrir esta ferramenta.");
+    document.getElementById("vKey")?.focus();
+    return;
+  }
   const item = ALL_ADDONS.find(a => a.id === addonId);
   if (!item) return;
   const sep = item.url.includes("?") ? "&" : "?";
   const params = new URLSearchParams();
   if (_vState.email) params.set("email", _vState.email);
   if (_vState.key) params.set("key", _vState.key);
-  const fullUrl = item.url + (params.toString() ? (sep + params.toString()) : "");
-  openSidePopup(fullUrl, item.nome);
+  openSidePopup(item.url + (params.toString() ? (sep + params.toString()) : ""), item.nome);
 }
 
-async function ativarBonus3Addons() {
+async function ativarRodizio7Dias() {
   if (_vState.selected.length === 0) {
     showToast("Escolha até 3 ferramentas nas 4 Máquinas abaixo primeiro.");
     return;
   }
   if (!_vState.connected || !_vState.key) {
-    showToast("Conecte sua chave Dimensions acima (ex.: FNW-CLUB-...) para liberar os 30 dias grátis.");
+    showToast("Pré-requisito: conecte sua chave ativa (a partir do Nível 1 — R$ 197) acima para liberar o rodízio de 7 dias.");
     document.getElementById("vKey")?.focus();
     return;
   }
-  const btn = document.getElementById("btnAtivar3Bonus");
-  if (btn) { btn.disabled = true; btn.textContent = "Ativando seus 30 dias grátis..."; }
+  const btn = document.getElementById("btnAtivarRodizio7d");
+  if (btn) { btn.disabled = true; btn.textContent = "Ativando semana de teste..."; }
   try {
     const r = await fetch(API_URL, {
       method: "POST",
@@ -650,7 +777,8 @@ async function ativarBonus3Addons() {
         action: "ativar_bonus_addons_30d",
         email: _vState.email,
         key: _vState.key,
-        addons: _vState.selected.slice(0, 3)
+        addons: _vState.selected.slice(0, 3),
+        dias_ciclo: 7
       })
     });
     const d = await r.json();
@@ -659,13 +787,15 @@ async function ativarBonus3Addons() {
       return;
     }
     _vState.unlocked = Array.isArray(d.addons_liberados) ? d.addons_liberados : _vState.selected.slice(0, 3);
-    _vState.bonusExpiraEm = d.expira_em || "";
+    _vState.cicloExpiraEm = d.expira_em || "";
+    _vState.cicloAtual = Number(d.ciclo || 1);
     _vState.selected = [];
     saveVitrineLocal();
-    showToast(`Bônus ativado! Seus 3 addons estão liberados por 30 dias (até ${_vState.bonusExpiraEm}).`);
-    renderVitrine();
+    showToast(d.ja_ativado
+      ? `Seu ciclo atual (Semana ${_vState.cicloAtual}/3) já está ativo até ${_vState.cicloExpiraEm}.`
+      : `Semana ${_vState.cicloAtual}/3 ativada! 3 ferramentas liberadas na sua chave até ${_vState.cicloExpiraEm}.`);
   } catch (e) {
-    showToast("Erro de conexão ao ativar bônus.");
+    showToast("Erro de conexão ao ativar rodízio.");
   } finally {
     if (btn) btn.disabled = false;
     renderVitrine();
@@ -676,55 +806,75 @@ function renderVitrine() {
   const cont = document.getElementById("machinesContainer");
   if (!cont) return;
 
-  const unlockedKnown = ALL_ADDONS.filter(a => _vState.allAccess || _vState.unlocked.includes(a.id));
-  const hasBonusActive = !_vState.allAccess && unlockedKnown.length > 0 && Boolean(_vState.bonusExpiraEm);
-  const selObjs = _vState.selected.map(id => ALL_ADDONS.find(a => a.id === id)).filter(Boolean);
-  const somaSel = selObjs.reduce((acc, a) => acc + a.preco, 0);
+  const today = new Date().toISOString().slice(0, 10);
+  const cicloVigente = Boolean(_vState.cicloExpiraEm && _vState.cicloExpiraEm >= today && _vState.unlocked.length);
+  const calc = calcularPrecoSelecao(_vState.selected);
 
-  const titEl = document.getElementById("bonusBarTitle");
-  const subEl = document.getElementById("bonusBarSub");
-  const btnAtv = document.getElementById("btnAtivar3Bonus");
-  const btn197 = document.getElementById("btnManter197Top");
+  const titEl = document.getElementById("calcBarTitle");
+  const subEl = document.getElementById("calcBarSub");
+  const btnRod = document.getElementById("btnAtivarRodizio7d");
+  const btnCalc = document.getElementById("btnFecharMonteSeu");
+  const btnCalcTxt = document.getElementById("btnFecharMonteSeuTxt");
 
-  if (_vState.allAccess) {
-    if (titEl) titEl.textContent = "Acesso Total Ativo (All-Access — 10/10 ferramentas liberadas)";
-    if (subEl) subEl.innerHTML = "Todas as 4 Máquinas e futuras ferramentas liberadas na sua licença.";
-    if (btnAtv) btnAtv.style.display = "none";
-    if (btn197) btn197.style.display = "none";
-  } else if (hasBonusActive) {
-    const somaUnl = unlockedKnown.reduce((acc, a) => acc + a.preco, 0);
-    if (titEl) titEl.textContent = `Bônus 30 Dias Ativo (${unlockedKnown.length} ferramenta${unlockedKnown.length === 1 ? "" : "s"} liberada${unlockedKnown.length === 1 ? "" : "s"} até ${_vState.bonusExpiraEm})`;
-    if (subEl) subEl.innerHTML = `Valor avulso liberado no seu bônus: <strong>R$ ${somaUnl}/mês</strong> • Depois dos 30 dias, mantenha por +R$ 197.`;
-    if (btnAtv) btnAtv.style.display = "none";
-    if (btn197) btn197.style.display = "inline-flex";
-  } else {
-    if (titEl) titEl.textContent = `Seleção Bônus 30 Dias: ${_vState.selected.length} de 3 ferramentas escolhidas`;
-    if (subEl) subEl.innerHTML = `Valor avulso selecionado: <strong>R$ ${somaSel}/mês</strong> • Grátis por 30 dias com sua licença ativa.`;
-    if (btnAtv) {
-      btnAtv.style.display = "inline-flex";
-      btnAtv.disabled = _vState.selected.length === 0;
-      btnAtv.style.opacity = _vState.selected.length === 0 ? "0.55" : "1";
+  if (_vState.mode === "calc") {
+    if (titEl) titEl.textContent = calc.label;
+    if (subEl) {
+      const hintAll = calc.recomendaAllAccess
+        ? ` • <strong style="color:#047857;">Dica: por R$ ${PRECO_ALL_ACCESS}/mês você já leva TODAS as 10 + futuras ferramentas!</strong>`
+        : (calc.qtd >= 1 && calc.qtd <= 2 ? ` • Marque 3 para cair para <strong>R$ ${PRECO_COMBO_3}/mês</strong> (Pré-Lançamento)` : "");
+      subEl.innerHTML = `Tabela individual: <strong>R$ ${calc.somaTabela}/mês</strong>${hintAll}`;
     }
-    if (btn197) btn197.style.display = "none";
+    if (btnRod) btnRod.style.display = "none";
+    if (btnCalc) {
+      btnCalc.style.display = "inline-flex";
+      btnCalc.disabled = calc.qtd === 0;
+      btnCalc.style.opacity = calc.qtd === 0 ? "0.55" : "1";
+    }
+    if (btnCalcTxt) btnCalcTxt.textContent = calc.qtd > 0 ? `Contratar (R$ ${calc.precoFinal}/mês) →` : "Selecione módulos abaixo";
+  } else {
+    if (_vState.allAccess) {
+      if (titEl) titEl.textContent = "All-Access Ativo (10/10 ferramentas + futuras liberadas)";
+      if (subEl) subEl.innerHTML = "Todas as 4 Máquinas estão desbloqueadas na sua licença.";
+      if (btnRod) btnRod.style.display = "none";
+      if (btnCalc) btnCalc.style.display = "none";
+    } else if (cicloVigente) {
+      if (titEl) titEl.textContent = `Rodízio Semana ${_vState.cicloAtual || 1}/3 Ativo (até ${_vState.cicloExpiraEm})`;
+      if (subEl) subEl.innerHTML = `Após os 7 dias você pode trocar por +3 ferramentas ou contratar as preferidas na Calculadora.`;
+      if (btnRod) btnRod.style.display = "none";
+      if (btnCalc) { btnCalc.style.display = "inline-flex"; btnCalc.disabled = false; btnCalc.style.opacity = "1"; }
+      if (btnCalcTxt) btnCalcTxt.textContent = `Manter meus 3 (+R$ ${PRECO_COMBO_3}/mês) →`;
+    } else {
+      const proxSem = Math.min(3, (_vState.cicloAtual || 0) + 1);
+      if (titEl) titEl.textContent = `Rodízio Semana ${proxSem}/3: ${_vState.selected.length} de 3 escolhidas (7 dias)`;
+      if (subEl) subEl.innerHTML = `Valor de tabela selecionado: <strong>R$ ${calc.somaTabela}/mês</strong> • Degustação de Pré-Lançamento exclusiva para contas ativas.`;
+      if (btnRod) {
+        btnRod.style.display = "inline-flex";
+        btnRod.disabled = _vState.selected.length === 0;
+        btnRod.style.opacity = _vState.selected.length === 0 ? "0.55" : "1";
+      }
+      if (btnCalc) btnCalc.style.display = "none";
+    }
   }
 
   cont.innerHTML = MACHINES_CATALOG.map(m => {
     const subTot = m.addons.reduce((s, a) => s + a.preco, 0);
     const cardsHtml = m.addons.map(a => {
-      const isUnl = _vState.allAccess || _vState.unlocked.includes(a.id);
-      const isSel = !isUnl && _vState.selected.includes(a.id);
-      const cls = isUnl ? "addon-card unlocked" : (isSel ? "addon-card selected" : "addon-card");
+      const isUnl = _vState.connected && (_vState.allAccess || _vState.unlocked.includes(a.id));
+      const isSel = _vState.selected.includes(a.id);
+      const cls = isUnl && _vState.mode === "rodizio" ? "addon-card unlocked" : (isSel ? "addon-card selected" : "addon-card");
       const statusBadge = isUnl
         ? `<span class="badge-ok">Liberado na sua chave</span>`
-        : (isSel ? `<span class="badge-sel">Escolhido (${_vState.selected.indexOf(a.id) + 1}/3)</span>` : `<span class="price-pill">Avulso R$ ${a.preco}/mês</span>`);
+        : (isSel ? `<span class="badge-sel">Selecionado (${_vState.selected.indexOf(a.id) + 1})</span>` : `<span class="price-pill">Tabela R$ ${a.preco}/mês</span>`);
 
       let actionBtn = "";
-      if (isUnl) {
+      if (_vState.mode === "calc") {
+        actionBtn = `<button type="button" class="btn ${isSel ? "btn-primary" : ""}" style="width:100%;" onclick="toggleSelectAddon('${a.id}')"><span>${isSel ? "Incluído na Calculadora ✓" : "Adicionar na Calculadora"}</span></button>`;
+      } else if (isUnl) {
         actionBtn = `<button type="button" class="btn btn-ok" style="width:100%;" onclick="abrirFerramentaAddon('${a.id}')"><span>Abrir Ferramenta</span><svg class="svg-ic" viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></button>`;
-      } else if (hasBonusActive) {
-        actionBtn = `<button type="button" class="btn" style="width:100%;" onclick="document.getElementById('secPacotes').scrollIntoView({behavior:'smooth',block:'start'})"><span>Liberar no All-Access</span></button>`;
+      } else if (cicloVigente) {
+        actionBtn = `<button type="button" class="btn" style="width:100%;" onclick="setVitrineMode('calc');toggleSelectAddon('${a.id}')"><span>Simular na Calculadora →</span></button>`;
       } else {
-        actionBtn = `<button type="button" class="btn ${isSel ? "btn-primary" : ""}" style="width:100%;" onclick="toggleSelectAddon('${a.id}')"><span>${isSel ? "Selecionado para Bônus 30d ✓" : "Escolher no Bônus 30 dias"}</span></button>`;
+        actionBtn = `<button type="button" class="btn ${isSel ? "btn-primary" : ""}" style="width:100%;" onclick="toggleSelectAddon('${a.id}')"><span>${isSel ? "Escolhido p/ Semana 7d ✓" : "Escolher no Rodízio 7 dias"}</span></button>`;
       }
 
       return `
@@ -750,36 +900,48 @@ function renderVitrine() {
             <h2 class="machine-title">${escHtml(m.titulo)}</h2>
             <div class="machine-sub">${escHtml(m.subtitulo)}</div>
           </div>
-          <span class="price-pill">Avulso desta máquina: R$ ${subTot}/mês</span>
+          <span class="price-pill">Tabela desta máquina: R$ ${subTot}/mês</span>
         </div>
         <div class="grid-cards">${cardsHtml}</div>
       </section>`;
   }).join("");
 }
 
-function abrirModalPix3Addons() {
-  const m = document.getElementById("modalPix3");
-  const listEl = document.getElementById("modalPix3Lista");
-  const chosenIds = _vState.unlocked.length ? _vState.unlocked : _vState.selected;
+function abrirModalResumoMonteSeu() {
+  const chosenIds = _vState.selected.length ? _vState.selected : _vState.unlocked;
+  const calc = calcularPrecoSelecao(chosenIds);
+  const tit = document.getElementById("modalPixTitulo");
+  const dsc = document.getElementById("modalPixDesc");
+  const listEl = document.getElementById("modalPixLista");
+  const totEl = document.getElementById("modalPixTotalBox");
+
+  if (tit) tit.textContent = calc.recomendaAllAccess ? "All-Access Recomendado — Pré-Lançamento" : "Resumo da sua Seleção — Pré-Lançamento";
+  if (dsc) dsc.innerHTML = `Pré-requisito: <strong>conta Dimensions ativa</strong> (mesma chave <code>${escHtml(_vState.key || "FNW-CLUB-...")}</code>). Condição de pré-lançamento por tempo limitado:`;
   const names = chosenIds.map(id => {
     const it = ALL_ADDONS.find(a => a.id === id);
-    return it ? `${it.nome} (Avulso R$ ${it.preco}/mês)` : id;
+    return it ? `${it.nome} (Tabela R$ ${it.preco}/mês)` : id;
   });
   if (listEl) {
     listEl.innerHTML = names.length
       ? names.map((n, i) => `<div>${i + 1}. ${escHtml(n)}</div>`).join("")
-      : "Escolha até 3 módulos nas 4 Máquinas para incluir no pacote +R$ 197.";
+      : "Marque os módulos desejados na Calculadora para ver o resumo detalhado.";
   }
+  if (totEl) {
+    totEl.innerHTML = calc.qtd > 0
+      ? `Tabela avulsa: R$ ${calc.somaTabela}/mês → <strong>Condição Pré-Lançamento: R$ ${calc.precoFinal}/mês</strong>${calc.recomendaAllAccess ? " (Todas as 10 + futuras ferramentas enquanto contrato ativo!)" : ""}`
+      : "Combo 3 Addons: R$ 197/mês • All-Access (10 + futuras): R$ 497/mês";
+  }
+  const m = document.getElementById("modalPixCalc");
   if (m) m.style.display = "flex";
 }
 
-function fecharModalPix3() {
-  const m = document.getElementById("modalPix3");
+function fecharModalPixCalc() {
+  const m = document.getElementById("modalPixCalc");
   if (m) m.style.display = "none";
 }
 
 function abrirCheckoutAsaasAddons() {
-  openSidePopup(ASAAS_PACK3_URL, "Checkout Asaas — Pack 3 Addons (R$ 197)");
+  openSidePopup(ASAAS_PACK3_URL, "Checkout Asaas — Addons Dimensions");
 }
 
 async function copiarPixDiretoVitrine() {
@@ -788,9 +950,10 @@ async function copiarPixDiretoVitrine() {
 }
 
 function enviarConfirmacaoAddonsWhats() {
-  const chosenIds = _vState.unlocked.length ? _vState.unlocked : _vState.selected;
+  const chosenIds = _vState.selected.length ? _vState.selected : _vState.unlocked;
+  const calc = calcularPrecoSelecao(chosenIds);
   const names = chosenIds.map(id => (ALL_ADDONS.find(a => a.id === id) || {}).nome || id).join(", ");
-  const txt = `Olá! Quero manter meus 3 addons no Dimensions (+R$ 197): ${names || "3 addons escolhidos"} na chave ${_vState.key || "(minha licença)"}.`;
+  const txt = `Olá! Quero contratar na condição de pré-lançamento (${calc.label}): ${names || "Combo 3 Addons"} na minha chave ativa ${_vState.key || "(a ativar)"}.`;
   const url = `https://api.whatsapp.com/send?phone=${FNW_WHATS}&text=${encodeURIComponent(txt)}`;
   const isMob = window.innerWidth <= 820 || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
   if (isMob) window.location.href = url;
@@ -807,16 +970,40 @@ function solicitarAllAccess() {
       nome: _vState.cliente || "Interessado All-Access",
       empresa: _vState.key || "Vitrine 4 Maquinas",
       email: _vState.email || "",
-      site: "Pacote All-Access (10 Ferramentas + Futuras enquanto contrato ativo)",
+      site: "Pacote All-Access R$ 497/mes Pre-Lancamento (10 Ferramentas + Futuras enquanto contrato ativo)",
       rodada: "ALL_ACCESS_VITRINE",
-      comentario_calibragem: "Solicitou proposta All-Access na Vitrine das 4 Maquinas"
+      comentario_calibragem: "Solicitou Pacote All-Access Pre-Lancamento na Vitrine"
     })
   }).catch(() => {});
-  const txt = `Olá! Quero conhecer a proposta do Pacote All-Access (todas as 10 ferramentas das 4 Máquinas + futuras ferramentas liberadas enquanto contrato ativo). Chave atual: ${_vState.key || "ainda sem chave"}.`;
+  const txt = `Olá! Quero garantir o Pacote All-Access de Pré-Lançamento (R$ ${PRECO_ALL_ACCESS}/mês — todas as 10 ferramentas das 4 Máquinas + futuras ferramentas enquanto meu contrato estiver ativo). Minha chave: ${_vState.key || "vou ativar Nível 1"}.`;
   const url = `https://api.whatsapp.com/send?phone=${FNW_WHATS}&text=${encodeURIComponent(txt)}`;
   const isMob = window.innerWidth <= 820 || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
   if (isMob) window.location.href = url;
-  else openSidePopup(url, "Proposta All-Access");
+  else openSidePopup(url, "All-Access Pré-Lançamento");
+}
+
+function solicitarCoautoriaSdk() {
+  const msgEl = document.getElementById("coautorMsg");
+  fetch(API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({
+      action: "registrar_lp_lite",
+      tipo_registro: "LISTA_ESPERA_GO",
+      nome: _vState.cliente || "Interessado Coautor SDK",
+      empresa: _vState.key || "Marketplace Coautoria",
+      email: _vState.email || "",
+      site: "Marketplace Coautoria — SDK Homologado Antigravity",
+      rodada: "COAUTOR_SDK_ANTIGRAVITY",
+      comentario_calibragem: "Interesse em baixar SDK Antigravity e criar addon como Coautor no Marketplace Dimensions"
+    })
+  }).catch(() => {});
+  if (msgEl) { msgEl.style.color = "#047857"; msgEl.textContent = "✅ Interesse de Coautoria registrado! Abrindo canal para liberar o SDK homologado..."; }
+  const txt = `Olá! Tenho interesse no Programa de Coautoria do Marketplace Dimensions (baixar o SDK no Antigravity homologado para criar ferramentas e ganhar fôlego na mensalidade). Minha chave: ${_vState.key || "em ativação"}.`;
+  const url = `https://api.whatsapp.com/send?phone=${FNW_WHATS}&text=${encodeURIComponent(txt)}`;
+  const isMob = window.innerWidth <= 820 || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+  if (isMob) window.location.href = url;
+  else openSidePopup(url, "Coautoria SDK Antigravity");
 }
 
 (function bootVitrine() {

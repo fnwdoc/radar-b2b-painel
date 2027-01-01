@@ -2696,14 +2696,18 @@ function ativarBonusAddons30d_(body) {
   const email = String(body.email || "").trim().toLowerCase();
   const rawAddons = Array.isArray(body.addons) ? body.addons : [];
   const chosen = Array.from(new Set(rawAddons.map(a => String(a || "").trim().toLowerCase()).filter(Boolean))).slice(0, 3);
-  if (!key) return { ok: false, error: "Informe sua chave Dimensions." };
-  if (!chosen.length) return { ok: false, error: "Selecione até 3 ferramentas para ativar o bônus de 30 dias." };
+  if (!key) return { ok: false, error: "Pré-requisito: informe sua chave ativa do Dimensions Radar B2B (a partir do Nível 1 — R$ 197)." };
+  if (key.indexOf("FNW-DEMO") === 0) {
+    return { ok: false, error: "Pré-requisito: a degustação de ferramentas na Vitrine é exclusiva para contas ativas (a partir do Nível 1 — R$ 197)." };
+  }
+  if (!chosen.length) return { ok: false, error: "Selecione até 3 ferramentas para ativar sua semana de degustação (7 dias)." };
 
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const sheet = ss.getSheetByName("Licencas");
   if (!sheet) return { ok: false, error: "Aba Licencas indisponível." };
   const rows = sheet.getDataRange().getValues();
   const today = new Date().toISOString().slice(0, 10);
+  const diasCiclo = Math.max(7, Math.min(30, Number(body.dias_ciclo || 7)));
 
   for (let i = 1; i < rows.length; i++) {
     const rKey = String(rows[i][2] || "").trim().toUpperCase();
@@ -2713,26 +2717,39 @@ function ativarBonusAddons30d_(body) {
     const valRaw = rows[i][4];
     const valStr = valRaw instanceof Date ? valRaw.toISOString().slice(0, 10) : String(valRaw || "").slice(0, 10);
     const ativo = String(rows[i][3] || "").trim().toLowerCase() === "ativo" && valStr >= today;
-    if (!ativo) return { ok: false, error: "Licença inativa ou expirada." };
+    if (!ativo) return { ok: false, error: "Conta inativa ou expirada. Renove ou ative sua conta Nível 1 (R$ 197) para liberar addons." };
 
     const cfg = safeParseJson_(String(rows[i][8] || "{}"), {});
-    if (cfg.bonus_addons_30d && cfg.bonus_addons_30d.expira_em && Array.isArray(cfg.bonus_addons_30d.addons) && cfg.bonus_addons_30d.addons.length) {
+    const prevBonus = cfg.bonus_addons_30d || null;
+    const prevCiclo = Number((prevBonus && prevBonus.ciclo) || 0);
+    if (prevBonus && prevBonus.expira_em && String(prevBonus.expira_em) >= today && Array.isArray(prevBonus.addons) && prevBonus.addons.length) {
       return {
         ok: true,
         ja_ativado: true,
-        addons_liberados: cfg.bonus_addons_30d.addons,
-        expira_em: cfg.bonus_addons_30d.expira_em
+        ciclo: prevCiclo || 1,
+        addons_liberados: prevBonus.addons,
+        expira_em: prevBonus.expira_em
       };
     }
 
-    const expDate = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
-    const expStr = Utilities.formatDate(expDate, Session.getScriptTimeZone(), "yyyy-MM-dd");
-    cfg.bonus_addons_30d = { addons: chosen, ativado_em: today, expira_em: expStr };
+    if (prevCiclo >= 3) {
+      return {
+        ok: false,
+        error: "Você já concluiu os 3 ciclos semanais do rodízio de pré-lançamento! Escolha suas ferramentas preferidas na Calculadora (Combo 3 por R$ 197/mês ou All-Access R$ 497/mês)."
+      };
+    }
 
-    const freePrev = parseAddonList_(rows[i][9]);
-    const mergedFree = Array.from(new Set(freePrev.concat(chosen)));
+    const novoCiclo = prevCiclo + 1;
+    const expDate = new Date(Date.now() + diasCiclo * 24 * 60 * 60 * 1000);
+    const expStr = Utilities.formatDate(expDate, Session.getScriptTimeZone(), "yyyy-MM-dd");
+    const hist = Array.isArray(cfg.bonus_addons_historico) ? cfg.bonus_addons_historico : [];
+    hist.push({ ciclo: novoCiclo, addons: chosen, ativado_em: today, expira_em: expStr });
+    cfg.bonus_addons_historico = hist;
+    cfg.bonus_addons_30d = { ciclo: novoCiclo, addons: chosen, ativado_em: today, expira_em: expStr };
+
+    // Atualiza addons_free com o ciclo semanal vigente (sem mexer em addons_paid!)
     sheet.getRange(i + 1, 9).setValue(JSON.stringify(cfg));
-    sheet.getRange(i + 1, 10).setValue(mergedFree.join(", "));
+    sheet.getRange(i + 1, 10).setValue(chosen.join(", "));
 
     try {
       registrarLpLite_({
@@ -2741,8 +2758,8 @@ function ativarBonusAddons30d_(body) {
         empresa: rKey,
         email: rMail,
         site: chosen.join(", "),
-        rodada: "BONUS_30D_" + expStr,
-        comentario_calibragem: "Ativou 3 addons bonus por 30 dias: " + chosen.join(", ")
+        rodada: "RODIZIO_SEM" + novoCiclo + "_" + expStr,
+        comentario_calibragem: `Semana ${novoCiclo}/3 (${diasCiclo}d): ${chosen.join(", ")}`
       });
     } catch (e) {}
 
@@ -2754,18 +2771,19 @@ function ativarBonusAddons30d_(body) {
         nome: String(rows[i][0] || "").trim(),
         email: rMail,
         empresa: rKey,
-        evento: "ATIVOU_BONUS_3_ADDONS",
+        evento: "ATIVOU_RODIZIO_7D",
         secao: "vitrine_addons",
         alvo: chosen.join(", "),
-        detalhe: "Expira em " + expStr
+        detalhe: `Semana ${novoCiclo}/3 até ${expStr}`
       });
     } catch (e) {}
 
-    return { ok: true, addons_liberados: mergedFree, expira_em: expStr, bonus_addons_30d: cfg.bonus_addons_30d };
+    const paidArr = parseAddonList_(rows[i][10]);
+    const mergedLib = Array.from(new Set(chosen.concat(paidArr)));
+    return { ok: true, ciclo: novoCiclo, addons_liberados: mergedLib, expira_em: expStr, bonus_addons_30d: cfg.bonus_addons_30d };
   }
-  return { ok: false, error: "Chave não encontrada ou e-mail não confere." };
+  return { ok: false, error: "Conta não encontrada ou e-mail não confere." };
 }
-
 function registrarLpLite_(body) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let sheet = ss.getSheetByName("LP_Lite_NPS");
