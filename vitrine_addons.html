@@ -1,0 +1,833 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vitrine Dimensions — As 4 Máquinas Comerciais • by FNW</title>
+  <link rel="icon" type="image/png" href="https://d1yei2z3i6k35z.cloudfront.net/3119789/69971d1031628_FNWNEWLogo_26.png" />
+  <link rel="apple-touch-icon" href="https://d1yei2z3i6k35z.cloudfront.net/3119789/69971d1031628_FNWNEWLogo_26.png" />
+  <style>
+    :root {
+      --bg: #eef2f6;
+      --card: #ffffff;
+      --card2: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --accent: #1e249b;
+      --accent-soft: rgba(30, 36, 155, .10);
+      --ok: #047857;
+      --warn: #b45309;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 86px; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+      background: var(--fnw-bg, var(--bg));
+      color: var(--fnw-text, var(--text));
+      line-height: 1.55;
+    }
+    .svg-ic {
+      width: 15px; height: 15px; stroke: currentColor; fill: none;
+      stroke-width: 1.85; stroke-linecap: round; stroke-linejoin: round;
+      display: inline-block; vertical-align: -2px; flex-shrink: 0;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: var(--fnw-card, var(--card));
+      border-bottom: 1px solid var(--fnw-border, var(--border));
+      padding: 10px 18px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; }
+    .brand img { height: 32px; border-radius: 7px; }
+    .brand-title { font-size: 14.5px; font-weight: 900; letter-spacing: -0.01em; line-height: 1.15; }
+    .brand-sub { font-size: 11px; color: var(--fnw-muted, var(--muted)); }
+    .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      border-radius: 9px; padding: 9px 14px; font-size: 13px; font-weight: 700;
+      border: 1px solid var(--fnw-border, var(--border));
+      background: var(--fnw-card2, var(--card2));
+      color: var(--fnw-text, var(--text));
+      cursor: pointer; text-decoration: none;
+      transition: transform .15s ease, border-color .15s ease, background .15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); border-color: var(--fnw-accent, var(--accent)); }
+    .btn-primary {
+      background: var(--fnw-accent, var(--accent));
+      border-color: var(--fnw-accent, var(--accent));
+      color: #ffffff !important;
+    }
+    .btn-ok {
+      background: #047857; border-color: #047857; color: #ffffff !important;
+    }
+    .btn-sm { padding: 7px 11px; font-size: 12px; }
+    .wrap { max-width: 1160px; margin: 0 auto; padding: 34px 18px 80px; }
+    .panel {
+      background: var(--fnw-card, var(--card));
+      border: 1px solid var(--fnw-border, var(--border));
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, .05);
+    }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: .06em;
+      color: var(--fnw-accent, var(--accent));
+      background: var(--accent-soft);
+      padding: 4px 10px; border-radius: 999px;
+    }
+    h1 { font-size: clamp(26px, 3.6vw, 40px); line-height: 1.1; margin: 12px 0 10px; letter-spacing: -0.025em; }
+    .hero-sub { font-size: 16px; color: var(--fnw-muted, var(--muted)); max-width: 780px; margin: 0; }
+    input, select, textarea {
+      background: var(--fnw-input-bg, #ffffff);
+      color: var(--fnw-input-text, #0f172a);
+      border: 1px solid var(--fnw-input-border, #cbd5e1);
+      border-radius: 9px; padding: 9px 12px; font-size: 13.5px; width: 100%;
+    }
+    input::placeholder, textarea::placeholder { color: var(--fnw-placeholder, #64748b); }
+    .lic-bar {
+      margin-top: 20px;
+      display: grid; grid-template-columns: 1.1fr 1fr auto; gap: 10px; align-items: end;
+      padding: 16px; border-radius: 13px;
+      background: var(--fnw-card2, var(--card2));
+      border: 1px solid var(--fnw-border, var(--border));
+    }
+    .lic-bar label { display: block; font-size: 11.5px; font-weight: 800; margin-bottom: 4px; color: var(--fnw-muted, var(--muted)); }
+    .sticky-bonus-bar {
+      position: sticky; top: 62px; z-index: 30;
+      margin: 24px 0 28px;
+      padding: 14px 18px; border-radius: 14px;
+      background: var(--fnw-card, var(--card));
+      border: 1.5px solid var(--fnw-accent, var(--accent));
+      box-shadow: 0 14px 32px rgba(15, 23, 42, .10);
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    }
+    .machine-sec { margin-top: 34px; }
+    .machine-head {
+      display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--fnw-border, var(--border));
+    }
+    .machine-title { font-size: 19px; font-weight: 900; margin: 0; display: flex; align-items: center; gap: 8px; }
+    .machine-sub { font-size: 12.5px; color: var(--fnw-muted, var(--muted)); }
+    .grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 16px; }
+    .addon-card {
+      background: var(--fnw-card, var(--card));
+      border: 1.5px solid var(--fnw-border, var(--border));
+      border-radius: 14px; padding: 18px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+      transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease;
+    }
+    .addon-card:hover { transform: translateY(-2px); box-shadow: 0 12px 26px rgba(15, 23, 42, .08); }
+    .addon-card.selected {
+      border-color: var(--fnw-accent, var(--accent));
+      box-shadow: 0 0 0 3px rgba(30, 36, 155, .14);
+    }
+    .addon-card.unlocked {
+      border-color: #047857;
+      box-shadow: 0 0 0 2px rgba(4, 120, 87, .14);
+    }
+    .addon-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .addon-name { font-size: 16px; font-weight: 900; margin: 0; }
+    .price-pill {
+      font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px;
+      background: var(--fnw-card2, var(--card2));
+      border: 1px solid var(--fnw-border, var(--border));
+      color: var(--fnw-muted, var(--muted)); white-space: nowrap;
+    }
+    .badge-ok {
+      font-size: 10.5px; font-weight: 800; padding: 3px 8px; border-radius: 999px;
+      background: rgba(4, 120, 87, .13); color: #047857;
+    }
+    .badge-sel {
+      font-size: 10.5px; font-weight: 800; padding: 3px 8px; border-radius: 999px;
+      background: rgba(30, 36, 155, .13); color: var(--fnw-accent, var(--accent));
+    }
+    .addon-desc { font-size: 13px; color: var(--fnw-muted, var(--muted)); margin: 6px 0 0; }
+    .addon-gain {
+      font-size: 12px; padding: 8px 10px; border-radius: 9px;
+      background: var(--fnw-card2, var(--card2)); border: 1px dashed var(--fnw-border, var(--border));
+      color: var(--fnw-text, var(--text));
+    }
+    .offer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; margin-top: 18px; }
+    .offer-card {
+      padding: 22px; border-radius: 14px;
+      background: var(--fnw-card2, var(--card2));
+      border: 1.5px solid var(--fnw-border, var(--border));
+      display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+    }
+    .offer-card.featured {
+      background: var(--fnw-card, var(--card));
+      border-color: var(--fnw-accent, var(--accent));
+      box-shadow: 0 14px 32px rgba(30, 36, 155, .10);
+    }
+    .price-big { font-size: 30px; font-weight: 900; letter-spacing: -0.02em; line-height: 1.1; }
+    .strike { text-decoration: line-through; opacity: .6; font-size: 13px; font-weight: 700; }
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: #0f172a; color: #ffffff; padding: 10px 18px; border-radius: 10px;
+      font-size: 13px; font-weight: 700; z-index: 9999; display: none;
+      box-shadow: 0 12px 30px rgba(0,0,0,.35);
+    }
+    .modal-bg {
+      display: none; position: fixed; inset: 0; z-index: 9998;
+      background: rgba(2, 6, 23, .72); align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-box {
+      width: 100%; max-width: 520px; border-radius: 16px; padding: 22px;
+      background: var(--fnw-card, var(--card));
+      border: 1.5px solid var(--fnw-accent, var(--accent));
+      color: var(--fnw-text, var(--text));
+      box-shadow: 0 24px 60px rgba(0, 0, 0, .45);
+    }
+    @media (max-width: 820px) {
+      .lic-bar { grid-template-columns: 1fr; }
+      .sticky-bonus-bar { position: static; }
+    }
+  </style>
+  <script type="text/javascript">
+    (function(c,l,a,r,i,t,y){
+      c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+      t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+      y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "101wol4wmhc");
+  </script>
+</head>
+<body>
+
+<header class="topbar">
+  <a href="dimensions_radar.html" class="brand">
+    <img src="https://d1yei2z3i6k35z.cloudfront.net/3119789/69971d1031628_FNWNEWLogo_26.png" alt="FNW" />
+    <div>
+      <div class="brand-title">Vitrine Dimensions • As 4 Máquinas</div>
+      <div class="brand-sub">Mesma licença para todo o ecossistema FNW</div>
+    </div>
+  </a>
+  <div class="top-actions">
+    <a href="dimensions_radar.html" class="btn btn-sm">
+      <svg class="svg-ic" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+      <span>Voltar ao Radar</span>
+    </a>
+    <a href="#secPacotes" class="btn btn-sm">
+      <svg class="svg-ic" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+      <span>Comparativo &amp; All-Access</span>
+    </a>
+    <span id="fnwThemeMount"></span>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- HERO DA VITRINE -->
+  <section class="panel">
+    <span class="eyebrow">Vitrine Oficial • 10 Ferramentas em 4 Máquinas</span>
+    <h1>Escolha 3 ferramentas como bônus por 30 dias — usando a mesma chave.</h1>
+    <p class="hero-sub">
+      Não precisa criar outra conta nem contratar 10 assinaturas separadas. Conecte sua licença do <strong>Dimensions Radar B2B</strong>, escolha os <strong>3 módulos</strong> que mais aceleram sua operação agora e teste grátis por 30 dias.
+    </p>
+
+    <!-- BARRA DE CONEXÃO COM A MESMA LICENÇA -->
+    <div class="lic-bar">
+      <div>
+        <label for="vEmail">Seu E-mail da Licença</label>
+        <input id="vEmail" type="email" placeholder="seu@email.com.br" />
+      </div>
+      <div>
+        <label for="vKey">Sua Chave Dimensions (ex.: FNW-CLUB-...)</label>
+        <input id="vKey" type="text" placeholder="FNW-CLUB-..." />
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" id="btnConectarLic" class="btn btn-primary" onclick="conectarLicencaVitrine()">
+          <svg class="svg-ic" viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+          <span>Conectar Chave</span>
+        </button>
+      </div>
+    </div>
+    <div id="vLicStatus" style="margin-top:10px;font-size:12.5px;font-weight:700;color:var(--fnw-muted,var(--muted));">
+      Dica: se você já ativou seu código no Dimensions Radar B2B neste navegador, ele carrega automaticamente aqui.
+    </div>
+  </section>
+
+  <!-- BARRA FIXA DO SELETOR DE 3 ADDONS BÔNUS (30 DIAS) -->
+  <div class="sticky-bonus-bar" id="stickyBonusBar">
+    <div>
+      <div style="font-size:14px;font-weight:900;" id="bonusBarTitle">Seleção Bônus 30 Dias: 0 de 3 ferramentas escolhidas</div>
+      <div style="font-size:12px;color:var(--fnw-muted,var(--muted));" id="bonusBarSub">
+        Valor avulso selecionado: <strong>R$ 0/mês</strong> • Grátis por 30 dias com sua licença ativa.
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+      <button type="button" id="btnAtivar3Bonus" class="btn btn-primary" onclick="ativarBonus3Addons()" disabled style="opacity:.6;">
+        <svg class="svg-ic" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        <span>Ativar meus 3 Addons por 30 dias</span>
+      </button>
+      <button type="button" id="btnManter197Top" class="btn btn-ok" style="display:none;" onclick="abrirModalPix3Addons()">
+        <svg class="svg-ic" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        <span>Manter os 3 (+R$ 197 Pix)</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- AS 4 MÁQUINAS RENDERIZADAS DINAMICAMENTE -->
+  <div id="machinesContainer"></div>
+
+  <!-- ANCORAGEM DE VALOR + CONTINUIDADE + PACOTE ALL-ACCESS -->
+  <section class="panel" id="secPacotes" style="margin-top:46px;">
+    <span class="eyebrow">Conta Transparente • Valor Avulso vs Pacotes</span>
+    <h2 style="margin:10px 0 6px;font-size:26px;line-height:1.15;">Quanto custariam todas as ferramentas separadas?</h2>
+    <p style="margin:0;font-size:14.5px;color:var(--fnw-muted,var(--muted));max-width:780px;">
+      Somando as <strong>10 ferramentas prontas</strong> das 4 Máquinas no valor avulso individual, o conjunto soma <strong style="color:var(--fnw-text,var(--text));">R$ 1.620/mês (R$ 19.440/ano)</strong> — sem contar o motor do Dimensions Radar B2B nem os novos módulos que entram no roadmap. Escolha o caminho mais inteligente para a sua fase:
+    </p>
+
+    <div class="offer-grid">
+      <!-- CAMINHO 1: PACK 3 ADDONS (+R$ 197) -->
+      <div class="offer-card">
+        <div>
+          <span class="badge-sel">Continuidade dos 3 Escolhidos</span>
+          <h3 style="margin:10px 0 4px;font-size:20px;">Manter seus 3 Addons</h3>
+          <div class="strike" id="pack3Ancora">Valor avulso estimado: até R$ 641/mês</div>
+          <div class="price-big" style="margin:6px 0 10px;">+ R$ 197<span style="font-size:13px;font-weight:600;color:var(--fnw-muted,var(--muted));"> / ciclo</span></div>
+          <ul style="margin:0;padding-left:18px;font-size:13px;color:var(--fnw-muted,var(--muted));display:flex;flex-direction:column;gap:6px;">
+            <li>Mantém os <strong>3 módulos escolhidos</strong> ativos na sua mesma chave.</li>
+            <li>Liberação imediata via <strong>QR Code Pix / Asaas</strong>.</li>
+            <li>Pode trocar de módulos ou migrar para o All-Access quando quiser.</li>
+          </ul>
+        </div>
+        <button type="button" class="btn btn-primary" style="width:100%;" onclick="abrirModalPix3Addons()">
+          <svg class="svg-ic" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          <span>Gerar QR Code Pix (+R$ 197)</span>
+        </button>
+      </div>
+
+      <!-- CAMINHO 2: PACOTE ALL-ACCESS (TODAS + FUTURAS ENQUANTO CONTRATO ATIVO) -->
+      <div class="offer-card featured">
+        <div>
+          <span class="badge-ok">Acesso Total • Contrato Ativo</span>
+          <h3 style="margin:10px 0 4px;font-size:20px;">Pacote All-Access (4 Máquinas)</h3>
+          <div class="strike">10 ferramentas separadas: R$ 1.620/mês</div>
+          <div class="price-big" style="margin:6px 0 10px;color:var(--fnw-accent,var(--accent));">Todas + Futuras<span style="font-size:13px;font-weight:600;color:var(--fnw-muted,var(--muted));"> liberadas</span></div>
+          <ul style="margin:0;padding-left:18px;font-size:13px;color:var(--fnw-text,var(--text));display:flex;flex-direction:column;gap:6px;">
+            <li><strong>Todas as 10 ferramentas</strong> das 4 Máquinas desbloqueadas hoje.</li>
+            <li><strong>Acesso Lifetime às novidades:</strong> todo novo addon desenvolvido entra automaticamente enquanto seu contrato estiver ativo.</li>
+            <li><strong>1 única chave</strong> unificada + histórico na nuvem + prioridade em evoluções.</li>
+          </ul>
+        </div>
+        <button type="button" class="btn btn-primary" style="width:100%;" onclick="solicitarAllAccess()">
+          <svg class="svg-ic" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+          <span>Solicitar Proposta All-Access →</span>
+        </button>
+      </div>
+
+      <!-- CAMINHO 3: DIMENSIONS OS (TUDO + ASSESSORIA) -->
+      <div class="offer-card">
+        <div>
+          <span class="price-pill" style="color:#b45309;border-color:rgba(180,83,9,.35);">Em breve • Vagas Limitadas</span>
+          <h3 style="margin:10px 0 4px;font-size:20px;">Dimensions OS (Web ou Desktop)</h3>
+          <div class="strike">All-Access + Radar Multi-ICP + Assessoria</div>
+          <div class="price-big" style="margin:6px 0 10px;">R$ 4.999<span style="font-size:13px;font-weight:600;color:var(--fnw-muted,var(--muted));"> a 6.999/mês</span></div>
+          <ul style="margin:0;padding-left:18px;font-size:13px;color:var(--fnw-muted,var(--muted));display:flex;flex-direction:column;gap:6px;">
+            <li><strong>Todas as ferramentas e futuras novidades inclusas</strong> sem cobrança por addon.</li>
+            <li><strong>Assessoria Mensal (Web)</strong> ou <strong>Quinzenal + Agente IA C-Level (Desktop)</strong>.</li>
+            <li>Mesma chave do Nível 1 migra com toda a calibragem.</li>
+          </ul>
+        </div>
+        <a href="dimensions_radar.html#secDimensionsOs" class="btn" style="width:100%;">
+          <span>Ver Níveis 3 e 4 (Fila de Espera)</span>
+          <svg class="svg-ic" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- MODAL QR CODE PIX +R$ 197 (MANTER 3 ADDONS) -->
+<div class="modal-bg" id="modalPix3" onclick="if(event.target===this)fecharModalPix3()">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
+      <strong style="font-size:16px;">Manter seus 3 Addons (+R$ 197,00)</strong>
+      <button type="button" class="btn btn-sm" onclick="fecharModalPix3()">✕</button>
+    </div>
+    <p style="margin:0 0 12px;font-size:13px;color:var(--fnw-muted,var(--muted));">
+      Você escolheu manter ativos na mesma licença os módulos abaixo. Pague via <strong>Asaas (Pix / Boleto)</strong> ou copie a chave Pix direta e envie o comprovante para liberação imediata:
+    </p>
+    <div id="modalPix3Lista" style="padding:10px 12px;border-radius:10px;background:var(--fnw-card2,var(--card2));border:1px solid var(--fnw-border,var(--border));font-size:12.5px;font-weight:700;margin-bottom:14px;"></div>
+
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <button type="button" class="btn btn-primary" style="width:100%;padding:12px;" onclick="abrirCheckoutAsaasAddons()">
+        <span>Abrir Checkout Asaas — R$ 197,00 (Pix / Boleto) ↗</span>
+      </button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn" style="flex:1;" onclick="copiarPixDiretoVitrine()">Copiar Chave Pix (sobral.pessoal@gmail.com)</button>
+        <button type="button" class="btn btn-ok" style="flex:1;" onclick="enviarConfirmacaoAddonsWhats()">Confirmar no WhatsApp ↗</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="fnw_theme_kit.js?v=20261231b"></script>
+<script>
+if (window.FNWThemeKit) window.FNWThemeKit.mount("#fnwThemeMount", { showIa: true });
+
+const API_URL = "https://script.google.com/macros/s/AKfycby2_Ac3uSksuJCybRcX1djvKyD2c86oX44hwrG2kNYdYNcP5giT-grBu5u8tvpz6_nU/exec";
+const PIX_CHAVE = "sobral.pessoal@gmail.com";
+const FNW_WHATS = "5511911595028";
+const ASAAS_PACK3_URL = "https://www.asaas.com/000/c/yhzbqbuhrmrto8mg"; // Pode trocar por link dedicado Pack 3 Addons no Asaas
+
+const MACHINES_CATALOG = [
+  {
+    id: "produto",
+    titulo: "1. Máquina de Produto",
+    subtitulo: "Clareza de oferta, posicionamento e calibragem do cliente ideal",
+    addons: [
+      {
+        id: "dim:geriah-fractal",
+        nome: "Auto-GERIAH & GERIAH Fractal",
+        preco: 197,
+        url: "dimensions/geriah-fractal.html",
+        desc: "Diagnóstico estratégico a partir da URL da sua empresa, revelando posicionamento, oferta e nichos de maior aderência.",
+        ganho: "Substitui semanas de consultoria inicial de posicionamento em minutos."
+      },
+      {
+        id: "calibrador-icp",
+        nome: "Calibrador de ICP (Nuvem)",
+        preco: 97,
+        url: "index.html?open=icp",
+        desc: "Memória na nuvem de quem aprovar, quem excluir e critérios de porte/CNAE sincronizados com todas as buscas.",
+        ganho: "Mantém a precisão da equipe comercial afinada em qualquer dispositivo."
+      },
+      {
+        id: "compositor-oferta",
+        nome: "Compositor de Oferta",
+        preco: 147,
+        url: "compositor_oferta_fnw.html",
+        desc: "Estrutura promessa, entregáveis, ancoragem de valor e proposta comercial alinhada à dor de cada prospecto.",
+        ganho: "Transforma proposta genérica em oferta irresistível sob medida."
+      }
+    ]
+  },
+  {
+    id: "marketing",
+    titulo: "2. Máquina de Marketing",
+    subtitulo: "Comunicação cirúrgica, roteiros e vídeo personalizado para abrir portas",
+    addons: [
+      {
+        id: "refinar-texto",
+        nome: "Refinar Texto & Cadência",
+        preco: 97,
+        url: "index.html?open=refinar",
+        desc: "Lapida áudios transcritos, abordagens de WhatsApp, e-mails e follow-ups no método de 4 passos sem parecer spam.",
+        ganho: "Aumenta taxa de resposta mantendo o tom consultivo da sua marca."
+      },
+      {
+        id: "video-pitch",
+        nome: "Video Pitch Studio",
+        preco: 197,
+        url: "video_studio.html",
+        desc: "Cria roteiros, narrações e páginas de degustação em vídeo para aquecer decisores antes da reunião.",
+        ganho: "Diferencia sua abordagem no meio de dezenas de textos iguais."
+      }
+    ]
+  },
+  {
+    id: "vendas",
+    titulo: "3. Máquina de Vendas",
+    subtitulo: "Condução de reunião, apresentação de alto impacto e fechamento sem atrito",
+    addons: [
+      {
+        id: "smartcloser-deck",
+        nome: "SmartCloser Deck",
+        preco: 197,
+        url: "index.html?open=deck",
+        desc: "Deck comercial interativo pronto para conduzir diagnóstico e fechamento ao vivo com o decisor.",
+        ganho: "Padroniza a apresentação de fechamento em todo o time de vendas."
+      },
+      {
+        id: "cobranca-pix",
+        nome: "Cobrança & Pix Express",
+        preco: 97,
+        url: "cobranca_fnw.html",
+        desc: "Gera cobrança e QR Code Pix na hora da reunião para fechar enquanto o cliente está quente.",
+        ganho: "Elimina o famoso 'me manda por e-mail que depois eu pago'."
+      }
+    ]
+  },
+  {
+    id: "operacoes",
+    titulo: "4. Máquina de Operações",
+    subtitulo: "Inteligência territorial, governança executiva e segurança contratual",
+    addons: [
+      {
+        id: "mapa-territorial",
+        nome: "Mapa Territorial B2B",
+        preco: 247,
+        url: "mapa_territorial.html",
+        desc: "Visualiza oportunidades geográficas, clusters por cidade/região e expansão de matrizes e filiais no mapa.",
+        ganho: "Enxerga bolsões de mercado e organiza rotas/territórios comerciais."
+      },
+      {
+        id: "assistente-executivo",
+        nome: "Assistente Executivo & BI",
+        preco: 197,
+        url: "assistente_executivo.html",
+        desc: "Painel executivo de ROI, horas economizadas, auditoria de ações da equipe e consumo de IA em tempo real.",
+        ganho: "Dá visibilidade C-Level do retorno real da operação comercial."
+      },
+      {
+        id: "termos-contrato",
+        nome: "Termos & Contrato",
+        preco: 147,
+        url: "index.html?open=contrato",
+        desc: "Gera minutas comerciais, escopo de entrega e termos prontos para fechar seus clientes finais com segurança.",
+        ganho: "Acelera o jurídico comercial sem travar a assinatura do contrato."
+      }
+    ]
+  }
+];
+
+const ALL_ADDONS = MACHINES_CATALOG.flatMap(m => m.addons.map(a => ({ ...a, machine: m.titulo })));
+const STORAGE_VITRINE_KEY = "fnw_vitrine_addons_state_v1";
+
+let _vState = {
+  email: "",
+  key: "",
+  cliente: "",
+  connected: false,
+  selected: [],       // até 3 IDs selecionados antes de ativar
+  unlocked: [],       // IDs já liberados na licença (bônus 30d ou pagos)
+  bonusExpiraEm: "",  // YYYY-MM-DD
+  allAccess: false
+};
+
+function escHtml(s) {
+  return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  if (!el) return;
+  el.textContent = msg;
+  el.style.display = "block";
+  clearTimeout(window._tToast);
+  window._tToast = setTimeout(() => { el.style.display = "none"; }, 3200);
+}
+
+function openSidePopup(url, label) {
+  const isMob = window.innerWidth <= 820 || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+  if (!isMob) {
+    const w = Math.max(460, Math.round(window.screen.availWidth * 0.42));
+    const h = window.screen.availHeight;
+    const left = Math.max(0, window.screen.availWidth - w);
+    window.open(url, "radarB2BSidePopup", `width=${w},height=${h},left=${left},top=0,resizable=yes,scrollbars=yes`);
+  } else {
+    window.open(url, "_blank", "noopener,noreferrer");
+  }
+  if (label) showToast(`Abrindo ${label}...`);
+}
+
+function saveVitrineLocal() {
+  try { localStorage.setItem(STORAGE_VITRINE_KEY, JSON.stringify(_vState)); } catch (e) {}
+}
+
+function loadSavedIdentity() {
+  try {
+    const savedV = JSON.parse(localStorage.getItem(STORAGE_VITRINE_KEY) || "null");
+    if (savedV && typeof savedV === "object") _vState = { ..._vState, ...savedV };
+  } catch (e) {}
+  try {
+    const club = JSON.parse(localStorage.getItem("fnw_lead_club_state_v1") || "null");
+    if (club) {
+      if (!_vState.email && (club.memberEmail || (club.user && club.user.email))) {
+        _vState.email = club.memberEmail || club.user.email;
+      }
+      if (!_vState.key && club.memberKey && /^FNW-/i.test(club.memberKey)) {
+        _vState.key = club.memberKey;
+      }
+    }
+  } catch (e) {}
+  try {
+    const qs = new URLSearchParams(window.location.search);
+    if (qs.get("email")) _vState.email = qs.get("email").trim().toLowerCase();
+    if (qs.get("key")) _vState.key = qs.get("key").trim().toUpperCase();
+  } catch (e) {}
+  if (document.getElementById("vEmail")) document.getElementById("vEmail").value = _vState.email || "";
+  if (document.getElementById("vKey")) document.getElementById("vKey").value = _vState.key || "";
+}
+
+async function conectarLicencaVitrine(silent) {
+  const email = (document.getElementById("vEmail")?.value || "").trim().toLowerCase();
+  const key = (document.getElementById("vKey")?.value || "").trim().toUpperCase();
+  const stEl = document.getElementById("vLicStatus");
+  if (!key) {
+    if (!silent && stEl) { stEl.style.color = "#dc2626"; stEl.textContent = "Informe sua chave Dimensions (ex.: FNW-CLUB-...) para conectar."; }
+    return;
+  }
+  if (stEl) { stEl.style.color = "var(--fnw-accent,#1e249b)"; stEl.textContent = "Validando sua licença na nuvem..."; }
+  try {
+    const r = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "validar_membro_b2b_club", email, key })
+    });
+    const d = await r.json();
+    if (!d || !d.ok) {
+      _vState.connected = false;
+      if (stEl) { stEl.style.color = "#dc2626"; stEl.textContent = (d && d.error) || "Chave não encontrada ou inativa."; }
+      renderVitrine();
+      return;
+    }
+    _vState.connected = true;
+    _vState.email = d.email || email;
+    _vState.key = d.key || key;
+    _vState.cliente = d.cliente || "";
+    _vState.unlocked = Array.isArray(d.addons_liberados) ? d.addons_liberados : _vState.unlocked;
+    _vState.allAccess = Boolean(d.all_access || _vState.unlocked.includes("*"));
+    if (d.bonus_addons_30d && d.bonus_addons_30d.expira_em) {
+      _vState.bonusExpiraEm = d.bonus_addons_30d.expira_em;
+      if (Array.isArray(d.bonus_addons_30d.addons)) {
+        d.bonus_addons_30d.addons.forEach(a => { if (!_vState.unlocked.includes(a)) _vState.unlocked.push(a); });
+      }
+    }
+    saveVitrineLocal();
+    if (stEl) {
+      stEl.style.color = "#047857";
+      const extraExp = _vState.bonusExpiraEm ? ` • Bônus 30 dias ativo até ${_vState.bonusExpiraEm}` : "";
+      stEl.innerHTML = `✅ Licença conectada: <strong>${escHtml(_vState.cliente || _vState.email)}</strong> (${escHtml(_vState.key)})${extraExp}`;
+    }
+    if (!silent) showToast("Licença conectada! Escolha até 3 ferramentas para ativar por 30 dias.");
+    renderVitrine();
+  } catch (e) {
+    if (stEl) { stEl.style.color = "#dc2626"; stEl.textContent = "Não foi possível validar agora. Tente novamente."; }
+  }
+}
+
+function toggleSelectAddon(addonId) {
+  if (_vState.allAccess || _vState.unlocked.includes(addonId)) return;
+  const idx = _vState.selected.indexOf(addonId);
+  if (idx >= 0) {
+    _vState.selected.splice(idx, 1);
+  } else {
+    if (_vState.selected.length >= 3) {
+      showToast("Você já selecionou 3 ferramentas para o bônus de 30 dias. Desmarque uma para trocar — ou conheça o All-Access abaixo.");
+      return;
+    }
+    _vState.selected.push(addonId);
+  }
+  saveVitrineLocal();
+  renderVitrine();
+}
+
+function abrirFerramentaAddon(addonId) {
+  const item = ALL_ADDONS.find(a => a.id === addonId);
+  if (!item) return;
+  const sep = item.url.includes("?") ? "&" : "?";
+  const params = new URLSearchParams();
+  if (_vState.email) params.set("email", _vState.email);
+  if (_vState.key) params.set("key", _vState.key);
+  const fullUrl = item.url + (params.toString() ? (sep + params.toString()) : "");
+  openSidePopup(fullUrl, item.nome);
+}
+
+async function ativarBonus3Addons() {
+  if (_vState.selected.length === 0) {
+    showToast("Escolha até 3 ferramentas nas 4 Máquinas abaixo primeiro.");
+    return;
+  }
+  if (!_vState.connected || !_vState.key) {
+    showToast("Conecte sua chave Dimensions acima (ex.: FNW-CLUB-...) para liberar os 30 dias grátis.");
+    document.getElementById("vKey")?.focus();
+    return;
+  }
+  const btn = document.getElementById("btnAtivar3Bonus");
+  if (btn) { btn.disabled = true; btn.textContent = "Ativando seus 30 dias grátis..."; }
+  try {
+    const r = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        action: "ativar_bonus_addons_30d",
+        email: _vState.email,
+        key: _vState.key,
+        addons: _vState.selected.slice(0, 3)
+      })
+    });
+    const d = await r.json();
+    if (!d || !d.ok) {
+      showToast((d && d.error) || "Não foi possível ativar agora.");
+      return;
+    }
+    _vState.unlocked = Array.isArray(d.addons_liberados) ? d.addons_liberados : _vState.selected.slice(0, 3);
+    _vState.bonusExpiraEm = d.expira_em || "";
+    _vState.selected = [];
+    saveVitrineLocal();
+    showToast(`Bônus ativado! Seus 3 addons estão liberados por 30 dias (até ${_vState.bonusExpiraEm}).`);
+    renderVitrine();
+  } catch (e) {
+    showToast("Erro de conexão ao ativar bônus.");
+  } finally {
+    if (btn) btn.disabled = false;
+    renderVitrine();
+  }
+}
+
+function renderVitrine() {
+  const cont = document.getElementById("machinesContainer");
+  if (!cont) return;
+
+  const unlockedKnown = ALL_ADDONS.filter(a => _vState.allAccess || _vState.unlocked.includes(a.id));
+  const hasBonusActive = !_vState.allAccess && unlockedKnown.length > 0 && Boolean(_vState.bonusExpiraEm);
+  const selObjs = _vState.selected.map(id => ALL_ADDONS.find(a => a.id === id)).filter(Boolean);
+  const somaSel = selObjs.reduce((acc, a) => acc + a.preco, 0);
+
+  const titEl = document.getElementById("bonusBarTitle");
+  const subEl = document.getElementById("bonusBarSub");
+  const btnAtv = document.getElementById("btnAtivar3Bonus");
+  const btn197 = document.getElementById("btnManter197Top");
+
+  if (_vState.allAccess) {
+    if (titEl) titEl.textContent = "Acesso Total Ativo (All-Access — 10/10 ferramentas liberadas)";
+    if (subEl) subEl.innerHTML = "Todas as 4 Máquinas e futuras ferramentas liberadas na sua licença.";
+    if (btnAtv) btnAtv.style.display = "none";
+    if (btn197) btn197.style.display = "none";
+  } else if (hasBonusActive) {
+    const somaUnl = unlockedKnown.reduce((acc, a) => acc + a.preco, 0);
+    if (titEl) titEl.textContent = `Bônus 30 Dias Ativo (${unlockedKnown.length} ferramenta${unlockedKnown.length === 1 ? "" : "s"} liberada${unlockedKnown.length === 1 ? "" : "s"} até ${_vState.bonusExpiraEm})`;
+    if (subEl) subEl.innerHTML = `Valor avulso liberado no seu bônus: <strong>R$ ${somaUnl}/mês</strong> • Depois dos 30 dias, mantenha por +R$ 197.`;
+    if (btnAtv) btnAtv.style.display = "none";
+    if (btn197) btn197.style.display = "inline-flex";
+  } else {
+    if (titEl) titEl.textContent = `Seleção Bônus 30 Dias: ${_vState.selected.length} de 3 ferramentas escolhidas`;
+    if (subEl) subEl.innerHTML = `Valor avulso selecionado: <strong>R$ ${somaSel}/mês</strong> • Grátis por 30 dias com sua licença ativa.`;
+    if (btnAtv) {
+      btnAtv.style.display = "inline-flex";
+      btnAtv.disabled = _vState.selected.length === 0;
+      btnAtv.style.opacity = _vState.selected.length === 0 ? "0.55" : "1";
+    }
+    if (btn197) btn197.style.display = "none";
+  }
+
+  cont.innerHTML = MACHINES_CATALOG.map(m => {
+    const subTot = m.addons.reduce((s, a) => s + a.preco, 0);
+    const cardsHtml = m.addons.map(a => {
+      const isUnl = _vState.allAccess || _vState.unlocked.includes(a.id);
+      const isSel = !isUnl && _vState.selected.includes(a.id);
+      const cls = isUnl ? "addon-card unlocked" : (isSel ? "addon-card selected" : "addon-card");
+      const statusBadge = isUnl
+        ? `<span class="badge-ok">Liberado na sua chave</span>`
+        : (isSel ? `<span class="badge-sel">Escolhido (${_vState.selected.indexOf(a.id) + 1}/3)</span>` : `<span class="price-pill">Avulso R$ ${a.preco}/mês</span>`);
+
+      let actionBtn = "";
+      if (isUnl) {
+        actionBtn = `<button type="button" class="btn btn-ok" style="width:100%;" onclick="abrirFerramentaAddon('${a.id}')"><span>Abrir Ferramenta</span><svg class="svg-ic" viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></button>`;
+      } else if (hasBonusActive) {
+        actionBtn = `<button type="button" class="btn" style="width:100%;" onclick="document.getElementById('secPacotes').scrollIntoView({behavior:'smooth',block:'start'})"><span>Liberar no All-Access</span></button>`;
+      } else {
+        actionBtn = `<button type="button" class="btn ${isSel ? "btn-primary" : ""}" style="width:100%;" onclick="toggleSelectAddon('${a.id}')"><span>${isSel ? "Selecionado para Bônus 30d ✓" : "Escolher no Bônus 30 dias"}</span></button>`;
+      }
+
+      return `
+        <article class="${cls}">
+          <div>
+            <div class="addon-top">
+              <h3 class="addon-name">${escHtml(a.nome)}</h3>
+              ${statusBadge}
+            </div>
+            <p class="addon-desc">${escHtml(a.desc)}</p>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div class="addon-gain"><strong>Ganho direto:</strong> ${escHtml(a.ganho)}</div>
+            ${actionBtn}
+          </div>
+        </article>`;
+    }).join("");
+
+    return `
+      <section class="machine-sec">
+        <div class="machine-head">
+          <div>
+            <h2 class="machine-title">${escHtml(m.titulo)}</h2>
+            <div class="machine-sub">${escHtml(m.subtitulo)}</div>
+          </div>
+          <span class="price-pill">Avulso desta máquina: R$ ${subTot}/mês</span>
+        </div>
+        <div class="grid-cards">${cardsHtml}</div>
+      </section>`;
+  }).join("");
+}
+
+function abrirModalPix3Addons() {
+  const m = document.getElementById("modalPix3");
+  const listEl = document.getElementById("modalPix3Lista");
+  const chosenIds = _vState.unlocked.length ? _vState.unlocked : _vState.selected;
+  const names = chosenIds.map(id => {
+    const it = ALL_ADDONS.find(a => a.id === id);
+    return it ? `${it.nome} (Avulso R$ ${it.preco}/mês)` : id;
+  });
+  if (listEl) {
+    listEl.innerHTML = names.length
+      ? names.map((n, i) => `<div>${i + 1}. ${escHtml(n)}</div>`).join("")
+      : "Escolha até 3 módulos nas 4 Máquinas para incluir no pacote +R$ 197.";
+  }
+  if (m) m.style.display = "flex";
+}
+
+function fecharModalPix3() {
+  const m = document.getElementById("modalPix3");
+  if (m) m.style.display = "none";
+}
+
+function abrirCheckoutAsaasAddons() {
+  openSidePopup(ASAAS_PACK3_URL, "Checkout Asaas — Pack 3 Addons (R$ 197)");
+}
+
+async function copiarPixDiretoVitrine() {
+  try { await navigator.clipboard.writeText(PIX_CHAVE); } catch (e) {}
+  showToast("Chave Pix copiada: " + PIX_CHAVE);
+}
+
+function enviarConfirmacaoAddonsWhats() {
+  const chosenIds = _vState.unlocked.length ? _vState.unlocked : _vState.selected;
+  const names = chosenIds.map(id => (ALL_ADDONS.find(a => a.id === id) || {}).nome || id).join(", ");
+  const txt = `Olá! Quero manter meus 3 addons no Dimensions (+R$ 197): ${names || "3 addons escolhidos"} na chave ${_vState.key || "(minha licença)"}.`;
+  const url = `https://api.whatsapp.com/send?phone=${FNW_WHATS}&text=${encodeURIComponent(txt)}`;
+  const isMob = window.innerWidth <= 820 || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+  if (isMob) window.location.href = url;
+  else openSidePopup(url, "WhatsApp FNW");
+}
+
+function solicitarAllAccess() {
+  fetch(API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({
+      action: "registrar_lp_lite",
+      tipo_registro: "LISTA_ESPERA_GO",
+      nome: _vState.cliente || "Interessado All-Access",
+      empresa: _vState.key || "Vitrine 4 Maquinas",
+      email: _vState.email || "",
+      site: "Pacote All-Access (10 Ferramentas + Futuras enquanto contrato ativo)",
+      rodada: "ALL_ACCESS_VITRINE",
+      comentario_calibragem: "Solicitou proposta All-Access na Vitrine das 4 Maquinas"
+    })
+  }).catch(() => {});
+  const txt = `Olá! Quero conhecer a proposta do Pacote All-Access (todas as 10 ferramentas das 4 Máquinas + futuras ferramentas liberadas enquanto contrato ativo). Chave atual: ${_vState.key || "ainda sem chave"}.`;
+  const url = `https://api.whatsapp.com/send?phone=${FNW_WHATS}&text=${encodeURIComponent(txt)}`;
+  const isMob = window.innerWidth <= 820 || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+  if (isMob) window.location.href = url;
+  else openSidePopup(url, "Proposta All-Access");
+}
+
+(function bootVitrine() {
+  const apBtn = document.querySelector("#fnwThemeMount .fnw-ap-btn");
+  if (apBtn) {
+    apBtn.innerHTML = `<svg class="svg-ic" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg><span>Aparência</span>`;
+  }
+  loadSavedIdentity();
+  renderVitrine();
+  if (_vState.key) conectarLicencaVitrine(true);
+})();
+</script>
+</body>
+</html>

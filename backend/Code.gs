@@ -2657,7 +2657,7 @@ function validarMembroB2bClub_(body) {
   const today = new Date().toISOString().slice(0, 10);
 
   for (let i = 1; i < rows.length; i++) {
-    const [cliente, rowEmail, chave, status, validade, , , , codigoConfig] = rows[i];
+    const [cliente, rowEmail, chave, status, validade, , , , codigoConfig, addonsFreeRaw, addonsPaidRaw] = rows[i];
     const rKey = String(chave || "").trim().toUpperCase();
     const rMail = String(rowEmail || "").trim().toLowerCase();
     if (rKey === key && (!email || rMail === email)) {
@@ -2665,6 +2665,13 @@ function validarMembroB2bClub_(body) {
       const ativo = String(status || "").trim().toLowerCase() === "ativo" && valStr >= today;
       if (!ativo) return { ok: false, error: "Licença inativa ou vencida (" + valStr + ")." };
       const cfg = safeParseJson_(String(codigoConfig || "{}"), {});
+      const freeArr = parseAddonList_(addonsFreeRaw);
+      const paidArr = parseAddonList_(addonsPaidRaw);
+      const bonusObj = cfg.bonus_addons_30d || null;
+      const bonusAtivo = Boolean(bonusObj && bonusObj.expira_em && String(bonusObj.expira_em) >= today);
+      const bonusArr = bonusAtivo && Array.isArray(bonusObj.addons) ? bonusObj.addons : [];
+      const merged = Array.from(new Set(freeArr.concat(paidArr).concat(bonusArr)));
+      const allAccess = merged.includes("*") || Boolean(cfg.all_access);
       return {
         ok: true,
         cliente: String(cliente || ""),
@@ -2674,11 +2681,89 @@ function validarMembroB2bClub_(body) {
         daily_limit: Number(cfg.daily_limit || 7),
         nichos_ativos: Number(cfg.nichos_ativos || 1),
         plano: String(cfg.plano || "Dimensions Radar B2B"),
-        calibragem: cfg.calibragem || null
+        calibragem: cfg.calibragem || null,
+        addons_liberados: merged,
+        all_access: allAccess,
+        bonus_addons_30d: bonusObj
       };
     }
   }
   return { ok: false, error: "Código não encontrado ou e-mail não confere." };
+}
+
+function ativarBonusAddons30d_(body) {
+  const key = String(body.key || "").trim().toUpperCase();
+  const email = String(body.email || "").trim().toLowerCase();
+  const rawAddons = Array.isArray(body.addons) ? body.addons : [];
+  const chosen = Array.from(new Set(rawAddons.map(a => String(a || "").trim().toLowerCase()).filter(Boolean))).slice(0, 3);
+  if (!key) return { ok: false, error: "Informe sua chave Dimensions." };
+  if (!chosen.length) return { ok: false, error: "Selecione até 3 ferramentas para ativar o bônus de 30 dias." };
+
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sheet = ss.getSheetByName("Licencas");
+  if (!sheet) return { ok: false, error: "Aba Licencas indisponível." };
+  const rows = sheet.getDataRange().getValues();
+  const today = new Date().toISOString().slice(0, 10);
+
+  for (let i = 1; i < rows.length; i++) {
+    const rKey = String(rows[i][2] || "").trim().toUpperCase();
+    const rMail = String(rows[i][1] || "").trim().toLowerCase();
+    if (rKey !== key || (email && rMail !== email)) continue;
+
+    const valRaw = rows[i][4];
+    const valStr = valRaw instanceof Date ? valRaw.toISOString().slice(0, 10) : String(valRaw || "").slice(0, 10);
+    const ativo = String(rows[i][3] || "").trim().toLowerCase() === "ativo" && valStr >= today;
+    if (!ativo) return { ok: false, error: "Licença inativa ou expirada." };
+
+    const cfg = safeParseJson_(String(rows[i][8] || "{}"), {});
+    if (cfg.bonus_addons_30d && cfg.bonus_addons_30d.expira_em && Array.isArray(cfg.bonus_addons_30d.addons) && cfg.bonus_addons_30d.addons.length) {
+      return {
+        ok: true,
+        ja_ativado: true,
+        addons_liberados: cfg.bonus_addons_30d.addons,
+        expira_em: cfg.bonus_addons_30d.expira_em
+      };
+    }
+
+    const expDate = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+    const expStr = Utilities.formatDate(expDate, Session.getScriptTimeZone(), "yyyy-MM-dd");
+    cfg.bonus_addons_30d = { addons: chosen, ativado_em: today, expira_em: expStr };
+
+    const freePrev = parseAddonList_(rows[i][9]);
+    const mergedFree = Array.from(new Set(freePrev.concat(chosen)));
+    sheet.getRange(i + 1, 9).setValue(JSON.stringify(cfg));
+    sheet.getRange(i + 1, 10).setValue(mergedFree.join(", "));
+
+    try {
+      registrarLpLite_({
+        tipo_registro: "VITRINE_BONUS_3_ADDONS",
+        nome: String(rows[i][0] || "").trim(),
+        empresa: rKey,
+        email: rMail,
+        site: chosen.join(", "),
+        rodada: "BONUS_30D_" + expStr,
+        comentario_calibragem: "Ativou 3 addons bonus por 30 dias: " + chosen.join(", ")
+      });
+    } catch (e) {}
+
+    try {
+      registrarTelemetriaVitrine_({
+        sid: rKey,
+        device: "web",
+        origem: "Vitrine_4_Maquinas",
+        nome: String(rows[i][0] || "").trim(),
+        email: rMail,
+        empresa: rKey,
+        evento: "ATIVOU_BONUS_3_ADDONS",
+        secao: "vitrine_addons",
+        alvo: chosen.join(", "),
+        detalhe: "Expira em " + expStr
+      });
+    } catch (e) {}
+
+    return { ok: true, addons_liberados: mergedFree, expira_em: expStr, bonus_addons_30d: cfg.bonus_addons_30d };
+  }
+  return { ok: false, error: "Chave não encontrada ou e-mail não confere." };
 }
 
 function registrarLpLite_(body) {
@@ -3032,6 +3117,11 @@ function doPost(e) {
 
     if (action === "validar_membro_b2b_club") {
       return ContentService.createTextOutput(JSON.stringify(validarMembroB2bClub_(body)))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
+    if (action === "ativar_bonus_addons_30d") {
+      return ContentService.createTextOutput(JSON.stringify(ativarBonusAddons30d_(body)))
         .setMimeType(ContentService.MimeType.JSON);
     }
 
