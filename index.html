@@ -7078,13 +7078,23 @@ async function abrirExpandirFiliaisModal(idx) {
   if (actEl) actEl.style.display = "none";
   if (modal) modal.style.display = "flex";
 
+  const cnpjRaiz8 = cnpjDig.length >= 8 ? cnpjDig.slice(0, 8) : "";
+  const normFil = (s) => String(s || "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\b(ltda|me|epp|eireli|s\/a|s\.a\.|sa|matriz|sede)\b/g, "").replace(/\s+/g, " ").trim();
+  const matrizNorm = normFil(matrizNome);
+  const razaoNorm = normFil(l.razao_social || "");
+  const cidMatrizNorm = normFil(l.cidade_uf || "");
+
   const prompt = [
-    `Você é um pesquisador B2B com Google Search ao vivo. Encontre as FILIAIS, UNIDADES, SEDES ou IGREJAS-FILHAS reais ligadas à matriz abaixo:`,
-    `MATRIZ: ${matrizNome}${l.razao_social ? " (" + l.razao_social + ")" : ""}`,
-    cnpjRaiz ? `CNPJ RAIZ DA MATRIZ: ${cnpjRaiz}/0002-... (busque filiais com a mesma raiz de CNPJ ou unidades oficiais divulgadas no site/Google)` : "",
+    `Você é um pesquisador B2B rigoroso com Google Search ao vivo. Encontre EXCLUSIVAMENTE FILIAIS, UNIDADES, LOJAS, PLANTAS ou IGREJAS-FILHAS reais e DISTINTAS da matriz abaixo.`,
+    `MATRIZ (PROIBIDO RETORNAR ESTA MATRIZ!): ${matrizNome}${l.razao_social ? " (" + l.razao_social + ")" : ""}`,
+    l.cnpj ? `CNPJ DA MATRIZ (PROIBIDO RETORNAR /0001-!): ${l.cnpj} — busque APENAS CNPJs com raiz ${cnpjRaiz} e sufixo /0002-, /0003-, /0004-... OU unidades/campi/lojas em endereços/cidades diferentes divulgados oficialmente no site/Google.` : "",
     `CIDADE/UF DA MATRIZ: ${l.cidade_uf || "Brasil"} | SITE: ${l.site || "não informado"}`,
-    `Liste até 12 unidades/filiais REAIS encontradas (não invente nenhuma). Retorne APENAS um array JSON válido sem markdown:`,
-    `[{"nome_fantasia":"Nome da Filial / Unidade","razao_social":"","cnpj":"00.000.000/0002-00 ou vazio","cidade_uf":"Cidade / UF","decisor_nome":"Responsável/Pastor/Gerente se público ou Diretoria Local","decisor_cargo":"Cargo","whatsapp_display":"Telefone/WhatsApp se público ou vazio","site":"URL da unidade ou matriz","fato_verificavel":"Endereço/bairro ou confirmação oficial da unidade"}]`
+    `REGRAS OBRIGATÓRIAS:`,
+    `1. NUNCA inclua a matriz, a sede principal nem nenhum CNPJ terminado em /0001-XX.`,
+    `2. Cada item DEVE ser uma unidade física/filial diferente (com CNPJ /0002+, ou cidade/bairro/unidade específica claramente identificada no nome_fantasia e no fato_verificavel).`,
+    `3. Se esta empresa operar APENAS na matriz e não possuir filiais ou unidades públicas reais, retorne exatamente um array vazio: [] (NÃO invente e NÃO repita a matriz!).`,
+    `Retorne APENAS um array JSON válido sem markdown (máx 12 filiais reais):`,
+    `[{"nome_fantasia":"Nome da Filial + Unidade/Bairro/Cidade","razao_social":"","cnpj":"00.000.000/0002-00 ou vazio","cidade_uf":"Cidade / UF","decisor_nome":"Responsável/Pastor/Gerente local se público ou Diretoria Local","decisor_cargo":"Cargo","whatsapp_display":"Telefone/WhatsApp da unidade se público ou vazio","site":"URL da unidade ou matriz","fato_verificavel":"Endereço completo / bairro / nº filial confirmando que é unidade distinta da matriz"}]`
   ].filter(Boolean).join("\n");
 
   try {
@@ -7105,25 +7115,80 @@ async function abrirExpandirFiliaisModal(idx) {
 
     const cl = String(rawOut || "").replace(/```(?:json)?/gi, "").replace(/```/g, "").trim();
     const m = cl.match(/\[[\s\S]*\]/);
-    const arr = JSON.parse((m ? m[0] : cl).replace(/,\s*([}\]])/g, "$1"));
-    if (!Array.isArray(arr) || !arr.length) {
-      throw new Error("Nenhuma filial pública localizada automaticamente para esta matriz.");
+    const arrRaw = JSON.parse((m ? m[0] : cl).replace(/,\s*([}\]])/g, "$1"));
+    if (!Array.isArray(arrRaw)) {
+      throw new Error("Nenhuma filial real (/0002+ ou unidade distinta) encontrada para esta matriz.");
+    }
+
+    // FILTRO RIGOROSO ANTI-MATRIZ E ANTI-DUPLICATA
+    const seenFil = new Set();
+    let descartadasMatriz = 0;
+    const arr = arrRaw.filter(f => {
+      if (!f || typeof f !== "object") return false;
+      const fCnpjDig = String(f.cnpj || "").replace(/\D/g, "");
+      const fNomeRaw = String(f.nome_fantasia || f.razao_social || "").trim();
+      const fNomeNorm = normFil(fNomeRaw);
+      const fCidNorm = normFil(f.cidade_uf || "");
+      const fFatoLow = String(f.fato_verificavel || "").toLowerCase();
+
+      // 1) Bloqueia mesmo CNPJ da matriz OU qualquer CNPJ /0001- (na Receita Federal /0001 é SEMPRE matriz!)
+      if (fCnpjDig.length === 14) {
+        if (cnpjDig.length === 14 && fCnpjDig === cnpjDig) { descartadasMatriz++; return false; }
+        const ordemFilial = fCnpjDig.slice(8, 12);
+        if (ordemFilial === "0001" && (!cnpjRaiz8 || fCnpjDig.slice(0, 8) === cnpjRaiz8)) {
+          descartadasMatriz++;
+          return false;
+        }
+      }
+
+      // 2) Bloqueia item rotulado como Matriz / Sede Principal sem menção de filial/unidade
+      if (/\b(matriz|sede principal)\b/i.test(fNomeRaw) && !/\b(filial|unidade|campus|loja|agencia|planta)\b/i.test(fNomeRaw)) {
+        descartadasMatriz++;
+        return false;
+      }
+
+      // 3) Se não tem CNPJ /0002+, bloqueia se for exatamente o mesmo nome + mesma cidade da matriz sem endereço/bairro distinto
+      const temCnpjFilialValido = fCnpjDig.length === 14 && fCnpjDig.slice(8, 12) !== "0001";
+      const mesmoNomeMatriz = Boolean(fNomeNorm && (fNomeNorm === matrizNorm || (razaoNorm && fNomeNorm === razaoNorm)));
+      const mesmaCidade = Boolean(fCidNorm && cidMatrizNorm && fCidNorm === cidMatrizNorm);
+      const temIndicadorUnidade = /\b(filial|unidade|campus|loja|bairro|shopping|centro|zona|sul|norte|leste|oeste|planta|cd|distribuicao|rua |av\.|avenida )\b/i.test(fNomeRaw + " " + fFatoLow);
+      if (!temCnpjFilialValido && mesmoNomeMatriz && mesmaCidade && !temIndicadorUnidade) {
+        descartadasMatriz++;
+        return false;
+      }
+
+      // 4) Deduplicação entre as filiais retornadas
+      const dedupKey = temCnpjFilialValido ? ("cnpj:" + fCnpjDig) : ("nm:" + fNomeNorm + "|" + fCidNorm);
+      if (seenFil.has(dedupKey)) return false;
+      seenFil.add(dedupKey);
+      return true;
+    });
+
+    if (!arr.length) {
+      throw new Error(`Nenhuma filial real (/0002+ ou unidade distinta) encontrada publicamente para "${matrizNome}". Esta empresa provavelmente opera apenas na matriz (${l.cidade_uf || "sede única"}).`);
     }
     _filiaisFoundList = arr;
-    if (st) { st.style.color = "#10b981"; st.textContent = `✅ ${arr.length} filial(is) / unidade(s) encontrada(s)! Marque as que deseja injetar ou baixar em CSV:`; }
+    if (st) {
+      st.style.color = "#10b981";
+      st.textContent = `✅ ${arr.length} filial(is) / unidade(s) distinta(s) encontrada(s)!${descartadasMatriz ? ` (${descartadasMatriz} registro(s) da matriz filtrado(s) automaticamente)` : ""} Marque as que deseja injetar ou baixar em CSV:`;
+    }
     if (listEl) {
-      listEl.innerHTML = arr.map((f, i) => `
+      listEl.innerHTML = arr.map((f, i) => {
+        const fDig = String(f.cnpj || "").replace(/\D/g, "");
+        const numFil = (fDig.length === 14 && fDig.slice(8, 12) !== "0001") ? `Filial /${fDig.slice(8, 12)}` : "Unidade";
+        return `
         <label style="display:flex;gap:10px;align-items:flex-start;padding:9px 11px;border-radius:9px;border:1px solid var(--fnw-border,#334155);background:var(--fnw-card2,rgba(15,23,42,.35));cursor:pointer;">
           <input type="checkbox" class="chk-filial-item" data-fidx="${i}" checked style="margin-top:3px;width:16px;height:16px;" />
           <div style="flex:1;min-width:0;font-size:12.5px;">
             <strong>${escHtml(f.nome_fantasia || f.razao_social || "Unidade")}</strong>
+            <span style="margin-left:6px;font-size:10px;font-weight:800;padding:2px 6px;border-radius:999px;background:rgba(16,185,129,.16);color:#10b981;">✓ ${numFil}</span>
             <span style="margin-left:6px;font-size:11px;color:var(--fnw-muted,#94a3b8);">📍 ${escHtml(f.cidade_uf || "")}</span>
             <div style="font-size:11.5px;color:var(--fnw-muted,#94a3b8);margin-top:2px;">
               ${f.cnpj ? `CNPJ: ${escHtml(f.cnpj)} • ` : ""}${f.whatsapp_display ? `Tel/WA: ${escHtml(f.whatsapp_display)} • ` : ""}${escHtml(f.fato_verificavel || "")}
             </div>
           </div>
-        </label>
-      `).join("");
+        </label>`;
+      }).join("");
     }
     if (actEl) actEl.style.display = "flex";
   } catch (err) {
