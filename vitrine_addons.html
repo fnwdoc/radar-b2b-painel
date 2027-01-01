@@ -350,21 +350,24 @@
         </button>
       </div>
 
-      <!-- 2. PACOTE ALL-ACCESS (10 FERRAMENTAS + FUTURAS ENQUANTO CONTRATO ATIVO) -->
+      <!-- 2. PACOTE ALL-ACCESS (10 FERRAMENTAS) + UPSELL FUTURAS FERRAMENTAS (+R$ 1.597) -->
       <div class="offer-card featured">
         <div>
           <span class="badge-ok">Melhor Custo-Benefício • Pré-Lançamento</span>
-          <h3 style="margin:10px 0 4px;font-size:19px;">All-Access (Todas + Futuras)</h3>
+          <h3 style="margin:10px 0 4px;font-size:19px;">All-Access (Todas as 10 Ferramentas)</h3>
           <div class="strike">Tabela das 10 ferramentas: R$ 4.770/mês (só Vídeo ou Contrato valem R$ 997 cada)</div>
           <div class="price-big" style="margin:6px 0 8px;color:var(--fnw-accent,var(--accent));">R$ 997<span style="font-size:13px;font-weight:600;color:var(--fnw-muted,var(--muted));">/mês (pré-lançamento)</span></div>
           <ul style="margin:0;padding-left:18px;font-size:12.5px;color:var(--fnw-text,var(--text));display:flex;flex-direction:column;gap:5px;">
-            <li><strong>Todas as 10 ferramentas Web</strong> das 4 Máquinas liberadas hoje.</li>
-            <li><strong>Futuras ferramentas inclusas (Lifetime de Contrato):</strong> cada novo addon lançado entra automaticamente enquanto seu contrato estiver ativo.</li>
-            <li>Pelo valor de <strong>1 única ferramenta de Vídeo ou Contrato</strong>, você leva todas as 10 + futuras.</li>
+            <li><strong>Todas as 10 ferramentas Web</strong> das 4 Máquinas liberadas hoje na mesma licença.</li>
+            <li>Pelo valor de <strong>1 única ferramenta de Vídeo ou Contrato</strong>, você desbloqueia todas as 10.</li>
           </ul>
+          <label style="margin-top:12px;padding:10px 11px;border-radius:10px;background:rgba(4,120,87,.09);border:1px solid rgba(4,120,87,.32);display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-size:12px;line-height:1.45;">
+            <input type="checkbox" id="chkUpsellFuturas" style="width:auto;margin-top:2px;" onchange="atualizarBotaoAllAccess()" />
+            <span><strong style="color:#047857;">+ Upsell Futuras Ferramentas (+R$ 1.597 único):</strong> garanta acesso automático a <strong>todas as novas ferramentas</strong> desenvolvidas pela FNW enquanto seu contrato estiver ativo.</span>
+          </label>
         </div>
-        <button type="button" class="btn btn-primary" style="width:100%;" onclick="solicitarAllAccess()">
-          <span>Quero All-Access (R$ 997 Pré-Lançamento) →</span>
+        <button type="button" id="btnSolicitarAllAccess" class="btn btn-primary" style="width:100%;" onclick="solicitarAllAccess()">
+          <span>Quero All-Access (R$ 997/mês) →</span>
         </button>
       </div>
 
@@ -457,6 +460,7 @@ const PIX_CHAVE = "sobral.pessoal@gmail.com";
 const FNW_WHATS = "5511911595028";
 const ASAAS_PACK3_URL = "https://www.asaas.com/000/c/yhzbqbuhrmrto8mg";
 const PRECO_ALL_ACCESS = 997;
+const PRECO_UPSELL_FUTURAS = 1597;
 const PRECO_COMBO_3 = 197;
 const PRECO_EXTRA_POR_ADDON = 97;
 
@@ -624,7 +628,7 @@ function calcularPrecoSelecao(ids) {
   if (calcProg >= PRECO_ALL_ACCESS || qtd >= 10) {
     return {
       qtd, somaTabela, precoFinal: PRECO_ALL_ACCESS,
-      label: `All-Access (Todas as 10 + Futuras): R$ ${PRECO_ALL_ACCESS}/mês (mais barato que ${qtd} soltos!)`,
+      label: `All-Access (Todas as 10 ferramentas): R$ ${PRECO_ALL_ACCESS}/mês (+R$ 1.597 upsell p/ futuras!)`,
       recomendaAllAccess: true
     };
   }
@@ -820,7 +824,7 @@ function renderVitrine() {
     if (titEl) titEl.textContent = calc.label;
     if (subEl) {
       const hintAll = calc.recomendaAllAccess
-        ? ` • <strong style="color:#047857;">Dica: por R$ ${PRECO_ALL_ACCESS}/mês você já leva TODAS as 10 + futuras ferramentas!</strong>`
+        ? ` • <strong style="color:#047857;">Dica: por R$ ${PRECO_ALL_ACCESS}/mês você leva TODAS as 10 ferramentas (+R$ 1.597 upsell inclui futuras!)</strong>`
         : (calc.qtd >= 1 && calc.qtd <= 2 ? ` • Marque 3 para cair para <strong>R$ ${PRECO_COMBO_3}/mês</strong> (Pré-Lançamento)` : "");
       subEl.innerHTML = `Tabela individual: <strong>R$ ${calc.somaTabela}/mês</strong>${hintAll}`;
     }
@@ -928,8 +932,8 @@ function abrirModalResumoMonteSeu() {
   }
   if (totEl) {
     totEl.innerHTML = calc.qtd > 0
-      ? `Tabela avulsa: R$ ${calc.somaTabela}/mês → <strong>Condição Pré-Lançamento: R$ ${calc.precoFinal}/mês</strong>${calc.recomendaAllAccess ? " (Todas as 10 + futuras ferramentas enquanto contrato ativo!)" : ""}`
-      : "Combo 3 Addons: R$ 197/mês • All-Access (10 + futuras): R$ 997/mês";
+      ? `Tabela avulsa: R$ ${calc.somaTabela}/mês → <strong>Condição Pré-Lançamento: R$ ${calc.precoFinal}/mês</strong>${calc.recomendaAllAccess ? " (Todas as 10 ferramentas • +R$ 1.597 upsell inclui futuras enquanto contrato ativo!)" : ""}`
+      : "Combo 3 Addons: R$ 197/mês • All-Access (10 ferramentas): R$ 997/mês (+R$ 1.597 upsell futuras)";
   }
   const m = document.getElementById("modalPixCalc");
   if (m) m.style.display = "flex";
@@ -960,7 +964,20 @@ function enviarConfirmacaoAddonsWhats() {
   else openSidePopup(url, "WhatsApp FNW");
 }
 
+function atualizarBotaoAllAccess() {
+  const chk = document.getElementById("chkUpsellFuturas");
+  const btn = document.getElementById("btnSolicitarAllAccess");
+  if (!btn) return;
+  btn.innerHTML = (chk && chk.checked)
+    ? `<span>Quero All-Access (R$ ${PRECO_ALL_ACCESS}/mês) + Futuras (+R$ ${PRECO_UPSELL_FUTURAS}) →</span>`
+    : `<span>Quero All-Access (R$ ${PRECO_ALL_ACCESS}/mês) →</span>`;
+}
+
 function solicitarAllAccess() {
+  const comFuturas = Boolean(document.getElementById("chkUpsellFuturas")?.checked);
+  const labelPlano = comFuturas
+    ? `All-Access R$ ${PRECO_ALL_ACCESS}/mes + Upsell Futuras Ferramentas (+R$ ${PRECO_UPSELL_FUTURAS} unico)`
+    : `All-Access R$ ${PRECO_ALL_ACCESS}/mes (10 Ferramentas atuais)`;
   fetch(API_URL, {
     method: "POST",
     headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -970,12 +987,14 @@ function solicitarAllAccess() {
       nome: _vState.cliente || "Interessado All-Access",
       empresa: _vState.key || "Vitrine 4 Maquinas",
       email: _vState.email || "",
-      site: "Pacote All-Access R$ 997/mes Pre-Lancamento (10 Ferramentas + Futuras enquanto contrato ativo)",
-      rodada: "ALL_ACCESS_VITRINE",
-      comentario_calibragem: "Solicitou Pacote All-Access Pre-Lancamento na Vitrine"
+      site: labelPlano,
+      rodada: comFuturas ? "ALL_ACCESS_UPSELL_FUTURAS" : "ALL_ACCESS_VITRINE",
+      comentario_calibragem: "Solicitou na Vitrine: " + labelPlano
     })
   }).catch(() => {});
-  const txt = `Olá! Quero garantir o Pacote All-Access de Pré-Lançamento (R$ ${PRECO_ALL_ACCESS}/mês — todas as 10 ferramentas das 4 Máquinas + futuras ferramentas enquanto meu contrato estiver ativo). Minha chave: ${_vState.key || "vou ativar Nível 1"}.`;
+  const txt = comFuturas
+    ? `Olá! Quero o Pacote All-Access de Pré-Lançamento (R$ ${PRECO_ALL_ACCESS}/mês — 10 ferramentas) + Upsell de Futuras Ferramentas (+R$ ${PRECO_UPSELL_FUTURAS} único, liberando todas as novidades enquanto meu contrato estiver ativo). Minha chave: ${_vState.key || "vou ativar Nível 1"}.`
+    : `Olá! Quero o Pacote All-Access de Pré-Lançamento (R$ ${PRECO_ALL_ACCESS}/mês — todas as 10 ferramentas das 4 Máquinas). Minha chave: ${_vState.key || "vou ativar Nível 1"}.`;
   const url = `https://api.whatsapp.com/send?phone=${FNW_WHATS}&text=${encodeURIComponent(txt)}`;
   const isMob = window.innerWidth <= 820 || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
   if (isMob) window.location.href = url;
