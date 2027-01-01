@@ -546,6 +546,60 @@
             </div>
           </div>
 
+          <!-- 0. CONTROLE GTM & PREÇOS DA SEMANA (VITRINE 4 MÁQUINAS) -->
+          <div style="padding:10px;border-radius:8px;border:1px solid var(--accent);background:var(--card);margin-bottom:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+              <strong style="font-size:12px;color:var(--text-strong);">⚡ Controle GTM &amp; Preços da Semana (Vitrine 4 Máquinas — Acione ou Pause a qualquer momento)</strong>
+              <span id="gtmCockpitStatus" style="font-size:11px;font-weight:700;color:var(--muted);">Carregando...</span>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:6px;margin-bottom:7px;">
+              <div>
+                <label style="font-size:10.5px;display:block;color:var(--muted);margin-bottom:2px;">Condição Pré-Lançamento</label>
+                <select id="gtmPromoAtivo" class="search-inp" style="width:100%;padding:5px 7px;font-size:11.5px;background:var(--fnw-input-bg,var(--card2));color:var(--fnw-input-text,var(--text));border-color:var(--fnw-input-border,var(--border));">
+                  <option value="true">🟢 ATIVA (Preços GTM)</option>
+                  <option value="false">⏸️ PAUSADA (Tabela Oficial R$ 4.770)</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:10.5px;display:block;color:var(--muted);margin-bottom:2px;">Rodízio 3 Addons / 7d</label>
+                <select id="gtmRodizioAtivo" class="search-inp" style="width:100%;padding:5px 7px;font-size:11.5px;background:var(--fnw-input-bg,var(--card2));color:var(--fnw-input-text,var(--text));border-color:var(--fnw-input-border,var(--border));">
+                  <option value="true">🟢 ATIVO (3 por semana)</option>
+                  <option value="false">⏸️ PAUSADO</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:10.5px;display:block;color:var(--muted);margin-bottom:2px;">Validade do Lote (opcional)</label>
+                <input id="gtmExpiraEm" type="date" class="search-inp" style="width:100%;padding:5px 7px;font-size:11.5px;background:var(--fnw-input-bg,var(--card2));color:var(--fnw-input-text,var(--text));border-color:var(--fnw-input-border,var(--border));" />
+              </div>
+              <div>
+                <label style="font-size:10.5px;display:block;color:var(--muted);margin-bottom:2px;">Combo 3 Addons (R$/mês)</label>
+                <input id="gtmPrecoCombo3" type="number" class="search-inp" value="197" style="width:100%;padding:5px 7px;font-size:11.5px;background:var(--fnw-input-bg,var(--card2));color:var(--fnw-input-text,var(--text));border-color:var(--fnw-input-border,var(--border));" />
+              </div>
+              <div>
+                <label style="font-size:10.5px;display:block;color:var(--muted);margin-bottom:2px;">Extra p/ Módulo (R$/mês)</label>
+                <input id="gtmPrecoExtra" type="number" class="search-inp" value="97" style="width:100%;padding:5px 7px;font-size:11.5px;background:var(--fnw-input-bg,var(--card2));color:var(--fnw-input-text,var(--text));border-color:var(--fnw-input-border,var(--border));" />
+              </div>
+              <div>
+                <label style="font-size:10.5px;display:block;color:var(--muted);margin-bottom:2px;">All-Access 10 (R$/mês)</label>
+                <input id="gtmPrecoAllAccess" type="number" class="search-inp" value="997" style="width:100%;padding:5px 7px;font-size:11.5px;background:var(--fnw-input-bg,var(--card2));color:var(--fnw-input-text,var(--text));border-color:var(--fnw-input-border,var(--border));" />
+              </div>
+              <div>
+                <label style="font-size:10.5px;display:block;color:var(--muted);margin-bottom:2px;">Upsell Futuras (R$ único)</label>
+                <input id="gtmPrecoUpsell" type="number" class="search-inp" value="1597" style="width:100%;padding:5px 7px;font-size:11.5px;background:var(--fnw-input-bg,var(--card2));color:var(--fnw-input-text,var(--text));border-color:var(--fnw-input-border,var(--border));" />
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1.6fr auto;gap:6px;align-items:end;">
+              <div>
+                <label style="font-size:10.5px;display:block;color:var(--muted);margin-bottom:2px;">Rótulo do Lote Atual</label>
+                <input id="gtmLoteLabel" type="text" class="search-inp" value="Lote 1 • Early Adopters (Pré-Lançamento)" style="width:100%;padding:5px 7px;font-size:11.5px;background:var(--fnw-input-bg,var(--card2));color:var(--fnw-input-text,var(--text));border-color:var(--fnw-input-border,var(--border));" />
+              </div>
+              <div>
+                <label style="font-size:10.5px;display:block;color:var(--muted);margin-bottom:2px;">Aviso de Escassez / Virada Semanal</label>
+                <input id="gtmAvisoPrazo" type="text" class="search-inp" value="Condição promocional de GTM válida somente esta semana — os valores sobem na próxima virada de lote." style="width:100%;padding:5px 7px;font-size:11.5px;background:var(--fnw-input-bg,var(--card2));color:var(--fnw-input-text,var(--text));border-color:var(--fnw-input-border,var(--border));" />
+              </div>
+              <button type="button" id="btnSalvarGtmCockpit" class="pill primary" style="padding:6px 12px;font-size:11.5px;white-space:nowrap;" onclick="salvarConfigGtmCockpit()">💾 Aplicar na Vitrine</button>
+            </div>
+          </div>
           <!-- 1. CRIAR / GERENCIAR CUPONS -->
           <div style="padding:10px;border-radius:8px;border:1px solid var(--border);background:var(--card);margin-bottom:10px;">
             <strong style="font-size:12px;display:block;margin-bottom:6px;color:var(--text-strong);">🎟️ Criar / Atualizar Cupom Convite</strong>
@@ -1420,6 +1474,7 @@
         const tel = resp.telemetria || null;
         if (resEl) resEl.textContent = `🎟️ ${cupons.length} cupons • 🔑 ${membros.length} acessos • ⏳ ${waitGo.length} na fila • 💬 ${chats.length} dúvidas • 📊 ${tel ? tel.sessoes_unicas : 0} sessões`;
         renderTelemetriaDimensionsCockpit(tel);
+        if (resp.gtm_config) preencherConfigGtmCockpit(resp.gtm_config);
         const chatEl = document.getElementById("dimChatDuvidasList");
         if (chatEl) {
           chatEl.innerHTML = !chats.length ? "Nenhuma pergunta registrada no Chat IA ainda." : chats.map(c => `
@@ -1499,6 +1554,65 @@
       }
     }
 
+    function preencherConfigGtmCockpit(cfg) {
+      if (!cfg) return;
+      const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+      setV("gtmPromoAtivo", cfg.promo_ativo ? "true" : "false");
+      setV("gtmRodizioAtivo", cfg.rodizio_ativo ? "true" : "false");
+      setV("gtmExpiraEm", cfg.expira_em || "");
+      setV("gtmPrecoCombo3", cfg.preco_combo_3 || 197);
+      setV("gtmPrecoExtra", cfg.preco_extra || 97);
+      setV("gtmPrecoAllAccess", cfg.preco_all_access || 997);
+      setV("gtmPrecoUpsell", cfg.preco_upsell_futuras || 1597);
+      setV("gtmLoteLabel", cfg.lote_label || "");
+      setV("gtmAvisoPrazo", cfg.aviso_prazo || "");
+      const st = document.getElementById("gtmCockpitStatus");
+      if (st) {
+        st.style.color = cfg.promo_vigente ? "#10b981" : "#f59e0b";
+        st.textContent = cfg.promo_vigente
+          ? `🟢 AO VIVO: ${cfg.lote_label}${cfg.expira_em ? " (até " + cfg.expira_em + ")" : ""}`
+          : (cfg.expirado ? "⏸️ Lote expirado (exibindo Tabela Oficial)" : "⏸️ Promoção pausada (exibindo Tabela Oficial)");
+      }
+    }
+
+    async function salvarConfigGtmCockpit() {
+      let token = "";
+      try { token = (localStorage.getItem(TOKEN_KEY) || "").trim(); } catch {}
+      if (!token) { alert("Informe o Token Admin primeiro."); return; }
+      const btn = document.getElementById("btnSalvarGtmCockpit");
+      const st = document.getElementById("gtmCockpitStatus");
+      if (btn) { btn.disabled = true; btn.textContent = "Salvando..."; }
+      try {
+        const resp = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "salvar_config_gtm_vitrine",
+            token,
+            promo_ativo: document.getElementById("gtmPromoAtivo")?.value === "true",
+            rodizio_ativo: document.getElementById("gtmRodizioAtivo")?.value === "true",
+            rodizio_dias: 7,
+            expira_em: document.getElementById("gtmExpiraEm")?.value || "",
+            preco_combo_3: Number(document.getElementById("gtmPrecoCombo3")?.value || 197),
+            preco_extra: Number(document.getElementById("gtmPrecoExtra")?.value || 97),
+            preco_all_access: Number(document.getElementById("gtmPrecoAllAccess")?.value || 997),
+            preco_upsell_futuras: Number(document.getElementById("gtmPrecoUpsell")?.value || 1597),
+            lote_label: document.getElementById("gtmLoteLabel")?.value || "",
+            aviso_prazo: document.getElementById("gtmAvisoPrazo")?.value || ""
+          })
+        }).then(r => r.json());
+        if (resp && resp.ok && resp.config) {
+          preencherConfigGtmCockpit(resp.config);
+          if (st) st.textContent = "✅ Aplicado ao vivo na Vitrine agora!";
+        } else {
+          if (st) { st.style.color = "#f87171"; st.textContent = (resp && resp.error) || "Atualize o Code.gs para salvar GTM."; }
+        }
+      } catch (e) {
+        if (st) { st.style.color = "#f87171"; st.textContent = "Erro ao salvar configuração GTM."; }
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = "💾 Aplicar na Vitrine"; }
+      }
+    }
     function renderTelemetriaDimensionsCockpit(tel) {
       const kpiEl = document.getElementById("dimTelKpis");
       const insEl = document.getElementById("dimTelInsightsBox");

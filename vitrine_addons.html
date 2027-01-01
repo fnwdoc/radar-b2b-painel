@@ -252,13 +252,17 @@
   <section class="panel">
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
       <span class="eyebrow">Vitrine Oficial • 10 Ferramentas em 4 Máquinas</span>
-      <span class="eyebrow-warn">Condição Especial de Pré-Lançamento • Tempo Limitado</span>
+      <span class="eyebrow-warn" id="gtmBadgeHero">Lote 1 • Early Adopters (Pré-Lançamento)</span>
     </div>
     <h1>Expanda sua licença Dimensions com as 4 Máquinas Comerciais.</h1>
     <p class="hero-sub">
       Durante o <strong>pré-lançamento</strong>, clientes com conta ativa no <strong>Dimensions Radar B2B</strong> podem experimentar em <strong>rodízio semanal (3 ferramentas por 7 dias, até 3 semanas)</strong> ou montar seu próprio pacote na calculadora abaixo — sempre usando a <strong>mesma chave</strong>.
     </p>
 
+    <!-- AVISO DINÂMICO DE GTM / VIRADA SEMANAL (CONTROLADO PELO COCKPIT) -->
+    <div id="gtmNoticeBar" style="margin-top:14px;padding:10px 14px;border-radius:10px;background:rgba(217,119,6,.10);border:1px solid rgba(217,119,6,.35);font-size:12.5px;color:#92400e;font-weight:700;">
+      ⏳ <strong>Lote Early Adopters:</strong> Condição promocional de GTM válida somente esta semana — os valores sobem na próxima virada de lote até atingir a precificação oficial de mercado (R$ 4.770/mês).
+    </div>
     <!-- PRÉ-REQUISITO RIGOROSO -->
     <div class="prereq-banner">
       <div>
@@ -338,7 +342,7 @@
           <span class="badge-sel">Pré-Lançamento • Conta Ativa</span>
           <h3 style="margin:10px 0 4px;font-size:19px;">Combo 3 Addons (ou Monte o Seu)</h3>
           <div class="strike">Tabela individual: R$ 591 a R$ 2.491/mês</div>
-          <div class="price-big" style="margin:6px 0 8px;">+ R$ 197<span style="font-size:13px;font-weight:600;color:var(--fnw-muted,var(--muted));">/mês (3 módulos)</span></div>
+          <div class="price-big" id="cardCombo3Price" style="margin:6px 0 8px;">+ R$ 197<span style="font-size:13px;font-weight:600;color:var(--fnw-muted,var(--muted));">/mês (3 módulos)</span></div>
           <ul style="margin:0;padding-left:18px;font-size:12.5px;color:var(--fnw-muted,var(--muted));display:flex;flex-direction:column;gap:5px;">
             <li><strong>Requer conta Dimensions ativa</strong> (mínimo Nível 1 R$ 197).</li>
             <li>Escolha <strong>3 módulos</strong> por R$ 197/mês — ou adicione extras por <strong>+R$ 97/mês cada</strong> na calculadora.</li>
@@ -356,14 +360,14 @@
           <span class="badge-ok">Melhor Custo-Benefício • Pré-Lançamento</span>
           <h3 style="margin:10px 0 4px;font-size:19px;">All-Access (Todas as 10 Ferramentas)</h3>
           <div class="strike">Tabela das 10 ferramentas: R$ 4.770/mês (só Vídeo ou Contrato valem R$ 997 cada)</div>
-          <div class="price-big" style="margin:6px 0 8px;color:var(--fnw-accent,var(--accent));">R$ 997<span style="font-size:13px;font-weight:600;color:var(--fnw-muted,var(--muted));">/mês (pré-lançamento)</span></div>
+          <div class="price-big" id="cardAllAccessPrice" style="margin:6px 0 8px;color:var(--fnw-accent,var(--accent));">R$ 997<span style="font-size:13px;font-weight:600;color:var(--fnw-muted,var(--muted));">/mês (pré-lançamento)</span></div>
           <ul style="margin:0;padding-left:18px;font-size:12.5px;color:var(--fnw-text,var(--text));display:flex;flex-direction:column;gap:5px;">
             <li><strong>Todas as 10 ferramentas Web</strong> das 4 Máquinas liberadas hoje na mesma licença.</li>
             <li>Pelo valor de <strong>1 única ferramenta de Vídeo ou Contrato</strong>, você desbloqueia todas as 10.</li>
           </ul>
           <label style="margin-top:12px;padding:10px 11px;border-radius:10px;background:rgba(4,120,87,.09);border:1px solid rgba(4,120,87,.32);display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-size:12px;line-height:1.45;">
             <input type="checkbox" id="chkUpsellFuturas" style="width:auto;margin-top:2px;" onchange="atualizarBotaoAllAccess()" />
-            <span><strong style="color:#047857;">+ Upsell Futuras Ferramentas (+R$ 1.597 único):</strong> garanta acesso automático a <strong>todas as novas ferramentas</strong> desenvolvidas pela FNW enquanto seu contrato estiver ativo.</span>
+            <span><strong style="color:#047857;" id="cardUpsellLabel">+ Upsell Futuras Ferramentas (+R$ 1.597 único):</strong> garanta acesso automático a <strong>todas as novas ferramentas</strong> desenvolvidas pela FNW enquanto seu contrato estiver ativo.</span>
           </label>
         </div>
         <button type="button" id="btnSolicitarAllAccess" class="btn btn-primary" style="width:100%;" onclick="solicitarAllAccess()">
@@ -493,10 +497,18 @@ const API_URL = "https://script.google.com/macros/s/AKfycby2_Ac3uSksuJCybRcX1djv
 const PIX_CHAVE = "sobral.pessoal@gmail.com";
 const FNW_WHATS = "5511911595028";
 const ASAAS_PACK3_URL = "https://www.asaas.com/000/c/yhzbqbuhrmrto8mg";
-const PRECO_ALL_ACCESS = 997;
-const PRECO_UPSELL_FUTURAS = 1597;
-const PRECO_COMBO_3 = 197;
-const PRECO_EXTRA_POR_ADDON = 97;
+let PRECO_ALL_ACCESS = 997;
+let PRECO_UPSELL_FUTURAS = 1597;
+let PRECO_COMBO_3 = 197;
+let PRECO_EXTRA_POR_ADDON = 97;
+let _gtmCfg = {
+  promo_vigente: true,
+  rodizio_ativo: true,
+  rodizio_dias: 7,
+  lote_label: "Lote 1 • Early Adopters (Pré-Lançamento)",
+  aviso_prazo: "Condição promocional de GTM válida somente esta semana — os valores sobem na próxima virada de lote até atingir a precificação oficial de mercado (R$ 4.770/mês).",
+  expira_em: ""
+};
 
 const MACHINES_CATALOG = [
   {
@@ -656,6 +668,9 @@ function calcularPrecoSelecao(ids) {
   const qtd = items.length;
   const somaTabela = items.reduce((s, a) => s + a.preco, 0);
   if (qtd === 0) return { qtd: 0, somaTabela: 0, precoFinal: 0, label: "Selecione 1 ou mais módulos", recomendaAllAccess: false };
+  if (!_gtmCfg.promo_vigente) {
+    return { qtd, somaTabela, precoFinal: somaTabela, label: `Tabela Oficial (${qtd} módulo${qtd === 1 ? "" : "s"}): R$ ${somaTabela}/mês`, recomendaAllAccess: false };
+  }
   if (qtd <= 2) return { qtd, somaTabela, precoFinal: somaTabela, label: `Avulso (${qtd} módulo${qtd === 1 ? "" : "s"}): R$ ${somaTabela}/mês`, recomendaAllAccess: false };
   if (qtd === 3) return { qtd, somaTabela, precoFinal: PRECO_COMBO_3, label: `Combo 3 Addons (Pré-Lançamento): R$ ${PRECO_COMBO_3}/mês`, recomendaAllAccess: false };
   const calcProg = PRECO_COMBO_3 + (qtd - 3) * PRECO_EXTRA_POR_ADDON;
@@ -1088,9 +1103,73 @@ function solicitarCoautoriaSdk() {
     apBtn.innerHTML = `<svg class="svg-ic" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg><span>Aparência</span>`;
   }
   loadSavedIdentity();
+  aplicarConfigGtmNaVitrine(_gtmCfg);
   renderVitrine();
+  carregarConfigGtmAoVivo();
   if (_vState.key) conectarLicencaVitrine(true);
 })();
+
+function _fmtDataBr(iso) {
+  if (!iso || iso.length < 10) return "";
+  const p = iso.slice(0, 10).split("-");
+  return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : iso;
+}
+
+function aplicarConfigGtmNaVitrine(cfg) {
+  if (!cfg) return;
+  _gtmCfg = Object.assign({}, _gtmCfg, cfg);
+  PRECO_COMBO_3 = Number(_gtmCfg.preco_combo_3 || 197);
+  PRECO_EXTRA_POR_ADDON = Number(_gtmCfg.preco_extra || 97);
+  PRECO_ALL_ACCESS = Number(_gtmCfg.preco_all_access || 997);
+  PRECO_UPSELL_FUTURAS = Number(_gtmCfg.preco_upsell_futuras || 1597);
+
+  const badge = document.getElementById("gtmBadgeHero");
+  const notice = document.getElementById("gtmNoticeBar");
+  const pCombo = document.getElementById("cardCombo3Price");
+  const pAll = document.getElementById("cardAllAccessPrice");
+  const pUps = document.getElementById("cardUpsellLabel");
+  const tabRod = document.getElementById("tabModoRodizio");
+
+  if (tabRod) tabRod.style.display = _gtmCfg.rodizio_ativo ? "inline-block" : "none";
+  if (!_gtmCfg.rodizio_ativo && _vState.mode === "rodizio") {
+    _vState.mode = "calc";
+    document.getElementById("tabModoCalc")?.classList.add("active");
+  }
+
+  if (_gtmCfg.promo_vigente) {
+    const expBr = _fmtDataBr(_gtmCfg.expira_em);
+    if (badge) badge.textContent = _gtmCfg.lote_label + (expBr ? ` • até ${expBr}` : "");
+    if (notice) {
+      notice.style.display = "block";
+      notice.innerHTML = `⏳ <strong>${escHtml(_gtmCfg.lote_label)}${expBr ? " (até " + expBr + ")" : ""}:</strong> ${escHtml(_gtmCfg.aviso_prazo)}`;
+    }
+    if (pCombo) pCombo.innerHTML = `+ R$ ${PRECO_COMBO_3}<span style="font-size:13px;font-weight:600;color:var(--fnw-muted,var(--muted));">/mês (3 módulos)</span>`;
+    if (pAll) pAll.innerHTML = `R$ ${PRECO_ALL_ACCESS}<span style="font-size:13px;font-weight:600;color:var(--fnw-muted,var(--muted));">/mês (pré-lançamento)</span>`;
+    if (pUps) pUps.textContent = `+ Upsell Futuras Ferramentas (+R$ ${PRECO_UPSELL_FUTURAS.toLocaleString("pt-BR")} único):`;
+  } else {
+    if (badge) badge.textContent = "Tabela Oficial Vigente (Pré-Lançamento Encerrado)";
+    if (notice) {
+      notice.style.display = "block";
+      notice.innerHTML = `ℹ️ <strong>Tabela Oficial Vigente:</strong> o lote promocional de pré-lançamento foi encerrado. Os valores seguem a tabela oficial de mercado (novos lotes podem ser abertos pontualmente).`;
+    }
+    if (pCombo) pCombo.innerHTML = `Tabela Oficial<span style="font-size:13px;font-weight:600;color:var(--fnw-muted,var(--muted));"> (R$ 197 a R$ 997/módulo)</span>`;
+    if (pAll) pAll.innerHTML = `R$ 4.770<span style="font-size:13px;font-weight:600;color:var(--fnw-muted,var(--muted));">/mês (tabela oficial)</span>`;
+  }
+  atualizarBotaoAllAccess();
+  renderVitrine();
+}
+
+async function carregarConfigGtmAoVivo() {
+  try {
+    const r = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "obter_config_gtm_vitrine" })
+    });
+    const d = await r.json();
+    if (d && d.ok && d.config) aplicarConfigGtmNaVitrine(d.config);
+  } catch (e) {}
+}
 </script>
 </body>
 </html>

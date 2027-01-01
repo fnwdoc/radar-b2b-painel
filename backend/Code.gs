@@ -2305,9 +2305,100 @@ function listarDimensionsAdmin_(body) {
 
   const telemetria = _agregarTelemetriaVitrine_(ss, membros, waitlistGo, chatDuvidas);
 
-  return { ok: true, cupons, membros, waitlist_go: waitlistGo, ultimos_nps: ultimosNps, chat_duvidas: chatDuvidas, telemetria };
+  const gtmConfig = obterConfigGtmVitrine_().config;
+  return { ok: true, cupons, membros, waitlist_go: waitlistGo, ultimos_nps: ultimosNps, chat_duvidas: chatDuvidas, telemetria, gtm_config: gtmConfig };
 }
 
+function _garantirAbaConfigDimensions_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName("Dimensions_Config");
+  if (!sh) {
+    sh = ss.insertSheet("Dimensions_Config");
+    sh.appendRow(["chave", "valor_json", "atualizado_em"]);
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+
+function _defaultConfigGtmVitrine_() {
+  return {
+    promo_ativo: true,
+    rodizio_ativo: true,
+    rodizio_dias: 7,
+    lote_label: "Lote 1 • Early Adopters (Pré-Lançamento)",
+    aviso_prazo: "Condição promocional de GTM válida somente esta semana — os valores sobem na próxima virada de lote até atingir a precificação oficial de mercado.",
+    expira_em: "",
+    preco_combo_3: 197,
+    preco_extra: 97,
+    preco_all_access: 997,
+    preco_upsell_futuras: 1597
+  };
+}
+
+function obterConfigGtmVitrine_() {
+  const def = _defaultConfigGtmVitrine_();
+  let saved = {};
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const sh = ss.getSheetByName("Dimensions_Config");
+    if (sh) {
+      const rows = sh.getDataRange().getValues();
+      for (let i = 1; i < rows.length; i++) {
+        if (String(rows[i][0] || "").trim() === "gtm_vitrine_v1") {
+          saved = safeParseJson_(String(rows[i][1] || "{}"), {});
+          break;
+        }
+      }
+    }
+  } catch (e) {}
+
+  const cfg = Object.assign({}, def, saved || {});
+  const today = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy-MM-dd");
+  const expStr = String(cfg.expira_em || "").trim().slice(0, 10);
+  const expirado = Boolean(expStr && expStr < today);
+  cfg.promo_vigente = Boolean(cfg.promo_ativo) && !expirado;
+  cfg.expirado = expirado;
+  return { ok: true, config: cfg };
+}
+
+function salvarConfigGtmVitrine_(body) {
+  const op = validateOperator_(body.token);
+  if (!op.ok) return { ok: false, error: op.error };
+  if (op.perfil !== "admin" && op.perfil !== "franqueado") {
+    return getUpgradeInfo_(op.perfil, "admin");
+  }
+  const def = _defaultConfigGtmVitrine_();
+  const cfg = {
+    promo_ativo: body.promo_ativo !== false && String(body.promo_ativo) !== "false",
+    rodizio_ativo: body.rodizio_ativo !== false && String(body.rodizio_ativo) !== "false",
+    rodizio_dias: Math.max(3, Math.min(30, Number(body.rodizio_dias || def.rodizio_dias))),
+    lote_label: String(body.lote_label || def.lote_label).trim().slice(0, 100),
+    aviso_prazo: String(body.aviso_prazo || def.aviso_prazo).trim().slice(0, 260),
+    expira_em: String(body.expira_em || "").trim().slice(0, 10),
+    preco_combo_3: Math.max(49, Number(body.preco_combo_3 || def.preco_combo_3)),
+    preco_extra: Math.max(19, Number(body.preco_extra || def.preco_extra)),
+    preco_all_access: Math.max(197, Number(body.preco_all_access || def.preco_all_access)),
+    preco_upsell_futuras: Math.max(197, Number(body.preco_upsell_futuras || def.preco_upsell_futuras))
+  };
+
+  const sh = _garantirAbaConfigDimensions_();
+  const rows = sh.getDataRange().getValues();
+  const nowStr = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy-MM-dd HH:mm:ss");
+  let foundRow = -1;
+  for (let i = 1; i < rows.length; i++) {
+    if (String(rows[i][0] || "").trim() === "gtm_vitrine_v1") {
+      foundRow = i + 1;
+      break;
+    }
+  }
+  const jsonStr = JSON.stringify(cfg);
+  if (foundRow > 0) {
+    sh.getRange(foundRow, 2, 1, 2).setValues([[jsonStr, nowStr]]);
+  } else {
+    sh.appendRow(["gtm_vitrine_v1", jsonStr, nowStr]);
+  }
+  return obterConfigGtmVitrine_();
+}
 function _garantirAbaTelemetria_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let sh = ss.getSheetByName("Dimensions_Telemetria");
@@ -3150,6 +3241,16 @@ function doPost(e) {
 
     if (action === "registrar_telemetria_vitrine") {
       return ContentService.createTextOutput(JSON.stringify(registrarTelemetriaVitrine_(body)))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
+    if (action === "obter_config_gtm_vitrine") {
+      return ContentService.createTextOutput(JSON.stringify(obterConfigGtmVitrine_()))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
+    if (action === "salvar_config_gtm_vitrine") {
+      return ContentService.createTextOutput(JSON.stringify(salvarConfigGtmVitrine_(body)))
         .setMimeType(ContentService.MimeType.JSON);
     }
 
