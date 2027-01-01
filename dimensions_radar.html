@@ -1216,14 +1216,18 @@
 
           <h3 style="margin:0 0 6px;font-size:26px;font-weight:900;letter-spacing:-0.02em;line-height:1.15;">40 oportunidades + 9 de bônus</h3>
           <div style="font-size:13.5px;color:var(--fnw-muted,var(--muted));margin-bottom:18px;">
-            49 oportunidades reais • 1 Nicho / 1 ICP • Brasil, EUA ou Global
+            49 oportunidades reais • 1 Nicho / 1 ICP • <strong>Válido por 30 dias</strong> • Brasil, EUA ou Global
           </div>
 
           <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:11px;font-size:14px;line-height:1.5;color:var(--fnw-text,var(--text));">
             <li style="display:flex;align-items:flex-start;gap:9px;"><svg class="svg-ic" style="color:#047857;width:16px;height:16px;" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span><strong>Regra justa:</strong> só consome cota nas oportunidades que você aprovar.</span></li>
             <li style="display:flex;align-items:flex-start;gap:9px;"><svg class="svg-ic" style="color:#047857;width:16px;height:16px;" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span><strong>Audite nos canais antes</strong> de liberar Decisor e WhatsApp.</span></li>
             <li style="display:flex;align-items:flex-start;gap:9px;"><svg class="svg-ic" style="color:#047857;width:16px;height:16px;" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span><strong>Calibragem automática</strong> a cada rodada + exportação CSV.</span></li>
+            <li style="display:flex;align-items:flex-start;gap:9px;"><svg class="svg-ic" style="color:#047857;width:16px;height:16px;" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span><strong>Válido por 30 dias:</strong> use no seu ritmo e <strong>adquira quantos pacotes quiser</strong> mantendo sua calibragem.</span></li>
           </ul>
+          <div style="margin-top:14px;padding:10px 12px;border-radius:10px;background:var(--fnw-card2,var(--card2));border:1px dashed var(--fnw-border,var(--border));font-size:12.5px;line-height:1.45;color:var(--fnw-muted,var(--muted));">
+            <strong style="color:var(--fnw-text,var(--text));">Dica:</strong> peça aconselhamento em <button type="button" onclick="abrirChatAconselhamento()" style="border:none;background:none;padding:0;color:var(--fnw-accent,#1e249b);font-weight:800;text-decoration:underline;cursor:pointer;font-size:12.5px;">Tirar Dúvidas</button> — nosso assistente orienta qual formato faz mais sentido para a sua operação.
+          </div>
         </div>
 
         <div style="padding:22px;border-radius:14px;background:var(--fnw-card2,var(--card2));border:1px solid var(--fnw-border,var(--border));">
@@ -1460,7 +1464,7 @@
           <details class="faq-item">
             <summary>Como funciona o Nível 1 (40 + 9 bônus por R$ 197,00) e a liberação automática?</summary>
             <div class="faq-body">
-              É um <strong>pagamento único via Asaas (Pix ou Boleto)</strong>, sem assinatura e sem fidelidade. Assim que o Pix é confirmado (em segundos), o sistema cria automaticamente sua chave exclusiva e envia um <strong>e-mail com o Link Mágico</strong> que já abre sua conta ativada com 49 oportunidades reais.
+              É um <strong>pagamento único via Asaas (Pix ou Boleto)</strong>, sem assinatura e sem fidelidade, com <strong>validade de 30 dias</strong> — e você <strong>pode adquirir quantos pacotes quiser</strong> mantendo sua mesma chave e calibragem. Assim que o Pix é confirmado (em segundos), o sistema envia seu <strong>e-mail com o Link Mágico</strong> já ativado com 49 oportunidades reais.
             </div>
           </details>
 
@@ -2847,7 +2851,7 @@ async function ativarMembroClub(keyOverride, emailOverride) {
         <ol style="margin:0 0 16px;padding-left:20px;display:flex;flex-direction:column;gap:9px;">
           <li>Cliente clica em <strong>⚡ Pagar R$ 197,00 via Pix / Boleto</strong> → checkout Asaas (Pix cai <strong>R$ 195,01 líquido</strong> em segundos).</li>
           <li>Asaas dispara o Webhook <code>PAYMENT_RECEIVED</code> automaticamente para o Google Apps Script (<code>Code.gs</code>).</li>
-          <li>O servidor cria/renova a chave exclusiva <code>FNW-CLUB-...</code> na aba <code>Licencas</code> (15 dias • 7/dia • 1 ICP), registra em <code>Asaas_Pagamentos</code> e <strong>dispara o e-mail oficial com a logo FNW + Link Mágico</strong>.</li>
+          <li>O servidor cria/renova a chave exclusiva <code>FNW-CLUB-...</code> na aba <code>Licencas</code> (30 dias • 7/dia • 1 ICP • pode adquirir quantos quiser), registra em <code>Asaas_Pagamentos</code> e <strong>dispara o e-mail oficial com a logo FNW + Link Mágico</strong>.</li>
           <li>Calibragem do membro fica <strong>salva na nuvem</strong> na linha da licença (acompanha o cliente em qualquer computador). Se houver estorno, o Webhook desativa a licença automaticamente.</li>
         </ol>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -3155,6 +3159,11 @@ function toggleDimChat() {
   }
 }
 
+function abrirChatAconselhamento() {
+  const p = document.getElementById("dimChatPanel");
+  if (p && !p.classList.contains("open")) toggleDimChat();
+  enviarDuvidaChat("Quero um aconselhamento: qual formato ou pacote do Dimensions faz mais sentido para a minha operação?");
+}
 function appendDimChatMsg(role, htmlTxt) {
   const box = document.getElementById("dimChatMsgs");
   if (!box) return null;
@@ -3194,7 +3203,8 @@ async function enviarDuvidaChat(presetText) {
     "Você é o Concierge Comercial oficial do Dimensions Radar B2B (by FNW). Responda em português do Brasil, de forma curta (máx. 4-5 linhas), consultiva, elegante e honesta. NUNCA invente preços ou recursos fora dos fatos abaixo:",
     "- CORTESIA: 3 oportunidades reais para calibrar + 3 calibradas para confirmar (sem cartão). Funciona no Brasil (Receita Federal CNPJ/QSA + WhatsApp móvel verificado) e nos EUA / Global (Site, LinkedIn, CEO/Founder, E-mail corporativo, Fato de momento).",
     "- REGRA JUSTA & DESBLOQUEIO: Antes de aprovar, o usuário navega livre em Canais (Site, Google/Maps, LinkedIn, Instagram, CNPJ) no popup lateral. Decisor e WhatsApp só são liberados ao clicar Positivo ou Atenção (+ observação). Negativo (+ motivo) exclui o perfil da calibragem e NÃO consome cota. Exportação CSV liberada após validar a rodada (desde a cortesia).",
-    "- NÍVEL 1 (Dimensions Radar B2B): 40 oportunidades + 9 de bônus (49 reais), 1 Nicho / 1 ICP, pagamento único R$ 197,00 via Asaas (Pix ou Boleto), sem fidelidade, ativação automática por e-mail com Link Mágico. Recomendação: vá com calma, calibre primeiro na cortesia.",
+    "- NÍVEL 1 (Dimensions Radar B2B): 40 oportunidades + 9 de bônus (49 reais), 1 Nicho / 1 ICP, pagamento único R$ 197,00 via Asaas (Pix ou Boleto), sem fidelidade, VÁLIDO POR 30 DIAS — e o cliente PODE ADQUIRIR QUANTOS PACOTES QUISER (cada novo pacote renova/estende por +30 dias na mesma chave e preservando a calibragem). Recomendação: vá com calma, calibre primeiro na cortesia.",
+    "- ACONSELHAMENTO CONSULTIVO: Quando o visitante pedir aconselhamento ou perguntar qual plano/pacote escolher, faça 1 ou 2 perguntas rápidas (ex.: tamanho do time comercial, ritmo de prospecção por semana e se atua no Brasil ou EUA/Global) e recomende honestamente o melhor caminho (começar na Cortesia 3+3 -> Nível 1 R$ 197 válido por 30 dias -> comprar mais pacotes quando acabar ou entrar na fila do Go / OS Web / OS Desktop).",
     "- NÍVEL 2 (Dimensions Go — Em breve, Vagas Limitadas, Fila de Espera): rotina diária recorrente — 7/dia (1 ICP, R$ 999,90/mês), 21/dia (3 ICPs, R$ 1.899,90/mês), 35/dia (6 ICPs, R$ 2.999,90/mês).",
     "- NÍVEL 3 (Dimensions OS Web — Em breve, Vagas Limitadas, Fila de Espera): R$ 4.999/mês — todas as ferramentas e addons inclusos (sem cobrar addon avulso) + Assessoria Mensal.",
     "- NÍVEL 4 (Dimensions OS Desktop — Em breve, Vagas Limitadas, Fila de Espera): R$ 6.999/mês — todas as ferramentas inclusas + Agente de IA C-Level dedicado no desktop + Assessoria Quinzenal.",

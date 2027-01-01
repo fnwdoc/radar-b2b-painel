@@ -1868,7 +1868,7 @@ function processarWebhookAsaas_(body) {
   let planoNome = "Dimensions Radar B2B — 40 + 9 Bônus (49 oportunidades)";
   let dailyLimit = 7;
   let maxIcps = 1;
-  let diasValidade = 15; // Folga de 15 dias para consumir as 49 oportunidades sem pressa
+  let diasValidade = 30; // Validade real de 30 dias para consumir as 49 oportunidades (pode adquirir quantos pacotes quiser)
   if (valor >= 2500 || /35\s*oport|escala/i.test(desc)) {
     planoNome = "Dimensions Go — Escala (35/dia • 6 ICPs)";
     dailyLimit = 35;
