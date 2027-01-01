@@ -134,11 +134,28 @@
 <main class="wrap">
   <!-- ETAPA 1: ENTRADA ZERO-FRICÇÃO (1 CLIQUE DO RADAR OU 1 CAMPO ÚNICO) -->
   <section class="card">
-    <h2>1. Escolha um Prospect do Radar ou cole a URL / Ctrl+V</h2>
-    <p class="sub">Zero preenchimento manual: puxe direto da sua lista do Radar em 1 clique — ou cole apenas a URL do site (ou o texto Ctrl+A / Ctrl+C) no campo único abaixo.</p>
+    <h2>1. Qual site você vai colar aqui?</h2>
+    <p class="sub">Escolha primeiro se o site abaixo é de <strong>QUEM VENDE</strong> (sua empresa ou seu cliente) ou um <strong>EXEMPLO DE PROSPECT</strong> que você quer encontrar parecidos (Lookalike).</p>
 
-    <div style="margin-bottom:14px;padding:12px 14px;border-radius:11px;border:1px solid var(--fnw-accent,var(--accent));background:var(--fnw-card2,var(--card2));">
-      <label for="selRadarLead" style="color:var(--fnw-accent,var(--accent));font-size:12.5px;">🎯 Puxar Prospect já carregado no seu Radar B2B (1 clique)</label>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;">
+      <label id="lblModeSeller" style="display:flex;align-items:flex-start;gap:8px;padding:10px 12px;border-radius:10px;border:2px solid var(--fnw-accent,var(--accent));background:var(--fnw-card2,var(--card2));cursor:pointer;margin:0;">
+        <input type="radio" name="autoGeriahMode" value="seller" checked onchange="atualizarModoAutoGeriah()" style="width:auto;margin-top:2px;" />
+        <span>
+          <strong style="display:block;font-size:12.5px;">🏢 Site de QUEM VENDE (minha empresa / cliente)</strong>
+          <span style="font-size:11.5px;color:var(--fnw-muted,var(--muted));font-weight:400;">Lê o que você vende e monta a lista de quem compra de você.</span>
+        </span>
+      </label>
+      <label id="lblModeLookalike" style="display:flex;align-items:flex-start;gap:8px;padding:10px 12px;border-radius:10px;border:1px solid var(--fnw-border,var(--border));background:var(--fnw-card2,var(--card2));cursor:pointer;margin:0;">
+        <input type="radio" name="autoGeriahMode" value="lookalike" onchange="atualizarModoAutoGeriah()" style="width:auto;margin-top:2px;" />
+        <span>
+          <strong style="display:block;font-size:12.5px;">🎯 Exemplo de CLIENTE-ALVO (Lookalike)</strong>
+          <span style="font-size:11.5px;color:var(--fnw-muted,var(--muted));font-weight:400;">Cole um cliente ideal (ex.: um hospital) para achar outros parecidos.</span>
+        </span>
+      </label>
+    </div>
+
+    <div style="margin-bottom:14px;padding:12px 14px;border-radius:11px;border:1px solid var(--fnw-border,var(--border));background:var(--fnw-card2,var(--card2));">
+      <label for="selRadarLead" style="color:var(--fnw-accent,var(--accent));font-size:12.5px;">🎯 Ou puxar empresa já carregada no seu Radar B2B (1 clique)</label>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
         <select id="selRadarLead" style="flex:1;min-width:240px;" onchange="selecionarProspectDoRadar(this.value)">
           <option value="">— Selecione uma empresa do seu Radar (ou cole uma URL abaixo) —</option>
@@ -149,8 +166,8 @@
     </div>
 
     <div>
-      <label for="inpSmartInput">🔗 Ou cole aqui a URL do site (https://...) OU o texto copiado do site (Ctrl+A / Ctrl+C)</label>
-      <textarea id="inpSmartInput" rows="3" placeholder="Ex.: https://bgcommartech.com.br  —  ou cole direto o texto Ctrl+A / Ctrl+C do site..."></textarea>
+      <label id="lblSmartInput" for="inpSmartInput">🌐 Site de QUEM VENDE (sua empresa ou seu cliente) — NÃO coloque o site do prospect aqui</label>
+      <textarea id="inpSmartInput" rows="3" placeholder="Ex.: https://suaempresa.com.br (quem vai vender) — ou cole o texto Ctrl+A / Ctrl+C do site..."></textarea>
     </div>
 
     <details style="margin-top:10px;">
@@ -191,8 +208,8 @@
 
   <!-- ETAPA 2: COLUNAS GERIAH FRACTAL (OFERTA + MERCADO) & ICP GERADO -->
   <section class="card" id="secResultado" style="display:none;">
-    <h2>2. Resultado GERIAH Fractal → ICP Pronto para Busca</h2>
-    <p class="sub">Baseado na realidade do site da empresa: revise livremente antes de gerar a amostra de clientes para ela ou exportar o JSON do ICP.</p>
+    <h2 id="resTitleHeading">2. ✅ Entendemos quem VENDE → Perfil dos Clientes que vamos buscar</h2>
+    <p class="sub" id="resSubHeading">Confira abaixo se a empresa analisada é realmente QUEM VENDE (ou troque para o modo Lookalike acima se colou um exemplo de cliente-alvo).</p>
 
     <div class="grid2">
       <div>
@@ -409,7 +426,41 @@ async function tentarLerSiteViaReader(url) {
   }
 }
 
+function getAutoGeriahMode() {
+  const checked = document.querySelector('input[name="autoGeriahMode"]:checked');
+  return checked ? checked.value : "seller";
+}
+
+function atualizarModoAutoGeriah() {
+  const mode = getAutoGeriahMode();
+  const isLook = mode === "lookalike";
+  const lblS = document.getElementById("lblModeSeller");
+  const lblL = document.getElementById("lblModeLookalike");
+  if (lblS) lblS.style.border = isLook ? "1px solid var(--fnw-border,var(--border))" : "2px solid var(--fnw-accent,var(--accent))";
+  if (lblL) lblL.style.border = isLook ? "2px solid var(--fnw-accent,var(--accent))" : "1px solid var(--fnw-border,var(--border))";
+  const lblInp = document.getElementById("lblSmartInput");
+  const inp = document.getElementById("inpSmartInput");
+  const btn = document.getElementById("btnRunAutoGeriah");
+  if (lblInp) {
+    lblInp.textContent = isLook
+      ? "🎯 Site de EXEMPLO DE CLIENTE-ALVO (Lookalike) — vamos buscar empresas parecidas com esta"
+      : "🌐 Site de QUEM VENDE (sua empresa ou seu cliente) — NÃO coloque o site do prospect aqui";
+  }
+  if (inp) {
+    inp.placeholder = isLook
+      ? "Ex.: https://hospitalsantajulia.com.br (empresa parecida com quem você quer prospectar)..."
+      : "Ex.: https://suaempresa.com.br (quem vai vender) — ou cole o texto Ctrl+A / Ctrl+C do site...";
+  }
+  if (btn) {
+    btn.textContent = isLook
+      ? "🎯 1. Ler Empresa-Modelo & Gerar ICP Lookalike"
+      : "⚡ 1. Varrer Site & Gerar Oferta + Mercado + ICP";
+  }
+}
+
 async function rodarAutoGeriah() {
+  const mode = getAutoGeriahMode();
+  const isLook = mode === "lookalike";
   const smart = (document.getElementById("inpSmartInput")?.value || "").trim();
   let emp = (document.getElementById("inpEmpresa")?.value || "").trim();
   let site = (document.getElementById("inpSite")?.value || "").trim();
@@ -447,28 +498,52 @@ async function rodarAutoGeriah() {
       }
     }
 
-    setStatus("statusAutoGeriah", "🧬 Concatenando colunas GERIAH Fractal (Oferta + Mercado) e montando ICP...");
+    setStatus("statusAutoGeriah", isLook
+      ? "🎯 Analisando empresa-modelo para montar ICP Lookalike (empresas semelhantes)..."
+      : "🧬 Lendo posicionamento de quem vende e montando ICP dos clientes-alvo...");
 
-    const prompt = [
-      "Você é o motor GERIAH Fractal da FNW. Analise o conteúdo real da empresa abaixo e estruture em português do Brasil claro, executivo e sem floreios.",
-      "Retorne APENAS um JSON válido (sem markdown, sem comentários) com exatamente estas chaves:",
-      JSON.stringify({
-        empresa_nome: "Nome comercial da empresa analisada",
-        oferta_proposta_valor: "Penúltima coluna GERIAH: resumo objetivo do que a empresa vende/entrega, principais soluções, diferenciais e dor real que resolve (3 a 5 linhas).",
-        mercado_clientes_alvo: "Última coluna GERIAH: quem compra dessa empresa hoje, segmentos atendidos, porte típico e oportunidades de expansão B2B (3 a 5 linhas).",
-        icp_nome: "Nome curto do ICP para prospectar novos clientes PARA esta empresa",
-        icp_regiao: "Região ou praças sugeridas (use a cidade/estado se informados ou Brasil)",
-        icp_incluir: ["Segmento 1", "Segmento 2", "Segmento 3", "Segmento 4"],
-        icp_excluir: ["Perfil a evitar 1", "Perfil a evitar 2"],
-        icp_observacao: "Síntese de 2 linhas conectando a oferta real da empresa com o perfil comprador ideal para o Radar B2B buscar."
-      }),
-      "DADOS INFORMADOS:",
-      `Empresa: ${emp || "(extrair do texto)"}`,
-      `Site: ${site || "(não informado)"}`,
-      `Cidade/Região: ${cidade || "(extrair do texto)"}`,
-      "CONTEÚDO DO SITE:",
-      (rawText || `Empresa ${emp} em ${cidade}`).slice(0, 12000)
-    ].join("\n\n");
+    const prompt = isLook
+      ? [
+          "Você é o motor de inteligência comercial da FNW em MODO LOOKALIKE (Empresa-Modelo).",
+          "IMPORTANTE: O site abaixo NÃO é de quem vende — é um EXEMPLO DE CLIENTE-ALVO que o usuário deseja prospectar (ex.: um hospital, indústria ou rede semelhante). Analise o perfil dessa empresa-modelo para gerar um ICP que encontre OUTRAS EMPRESAS PARECIDAS com ela.",
+          "Retorne APENAS um JSON válido (sem markdown, sem comentários) em português do Brasil claro e executivo com exatamente estas chaves:",
+          JSON.stringify({
+            empresa_nome: "Nome comercial da empresa-modelo analisada",
+            oferta_proposta_valor: "Perfil da empresa-modelo: o que ela faz, porte, estrutura física/operacional e por que empresas assim compram soluções B2B (3 a 4 linhas).",
+            mercado_clientes_alvo: "Características comuns das empresas semelhantes que devemos buscar (segmento, porte, região, sinais de demanda e cargos decisores típicos) (3 a 4 linhas).",
+            icp_nome: "Nome curto do ICP Lookalike (ex.: Hospitais Privados e Clínicas de Médio/Grande Porte)",
+            icp_regiao: "Região ou praças sugeridas (use a cidade/estado da empresa-modelo se informados)",
+            icp_incluir: ["Tipo de empresa semelhante 1", "Tipo de empresa semelhante 2", "Tipo de empresa semelhante 3", "Tipo de empresa semelhante 4"],
+            icp_excluir: ["Perfil fora do padrão 1", "Perfil fora do padrão 2"],
+            icp_observacao: "Síntese de 2 linhas explicando como buscar empresas semelhantes a este modelo no Radar B2B."
+          }),
+          "DADOS INFORMADOS (EMPRESA-MODELO / LOOKALIKE):",
+          `Empresa-modelo: ${emp || "(extrair do texto)"}`,
+          `Site: ${site || "(não informado)"}`,
+          `Cidade/Região: ${cidade || "(extrair do texto)"}`,
+          "CONTEÚDO DO SITE:",
+          (rawText || `Empresa-modelo ${emp} em ${cidade}`).slice(0, 12000)
+        ].join("\n\n")
+      : [
+          "Você é o motor GERIAH Fractal da FNW. Analise o conteúdo real da empresa QUE VENDE abaixo e estruture em português do Brasil claro, executivo e sem floreios.",
+          "Retorne APENAS um JSON válido (sem markdown, sem comentários) com exatamente estas chaves:",
+          JSON.stringify({
+            empresa_nome: "Nome comercial da empresa analisada",
+            oferta_proposta_valor: "Penúltima coluna GERIAH: resumo objetivo do que a empresa vende/entrega, principais soluções, diferenciais e dor real que resolve (3 a 5 linhas).",
+            mercado_clientes_alvo: "Última coluna GERIAH: quem compra dessa empresa hoje, segmentos atendidos, porte típico e oportunidades de expansão B2B (3 a 5 linhas).",
+            icp_nome: "Nome curto do ICP para prospectar novos clientes PARA esta empresa",
+            icp_regiao: "Região ou praças sugeridas (use a cidade/estado se informados ou Brasil)",
+            icp_incluir: ["Segmento 1", "Segmento 2", "Segmento 3", "Segmento 4"],
+            icp_excluir: ["Perfil a evitar 1", "Perfil a evitar 2"],
+            icp_observacao: "Síntese de 2 linhas conectando a oferta real da empresa com o perfil comprador ideal para o Radar B2B buscar."
+          }),
+          "DADOS INFORMADOS (EMPRESA QUE VENDE):",
+          `Empresa: ${emp || "(extrair do texto)"}`,
+          `Site: ${site || "(não informado)"}`,
+          `Cidade/Região: ${cidade || "(extrair do texto)"}`,
+          "CONTEÚDO DO SITE:",
+          (rawText || `Empresa ${emp} em ${cidade}`).slice(0, 12000)
+        ].join("\n\n");
 
     const out = await window.FNWIAKit.call(prompt, { expectJson: true });
     const cleaned = String(out || "").replace(/^```(?:json)?/i, "").replace(/```$/i, "").trim();
@@ -476,22 +551,38 @@ async function rodarAutoGeriah() {
     const data = JSON.parse(mObj ? mObj[0] : cleaned);
 
     if (data.empresa_nome && !emp) document.getElementById("inpEmpresa").value = data.empresa_nome;
+    const empFinal = (document.getElementById("inpEmpresa")?.value || data.empresa_nome || "Empresa").trim();
     document.getElementById("outOferta").value = data.oferta_proposta_valor || "";
     document.getElementById("outMercado").value = data.mercado_clientes_alvo || "";
-    document.getElementById("outIcpNome").value = data.icp_nome || ("ICP — " + (emp || data.empresa_nome || "Prospect"));
+    document.getElementById("outIcpNome").value = data.icp_nome || ("ICP — " + empFinal);
     document.getElementById("outIcpRegiao").value = data.icp_regiao || cidade || "Brasil";
     document.getElementById("outIcpIncluir").value = Array.isArray(data.icp_incluir) ? data.icp_incluir.join(", ") : String(data.icp_incluir || "");
     document.getElementById("outIcpExcluir").value = Array.isArray(data.icp_excluir) ? data.icp_excluir.join(", ") : String(data.icp_excluir || "");
     document.getElementById("outIcpObs").value = data.icp_observacao || "";
 
+    const hTitle = document.getElementById("resTitleHeading");
+    const hSub = document.getElementById("resSubHeading");
+    if (hTitle) {
+      hTitle.textContent = isLook
+        ? `2. 🎯 Modo Lookalike: vamos buscar empresas parecidas com "${empFinal}"`
+        : `2. ✅ Entendemos que QUEM VENDE é "${empFinal}" → Clientes que vamos buscar`;
+    }
+    if (hSub) {
+      hSub.textContent = isLook
+        ? "Revise o perfil da empresa-modelo e os tipos de empresas semelhantes antes de gerar a amostra ou exportar o JSON do ICP."
+        : "Se você colou o site de um cliente que quer prospectar por engano, marque '🎯 Exemplo de CLIENTE-ALVO (Lookalike)' acima e rode novamente.";
+    }
+
     document.getElementById("secResultado").style.display = "block";
-    setStatus("statusAutoGeriah", "✅ Perfil GERIAH (Oferta + Mercado) e ICP gerados com sucesso! Revise abaixo e gere a amostra de 3 empresas-alvo.");
+    setStatus("statusAutoGeriah", isLook
+      ? "✅ ICP Lookalike gerado com sucesso! Revise abaixo e gere a amostra de empresas semelhantes."
+      : "✅ Perfil de Quem Vende + ICP dos clientes-alvo gerados! Revise abaixo e gere a amostra de 3 empresas.");
     document.getElementById("secResultado").scrollIntoView({ behavior: "smooth", block: "start" });
   } catch (err) {
     setStatus("statusAutoGeriah", "Erro ao processar: " + (err?.message || "verifique sua chave em 🔑 IA"), true);
   } finally {
     btn.disabled = false;
-    btn.textContent = "⚡ 1. Varrer Site & Gerar Oferta + Mercado + ICP";
+    atualizarModoAutoGeriah();
   }
 }
 async function gerarAmostraClientesParaProspect() {
@@ -604,18 +695,25 @@ function exportarIcpJsonCompativel() {
 }
 
 async function copiarBriefingIcp() {
-  const emp = (document.getElementById("inpEmpresa")?.value || "Prospect").trim();
+  const isLook = getAutoGeriahMode() === "lookalike";
+  const emp = (document.getElementById("inpEmpresa")?.value || "Empresa").trim();
   const txt = [
-    `🧬 *AUTO-GERIAH → ICP (${emp})*`,
-    `📦 *Oferta:* ${document.getElementById("outOferta")?.value || ""}`,
-    `🎯 *Mercado:* ${document.getElementById("outMercado")?.value || ""}`,
+    isLook
+      ? `🎯 *PERFIL DE BUSCA LOOKALIKE — Empresas parecidas com: ${emp}*`
+      : `✅ *PERFIL DE BUSCA — Quem vende: ${emp} → Clientes para buscar:*`,
+    isLook
+      ? `🏢 *Perfil da empresa-modelo:* ${document.getElementById("outOferta")?.value || ""}`
+      : `📦 *O que vende:* ${document.getElementById("outOferta")?.value || ""}`,
+    isLook
+      ? `🎯 *Semelhantes para buscar:* ${document.getElementById("outMercado")?.value || ""}`
+      : `🎯 *Clientes-alvo:* ${document.getElementById("outMercado")?.value || ""}`,
     `📌 *ICP:* ${document.getElementById("outIcpNome")?.value || ""}`,
     `• *Incluir:* ${document.getElementById("outIcpIncluir")?.value || ""}`,
     `• *Região:* ${document.getElementById("outIcpRegiao")?.value || ""}`,
     `• *Excluir:* ${document.getElementById("outIcpExcluir")?.value || ""}`
   ].join("\n\n");
   try { await navigator.clipboard.writeText(txt); } catch {}
-  showToast("📋 Briefing GERIAH + ICP copiado!");
+  showToast("📋 Briefing de ICP copiado!");
 }
 
 async function copiarMensagemWhats() {
