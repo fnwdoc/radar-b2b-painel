@@ -2735,7 +2735,7 @@ function ativarBonusAddons30d_(body) {
     if (prevCiclo >= 3) {
       return {
         ok: false,
-        error: "Você já concluiu os 3 ciclos semanais do rodízio de pré-lançamento! Escolha suas ferramentas preferidas na Calculadora (Combo 3 por R$ 197/mês ou All-Access R$ 497/mês)."
+        error: "Você já concluiu os 3 ciclos semanais do rodízio de pré-lançamento! Escolha suas ferramentas preferidas na Calculadora (Combo 3 por R$ 197/mês ou All-Access R$ 997/mês)."
       };
     }
 
