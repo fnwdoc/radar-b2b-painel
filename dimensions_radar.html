@@ -1077,7 +1077,7 @@
   <section class="panel block-gap reveal-block" id="secProvaForm">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
       <h2 style="margin:0;font-size:20px;">Prove hoje sem compromisso</h2>
-      <span id="quotaDayBadge" style="font-size:12px;font-weight:800;padding:4px 11px;border-radius:999px;border:1px solid var(--fnw-accent,var(--accent));color:var(--fnw-accent,var(--accent));">🎁 Etapa 1/2: 3 oportunidades grátis para calibrar</span>
+      <span id="quotaDayBadge" style="font-size:12px;font-weight:800;padding:4px 11px;border-radius:999px;border:1px solid var(--fnw-accent,var(--accent));color:var(--fnw-accent,var(--accent));">Etapa 1/2: 3 oportunidades de cortesia para calibrar</span>
     </div>
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px;">
       <p style="margin:0;font-size:13.5px;color:var(--fnw-muted,var(--muted));flex:1;min-width:240px;">
@@ -1160,7 +1160,7 @@
           </div>
 
           <div style="margin-top:14px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
-            <button type="submit" id="btnGerarCafe" class="btn btn-primary">🚀 Gerar 3 Oportunidades Grátis (Etapa 1: Calibrar)</button>
+            <button type="submit" id="btnGerarCafe" class="btn btn-primary">Gerar 3 Oportunidades de Cortesia (Etapa 1: Calibrar)</button>
             <span style="font-size:12px;color:var(--fnw-muted,var(--muted));">Empresa real • Sócio-decisor • WhatsApp comercial</span>
           </div>
         </div>
@@ -1453,7 +1453,7 @@
           <details class="faq-item">
             <summary>Posso exportar minhas oportunidades em CSV?</summary>
             <div class="faq-body">
-              <strong>Sim — desde a primeira rodada gratuita.</strong> Assim que você conclui a validação de todas as oportunidades da rodada, o botão <strong>Exportar CSV</strong> é liberado para baixar todas as empresas aprovadas e desbloqueadas, prontas para Excel, CRM ou Radar completo.
+              <strong>Sim — desde a primeira rodada de cortesia.</strong> Assim que você conclui a validação de todas as oportunidades da rodada, o botão <strong>Exportar CSV</strong> é liberado para baixar todas as empresas aprovadas e desbloqueadas, prontas para Excel, CRM ou Radar completo.
             </div>
           </details>
 
@@ -1936,12 +1936,12 @@ function atualizarBadgesModo() {
     const usedFree = Number(_clubState.freeRoundsUsed || (_clubState.freeTrialDone ? 2 : 0));
     if (pill) pill.style.display = "none";
     if (badge) {
-      if (usedFree === 0) badge.textContent = "🎁 Etapa 1/2: 3 oportunidades grátis para calibrar";
+      if (usedFree === 0) badge.textContent = "Etapa 1/2: 3 oportunidades de cortesia para calibrar";
       else if (usedFree === 1) badge.textContent = "🎯 Etapa 2/2: +3 oportunidades calibradas para confirmar";
       else badge.textContent = "✅ Degustação (3 + 3) concluída — escolha seu plano abaixo";
     }
     if (btn && !btn.disabled) {
-      if (usedFree === 0) btn.textContent = "🚀 Gerar 3 Oportunidades Grátis (Etapa 1: Calibrar)";
+      if (usedFree === 0) btn.textContent = "Gerar 3 Oportunidades de Cortesia (Etapa 1: Calibrar)";
       else if (usedFree === 1) btn.textContent = "🎯 Gerar +3 Oportunidades Calibradas (Etapa 2: Confirmar)";
       else btn.textContent = "🎯 Escolher meu Plano Dimensions ↓";
     }
@@ -2822,7 +2822,7 @@ async function ativarMembroClub(keyOverride, emailOverride) {
       <div id="eggPasso1" style="padding:20px 22px;border-radius:14px;background:var(--fnw-card2,#f8fafc);border:1px solid var(--fnw-border,#cbd5e1);">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
           <strong style="font-size:16px;color:var(--fnw-accent,#1e249b);">1. Cortesia 3 + 3, Triagem Anti-Burla &amp; Calibragem</strong>
-          <span style="font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;background:rgba(30,36,155,.12);color:var(--fnw-accent,#1e249b);">Entrada Gratuita</span>
+          <span style="font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;background:rgba(30,36,155,.12);color:var(--fnw-accent,#1e249b);">Entrada por Cortesia</span>
         </div>
         <ol style="margin:0 0 16px;padding-left:20px;display:flex;flex-direction:column;gap:9px;">
           <li>Visitante escolhe <strong>🇧🇷 Brasil</strong> (CNPJ consulta Receita Federal na hora) ou <strong>🌎 EUA / Global</strong> (sem exigir CNPJ/WhatsApp).</li>
@@ -2881,7 +2881,7 @@ async function ativarMembroClub(keyOverride, emailOverride) {
           <span style="font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;background:rgba(4,120,87,.14);color:#047857;">Referência Rápida</span>
         </div>
         <ul style="margin:0 0 14px;padding-left:20px;display:flex;flex-direction:column;gap:8px;">
-          <li><strong>Cortesia:</strong> 3 para calibrar + 3 para confirmar (Grátis)</li>
+          <li><strong>Cortesia:</strong> 3 para calibrar + 3 para confirmar</li>
           <li><strong>Nível 1 — Dimensions Radar B2B:</strong> 40 + 9 bônus (49 oportunidades) → <strong>R$ 197,00 único</strong></li>
           <li><strong>Nível 2 — Dimensions Go (Fila de Espera):</strong> 7/dia (999,90) • 21/dia (1.899,90) • 35/dia (2.999,90)</li>
           <li><strong>Nível 3 — Dimensions OS Web:</strong> R$ 4.999/mês (Assessoria Mensal) • <strong>Nível 4 — Dimensions OS Desktop:</strong> R$ 6.999/mês (Agente C-Level + Assessoria Quinzenal)</li>
@@ -3230,7 +3230,7 @@ async function enviarDuvidaChat(presetText) {
   } catch (e) {}
 
   if (!resposta) {
-    resposta = "No Dimensions Radar B2B você testa gratuitamente (3 para calibrar + 3 para confirmar), audita nos canais antes de liberar contato e só consome cota no que aprovar. Se quiser, comece pela cortesia logo acima!";
+    resposta = "No Dimensions Radar B2B você inicia pela cortesia (3 para calibrar + 3 para confirmar), audita nos canais antes de liberar contato e só consome cota no que aprovar. Se quiser, comece pela cortesia logo acima!";
   }
 
   // Extrai e executa [[ACTION:{...}]] se a IA coletou dados ou pediu para disparar a cortesia!
