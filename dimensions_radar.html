@@ -880,7 +880,7 @@
         </button>
         <div class="nav-planos-menu" id="navPlanosMenu" onclick="event.stopPropagation()">
           <button type="button" class="nav-planos-item" onclick="irAncoraPlano('secProvaForm')">
-            <strong><span>Cortesia Gratuita</span></strong>
+            <strong><span>Cortesia (3 + 3)</span></strong>
           </button>
           <button type="button" class="nav-planos-item" onclick="irAncoraPlano('assinar-clube')">
             <strong><span>Nível 1 • Dimensions Radar B2B</span></strong>
@@ -919,13 +919,13 @@
       </p>
 
       <ul class="hero-bullets">
-        <li><span class="hero-ic-badge"><svg class="svg-ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg></span><span><strong>Cortesia gratuita:</strong> 3 oportunidades para calibrar + 3 para confirmar.</span></li>
+        <li><span class="hero-ic-badge"><svg class="svg-ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg></span><span><strong>Cortesia:</strong> 3 oportunidades para calibrar + 3 para confirmar.</span></li>
         <li><span class="hero-ic-badge"><svg class="svg-ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span><span><strong>Brasil, EUA e Global:</strong> empresas reais, decisores e fato de momento.</span></li>
         <li><span class="hero-ic-badge"><svg class="svg-ic" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg></span><span><strong>Vá com calma:</strong> audite nos canais antes de liberar contatos ou escalar para o <strong>Dimensions Go</strong> / <strong>OS</strong>.</span></li>
       </ul>
 
       <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
-        <a href="#secProvaForm" class="btn btn-primary" style="padding:12px 22px;font-size:14.5px;text-decoration:none;"><span>Testar Cortesia Grátis</span><svg class="svg-ic" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg></a>
+        <a href="#secProvaForm" class="btn btn-primary" style="padding:12px 22px;font-size:14.5px;text-decoration:none;"><span>Testar Cortesia</span><svg class="svg-ic" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg></a>
         <span style="font-size:12.5px;color:var(--fnw-muted,var(--muted));">Sem cartão • Calibragem salva na sua conta</span>
       </div>
     </div>
@@ -1395,7 +1395,7 @@
         <div class="faq-list" style="margin-top:0;">
 
           <details class="faq-item">
-            <summary>Como funciona a cortesia gratuita (3 + 3 oportunidades)?</summary>
+            <summary>Como funciona a cortesia (3 + 3 oportunidades)?</summary>
             <div class="faq-body">
               Você informa Nome, E-mail e CNPJ (ou nome da empresa para buscas globais), define seu cliente ideal e recebe <strong>3 oportunidades reais</strong> para validar. Depois da sua calibragem, o sistema gera <strong>+3 oportunidades calibradas</strong> para você confirmar a precisão — sem pedir cartão.
             </div>
@@ -3117,12 +3117,12 @@ document.addEventListener("click", () => {
 
   <div class="dim-chat-msgs" id="dimChatMsgs">
     <div class="dim-msg bot">
-      Olá! Sou o <strong>Concierge Dimensions</strong>. Posso tirar qualquer dúvida sobre os níveis e a Regra Justa — ou, se preferir, <strong>posso preparar e gerar sua cortesia gratuita (3 + 3 oportunidades) conversando por aqui</strong>, sem você precisar preencher formulário. Como prefere começar?
+      Olá! Sou o <strong>Concierge Dimensions</strong>. Posso tirar qualquer dúvida sobre os níveis e a Regra Justa — ou, se preferir, <strong>posso preparar e gerar sua cortesia (3 + 3 oportunidades) conversando por aqui</strong>, sem você precisar preencher formulário. Como prefere começar?
     </div>
   </div>
 
   <div class="dim-chat-chips">
-    <button type="button" class="dim-chip-q" style="border-color:var(--fnw-accent,#1e249b);color:var(--fnw-accent,#1e249b);" onclick="enviarDuvidaChat('Quero gerar minha cortesia gratuita conversando por aqui!')">Gerar cortesia por aqui</button>
+    <button type="button" class="dim-chip-q" style="border-color:var(--fnw-accent,#1e249b);color:var(--fnw-accent,#1e249b);" onclick="enviarDuvidaChat('Quero gerar minha cortesia conversando por aqui!')">Gerar cortesia por aqui</button>
     <button type="button" class="dim-chip-q" onclick="enviarDuvidaChat('Funciona para o meu segmento B2B?')">Funciona pro meu segmento?</button>
     <button type="button" class="dim-chip-q" onclick="enviarDuvidaChat('Como funciona a Regra Justa e o desbloqueio?')">Regra Justa</button>
   </div>
@@ -3177,7 +3177,7 @@ async function enviarDuvidaChat(presetText) {
   let usedToday = 0;
   try { usedToday = Number(localStorage.getItem(DIM_CHAT_LIMIT_KEY) || 0); } catch (e) {}
   if (usedToday >= 18) {
-    appendDimChatMsg("bot", "Você atingiu o limite de 18 mensagens hoje por aqui. Confira nosso <a href='#secFaqDimensions' onclick='toggleDimChat()' style='color:var(--fnw-accent,#1e249b);font-weight:700;'>FAQ completo</a> ou faça a <a href='#secProvaForm' onclick='toggleDimChat()' style='color:var(--fnw-accent,#1e249b);font-weight:700;'>cortesia gratuita</a>!");
+    appendDimChatMsg("bot", "Você atingiu o limite de 18 mensagens hoje por aqui. Confira nosso <a href='#secFaqDimensions' onclick='toggleDimChat()' style='color:var(--fnw-accent,#1e249b);font-weight:700;'>FAQ completo</a> ou faça a <a href='#secProvaForm' onclick='toggleDimChat()' style='color:var(--fnw-accent,#1e249b);font-weight:700;'>cortesia</a>!");
     return;
   }
 
@@ -3192,7 +3192,7 @@ async function enviarDuvidaChat(presetText) {
 
   const sysContext = [
     "Você é o Concierge Comercial oficial do Dimensions Radar B2B (by FNW). Responda em português do Brasil, de forma curta (máx. 4-5 linhas), consultiva, elegante e honesta. NUNCA invente preços ou recursos fora dos fatos abaixo:",
-    "- CORTESIA GRATUITA: 3 oportunidades reais para calibrar + 3 calibradas para confirmar (sem cartão). Funciona no Brasil (Receita Federal CNPJ/QSA + WhatsApp móvel verificado) e nos EUA / Global (Site, LinkedIn, CEO/Founder, E-mail corporativo, Fato de momento).",
+    "- CORTESIA: 3 oportunidades reais para calibrar + 3 calibradas para confirmar (sem cartão). Funciona no Brasil (Receita Federal CNPJ/QSA + WhatsApp móvel verificado) e nos EUA / Global (Site, LinkedIn, CEO/Founder, E-mail corporativo, Fato de momento).",
     "- REGRA JUSTA & DESBLOQUEIO: Antes de aprovar, o usuário navega livre em Canais (Site, Google/Maps, LinkedIn, Instagram, CNPJ) no popup lateral. Decisor e WhatsApp só são liberados ao clicar Positivo ou Atenção (+ observação). Negativo (+ motivo) exclui o perfil da calibragem e NÃO consome cota. Exportação CSV liberada após validar a rodada (desde a cortesia).",
     "- NÍVEL 1 (Dimensions Radar B2B): 40 oportunidades + 9 de bônus (49 reais), 1 Nicho / 1 ICP, pagamento único R$ 197,00 via Asaas (Pix ou Boleto), sem fidelidade, ativação automática por e-mail com Link Mágico. Recomendação: vá com calma, calibre primeiro na cortesia.",
     "- NÍVEL 2 (Dimensions Go — Em breve, Vagas Limitadas, Fila de Espera): rotina diária recorrente — 7/dia (1 ICP, R$ 999,90/mês), 21/dia (3 ICPs, R$ 1.899,90/mês), 35/dia (6 ICPs, R$ 2.999,90/mês).",
@@ -3200,7 +3200,7 @@ async function enviarDuvidaChat(presetText) {
     "- NÍVEL 4 (Dimensions OS Desktop — Em breve, Vagas Limitadas, Fila de Espera): R$ 6.999/mês — todas as ferramentas inclusas + Agente de IA C-Level dedicado no desktop + Assessoria Quinzenal.",
     "- UPGRADE: A mesma chave do Nível 1 (R$ 197) e todo o histórico de calibragem na nuvem migram automaticamente no upgrade.",
     "CAPACIDADE DE GERAR A CORTESIA PELO CHAT:",
-    "Você PODE conduzir o visitante passo a passo para gerar a cortesia gratuita (3 oportunidades reais) direto por esta conversa! Para disparar a geração automática, você precisa coletar naturalmente (sem parecer formulário chato, 1 ou 2 perguntas por vez):",
+    "Você PODE conduzir o visitante passo a passo para gerar a cortesia (3 oportunidades reais) direto por esta conversa! Para disparar a geração automática, você precisa coletar naturalmente (sem parecer formulário chato, 1 ou 2 perguntas por vez):",
     "1) Nome do visitante; 2) E-mail; 3) WhatsApp com DDD; 4) CNPJ da empresa (se Brasil) ou nome da empresa (se EUA/Global); 5) Perfil de cliente ideal + cidade/país que deseja prospectar.",
     "IMPORTANTE: Sempre que o visitante informar qualquer um desses dados (mesmo parcialmente), inclua EXATAMENTE na última linha da sua resposta uma tag oculta neste formato JSON válido (o sistema remove esta tag antes de mostrar ao usuário):",
     '[[ACTION:{"nome":"","email":"","whats":"","cnpj":"","alvo":"","url_source":"","url_destino":"","pais":"br","trigger_generate":false}]]',
@@ -3230,7 +3230,7 @@ async function enviarDuvidaChat(presetText) {
   } catch (e) {}
 
   if (!resposta) {
-    resposta = "No Dimensions Radar B2B você testa gratuitamente (3 para calibrar + 3 para confirmar), audita nos canais antes de liberar contato e só consome cota no que aprovar. Se quiser, comece pela cortesia gratuita logo acima!";
+    resposta = "No Dimensions Radar B2B você testa gratuitamente (3 para calibrar + 3 para confirmar), audita nos canais antes de liberar contato e só consome cota no que aprovar. Se quiser, comece pela cortesia logo acima!";
   }
 
   // Extrai e executa [[ACTION:{...}]] se a IA coletou dados ou pediu para disparar a cortesia!
