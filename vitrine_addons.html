@@ -390,6 +390,40 @@
     </div>
   </section>
 
+  <!-- TABELA DE PARCEIROS: AGÊNCIAS, CONSULTORIAS & ESCRITÓRIOS DE SDR TERCEIRIZADO -->
+  <section class="panel" id="secParceiros" style="margin-top:34px;">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">
+      <span class="eyebrow">Programa de Parceiros • Agências &amp; SDR Terceirizado</span>
+      <span class="eyebrow-warn">Negociação Especial a partir de 3 Clientes</span>
+    </div>
+    <h2 style="margin:4px 0 6px;font-size:25px;line-height:1.15;">Opere as 4 Máquinas para os seus clientes e crie uma nova linha de receita.</h2>
+    <p style="margin:0;font-size:14.5px;color:var(--fnw-muted,var(--muted));max-width:840px;">
+      Agências de marketing, consultorias comerciais e escritórios de SDR terceirizado podem licenciar o <strong>Dimensions Radar B2B</strong> e os <strong>Addons das 4 Máquinas</strong> não só para uso próprio, mas para entregar operação de prospecção, vídeo, oferta e BI para a sua carteira de clientes.
+    </p>
+
+    <div class="mkt-grid">
+      <div class="mkt-step">
+        <strong style="font-size:13.5px;color:var(--fnw-text,var(--text));display:block;margin-bottom:4px;">Uso Próprio (1 operação)</strong>
+        <div style="font-size:12.5px;color:var(--fnw-muted,var(--muted));">Condições vigentes da tabela oficial ou valores promocionais de <strong>pré-lançamento por tempo limitado</strong>.</div>
+      </div>
+      <div class="mkt-step" style="border-color:rgba(30,36,155,.4);">
+        <strong style="font-size:13.5px;color:var(--fnw-accent,var(--accent));display:block;margin-bottom:4px;">Tabela de Parceiros (3+ clientes)</strong>
+        <div style="font-size:12.5px;color:var(--fnw-muted,var(--muted));">A partir de <strong>3 clientes ativos</strong>, abrimos <strong>tabela diferenciada negociada por volume</strong> para ampliar sua margem de operação.</div>
+      </div>
+      <div class="mkt-step">
+        <strong style="font-size:13.5px;color:#047857;display:block;margin-bottom:4px;">Renda Recorrente Multi-Cliente</strong>
+        <div style="font-size:12.5px;color:var(--fnw-muted,var(--muted));">Você empacota os addons (ex.: Radar + Mapa + Vídeo + Contrato) no seu fee mensal e escala sua operação com previsibilidade.</div>
+      </div>
+    </div>
+
+    <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+      <button type="button" class="btn btn-primary" onclick="solicitarTabelaParceiros()">
+        <svg class="svg-ic" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span>Solicitar Tabela de Parceiros (3+ Clientes) →</span>
+      </button>
+      <span id="parceiroMsg" style="font-size:12.5px;font-weight:700;color:var(--fnw-muted,var(--muted));"></span>
+    </div>
+  </section>
   <!-- MARKETPLACE DE FERRAMENTAS & PROGRAMA DE COAUTORIA (SDK HOMOLOGADO ANTIGRAVITY) -->
   <section class="panel" id="secMarketplace" style="margin-top:34px;border-color:rgba(30,36,155,.35);">
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">
@@ -1001,6 +1035,29 @@ function solicitarAllAccess() {
   else openSidePopup(url, "All-Access Pré-Lançamento");
 }
 
+function solicitarTabelaParceiros() {
+  const msgEl = document.getElementById("parceiroMsg");
+  fetch(API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({
+      action: "registrar_lp_lite",
+      tipo_registro: "LISTA_ESPERA_GO",
+      nome: _vState.cliente || "Parceiro / Agencia",
+      empresa: _vState.key || "Tabela Parceiros 3+",
+      email: _vState.email || "",
+      site: "Tabela de Parceiros (Agencia / SDR Terceirizado — 3+ Clientes)",
+      rodada: "TABELA_PARCEIROS_3_CLIENTES",
+      comentario_calibragem: "Solicitou negociacao Tabela de Parceiros a partir de 3 clientes na Vitrine"
+    })
+  }).catch(() => {});
+  if (msgEl) { msgEl.style.color = "#047857"; msgEl.textContent = "✅ Interesse na Tabela de Parceiros registrado! Abrindo canal comercial..."; }
+  const txt = `Olá! Atuo como Agência / Consultoria / SDR e tenho interesse na Tabela de Parceiros Dimensions (a partir de 3 clientes ativos) para operar os addons para minha carteira. Chave atual: ${_vState.key || "ainda sem chave"}.`;
+  const url = `https://api.whatsapp.com/send?phone=${FNW_WHATS}&text=${encodeURIComponent(txt)}`;
+  const isMob = window.innerWidth <= 820 || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+  if (isMob) window.location.href = url;
+  else openSidePopup(url, "Tabela de Parceiros 3+ Clientes");
+}
 function solicitarCoautoriaSdk() {
   const msgEl = document.getElementById("coautorMsg");
   fetch(API_URL, {
