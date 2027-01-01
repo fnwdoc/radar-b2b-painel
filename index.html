@@ -3551,10 +3551,21 @@ function destacarEAncorarCardDoMapa(payload) {
   }
 
   if (cardEl) {
-    cardEl.scrollIntoView({ behavior: "smooth", block: "center" });
     cardEl.classList.remove("card-map-blink");
     void cardEl.offsetWidth;
     cardEl.classList.add("card-map-focused", "card-map-blink");
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        const rect = cardEl.getBoundingClientRect();
+        const absTop = rect.top + window.scrollY;
+        const headerOffset = 74;
+        const availH = Math.max(200, window.innerHeight - headerOffset);
+        const targetTop = rect.height < availH
+          ? Math.max(0, absTop - headerOffset - Math.round((availH - rect.height) / 2))
+          : Math.max(0, absTop - headerOffset - 16);
+        window.scrollTo({ top: targetTop, behavior: "smooth" });
+      });
+    });
     if (typeof showToast === "function") {
       showToast(`📍 Selecionado no Mapa: ${matchLead.nome_fantasia || matchLead.razao_social}`);
     }
