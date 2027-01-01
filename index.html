@@ -568,7 +568,32 @@
   .lite-nps-btn.act-low { background: #dc2626; color: #fff; border-color: #dc2626; }
   .lite-nps-btn.act-mid { background: #d97706; color: #fff; border-color: #d97706; }
   .lite-nps-btn.act-high { background: #047857; color: #fff; border-color: #047857; }
-</style>
+    @keyframes fnwCardBorderBlink {
+      0%, 100% { box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.85), 0 0 26px rgba(14, 165, 233, 0.45); border-color: #0ea5e9; }
+      50% { box-shadow: 0 0 0 5px rgba(16, 185, 129, 0.95), 0 0 34px rgba(16, 185, 129, 0.65); border-color: #10b981; }
+    }
+    .card.card-map-focused {
+      border: 2px solid #0ea5e9 !important;
+      background: linear-gradient(180deg, rgba(14, 165, 233, 0.12), var(--fnw-card, rgba(15, 23, 42, 0.92))) !important;
+      box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.45), 0 14px 32px rgba(14, 165, 233, 0.22) !important;
+      transition: background .25s ease, border-color .25s ease;
+    }
+    .card.card-map-blink {
+      animation: fnwCardBorderBlink 0.55s ease-in-out 4;
+    }
+    .map-selected-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+      background: rgba(14, 165, 233, 0.18); border: 1px solid #0ea5e9; color: #38bdf8;
+    }
+    .prio-radar-badge {
+      display: inline-flex; align-items: center; gap: 3px;
+      font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px;
+    }
+    .prio-radar-1 { background: rgba(239,68,68,.18); color: #ef4444; border: 1px solid rgba(239,68,68,.55); }
+    .prio-radar-2 { background: rgba(249,115,22,.18); color: #f97316; border: 1px solid rgba(249,115,22,.55); }
+    .prio-radar-3 { background: rgba(234,179,8,.18); color: #eab308; border: 1px solid rgba(234,179,8,.55); }
+  </style>
   <script type="text/javascript">
     (function(c,l,a,r,i,t,y){
       c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
@@ -2870,7 +2895,17 @@ function render() {
   leads.forEach((l, idx) => {
     if (!matchesActiveFilter(l)) return;
     const card = document.createElement("div");
-    card.className = "card" + (fullMode ? " expanded" : "");
+    const _aKey = getRadarAnchorKey(l);
+    const _prioVal = getRadarLeadPriority(_aKey);
+    const _isMapSel = (_activeMapAnchorKey && _activeMapAnchorKey === _aKey);
+    card.className = "card" + (fullMode ? " expanded" : "") + (_isMapSel ? " card-map-focused" : "");
+    card.dataset.anchorKey = _aKey;
+    const prioBadgeHtml = _prioVal === 1
+      ? `<span class="prio-radar-badge prio-radar-1" title="Prioridade marcada no Mapa Territorial">🔴 P1 Urgente</span>`
+      : (_prioVal === 2
+        ? `<span class="prio-radar-badge prio-radar-2" title="Prioridade marcada no Mapa Territorial">🟠 P2 Alta</span>`
+        : (_prioVal === 3 ? `<span class="prio-radar-badge prio-radar-3" title="Prioridade marcada no Mapa Territorial">🟡 P3 Normal</span>` : ""));
+    const mapSelBadgeHtml = _isMapSel ? `<span class="map-selected-pill">📍 Selecionado no Mapa</span>` : "";
 
     const waHref = getWaUrl(l);
     const channels = buildLeadChannels(l);
@@ -2915,6 +2950,8 @@ function render() {
         <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
           <span class="city-pill">${escHtml(l.cidade_uf)}</span>
           <span title="Categoria / ICP deste lead" style="font-size:10px;padding:2px 7px;border-radius:99px;background:rgba(14,165,233,.12);border:1px solid rgba(14,165,233,.35);color:var(--fnw-accent,#0284c7);font-weight:700;max-width:170px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">🎯 ${escHtml(getLeadCategory(l))}</span>
+          ${prioBadgeHtml}
+          ${mapSelBadgeHtml}
           ${auditSummaryHtml}
         </div>
       </div>
@@ -2922,6 +2959,7 @@ function render() {
       <div class="crm-strip">
         <select class="crm-select ${statusClass(l.crm_status)}" title="Status CRM">${stOpts}</select>
         <input type="date" class="crm-date" value="${escHtml(l.crm_followup || "")}" title="Data do próximo follow-up" />
+        <button type="button" class="btn-paste-chat btn-map-fly-lead" title="Centralizar e dar flyTo neste ponto no Mapa Territorial">🗺️ Mapa</button>
         <button type="button" class="btn-paste-chat btn-cal-lead" title="Agendar follow-up no Google Calendar">📅 Agenda</button>
         <button type="button" class="btn-paste-chat btn-chat-lead">📋 Colar Conversa</button>
         <button type="button" class="btn-paste-chat btn-archive-lead" title="${l.crm_status === "Descartado" ? "Restaurar para Novos" : "Arquivar / Descartar prospect"}">${l.crm_status === "Descartado" ? "↩️" : "📦"}</button>
@@ -3082,6 +3120,17 @@ function render() {
     if (typeof IS_LITE_MODE !== "undefined" && IS_LITE_MODE) {
       appendLiteNpsToCard(card, idx);
     }
+    const btnMapFly = card.querySelector(".btn-map-fly-lead");
+    if (btnMapFly) {
+      btnMapFly.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        enviarFocoCardParaMapa(l, card, true);
+      });
+    }
+    card.addEventListener("click", (ev) => {
+      if (ev.target && ev.target.closest && ev.target.closest("button, a, select, input, textarea, .chan-menu")) return;
+      enviarFocoCardParaMapa(l, card, false);
+    });
     grid.appendChild(card);
   });
 }
@@ -3408,10 +3457,132 @@ window.addEventListener("message", (e) => {
   }
 });
 
+const RADAR_TAB_ID = "RAD-" + Math.random().toString(36).slice(2, 8);
+const _radarSyncChannel = (typeof BroadcastChannel !== "undefined") ? new BroadcastChannel("fnw_radar_sync_v1") : null;
+let _activeMapAnchorKey = "";
+
+function _normAnchorTxt(s) {
+  return String(s || "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+function getRadarAnchorKey(l) {
+  if (!l) return "";
+  const d = String(l.cnpj || "").replace(/\D/g, "");
+  if (d.length >= 8) return "cnpj:" + d;
+  return "nome:" + _normAnchorTxt(l.nome_fantasia || l.razao_social || "");
+}
+function getRadarPrioStorageKey() {
+  let k = "DEFAULT";
+  try {
+    const cred = JSON.parse(localStorage.getItem("fnw_radar_b2b_license_cred_v1") || "null");
+    if (cred && cred.key) k = String(cred.key).trim().toUpperCase();
+  } catch {}
+  return "fnw_map_priorities_v1_" + k;
+}
+function getRadarLeadPriority(anchorKey) {
+  try {
+    const obj = JSON.parse(localStorage.getItem(getRadarPrioStorageKey()) || "{}");
+    return Number(obj[anchorKey] || 0);
+  } catch { return 0; }
+}
+
+function enviarFocoCardParaMapa(l, cardEl, forceOpenIfClosed) {
+  if (!l) return;
+  const anchorKey = getRadarAnchorKey(l);
+  _activeMapAnchorKey = anchorKey;
+  document.querySelectorAll("#cardsGrid .card.card-map-focused").forEach(c => c.classList.remove("card-map-focused", "card-map-blink"));
+  if (cardEl) cardEl.classList.add("card-map-focused");
+
+  const payload = {
+    type: "FNW_LEAD_ANCHOR_SYNC",
+    direction: "radar_to_map",
+    anchorKey,
+    cnpj: String(l.cnpj || "").trim(),
+    empresa: String(l.nome_fantasia || l.razao_social || "").trim(),
+    originId: RADAR_TAB_ID,
+    ts: Date.now()
+  };
+  try { localStorage.setItem("fnw_radar_lead_anchor_v1", JSON.stringify(payload)); } catch {}
+  try { if (_radarSyncChannel) _radarSyncChannel.postMessage(payload); } catch {}
+  try { if (window._fnwMapWin && !window._fnwMapWin.closed) window._fnwMapWin.postMessage(payload, "*"); } catch {}
+  if (forceOpenIfClosed && (!window._fnwMapWin || window._fnwMapWin.closed)) {
+    if (typeof abrirMapaTerritorial === "function") {
+      abrirMapaTerritorial();
+      setTimeout(() => {
+        try { if (_radarSyncChannel) _radarSyncChannel.postMessage(payload); } catch {}
+        try { if (window._fnwMapWin && !window._fnwMapWin.closed) window._fnwMapWin.postMessage(payload, "*"); } catch {}
+      }, 1100);
+    }
+  }
+  if (forceOpenIfClosed && typeof showToast === "function") {
+    showToast(`🗺️ Centralizando "${payload.empresa}" no Mapa Territorial!`);
+  }
+}
+
+function destacarEAncorarCardDoMapa(payload) {
+  if (!payload || payload.originId === RADAR_TAB_ID) return;
+  if (localStorage.getItem("fnw_radar_map_sync_enabled_v1") === "0") return;
+  const targetKey = String(payload.anchorKey || "");
+  const targetCnpj = String(payload.cnpj || "").replace(/\D/g, "");
+  const targetNome = _normAnchorTxt(payload.empresa || "");
+
+  let matchLead = leads.find(l =>
+    (targetKey && getRadarAnchorKey(l) === targetKey) ||
+    (targetCnpj.length >= 8 && String(l.cnpj || "").replace(/\D/g, "") === targetCnpj) ||
+    (targetNome && _normAnchorTxt(l.nome_fantasia || l.razao_social || "") === targetNome)
+  );
+  if (!matchLead) return;
+
+  const resolvedKey = getRadarAnchorKey(matchLead);
+  _activeMapAnchorKey = resolvedKey;
+
+  let cardEl = Array.from(document.querySelectorAll("#cardsGrid .card")).find(c => c.dataset.anchorKey === resolvedKey);
+  if (!cardEl) {
+    // Se estava oculto pelo filtro atual, limpa busca/filtro para exibir e ancorar
+    activeIcpFilter = "ALL";
+    activeSearchQuery = "";
+    activeFilter = "Todos";
+    const inp = document.getElementById("leadSearchInput");
+    if (inp) inp.value = "";
+    render();
+    cardEl = Array.from(document.querySelectorAll("#cardsGrid .card")).find(c => c.dataset.anchorKey === resolvedKey);
+  } else {
+    render();
+    cardEl = Array.from(document.querySelectorAll("#cardsGrid .card")).find(c => c.dataset.anchorKey === resolvedKey);
+  }
+
+  if (cardEl) {
+    cardEl.scrollIntoView({ behavior: "smooth", block: "center" });
+    cardEl.classList.remove("card-map-blink");
+    void cardEl.offsetWidth;
+    cardEl.classList.add("card-map-focused", "card-map-blink");
+    if (typeof showToast === "function") {
+      showToast(`📍 Selecionado no Mapa: ${matchLead.nome_fantasia || matchLead.razao_social}`);
+    }
+  }
+}
+
+function _handleRadarSyncIncoming(data) {
+  if (!data || data.originId === RADAR_TAB_ID) return;
+  if (data.type === "FNW_LEAD_ANCHOR_SYNC" && data.direction === "map_to_radar") {
+    destacarEAncorarCardDoMapa(data);
+  } else if (data.type === "FNW_PRIORITY_SYNC") {
+    render();
+  }
+}
+
+if (_radarSyncChannel) {
+  _radarSyncChannel.addEventListener("message", (ev) => _handleRadarSyncIncoming(ev.data));
+}
+window.addEventListener("message", (ev) => _handleRadarSyncIncoming(ev.data));
+
 window.addEventListener("storage", (e) => {
   if (!e || !e.key) return;
   if (e.key === "fnw_radar_active_filter_v2" && e.newValue) {
     try { applyIncomingMapFilter(JSON.parse(e.newValue)); } catch {}
+  } else if (e.key === "fnw_radar_lead_anchor_v1" && e.newValue) {
+    try { _handleRadarSyncIncoming(JSON.parse(e.newValue)); } catch {}
+  } else if (e.key.startsWith("fnw_map_priorities_v1_")) {
+    render();
   } else if (e.key.startsWith("fnw_radar_b2b_leads_v1_")) {
     loadLeads();
     render();
@@ -4108,7 +4279,7 @@ function openMapaTerritorial() {
   const qs = new URLSearchParams({ v: String(Date.now()) });
   if (activeIcpFilter && activeIcpFilter !== "ALL") qs.set("icp", activeIcpFilter);
   if (activeSearchQuery && activeSearchQuery.trim()) qs.set("q", activeSearchQuery.trim());
-  window.open(`mapa_territorial.html?${qs.toString()}`, "fnwMapaTerritorial", "width=1320,height=840,resizable=yes,scrollbars=yes");
+  window._fnwMapWin = window.open(`mapa_territorial.html?${qs.toString()}`, "fnwMapaTerritorial", "width=1320,height=840,resizable=yes,scrollbars=yes");
 }
 
 function openCobrancaPix() {

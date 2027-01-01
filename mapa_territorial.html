@@ -75,7 +75,40 @@
       .map-shell { flex-direction: column; }
       aside.map-side { width: 100%; max-width: 100%; height: 42%; border-right: none; border-bottom: 1px solid var(--fnw-border, #263449); }
     }
+    .prio-pill {
+      display: inline-flex; align-items: center; gap: 3px; font-size: 10.5px; font-weight: 800;
+      padding: 2px 7px; border-radius: 999px; border: 1px solid transparent; cursor: pointer;
+    }
+    .prio-1 { background: rgba(239,68,68,.16); color: #ef4444; border-color: rgba(239,68,68,.5); }
+    .prio-2 { background: rgba(249,115,22,.16); color: #f97316; border-color: rgba(249,115,22,.5); }
+    .prio-3 { background: rgba(234,179,8,.16); color: #eab308; border-color: rgba(234,179,8,.5); }
+    .route-stop-badge {
+      background: #1e249b; color: #fff; border: 2px solid #fff; border-radius: 999px;
+      width: 24px; height: 24px; display: flex; align-items: center; justify-content: center;
+      font-size: 11.5px; font-weight: 900; box-shadow: 0 4px 12px rgba(0,0,0,.45);
+    }
+    .route-stop-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 5px 6px; border-bottom: 1px solid var(--fnw-border, #263449); font-size: 11.5px; cursor: pointer;
+    }
+    .route-stop-row:hover { background: rgba(14,165,233,.10); }
+    @keyframes mapPulseRing {
+      0% { transform: scale(0.75); opacity: 0.95; }
+      100% { transform: scale(2.4); opacity: 0; }
+    }
+    .map-pulse-pin {
+      width: 28px; height: 28px; border-radius: 999px;
+      border: 3px solid #38bdf8; background: rgba(56,189,248,.24);
+      animation: mapPulseRing 0.9s ease-out infinite;
+    }
   </style>
+  <script type="text/javascript">
+    (function(c,l,a,r,i,t,y){
+      c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+      t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+      y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "101wol4wmhc");
+  </script>
 </head>
 <body>
   <header class="map-hdr">
@@ -154,6 +187,29 @@
         </div>
       </div>
 
+      <div class="card" id="cardRotaPrioridades">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;">
+          <h3 style="margin:0;">🧭 Prioridades &amp; Rota</h3>
+          <label style="display:inline-flex;align-items:center;gap:4px;margin:0;font-size:10.5px;font-weight:700;cursor:pointer;color:var(--fnw-accent,#0ea5e9);">
+            <input type="checkbox" id="chkOnlyPrio" onchange="aplicarFiltrosMapa()" style="width:auto;margin:0;" />
+            <span>Só Prioritários</span>
+          </label>
+        </div>
+        <div id="prioSummaryRow" style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px;font-size:11px;">
+          <span class="prio-pill prio-1">🔴 P1: 0</span>
+          <span class="prio-pill prio-2">🟠 P2: 0</span>
+          <span class="prio-pill prio-3">🟡 P3: 0</span>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:7px;">
+          <button class="btn" type="button" style="flex:1;background:linear-gradient(135deg,#1e249b,#0ea5e9);" onclick="tracarRotaOtimizada()" title="Ordena P1 → P2 → P3 por proximidade geográfica e traça rota real nas ruas/rodovias">🧭 Traçar Rota</button>
+          <button class="btn sec" type="button" id="btnGoogleMapsRota" style="display:none;" onclick="abrirRotaGoogleMaps()" title="Abre a rota completa com todas as paradas no Google Maps">🗺️ Google Maps</button>
+          <button class="btn sec" type="button" id="btnLimparRota" style="display:none;" onclick="limparRotaMapa()" title="Limpa o traçado da rota">✕</button>
+        </div>
+        <div id="routeInfoOut" style="font-size:11.5px;color:var(--fnw-muted,#94a3b8);line-height:1.4;">
+          Clique em qualquer pino para marcar <strong>P1 / P2 / P3</strong> (sincroniza e pisca o card no Painel Radar) e clique em <strong>Traçar Rota</strong>.
+        </div>
+        <div id="routeStopsList" style="max-height:145px;overflow-y:auto;margin-top:6px;"></div>
+      </div>
       <div class="card">
         <h3>📍 Densidade por Praça (Top Cidades)</h3>
         <div id="rankCidades" style="max-height:175px;overflow-y:auto;"></div>
@@ -206,8 +262,137 @@
 
     let map = null;
     let markersLayer = null;
+    let routeLayer = null;
+    let pulseLayer = null;
     let allLeads = [];
     let plottedMarkers = [];
+    let _activeRouteStops = [];
+    let _suppressNextPopupBroadcast = false;
+    const MAP_TAB_ID = "MAP-" + Math.random().toString(36).slice(2, 8);
+    const _syncChannel = (typeof BroadcastChannel !== "undefined") ? new BroadcastChannel("fnw_radar_sync_v1") : null;
+
+    function getLeadAnchorKey(l) {
+      if (!l) return "";
+      const cnpjDig = String(l.cnpj || "").replace(/\D/g, "");
+      if (cnpjDig.length >= 8) return "cnpj:" + cnpjDig;
+      return "nome:" + normTxt(l.nome_fantasia || l.razao_social || "");
+    }
+    function getPrioStorageKey() {
+      return "fnw_map_priorities_v1_" + (getActiveLicenseKeyMap() || "DEFAULT");
+    }
+    function loadPrioritiesMap() {
+      try { return JSON.parse(localStorage.getItem(getPrioStorageKey()) || "{}"); } catch { return {}; }
+    }
+    function savePrioritiesMap(obj, skipBroadcast) {
+      try { localStorage.setItem(getPrioStorageKey(), JSON.stringify(obj || {})); } catch {}
+      if (!skipBroadcast) {
+        const msg = { type: "FNW_PRIORITY_SYNC", priorities: obj || {}, licKey: getActiveLicenseKeyMap() || "DEFAULT", originId: MAP_TAB_ID, ts: Date.now() };
+        try { if (_syncChannel) _syncChannel.postMessage(msg); } catch {}
+        try { if (window.opener && !window.opener.closed) window.opener.postMessage(msg, "*"); } catch {}
+        try { if (window.parent && window.parent !== window) window.parent.postMessage(msg, "*"); } catch {}
+      }
+    }
+    function getRouteStopsStorageKey() {
+      return "fnw_map_route_stops_v1_" + (getActiveLicenseKeyMap() || "DEFAULT");
+    }
+    function loadManualRouteStops() {
+      try { const a = JSON.parse(localStorage.getItem(getRouteStopsStorageKey()) || "[]"); return Array.isArray(a) ? a : []; } catch { return []; }
+    }
+    function saveManualRouteStops(arr) {
+      try { localStorage.setItem(getRouteStopsStorageKey(), JSON.stringify(arr || [])); } catch {}
+    }
+    function setLeadPriorityFromMap(anchorKey, prioVal) {
+      const pMap = loadPrioritiesMap();
+      if (!prioVal) delete pMap[anchorKey];
+      else pMap[anchorKey] = Number(prioVal);
+      savePrioritiesMap(pMap, false);
+      const found = plottedMarkers.find(x => x.anchorKey === anchorKey);
+      aplicarFiltrosMapa(true);
+      setTimeout(() => {
+        const after = plottedMarkers.find(x => x.anchorKey === anchorKey);
+        if (after) {
+          _suppressNextPopupBroadcast = true;
+          after.marker.openPopup();
+          broadcastAnchorToRadar(after.lead, pMap[anchorKey] || 0);
+        } else if (found) {
+          broadcastAnchorToRadar(found.lead, pMap[anchorKey] || 0);
+        }
+      }, 60);
+    }
+    function toggleLeadInRoute(anchorKey) {
+      let arr = loadManualRouteStops();
+      const idx = arr.indexOf(anchorKey);
+      if (idx >= 0) arr.splice(idx, 1);
+      else arr.push(anchorKey);
+      saveManualRouteStops(arr);
+      aplicarFiltrosMapa(true);
+      setTimeout(() => {
+        const after = plottedMarkers.find(x => x.anchorKey === anchorKey);
+        if (after) { _suppressNextPopupBroadcast = true; after.marker.openPopup(); }
+      }, 50);
+    }
+    function broadcastAnchorToRadar(lead, prioOverride) {
+      if (!lead || !isMapSyncEnabled()) return;
+      const anchorKey = getLeadAnchorKey(lead);
+      const pMap = loadPrioritiesMap();
+      const priority = prioOverride !== undefined ? prioOverride : (pMap[anchorKey] || 0);
+      const payload = {
+        type: "FNW_LEAD_ANCHOR_SYNC",
+        direction: "map_to_radar",
+        anchorKey,
+        cnpj: String(lead.cnpj || "").trim(),
+        empresa: String(lead.nome_fantasia || lead.razao_social || "").trim(),
+        priority,
+        originId: MAP_TAB_ID,
+        ts: Date.now()
+      };
+      try { localStorage.setItem("fnw_radar_lead_anchor_v1", JSON.stringify(payload)); } catch {}
+      try { if (_syncChannel) _syncChannel.postMessage(payload); } catch {}
+      try { if (window.opener && !window.opener.closed) window.opener.postMessage(payload, "*"); } catch {}
+      try { if (window.parent && window.parent !== window) window.parent.postMessage(payload, "*"); } catch {}
+    }
+    function focusPinFromRadar(payload) {
+      if (!payload || payload.originId === MAP_TAB_ID) return;
+      if (!isMapSyncEnabled()) return;
+      const targetKey = String(payload.anchorKey || "");
+      const targetCnpj = String(payload.cnpj || "").replace(/\D/g, "");
+      const targetNome = normTxt(payload.empresa || "");
+      let found = plottedMarkers.find(x =>
+        (targetKey && x.anchorKey === targetKey) ||
+        (targetCnpj.length >= 8 && String(x.lead.cnpj || "").replace(/\D/g, "") === targetCnpj) ||
+        (targetNome && normTxt(x.lead.nome_fantasia || x.lead.razao_social || "") === targetNome)
+      );
+      if (!found && allLeads.length) {
+        const rawMatch = allLeads.find(l => getLeadAnchorKey(l) === targetKey || (targetNome && normTxt(l.nome_fantasia || l.razao_social || "") === targetNome));
+        if (rawMatch) {
+          if (document.getElementById("fltBusca")) document.getElementById("fltBusca").value = "";
+          if (document.getElementById("fltUf")) document.getElementById("fltUf").value = "";
+          if (document.getElementById("fltStatus")) document.getElementById("fltStatus").value = "";
+          if (document.getElementById("chkOnlyPrio")) document.getElementById("chkOnlyPrio").checked = false;
+          aplicarFiltrosMapa(true);
+          setTimeout(() => focusPinFromRadar(payload), 250);
+          return;
+        }
+      }
+      if (!found || !map) return;
+      _suppressNextPopupBroadcast = true;
+      map.flyTo(found.pt, Math.max(map.getZoom(), 12), { animate: true, duration: 0.85 });
+      setTimeout(() => {
+        _suppressNextPopupBroadcast = true;
+        found.marker.openPopup();
+        mostrarPulsoNoPino(found.pt);
+      }, 420);
+      const st = document.getElementById("mapSubStatus");
+      if (st) st.textContent = `🎯 Focado pelo Painel Radar: ${found.lead.nome_fantasia || found.lead.razao_social}`;
+    }
+    function mostrarPulsoNoPino(pt) {
+      if (!pulseLayer || !map) return;
+      pulseLayer.clearLayers();
+      const ic = L.divIcon({ className: "", html: '<div class="map-pulse-pin"></div>', iconSize: [28, 28], iconAnchor: [14, 14] });
+      L.marker(pt, { icon: ic, interactive: false }).addTo(pulseLayer);
+      clearTimeout(window._tMapPulse);
+      window._tMapPulse = setTimeout(() => { if (pulseLayer) pulseLayer.clearLayers(); }, 3400);
+    }
 
     function normTxt(s) {
       return String(s || "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -426,9 +611,20 @@
         const radius = nSame === 0 ? 0 : (0.018 * Math.sqrt(nSame));
         const pt = [basePt[0] + Math.sin(angle) * radius, basePt[1] + Math.cos(angle) * radius];
 
-        const col = statusColor(l.crm_status || "novo");
+        const anchorKey = getLeadAnchorKey(l);
+        const pMapNow = loadPrioritiesMap();
+        const manualRouteArr = loadManualRouteStops();
+        const prio = Number(pMapNow[anchorKey] || 0);
+        const inRoute = manualRouteArr.includes(anchorKey);
+        const prioRingCol = prio === 1 ? "#ef4444" : (prio === 2 ? "#f97316" : (prio === 3 ? "#eab308" : "#ffffff"));
+        const col = prio === 1 ? "#ef4444" : (prio === 2 ? "#f97316" : statusColor(l.crm_status || "novo"));
         const marker = L.circleMarker(pt, {
-          radius: 9, fillColor: col, color: "#ffffff", weight: 2, opacity: 1, fillOpacity: 0.92
+          radius: prio === 1 ? 12 : (prio === 2 ? 11 : (prio === 3 ? 10 : 9)),
+          fillColor: col,
+          color: prioRingCol,
+          weight: prio ? 3.5 : 2,
+          opacity: 1,
+          fillOpacity: 0.94
         });
 
         const nome = l.nome_fantasia || l.razao_social || "Empresa";
@@ -440,23 +636,46 @@
         const safePraca = String(praca || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/"/g, "&quot;");
         const safeEmail = String(l.email || "").replace(/'/g, "\\'").replace(/"/g, "&quot;");
         const safeDoc = String([l.cnpj, l.decisor_nome].filter(Boolean).join(" • ")).replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/"/g, "&quot;");
+        const safeAnchor = String(anchorKey || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/"/g, "&quot;");
+        const prioBadgeTxt = prio === 1 ? "🔴 P1 Urgente" : (prio === 2 ? "🟠 P2 Alta" : (prio === 3 ? "🟡 P3 Normal" : "Sem prioridade"));
         const popHtml = `
-          <div style="font-family:system-ui,sans-serif;min-width:210px;color:#0f172a;">
+          <div style="font-family:system-ui,sans-serif;min-width:230px;color:#0f172a;">
             <strong style="font-size:13.5px;">${nome}</strong>
             <div style="font-size:11.5px;color:#475569;margin:2px 0 6px;">📍 ${praca}${l.cnae ? " • " + l.cnae : ""}</div>
             ${l.decisor_nome ? `<div style="font-size:11.5px;">👤 <strong>${l.decisor_nome}</strong> ${l.decisor_cargo ? "(" + l.decisor_cargo + ")" : ""}</div>` : ""}
-            <div style="font-size:11px;margin:4px 0 8px;">Status CRM: <strong>${l.crm_status || "Novo"}</strong></div>
+            <div style="font-size:11px;margin:4px 0 6px;">CRM: <strong>${l.crm_status || "Novo"}</strong> • <strong>${prioBadgeTxt}</strong></div>
+            <div style="display:flex;gap:4px;margin-bottom:7px;flex-wrap:wrap;">
+              <button type="button" onclick="setLeadPriorityFromMap('${safeAnchor}', 1)" style="flex:1;padding:4px 5px;border-radius:6px;border:1px solid #ef4444;background:${prio===1?"#ef4444":"#fff"};color:${prio===1?"#fff":"#ef4444"};font-size:10.5px;font-weight:800;cursor:pointer;">🔴 P1</button>
+              <button type="button" onclick="setLeadPriorityFromMap('${safeAnchor}', 2)" style="flex:1;padding:4px 5px;border-radius:6px;border:1px solid #f97316;background:${prio===2?"#f97316":"#fff"};color:${prio===2?"#fff":"#f97316"};font-size:10.5px;font-weight:800;cursor:pointer;">🟠 P2</button>
+              <button type="button" onclick="setLeadPriorityFromMap('${safeAnchor}', 3)" style="flex:1;padding:4px 5px;border-radius:6px;border:1px solid #ca8a04;background:${prio===3?"#eab308":"#fff"};color:${prio===3?"#fff":"#a16207"};font-size:10.5px;font-weight:800;cursor:pointer;">🟡 P3</button>
+              ${prio ? `<button type="button" onclick="setLeadPriorityFromMap('${safeAnchor}', 0)" style="padding:4px 6px;border-radius:6px;border:1px solid #cbd5e1;background:#f8fafc;color:#475569;font-size:10.5px;font-weight:800;cursor:pointer;" title="Remover prioridade">✕</button>` : ""}
+            </div>
             <div style="display:flex;flex-direction:column;gap:5px;">
-              ${waHref ? `<a href="${waHref}" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;width:100%;padding:7px 8px;border:none;border-radius:6px;background:#10b981;color:#fff;font-weight:700;cursor:pointer;box-sizing:border-box;">💬 Abrir WhatsApp</a>` : ""}
-              <button type="button" onclick="broadcastActiveLeadFromMap('${safeNome}','${safeWhats}','${safeEmail}','${safeDoc}','${safePraca}',true)" style="width:100%;padding:7px 8px;border:none;border-radius:6px;background:#0284c7;color:#fff;font-weight:700;cursor:pointer;">📦 Enviar p/ Oferta / Deck</button>
+              <div style="display:flex;gap:5px;">
+                <button type="button" onclick="toggleLeadInRoute('${safeAnchor}')" style="flex:1;padding:6px 7px;border:1px solid #1e249b;border-radius:6px;background:${inRoute?"#1e249b":"#eef2ff"};color:${inRoute?"#fff":"#1e249b"};font-weight:800;font-size:11px;cursor:pointer;">${inRoute ? "✓ Na Rota" : "🧭 + Rota"}</button>
+                <button type="button" onclick="destacarPinoNoRadar('${safeAnchor}')" style="flex:1;padding:6px 7px;border:1px solid #0284c7;border-radius:6px;background:#e0f2fe;color:#0369a1;font-weight:800;font-size:11px;cursor:pointer;">🎯 Pisca no Radar</button>
+              </div>
+              ${waHref ? `<a href="${waHref}" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;width:100%;padding:6px 8px;border:none;border-radius:6px;background:#10b981;color:#fff;font-weight:700;font-size:11.5px;cursor:pointer;box-sizing:border-box;">💬 Abrir WhatsApp</a>` : ""}
+              <button type="button" onclick="broadcastActiveLeadFromMap('${safeNome}','${safeWhats}','${safeEmail}','${safeDoc}','${safePraca}',true)" style="width:100%;padding:6px 8px;border:none;border-radius:6px;background:#0284c7;color:#fff;font-weight:700;font-size:11.5px;cursor:pointer;">📦 Enviar p/ Oferta / Deck</button>
             </div>
           </div>`;
         marker.bindPopup(popHtml);
+        marker.on("click", () => {
+          mostrarPulsoNoPino(pt);
+          broadcastAnchorToRadar(l, prio);
+        });
         marker.on("popupopen", () => {
-          if (isMapSyncEnabled()) broadcastActiveLeadFromMap(nome, whats, l.email || "", [l.cnpj, l.decisor_nome].filter(Boolean).join(" • "), praca, false);
+          if (_suppressNextPopupBroadcast) {
+            _suppressNextPopupBroadcast = false;
+            return;
+          }
+          if (isMapSyncEnabled()) {
+            broadcastActiveLeadFromMap(nome, whats, l.email || "", [l.cnpj, l.decisor_nome].filter(Boolean).join(" • "), praca, false);
+            broadcastAnchorToRadar(l, prio);
+          }
         });
         marker.addTo(markersLayer);
-        plottedMarkers.push({ marker, pt, praca });
+        plottedMarkers.push({ marker, pt, praca, lead: l, anchorKey, prio, inRoute });
       }
 
       document.getElementById("kpiTotalMap").textContent = String(lista.length);
@@ -479,6 +698,7 @@
         map.fitBounds(group.getBounds().pad(0.22), { maxZoom: 11 });
       }
       document.getElementById("mapSubStatus").textContent = `${lista.length} prospect(s) plotado(s) em ${sorted.length} praça(s)`;
+      atualizarResumoPrioridadesUI();
     }
 
     function broadcastActiveLeadFromMap(empresa, whats, email, doc, praca, force) {
@@ -585,6 +805,8 @@
         if (icp && icp !== "ALL" && getLeadCategory(l) !== icp) return false;
         if (uf && lUf !== uf) return false;
         if (st && !normTxt(l.crm_status || "novo").includes(st)) return false;
+        const onlyPrio = Boolean(document.getElementById("chkOnlyPrio")?.checked);
+        if (onlyPrio && !loadPrioritiesMap()[getLeadAnchorKey(l)]) return false;
         if (q) {
           const hay = normTxt(`${l.nome_fantasia || ""} ${l.razao_social || ""} ${cidade} ${lUf} ${l.cnae_principal || l.cnae || ""} ${getLeadCategory(l)}`);
           if (!hay.includes(q)) return false;
@@ -727,6 +949,201 @@
       }
     }
 
+    function destacarPinoNoRadar(anchorKey) {
+      const m = plottedMarkers.find(x => x.anchorKey === anchorKey);
+      if (m) broadcastAnchorToRadar(m.lead, m.prio);
+    }
+
+    function atualizarResumoPrioridadesUI() {
+      const pMap = loadPrioritiesMap();
+      let c1 = 0, c2 = 0, c3 = 0;
+      allLeads.forEach(l => {
+        const p = Number(pMap[getLeadAnchorKey(l)] || 0);
+        if (p === 1) c1++; else if (p === 2) c2++; else if (p === 3) c3++;
+      });
+      const el = document.getElementById("prioSummaryRow");
+      if (el) {
+        el.innerHTML = `<span class="prio-pill prio-1">🔴 P1: ${c1}</span><span class="prio-pill prio-2">🟠 P2: ${c2}</span><span class="prio-pill prio-3">🟡 P3: ${c3}</span>`;
+      }
+    }
+
+    function _distKm(a, b) {
+      const R = 6371;
+      const dLat = (b[0] - a[0]) * Math.PI / 180;
+      const dLon = (b[1] - a[1]) * Math.PI / 180;
+      const s1 = Math.sin(dLat / 2), s2 = Math.sin(dLon / 2);
+      const q = s1 * s1 + Math.cos(a[0] * Math.PI / 180) * Math.cos(b[0] * Math.PI / 180) * s2 * s2;
+      return 2 * R * Math.atan2(Math.sqrt(q), Math.sqrt(1 - q));
+    }
+
+    function _ordenarPorProximidade(items, refPt) {
+      const rest = items.slice();
+      const out = [];
+      let cur = refPt || (rest[0] ? rest[0].pt : null);
+      while (rest.length) {
+        let bestIdx = 0;
+        let bestD = Infinity;
+        for (let i = 0; i < rest.length; i++) {
+          const d = cur ? _distKm(cur, rest[i].pt) : 0;
+          if (d < bestD) { bestD = d; bestIdx = i; }
+        }
+        const picked = rest.splice(bestIdx, 1)[0];
+        out.push(picked);
+        cur = picked.pt;
+      }
+      return out;
+    }
+
+    function limparRotaMapa() {
+      if (routeLayer) routeLayer.clearLayers();
+      _activeRouteStops = [];
+      const bG = document.getElementById("btnGoogleMapsRota");
+      const bL = document.getElementById("btnLimparRota");
+      const list = document.getElementById("routeStopsList");
+      const info = document.getElementById("routeInfoOut");
+      if (bG) bG.style.display = "none";
+      if (bL) bL.style.display = "none";
+      if (list) list.innerHTML = "";
+      if (info) info.innerHTML = "Rota limpa. Marque <strong>P1 / P2 / P3</strong> ou <strong>+ Rota</strong> nos pinos e clique em <strong>Traçar Rota</strong>.";
+    }
+
+    async function tracarRotaOtimizada() {
+      if (!plottedMarkers.length) return;
+      const manualKeys = loadManualRouteStops();
+      let pool = plottedMarkers.filter(m => manualKeys.includes(m.anchorKey));
+      let origemModo = "paradas marcadas manualmente";
+      if (pool.length < 2) {
+        const prios = plottedMarkers.filter(m => m.prio > 0);
+        if (prios.length >= 2) { pool = prios; origemModo = "pontos prioritários (P1 → P2 → P3)"; }
+        else { pool = plottedMarkers.slice(0, 10); origemModo = "até 10 pontos visíveis no mapa"; }
+      }
+      if (pool.length < 2) {
+        const info = document.getElementById("routeInfoOut");
+        if (info) info.textContent = "Precisa de pelo menos 2 pontos no mapa para traçar rota.";
+        return;
+      }
+
+      const ordered = [];
+      let lastPt = null;
+      [1, 2, 3, 0].forEach(pLevel => {
+        const grp = pool.filter(x => (x.prio || 0) === pLevel);
+        if (grp.length) {
+          const seq = _ordenarPorProximidade(grp, lastPt);
+          seq.forEach(s => ordered.push(s));
+          lastPt = seq[seq.length - 1].pt;
+        }
+      });
+
+      _activeRouteStops = ordered.slice(0, 20);
+      if (routeLayer) routeLayer.clearLayers();
+
+      const info = document.getElementById("routeInfoOut");
+      if (info) info.textContent = `⏳ Calculando rota real entre ${_activeRouteStops.length} paradas (${origemModo})...`;
+
+      let totalKm = 0;
+      let totalMin = 0;
+      let usedOsrm = false;
+      try {
+        const coordsStr = _activeRouteStops.map(s => `${s.pt[1].toFixed(5)},${s.pt[0].toFixed(5)}`).join(";");
+        const ctrl = new AbortController();
+        const tid = setTimeout(() => ctrl.abort(), 5500);
+        const resp = await fetch(`https://router.project-osrm.org/route/v1/driving/${coordsStr}?overview=full&geometries=geojson`, { signal: ctrl.signal });
+        clearTimeout(tid);
+        const data = await resp.json();
+        if (data && data.code === "Ok" && data.routes && data.routes[0] && data.routes[0].geometry) {
+          const latlngs = data.routes[0].geometry.coordinates.map(c => [c[1], c[0]]);
+          L.polyline(latlngs, { color: "#1e249b", weight: 5, opacity: 0.88 }).addTo(routeLayer);
+          totalKm = (data.routes[0].distance || 0) / 1000;
+          totalMin = (data.routes[0].duration || 0) / 60;
+          usedOsrm = true;
+        }
+      } catch (e) {}
+
+      if (!usedOsrm) {
+        const pts = _activeRouteStops.map(s => s.pt);
+        L.polyline(pts, { color: "#0ea5e9", weight: 4, opacity: 0.85, dashArray: "8 6" }).addTo(routeLayer);
+        for (let i = 1; i < pts.length; i++) totalKm += _distKm(pts[i - 1], pts[i]);
+        totalMin = (totalKm / 55) * 60;
+      }
+
+      _activeRouteStops.forEach((s, i) => {
+        const numIcon = L.divIcon({ className: "", html: `<div class="route-stop-badge">${i + 1}</div>`, iconSize: [24, 24], iconAnchor: [12, 12] });
+        const mk = L.marker(s.pt, { icon: numIcon, zIndexOffset: 900 }).addTo(routeLayer);
+        mk.on("click", () => focarParadaRota(i));
+      });
+
+      const group = L.featureGroup(_activeRouteStops.map(s => s.marker));
+      map.fitBounds(group.getBounds().pad(0.22), { maxZoom: 12 });
+
+      const horasTxt = totalMin >= 60 ? `${Math.floor(totalMin / 60)}h ${Math.round(totalMin % 60)}min` : `${Math.round(totalMin)} min`;
+      if (info) {
+        info.innerHTML = `<strong style="color:#10b981;">✅ Rota traçada (${_activeRouteStops.length} paradas)</strong> • <strong>${totalKm.toFixed(1)} km</strong> • ~${horasTxt} (${usedOsrm ? "vias reais" : "estimativa direta"})`;
+      }
+      const list = document.getElementById("routeStopsList");
+      if (list) {
+        list.innerHTML = _activeRouteStops.map((s, i) => {
+          const nm = s.lead.nome_fantasia || s.lead.razao_social || "Empresa";
+          const pTag = s.prio === 1 ? "🔴 P1" : (s.prio === 2 ? "🟠 P2" : (s.prio === 3 ? "🟡 P3" : ""));
+          return `<div class="route-stop-row" onclick="focarParadaRota(${i})" title="Clique para centralizar no mapa e piscar no Radar"><span><strong>${i + 1}.</strong> ${nm} <span style="opacity:.7;">(${s.praca})</span></span><span style="font-size:10.5px;font-weight:800;">${pTag}</span></div>`;
+        }).join("");
+      }
+      const bG = document.getElementById("btnGoogleMapsRota");
+      const bL = document.getElementById("btnLimparRota");
+      if (bG) bG.style.display = "inline-flex";
+      if (bL) bL.style.display = "inline-flex";
+    }
+
+    function focarParadaRota(idx) {
+      const s = _activeRouteStops[idx];
+      if (!s || !map) return;
+      _suppressNextPopupBroadcast = true;
+      map.flyTo(s.pt, Math.max(map.getZoom(), 12), { animate: true, duration: 0.75 });
+      setTimeout(() => {
+        _suppressNextPopupBroadcast = true;
+        s.marker.openPopup();
+        mostrarPulsoNoPino(s.pt);
+      }, 300);
+      broadcastAnchorToRadar(s.lead, s.prio);
+    }
+
+    function abrirRotaGoogleMaps() {
+      if (_activeRouteStops.length < 2) return;
+      const fmtPt = (s) => `${s.pt[0].toFixed(5)},${s.pt[1].toFixed(5)}`;
+      const origin = fmtPt(_activeRouteStops[0]);
+      const dest = fmtPt(_activeRouteStops[_activeRouteStops.length - 1]);
+      const wps = _activeRouteStops.slice(1, -1).slice(0, 8).map(fmtPt).join("|");
+      const url = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(origin)}&destination=${encodeURIComponent(dest)}${wps ? "&waypoints=" + encodeURIComponent(wps) : ""}&travelmode=driving`;
+      if (window.innerWidth > 820) {
+        const w = Math.max(440, Math.round(window.screen.availWidth * 0.36));
+        const h = window.screen.availHeight;
+        const left = Math.max(0, window.screen.availWidth - w);
+        window.open(url, "radarB2BSidePopup", `width=${w},height=${h},left=${left},top=0,resizable=yes,scrollbars=yes`);
+      } else {
+        window.open(url, "_blank", "noopener,noreferrer");
+      }
+    }
+
+    function _handleIncomingRadarSync(data) {
+      if (!data || data.originId === MAP_TAB_ID) return;
+      if (data.type === "FNW_LEAD_ANCHOR_SYNC" && data.direction === "radar_to_map") {
+        focusPinFromRadar(data);
+      } else if (data.type === "FNW_PRIORITY_SYNC" && data.priorities) {
+        savePrioritiesMap(data.priorities, true);
+        aplicarFiltrosMapa(true);
+      }
+    }
+    if (_syncChannel) {
+      _syncChannel.addEventListener("message", (ev) => _handleIncomingRadarSync(ev.data));
+    }
+    window.addEventListener("message", (ev) => _handleIncomingRadarSync(ev.data));
+    window.addEventListener("storage", (ev) => {
+      if (!ev || !ev.key) return;
+      if (ev.key === "fnw_radar_lead_anchor_v1" && ev.newValue) {
+        try { _handleIncomingRadarSync(JSON.parse(ev.newValue)); } catch {}
+      } else if (ev.key === getPrioStorageKey() && ev.newValue) {
+        aplicarFiltrosMapa(true);
+      }
+    });
     (async function initMapa() {
       map = L.map("mapCanvas").setView([-14.235, -51.9253], 4);
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -734,6 +1151,8 @@
         maxZoom: 18
       }).addTo(map);
       markersLayer = L.layerGroup().addTo(map);
+      routeLayer = L.layerGroup().addTo(map);
+      pulseLayer = L.layerGroup().addTo(map);
       recarregarLeadsMapa();
       if (window.FNWDimensions) {
         try {
