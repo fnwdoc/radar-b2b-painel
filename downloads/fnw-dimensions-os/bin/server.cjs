@@ -42297,7 +42297,7 @@ var {
   ListResourcesRequestSchema,
   ReadResourceRequestSchema
 } = require_types2();
-var PLUGIN_VERSION = "2.3.0";
+var PLUGIN_VERSION = "2.3.1";
 var PLUGIN_ROOT = path.resolve(__dirname, "..");
 var UPDATE_BASE_URL = "https://fnwdoc.github.io/radar-b2b-painel/downloads/fnw-dimensions-os/";
 var UPDATE_MANIFEST_URL = UPDATE_BASE_URL + "manifest.json";
@@ -43805,6 +43805,19 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
         _meta: APP_ONLY_META
       },
       {
+        name: "save_export_file",
+        description: "Salva arquivo exportado (.json, .csv, .txt, .md) na pasta Downloads do usu\xE1rio (contorna sandbox de iframe).",
+        inputSchema: {
+          type: "object",
+          properties: {
+            filename: { type: "string" },
+            content: { type: "string" }
+          },
+          required: ["filename", "content"]
+        },
+        _meta: APP_ONLY_META
+      },
+      {
         name: "launch_local_protocol",
         description: "Dispara protocolo local fnwlaunch:// de forma segura no sistema operacional.",
         inputSchema: {
@@ -44145,6 +44158,30 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
       store.items[k] = v;
       writeJsonFile("dim_storage.json", store);
       return jsonToolResult("Storage gravado.", { ok: true, key: k });
+    }
+    if (name === "save_export_file") {
+      const rawName = path.basename(String(args.filename || "")).replace(/[^a-zA-Z0-9._-]/g, "_");
+      const ext = path.extname(rawName).toLowerCase();
+      if (!rawName || ![".json", ".csv", ".txt", ".md"].includes(ext)) {
+        return jsonToolResult("Extens\xE3o inv\xE1lida.", {
+          ok: false,
+          error: "Apenas arquivos .json, .csv, .txt ou .md podem ser exportados."
+        });
+      }
+      const content = String(args.content ?? "");
+      if (Buffer.byteLength(content, "utf8") > 5 * 1024 * 1024) {
+        return jsonToolResult("Arquivo muito grande.", { ok: false, error: "Limite m\xE1ximo de 5 MB por exporta\xE7\xE3o." });
+      }
+      const home = process.env.USERPROFILE || process.env.HOME || DATA_DIR;
+      const downloadsDir = path.join(home, "Downloads");
+      fs.mkdirSync(downloadsDir, { recursive: true });
+      const dest = path.join(downloadsDir, rawName);
+      fs.writeFileSync(dest, content, "utf8");
+      return jsonToolResult(`Arquivo exportado para ${dest}`, {
+        ok: true,
+        filename: rawName,
+        savedPath: dest
+      });
     }
     if (name === "launch_local_protocol") {
       const res = launchLocalProtocol(args.uri);

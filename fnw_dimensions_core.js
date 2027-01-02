@@ -142,6 +142,22 @@
     setTimeout(() => a.remove(), 200);
   }
 
+  function downloadTextFile(filename, content, mimeType) {
+    const safeName = String(filename || "export.json").replace(/[^a-zA-Z0-9._-]/g, "_");
+    const text = String(content ?? "");
+    if (_isEmbedded) {
+      _postToHost({ type: "fnw-save-file", filename: safeName, content: text });
+      showRecallToast(`💾 Salvando "${safeName}" na pasta Downloads...`);
+      return;
+    }
+    const blob = new Blob([text], { type: mimeType || "application/json;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = safeName;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 400);
+  }
+
   // Embedded Antigravity iframe compatibility bridge (alert -> toast, blocked window.open -> postMessage, disk storage hydration)
   if (_isEmbedded) {
     try {
@@ -166,7 +182,16 @@
       };
     } catch {}
     window.addEventListener("message", (ev) => {
-      if (!ev.data || ev.data.type !== "fnw-dim-storage-hydrate" || !ev.data.items) return;
+      if (!ev.data) return;
+      if (ev.data.type === "fnw-save-file-result") {
+        if (ev.data.ok) {
+          showRecallToast(`✅ Salvo em Downloads: ${ev.data.filename || ""}`);
+        } else {
+          showRecallToast(`⚠️ Erro ao exportar: ${ev.data.error || "falha ao gravar arquivo."}`);
+        }
+        return;
+      }
+      if (ev.data.type !== "fnw-dim-storage-hydrate" || !ev.data.items) return;
       const items = ev.data.items;
       Object.keys(items).forEach((k) => {
         _memStore[k] = items[k];
@@ -1510,12 +1535,8 @@
 
     wrap.querySelector("#fnwRecallExportBtn").addEventListener("click", () => {
       const items = listRecalls();
-      const blob = new Blob([JSON.stringify({ schema: "fnw-recalls-pack-v1", exportedAt: new Date().toISOString(), recalls: items }, null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `fnw_recalls_${_activeSlug || "os"}.json`;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 400);
+      const jsonStr = JSON.stringify({ schema: "fnw-recalls-pack-v1", exportedAt: new Date().toISOString(), recalls: items }, null, 2);
+      downloadTextFile(`fnw_recalls_${_activeSlug || "os"}.json`, jsonStr, "application/json;charset=utf-8");
     });
 
     const fileInp = wrap.querySelector("#fnwRecallFileInp");
@@ -1777,6 +1798,7 @@
     openPix,
     openExternal,
     openLocal,
+    downloadTextFile,
     uiPrompt,
     uiConfirm,
     withCredsUrl,

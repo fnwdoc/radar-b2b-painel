@@ -1,7 +1,7 @@
 {
-  "version": "2.3.0",
+  "version": "2.3.1",
   "published_at": "2027-01-02",
-  "notes": "Recall funcionando dentro do Antigravity (sem prompt bloqueado), modais inline, propagação automática de licença para Coluna 3, ponte postMessage para popups/WhatsApp/fnwlaunch://, persistência em disco de Recalls/abas e visor sem corte lateral.",
+  "notes": "Exportar JSON do Recall, Backup JSON e CSV funcionando dentro do Antigravity (salva direto na pasta Downloads do Windows sem bloqueio de sandbox).",
   "files": [
     "plugin.json",
     "mcp_config.json",

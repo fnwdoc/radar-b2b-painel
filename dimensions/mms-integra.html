@@ -1706,19 +1706,30 @@
       const headers = ["Nome", "WhatsApp", "Etapa", "Notas", "Atualizado_Em"];
       const rows = pacientes.map(p => [p.nome, p.whats, p.etapa, (p.notas || "").replace(/\n/g, " "), p.atualizado_em]);
       const csv = "\uFEFF" + [headers, ...rows].map(r => r.map(v => `"${String(v || "").replace(/"/g, '""')}"`).join(";")).join("\n");
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
-      a.download = `painel_integra_mms_${new Date().toISOString().slice(0, 10)}.csv`;
-      a.click();
+      const fname = `painel_integra_mms_${new Date().toISOString().slice(0, 10)}.csv`;
+      if (window.FNWDimensions && typeof window.FNWDimensions.downloadTextFile === "function") {
+        window.FNWDimensions.downloadTextFile(fname, csv, "text/csv;charset=utf-8;");
+      } else {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+        a.download = fname;
+        a.click();
+      }
     }
 
     function exportarJsonMms() {
-      const a = document.createElement("a");
       const visorState = getVisorStateSnapshot();
       const tabPresets = getTabPresets();
-      a.href = URL.createObjectURL(new Blob([JSON.stringify({ dimensao: DIM_SLUG, exportado_em: new Date().toISOString(), resources, pacientes, visorState, tabPresets }, null, 2)], { type: "application/json" }));
-      a.download = `painel_integra_mms_${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
+      const jsonStr = JSON.stringify({ dimensao: DIM_SLUG, exportado_em: new Date().toISOString(), resources, pacientes, visorState, tabPresets }, null, 2);
+      const fname = `painel_integra_mms_${new Date().toISOString().slice(0, 10)}.json`;
+      if (window.FNWDimensions && typeof window.FNWDimensions.downloadTextFile === "function") {
+        window.FNWDimensions.downloadTextFile(fname, jsonStr, "application/json;charset=utf-8");
+      } else {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([jsonStr], { type: "application/json" }));
+        a.download = fname;
+        a.click();
+      }
     }
 
     function importarJsonMms(ev) {
