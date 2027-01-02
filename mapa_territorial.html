@@ -611,8 +611,8 @@
     <div class="hdr-actions">
       <div class="view-seg" title="Alternar entre Visão Radar Sonar (alvos concêntricos sincronizados) e Mapa Geográfico">
         <button type="button" class="view-seg-btn" id="btnModeRadar" onclick="setStageMode('radar')">📡 Radar</button>
-        <button type="button" class="view-seg-btn active" id="btnModeMap" onclick="setStageMode('map')">🗺️ Mapa</button>
-        <button type="button" class="view-seg-btn" id="btnModeHud" onclick="setStageMode('hud')" title="Radar translúcido sobreposto ao Mapa com controle de transparência e prioridade de clique">🛸 HUD</button>
+        <button type="button" class="view-seg-btn" id="btnModeMap" onclick="setStageMode('map')">🗺️ Mapa</button>
+        <button type="button" class="view-seg-btn active" id="btnModeHud" onclick="setStageMode('hud')" title="Radar translúcido sobreposto ao Mapa com controle de transparência e prioridade de clique">🛸 HUD</button>
       </div>
       <button class="btn sec" type="button" onclick="recarregarLeadsMapa()" title="Recarrega os prospects ativos do Painel Web e atualiza todos os pinos e contagens no mapa">🔄 Atualizar Leads</button>
       <button class="btn" type="button" onclick="centralizarBrasil()" title="Ajusta o zoom automaticamente para enquadrar todos os prospects filtrados na tela">🇧🇷 Enquadrar Todos</button>
@@ -1807,7 +1807,7 @@
       }
     });
     // ===== VISÃO RADAR SONAR (ALVOS CONCÊNTRICOS SINCRONIZADOS COM MAPA E PAINEL RADAR) =====
-    let _stageMode = "map"; // "radar" | "map"
+    let _stageMode = "hud"; // "hud" (default) | "radar" | "map"
     let _selectedAnchorKey = "";
     let _radarZoom = 1;
     let _radarFocusMode = false;
@@ -2874,7 +2874,12 @@
       initDynamicSplitResizer();
       try { const stg = document.querySelector(".radar-stage-center"); if (stg && typeof ResizeObserver !== "undefined") new ResizeObserver(_fitRadarBoxSquare).observe(stg); window.addEventListener("resize", _fitRadarBoxSquare); } catch {}
       recarregarLeadsMapa();
-      try { const v = new URLSearchParams(window.location.search).get('view'); if (v === 'radar' || v === 'hud') setStageMode(v); } catch {}
+      try {
+        const v = new URLSearchParams(window.location.search).get('view');
+        setStageMode((v === 'radar' || v === 'map' || v === 'hud') ? v : 'hud');
+      } catch {
+        setStageMode('hud');
+      }
       if (window.FNWDimensions) {
         try {
           const sess = await window.FNWDimensions.boot({ slug: "vendas", requireLicense: false });
