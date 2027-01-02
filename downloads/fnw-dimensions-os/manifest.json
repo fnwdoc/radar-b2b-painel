@@ -1,0 +1,14 @@
+{
+  "version": "2.2.0",
+  "published_at": "2027-01-02",
+  "notes": "Visor Interno Multi-Abas (▣ Abrir no Painel sem sair do Antigravity), herança global de aparência, Escada Oficial de Ofertas, 4 Máquinas e atualização em 1 clique.",
+  "files": [
+    "plugin.json",
+    "mcp_config.json",
+    "README.md",
+    "bin/run-node.cmd",
+    "bin/server.cjs",
+    "ui/app.html",
+    "skills/dimensions-os/SKILL.md"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "name": "fnw-dimensions-os",
+  "displayName": "FNW Dimensions OS",
+  "version": "2.2.0",
+  "description": "Central nativa FNW Dimensions Radar B2B & OS no Antigravity: Cortesia 3+3, Escada Oficial (Nível 1 ao OS Desktop), Vitrine das 4 Máquinas (10 ferramentas), gestão de licenças em 3 níveis, White-Label, FNWIAKit e FNWThemeKit.",
+  "logo": "assets/logo.png",
+  "author": {
+    "name": "Alex Sobral (FNW)"
+  },
+  "suggestedPrompts": [
+    "Abre o FNW Dimensions OS para acessar as 4 Máquinas e Dimensões",
+    "Mostra a Escada de Planos e Cortesia 3+3 no Dimensions OS",
+    "Valida minha licença no Dimensions OS e mostra os módulos liberados"
+  ]
+}

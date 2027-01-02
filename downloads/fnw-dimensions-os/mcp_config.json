@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "dimensions": {
+      "command": "cmd.exe",
+      "args": [
+        "/d",
+        "/c",
+        "${PLUGIN_ROOT}/bin/run-node.cmd",
+        "${PLUGIN_ROOT}/bin/server.cjs",
+        "--data_dir=${PLUGIN_DATA}"
+      ]
+    }
+  }
+}
