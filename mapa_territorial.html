@@ -789,12 +789,17 @@
               <button type="button" class="radar-layer-btn live-tab" id="btnLayerLive" onclick="setRadarLayerMode('live')">⚡ Ao Vivo (0)</button>
             </div>
             <button type="button" class="radar-overlay-btn btn-cont-live" id="btnBuscaContinua" onclick="toggleBuscaContinuaRadar()" title="Liga varredura contínua: novos sinais chegam pulsando em verde para você auditar e aceitar">📡 Busca ao Vivo: OFF</button>
-            <select id="selRadarDensity" class="radar-mini-sel" onchange="setRadarStylePref({density:Number(this.value)})" title="Densidade de alvos exibidos no disco do radar">
-              <option value="3">Densidade: 3</option>
-              <option value="7" selected>Densidade: 7</option>
-              <option value="14">Densidade: 14</option>
-              <option value="21">Densidade: 21</option>
-              <option value="0">Densidade: Todos</option>
+            <select id="selRadarScanBatch" class="radar-mini-sel" onchange="setRadarStylePref({scanBatch:Number(this.value)})" title="Quantas empresas novas chegam por varredura. De 3 em 3 é o ritmo ideal para auditar canais e calibrar a próxima rodada sem gastar cota à toa.">
+              <option value="3" selected>🔍 Varredura: 3 (Ideal p/ auditar)</option>
+              <option value="5">🔍 Varredura: 5 (Ritmo rápido)</option>
+              <option value="7">🔍 Varredura: 7 (Lote amplo)</option>
+            </select>
+            <select id="selRadarDensity" class="radar-mini-sel" onchange="setRadarStylePref({density:Number(this.value)})" title="Quantos alvos já aceitos aparecem desenhados no disco ao mesmo tempo (filtro visual)">
+              <option value="3">Exibir: 3 alvos</option>
+              <option value="7" selected>Exibir: 7 alvos</option>
+              <option value="14">Exibir: 14 alvos</option>
+              <option value="21">Exibir: 21 alvos</option>
+              <option value="0">Exibir: Todos</option>
             </select>
             <select id="selRadarSort" class="radar-mini-sel" onchange="setRadarStylePref({sort:this.value})" title="Ordem dos alvos exibidos no radar">
               <option value="recent" selected>↕ Mais recentes</option>
@@ -2491,17 +2496,24 @@
       syncHudScanBtnState();
     }
 
+    function _getScanBatchQty() {
+      const v = Number(_radarStylePref.scanBatch || 3);
+      return [3, 5, 7].includes(v) ? v : 3;
+    }
+
     function _soltarProximoSinalDoBuffer(ignoreSpin) {
+      const batchQty = _getScanBatchQty();
       if ((!_radarSpinning && !ignoreSpin) || !_incomingQueueBuffer.length) return;
-      if (_incomingSignals.length >= 6) return;
+      if (_incomingSignals.length >= Math.max(batchQty + 2, 7)) return;
       const next = _incomingQueueBuffer.shift();
       if (!next) return;
       _incomingSignals.push(next);
       _playSubtleRadarPing();
       renderRadarSonarPings();
-      _setContStatus(`⚡ ${_incomingSignals.length} novo(s) sinal(is) no radar! Clique no blip verde para auditar e aceitar.`, true);
-      if (_incomingQueueBuffer.length && (_incomingSignals.length < 3 || ignoreSpin) && (_contSearchActive || ignoreSpin)) {
-        setTimeout(() => _soltarProximoSinalDoBuffer(ignoreSpin), ignoreSpin ? 900 : 4500);
+      const tip = batchQty === 3 ? " (lote de 3 ideal p/ auditar e calibrar)" : ` (varredura de ${batchQty} em ${batchQty})`;
+      _setContStatus(`⚡ ${_incomingSignals.length} sinal(is) p/ auditar${tip} — clique no blip verde.`, true);
+      if (_incomingQueueBuffer.length && (_incomingSignals.length < batchQty || ignoreSpin) && (_contSearchActive || ignoreSpin)) {
+        setTimeout(() => _soltarProximoSinalDoBuffer(ignoreSpin), ignoreSpin ? 750 : 3800);
       }
     }
 
@@ -2577,9 +2589,10 @@
         _soltarProximoSinalDoBuffer(false);
         return;
       }
+      const batchQty = _getScanBatchQty();
       // Trava anti-desperdício no modo contínuo (no clique manual "Varrer Região" permite buscar na hora!)
-      if (!forceOneShot && _incomingSignals.length >= 3) {
-        _setContStatus(`⏸️ ${_incomingSignals.length} sinais aguardando triagem — valide para continuar varrendo`, true);
+      if (!forceOneShot && _incomingSignals.length >= batchQty) {
+        _setContStatus(`⏸️ ${_incomingSignals.length} sinais aguardando auditoria (lote de ${batchQty}) — valide para calibrar e continuar varrendo`, true);
         return;
       }
       let cred = null;
@@ -2670,7 +2683,7 @@
               empresa: cred.cliente || "Operação B2B",
               perfil_alvo: perfilAlvo,
               pais: paisParam,
-              qtd: 4,
+              qtd: useHudGeo ? Math.min(8, batchQty + 1) : batchQty,
               seen: seenNames,
               approved: _contApprovedMem.slice(-15),
               rejected: _contRejectedMem.slice(-15),
@@ -2711,7 +2724,7 @@
         }
 
         if (acceptedNovos.length) {
-          const toDeliver = acceptedNovos.slice(0, 3);
+          const toDeliver = acceptedNovos.slice(0, batchQty);
           _incomingQueueBuffer.push(...toDeliver);
           _soltarProximoSinalDoBuffer(Boolean(forceOneShot));
         } else if (rejectedOutOfArea.length) {
@@ -2812,7 +2825,7 @@
         _incomingSignals.splice(_activeTriageIdx, 1);
         fecharTriagemSinal();
         _setContStatus(`👎 "${emp}" descartado da calibragem. ${_incomingSignals.length ? _incomingSignals.length + " sinal(is) restante(s)." : "Pronto para próximo sinal!"}`, true);
-        if (_contSearchActive && _incomingSignals.length < 3) setTimeout(executarCicloBuscaContinua, 1200);
+        if (_contSearchActive && _incomingSignals.length < _getScanBatchQty()) setTimeout(executarCicloBuscaContinua, 1200);
         return;
       }
 
@@ -2865,7 +2878,7 @@
       setTimeout(() => broadcastAnchorToRadar(novoLead, 0), 220);
 
       _setContStatus(`✅ "${emp}" injetado em "${targetIcpTag}" (pronto p/ CSV e abordagens no Painel)!`, true);
-      if (_contSearchActive && _incomingSignals.length < 3) setTimeout(executarCicloBuscaContinua, 1500);
+      if (_contSearchActive && _incomingSignals.length < _getScanBatchQty()) setTimeout(executarCicloBuscaContinua, 1500);
     }
     const RADAR_STYLE_KEY = "fnw_radar_sonar_style_v1";
     let _radarStylePref = { theme: "auto", accent: "", cleanLabels: false, speed: "6.5s", density: 7, sort: "recent", hudOpacity: 58, hudPriority: "map" };
@@ -2912,6 +2925,7 @@
       const colInp = document.getElementById("radarCustomAccent");
       if (colInp && /^#[0-9a-f]{6}$/i.test(acc)) colInp.value = acc;
       const dSel = document.getElementById("selRadarDensity"); if (dSel) dSel.value = String(_radarStylePref.density !== undefined ? _radarStylePref.density : 7);
+      const bSel = document.getElementById("selRadarScanBatch"); if (bSel) bSel.value = String(_radarStylePref.scanBatch || 3);
       const sSel = document.getElementById("selRadarSort"); if (sSel) sSel.value = String(_radarStylePref.sort || "recent");
       applyHudPrefs();
     }
