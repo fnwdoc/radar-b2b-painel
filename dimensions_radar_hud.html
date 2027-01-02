@@ -241,14 +241,38 @@
     /* OVERLAY DE INSTRUÇÃO (RADAR VAZIO ATÉ INFORMAR OS DADOS) */
     .radar-standby-guide {
       position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); z-index: 460;
-      width: min(90%, 380px); padding: 18px 20px; border-radius: 16px; text-align: center;
-      background: rgba(11,17,32,.90); color: #f8fafc; border: 1.5px solid rgba(56,189,248,.58);
-      backdrop-filter: blur(8px); box-shadow: 0 20px 54px rgba(0,0,0,.55);
+      width: min(92%, 390px); padding: 18px 20px; border-radius: 16px; text-align: left;
+      background: var(--fnw-card, #111827); color: var(--fnw-text, #f8fafc);
+      border: 1.5px solid var(--fnw-accent, #0ea5e9);
+      box-shadow: 0 20px 54px rgba(2,6,23,.38);
       pointer-events: auto;
     }
     .radar-standby-guide.hidden { display: none; }
-    .radar-standby-guide h3 { margin: 6px 0 6px; font-size: 16px; color: #f8fafc; }
-    .radar-standby-guide p { margin: 0 0 12px; font-size: 12.5px; color: #cbd5e1; line-height: 1.5; }
+    .standby-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--fnw-border, #263449);
+    }
+    .standby-title-wrap { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .standby-ico {
+      width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center; font-size: 18px;
+      background: rgba(14,165,233,.14); border: 1px solid rgba(56,189,248,.4);
+    }
+    .standby-title {
+      margin: 0; font-size: 15px; font-weight: 900; line-height: 1.25;
+      color: var(--fnw-text, #f8fafc) !important;
+    }
+    .standby-steps {
+      list-style: none; margin: 0 0 14px; padding: 0; display: flex; flex-direction: column; gap: 9px;
+      font-size: 12.5px; line-height: 1.48; color: var(--fnw-text, #f8fafc);
+    }
+    .standby-steps li { display: flex; align-items: flex-start; gap: 9px; }
+    .standby-num {
+      width: 20px; height: 20px; border-radius: 999px; flex-shrink: 0; margin-top: 1px;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 900;
+      background: var(--fnw-accent, #0ea5e9); color: #ffffff !important;
+    }
 
     /* CARDS DE AUDITORIA DA CORTESIA */
     .results-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 16px; margin-top: 18px; }
@@ -505,14 +529,19 @@
 
           <!-- INSTRUÇÃO CLARA ENQUANTO O RADAR ESTÁ VAZIO -->
           <div class="radar-standby-guide" id="radarStandbyGuide">
-            <div style="font-size:26px;">📡</div>
-            <h3>Radar pronto e aguardando seu alvo</h3>
-            <p>
-              <strong>1.</strong> Arraste ou dê zoom neste mapa para mirar a região desejada.<br />
-              <strong>2.</strong> Informe sua empresa e o perfil de cliente ao lado.<br />
-              <strong>3.</strong> Clique em <strong>Acender o Radar</strong> para receber <strong>3 empresas reais em Cortesia</strong> direto no Radar + Mapa.
-            </p>
-            <button type="button" class="btn sm sec" onclick="document.getElementById('radarStandbyGuide').classList.add('hidden')">🗺️ Ajustar o Mapa Primeiro</button>
+            <div class="standby-head">
+              <div class="standby-title-wrap">
+                <div class="standby-ico">📡</div>
+                <div class="standby-title">Radar pronto e aguardando seu alvo</div>
+              </div>
+              <button type="button" class="btn sec sm" style="padding:3px 8px;line-height:1;" onclick="document.getElementById('radarStandbyGuide').classList.add('hidden')" title="Fechar aviso">✕</button>
+            </div>
+            <ol class="standby-steps">
+              <li><span class="standby-num">1</span><span>Arraste ou dê zoom neste mapa para mirar a região desejada.</span></li>
+              <li><span class="standby-num">2</span><span>Informe sua empresa e o perfil de cliente no formulário ao lado.</span></li>
+              <li><span class="standby-num">3</span><span>Clique em <strong>Acender o Radar</strong> para receber <strong>3 empresas reais em Cortesia</strong> direto no Radar + Mapa.</span></li>
+            </ol>
+            <button type="button" class="btn sm" style="width:100%;" onclick="document.getElementById('radarStandbyGuide').classList.add('hidden')">🗺️ Ajustar o Mapa Primeiro</button>
           </div>
         </div>
       </div>
