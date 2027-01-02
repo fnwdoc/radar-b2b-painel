@@ -682,6 +682,11 @@
       <textarea id="smartAppExtraNote" rows="2" placeholder="Ex.: No site deles diz 'Falta acesso — chegar às contas e decisores certos continua difícil'. Eles vendem estruturação comercial + SDRs..."></textarea>
     </div>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;">
+      <select id="smartAppLang" onchange="runSmartApproachIA()" title="Idioma das abordagens geradas" style="padding:6px 9px;border-radius:8px;border:1px solid var(--fnw-input-border,#334155);background:var(--fnw-input-bg,#0f172a);color:var(--fnw-input-text,#f8fafc);font-size:12px;font-weight:700;">
+        <option value="pt-BR">🇧🇷 Português</option>
+        <option value="en-US">🇺🇸 English</option>
+        <option value="es-ES">🇪🇸 Español</option>
+      </select>
       <button type="button" class="btn btn-primary" id="btnRunSmartApproach" onclick="runSmartApproachIA()">⚡ Gerar Toque 1 + Abordagens (IA)</button>
       <span id="smartAppStatus" style="font-size:12px;color:var(--muted);"></span>
     </div>
@@ -2022,12 +2027,21 @@ async function runSmartApproachIA() {
   try {
     const icpObj = getActiveIcpObj ? getActiveIcpObj() : {};
     const opName = (document.getElementById("operatorNameInput")?.value || "").trim();
+    const langCode = document.getElementById("smartAppLang")?.value || "pt-BR";
     const horaAtual = new Date().getHours();
-    const saudRelogio = horaAtual < 12 ? "Bom dia" : (horaAtual < 18 ? "Boa tarde" : "Boa noite");
+    const saudMap = {
+      "pt-BR": horaAtual < 12 ? "Bom dia" : (horaAtual < 18 ? "Boa tarde" : "Boa noite"),
+      "en-US": horaAtual < 12 ? "Good morning" : (horaAtual < 18 ? "Good afternoon" : "Good evening"),
+      "es-ES": horaAtual < 12 ? "Buenos días" : (horaAtual < 18 ? "Buenas tardes" : "Buenas noches")
+    };
+    const langLabelMap = { "pt-BR": "Português do Brasil", "en-US": "English (US/Global)", "es-ES": "Español" };
+    const saudRelogio = saudMap[langCode] || saudMap["pt-BR"];
+    const langLabel = langLabelMap[langCode] || "Português do Brasil";
     const prompt = [
       "Você é um estrategista B2B sênior especialista em abordagens de alta resposta no WhatsApp/LinkedIn (estilo anti-pitch consultivo).",
+      `IDIOMA OBRIGATÓRIO DAS MENSAGENS ("texto" de cada opção): escreva 100% em ${langLabel} natural e idiomático (mantenha "leitura_estrategica" em português do Brasil para o operador entender).`,
       "ANALISE PRIMEIRO O PAPEL DO PROSPECT: se o prospect for consultoria comercial, agência, representação comercial ou B2B que ajuda clientes a vender (ex.: entrega reuniões/CRM/prospecção), trate-o como PARCEIRO DE INFRAESTRUTURA (acelerar a entrega deles com mais margem), NÃO como cliente comum. Se for empresa final, conecte diretamente com a dor/momento observável.",
-      `SAUDAÇÃO OBRIGATÓRIA PELO RELÓGIO AGORA: use exatamente "${saudRelogio}" no início das mensagens (ex.: "Olá, ${saudRelogio.toLowerCase()}!" ou "${saudRelogio}!").`,
+      `SAUDAÇÃO OBRIGATÓRIA PELO RELÓGIO AGORA: use exatamente "${saudRelogio}" no início das mensagens.`,
       "SEQUÊNCIA OBRIGATÓRIA (3 OPÇÕES NA ORDEM NATURAL DA CONVERSA):",
       `1) Toque 1 — Confirmação de Contato & Decisor: curtíssimo (1 a 2 linhas), começando com "${saudRelogio}", personalizado para confirmar se fala com o decisor ou com quem cuida da frente/área real ligada ao que a empresa faz (SEM fazer pitch ainda).`,
       "2) Toque 2 — Curiosidade & Gancho Real: 2 a 4 linhas, usando o vocabulário real do prospect (fato verificável ou trecho do site/conteúdo) e terminando com uma pergunta leve que gere curiosidade ('como funciona?').",
