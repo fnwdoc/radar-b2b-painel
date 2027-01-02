@@ -125,8 +125,11 @@
       box-shadow: 0 3px 10px rgba(14,165,233,.28);
     }
     /* STAGE PRINCIPAL (ALTERNA MAPA LEAFLET <-> RADAR SONAR) */
-    .stage-col { position: relative; flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; overflow: hidden; }
-    #mapCanvas { flex: 1; min-width: 0; height: 100%; background: #0f172a; z-index: 1; }
+    .stage-col { position: relative; flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; overflow: hidden; background: #09101d; }
+    .stage-col.hud-theme-claro { background: #f1f5f9; }
+    #mapCanvas { flex: 1; min-width: 0; height: 100%; background: #0f172a; z-index: 1; transition: opacity .2s ease; }
+    .stage-col.hud-active.hud-fg-map #mapCanvas { opacity: 1 !important; }
+    .stage-col.hud-active.hud-fg-radar #mapCanvas { opacity: var(--hud-opacity, 0.45) !important; }
     #radarSonarPane {
       display: none; position: relative; flex: 1; min-width: 0; height: 100%;
       align-items: center; justify-content: center; overflow: hidden;
@@ -482,15 +485,17 @@
       pointer-events: none;
     }
     #radarSonarPane.hud-mode .radar-box {
-      opacity: var(--hud-opacity, 0.58);
-      transition: opacity .15s ease, transform .2s ease;
+      transition: opacity .2s ease, transform .2s ease;
     }
-    #radarSonarPane.hud-mode .radar-disc {
-      background: radial-gradient(circle at 50% 50%, rgba(15,23,42,.12) 0%, rgba(15,23,42,.30) 78%) !important;
-      box-shadow: inset 0 0 36px rgba(14,165,233,.16) !important;
+    /* 1º Plano = MAPA: Mapa 100% nítido/interativo; Radar fica transparente (controlado pelo slider) e mouse atravessa para o mapa */
+    #radarSonarPane.hud-mode.hud-prio-map .radar-box {
+      opacity: var(--hud-opacity, 0.45) !important;
+      pointer-events: none !important;
     }
-    /* Prioridade MAPA: mouse atravessa o sonar para arrastar/clicar no mapa (só blips verdes Ao Vivo + barras ficam clicáveis!) */
-    #radarSonarPane.hud-mode.hud-prio-map .radar-box,
+    #radarSonarPane.hud-mode.hud-prio-map .radar-disc {
+      background: transparent !important;
+      box-shadow: none !important;
+    }
     #radarSonarPane.hud-mode.hud-prio-map .ping-btn:not(.incoming) {
       pointer-events: none !important;
     }
@@ -498,11 +503,21 @@
       pointer-events: auto !important;
       opacity: 1 !important;
     }
-    /* Prioridade RADAR: mouse interage diretamente com os alvos hexagonais do sonar sobre o mapa */
+    /* 1º Plano = RADAR: Radar 100% nítido/interativo na frente; Mapa fica transparente no fundo (controlado pelo slider) */
     #radarSonarPane.hud-mode.hud-prio-radar .radar-stage-center {
       pointer-events: auto !important;
     }
-    #radarSonarPane.hud-mode.hud-prio-radar .radar-box,
+    #radarSonarPane.hud-mode.hud-prio-radar .radar-box {
+      opacity: 1 !important;
+      pointer-events: auto !important;
+    }
+    #radarSonarPane.hud-mode.hud-prio-radar .radar-disc {
+      background: radial-gradient(circle at 50% 50%, rgba(9,16,29,.16) 0%, rgba(9,16,29,.42) 78%) !important;
+      box-shadow: inset 0 0 36px rgba(14,165,233,.20) !important;
+    }
+    #radarSonarPane.hud-mode.hud-prio-radar[data-radar-theme="claro"] .radar-disc {
+      background: radial-gradient(circle at 50% 50%, rgba(248,250,252,.22) 0%, rgba(226,232,240,.52) 78%) !important;
+    }
     #radarSonarPane.hud-mode.hud-prio-radar .ping-btn {
       pointer-events: auto !important;
     }
@@ -709,6 +724,17 @@
               <button type="button" class="radar-overlay-btn" onclick="resetRadarZoom()" title="Resetar zoom 100%">1:1</button>
             </div>
           </div>
+          <div class="hud-controls-bar" id="hudControlsBar" title="Alterne quem fica 100% em 1º plano e ajuste a transparência da camada de fundo">
+            <span style="font-weight:800;">🛸 1º Plano:</span>
+            <button type="button" class="hud-prio-btn active" id="btnHudPrioMap" onclick="setHudPriority('map')" title="Mapa 100% em 1º plano e clicável; Radar fica transparente por cima">🗺️ Mapa</button>
+            <button type="button" class="hud-prio-btn" id="btnHudPrioRadar" onclick="setHudPriority('radar')" title="Radar 100% em 1º plano e clicável; Mapa fica transparente ao fundo">📡 Radar</button>
+            <span style="opacity:.45;">|</span>
+            <label style="display:inline-flex;align-items:center;gap:4px;margin:0;font-size:10.5px;font-weight:700;cursor:pointer;">
+              <span id="hudOpacityLbl">Radar fundo:</span>
+              <input id="hudOpacityRange" type="range" min="15" max="100" value="45" oninput="setHudOpacity(this.value)" style="width:74px;padding:0;margin:0;accent-color:#ea580c;cursor:pointer;" />
+              <span id="hudOpacityVal" style="min-width:28px;font-family:ui-monospace,monospace;">45%</span>
+            </label>
+          </div>
           <div class="radar-topbar-grp radar-topbar-collapsible">
             <div class="radar-layer-seg" title="Alterne entre Aceitos (lista atual), Busca ao Vivo ou Ambos">
               <button type="button" class="radar-layer-btn active" id="btnLayerBoth" onclick="setRadarLayerMode('both')">🔀 Ambos</button>
@@ -729,18 +755,6 @@
               <option value="prio">↕ Prioridade (P1→P3)</option>
               <option value="az">↕ Nome (A–Z)</option>
             </select>
-            <div class="hud-controls-bar" id="hudControlsBar" title="Controle exclusivo do Modo HUD: ajuste transparência do Radar e escolha se o clique prioriza o Mapa ou o Radar">
-              <span style="font-weight:800;">🛸 HUD:</span>
-              <label style="display:inline-flex;align-items:center;gap:4px;margin:0;font-size:10.5px;font-weight:700;cursor:pointer;">
-                <span>Transp.</span>
-                <input id="hudOpacityRange" type="range" min="15" max="100" value="58" oninput="setHudOpacity(this.value)" style="width:72px;padding:0;margin:0;accent-color:#ea580c;cursor:pointer;" />
-                <span id="hudOpacityVal" style="min-width:28px;font-family:ui-monospace,monospace;">58%</span>
-              </label>
-              <span style="opacity:.45;">|</span>
-              <span style="font-size:10.5px;font-weight:700;">Clique:</span>
-              <button type="button" class="hud-prio-btn active" id="btnHudPrioMap" onclick="setHudPriority('map')" title="Prioridade Mapa: arraste o mapa, dê zoom e clique nos pinos geográficos por baixo do sonar">🗺️ Mapa</button>
-              <button type="button" class="hud-prio-btn" id="btnHudPrioRadar" onclick="setHudPriority('radar')" title="Prioridade Radar: clique diretamente nos alvos hexagonais do sonar sobre o mapa">📡 Radar</button>
-            </div>
           </div>
           <div class="radar-topbar-grp radar-topbar-collapsible">
             <button type="button" class="radar-overlay-btn" id="btnRadarFocus" onclick="toggleRadarFocus()" title="Destacar apenas o ponto selecionado">🎯 Foco</button>
@@ -1794,6 +1808,9 @@
         radEl.classList.toggle("hud-mode", _stageMode === "hud");
       }
 
+      const stageCol = document.querySelector(".stage-col");
+      if (stageCol) stageCol.classList.toggle("hud-active", _stageMode === "hud");
+      if (showMap) applyHudPrefs();
       if (showRad) {
         applyHudPrefs();
         setTimeout(_fitRadarBoxSquare, 30);
@@ -1823,16 +1840,27 @@
 
     function applyHudPrefs() {
       const pane = document.getElementById("radarSonarPane");
+      const stageCol = document.querySelector(".stage-col");
       if (!pane) return;
-      const pct = Math.max(15, Math.min(100, Number(_radarStylePref.hudOpacity !== undefined ? _radarStylePref.hudOpacity : 58)));
+      const pct = Math.max(15, Math.min(100, Number(_radarStylePref.hudOpacity !== undefined ? _radarStylePref.hudOpacity : 45)));
       const prio = (_radarStylePref.hudPriority === "radar") ? "radar" : "map";
-      pane.style.setProperty("--hud-opacity", (pct / 100).toFixed(2));
+      const opStr = (pct / 100).toFixed(2);
+      pane.style.setProperty("--hud-opacity", opStr);
       pane.classList.toggle("hud-prio-map", prio === "map");
       pane.classList.toggle("hud-prio-radar", prio === "radar");
+      if (stageCol) {
+        stageCol.style.setProperty("--hud-opacity", opStr);
+        stageCol.classList.toggle("hud-active", _stageMode === "hud");
+        stageCol.classList.toggle("hud-fg-map", prio === "map");
+        stageCol.classList.toggle("hud-fg-radar", prio === "radar");
+        stageCol.classList.toggle("hud-theme-claro", pane.getAttribute("data-radar-theme") === "claro");
+      }
       const rng = document.getElementById("hudOpacityRange");
       const val = document.getElementById("hudOpacityVal");
+      const lbl = document.getElementById("hudOpacityLbl");
       if (rng) rng.value = String(pct);
       if (val) val.textContent = pct + "%";
+      if (lbl) lbl.textContent = (prio === "radar") ? "Mapa fundo:" : "Radar fundo:";
       document.getElementById("btnHudPrioMap")?.classList.toggle("active", prio === "map");
       document.getElementById("btnHudPrioRadar")?.classList.toggle("active", prio === "radar");
     }
