@@ -411,6 +411,55 @@
       width: min(calc(100% - 76px), calc(100vh - 185px), 520px) !important;
       height: min(calc(100% - 76px), calc(100vh - 185px), 520px) !important;
     }
+      /* TOPO LIMPO EM FLEX + STATUS DE VARREDURA NO RODAPÉ (ZERO TUMULTO) */
+    #radarSonarPane {
+      flex-direction: column !important;
+      justify-content: space-between !important;
+      align-items: stretch !important;
+    }
+    .radar-topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
+      padding: 8px 10px; z-index: 65; flex-shrink: 0;
+      border-bottom: 1px solid rgba(148,163,184,.18);
+      background: rgba(9, 16, 29, .42); backdrop-filter: blur(8px);
+    }
+    #radarSonarPane[data-radar-theme="claro"] .radar-topbar {
+      background: rgba(255,255,255,.78); border-bottom-color: rgba(148,163,184,.35);
+    }
+    .radar-topbar-grp { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .radar-layer-btn, .radar-overlay-btn { white-space: nowrap !important; }
+    .radar-stage-center {
+      position: relative; flex: 1; min-height: 0;
+      display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 10px;
+    }
+    .radar-box {
+      margin-bottom: 0 !important;
+      width: min(calc(100% - 36px), calc(100% - 20px), 490px) !important;
+      height: min(calc(100% - 36px), calc(100% - 20px), 490px) !important;
+      aspect-ratio: 1 / 1;
+    }
+    .radar-zoom-bar { position: static !important; }
+    .radar-top-left { position: static !important; max-width: none !important; }
+    .radar-bottom-dock {
+      flex-shrink: 0; padding: 6px 10px 8px; z-index: 65;
+      display: flex; flex-direction: column; align-items: center; gap: 5px; min-height: 36px;
+    }
+    .cont-status-pill {
+      position: static !important; top: auto !important; left: auto !important; transform: none !important;
+      font-size: 11px; padding: 4px 11px;
+    }
+    .radar-selected-bar {
+      position: static !important; bottom: auto !important; left: auto !important; transform: none !important;
+      max-width: 100% !important;
+    }
+    .radar-appear-pop { top: 48px !important; right: 10px !important; max-height: calc(100% - 62px); overflow-y: auto; }
+    .radar-mini-sel {
+      background: rgba(15,23,42,.86); color: #e2e8f0; border: 1px solid rgba(148,163,184,.36);
+      border-radius: 7px; padding: 4px 7px; font-size: 11px; font-weight: 700; width: auto !important; cursor: pointer;
+    }
+    #radarSonarPane[data-radar-theme="claro"] .radar-mini-sel {
+      background: #ffffff; color: #0f172a; border-color: #cbd5e1;
+    }
     </style>
   <script type="text/javascript">
     (function(c,l,a,r,i,t,y){
@@ -541,23 +590,40 @@
       <div id="mapCanvas"></div>
 
       <div id="radarSonarPane">
-        <div class="radar-top-left" style="flex-wrap:wrap;max-width:calc(100% - 240px);">
-          <div class="radar-layer-seg" title="Alterne entre visualizar os Aceitos (lista atual), apenas a Busca ao Vivo ou Ambos juntos">
-            <button type="button" class="radar-layer-btn active" id="btnLayerBoth" onclick="setRadarLayerMode('both')">🔀 Ambos</button>
-            <button type="button" class="radar-layer-btn" id="btnLayerAccepted" onclick="setRadarLayerMode('accepted')">📋 Aceitos (0)</button>
-            <button type="button" class="radar-layer-btn live-tab" id="btnLayerLive" onclick="setRadarLayerMode('live')">⚡ Ao Vivo (0)</button>
+        <!-- FAIXA SUPERIOR LIMPA (ZERO SOBREPOSIÇÃO) -->
+        <div class="radar-topbar">
+          <div class="radar-topbar-grp">
+            <div class="radar-layer-seg" title="Alterne entre Aceitos (lista atual), Busca ao Vivo ou Ambos">
+              <button type="button" class="radar-layer-btn active" id="btnLayerBoth" onclick="setRadarLayerMode('both')">🔀 Ambos</button>
+              <button type="button" class="radar-layer-btn" id="btnLayerAccepted" onclick="setRadarLayerMode('accepted')">📋 Aceitos (0)</button>
+              <button type="button" class="radar-layer-btn live-tab" id="btnLayerLive" onclick="setRadarLayerMode('live')">⚡ Ao Vivo (0)</button>
+            </div>
+            <button type="button" class="radar-overlay-btn btn-cont-live" id="btnBuscaContinua" onclick="toggleBuscaContinuaRadar()" title="Liga varredura contínua: novos sinais chegam pulsando em verde para você auditar e aceitar">📡 Busca ao Vivo: OFF</button>
+            <select id="selRadarDensity" class="radar-mini-sel" onchange="setRadarStylePref({density:Number(this.value)})" title="Densidade de alvos exibidos no disco do radar">
+              <option value="3">Densidade: 3</option>
+              <option value="7" selected>Densidade: 7</option>
+              <option value="14">Densidade: 14</option>
+              <option value="21">Densidade: 21</option>
+              <option value="0">Densidade: Todos</option>
+            </select>
+            <select id="selRadarSort" class="radar-mini-sel" onchange="setRadarStylePref({sort:this.value})" title="Ordem dos alvos exibidos no radar">
+              <option value="recent" selected>↕ Mais recentes</option>
+              <option value="oldest">↕ Mais antigos</option>
+              <option value="prio">↕ Prioridade (P1→P3)</option>
+              <option value="az">↕ Nome (A–Z)</option>
+            </select>
           </div>
-          <button type="button" class="radar-overlay-btn btn-cont-live" id="btnBuscaContinua" onclick="toggleBuscaContinuaRadar()" title="Liga varredura contínua: novos sinais chegam pulsando em verde para você auditar (Positivo / Atenção / Negativo) antes de injetar na lista">📡 Busca ao Vivo: OFF</button>
-          <button type="button" class="radar-overlay-btn" id="btnRadarFocus" onclick="toggleRadarFocus()" title="Destacar apenas o ponto selecionado">🎯 Foco</button>
-          <button type="button" class="radar-overlay-btn" id="btnRadarSpin" onclick="toggleRadarSpin()" title="Pausar ou retomar a agulha do radar">⏸</button>
-        </div>
-        <div class="cont-status-pill" id="contStatusPill"></div>
-        <div class="radar-zoom-bar">
-          <button type="button" class="radar-overlay-btn" onclick="toggleRadarAppearPop(event)" title="Personalizar tema, cor da agulha, rótulos e velocidade do Radar">🎨 Visual</button>
-          <button type="button" class="radar-overlay-btn" onclick="adjustRadarZoom(-0.15)" title="Diminuir zoom">−</button>
-          <span class="radar-zoom-val" id="radarZoomVal">100%</span>
-          <button type="button" class="radar-overlay-btn" onclick="adjustRadarZoom(0.15)" title="Aumentar zoom">+</button>
-          <button type="button" class="radar-overlay-btn" onclick="resetRadarZoom()" title="Resetar zoom 100%">1:1</button>
+          <div class="radar-topbar-grp">
+            <button type="button" class="radar-overlay-btn" id="btnRadarFocus" onclick="toggleRadarFocus()" title="Destacar apenas o ponto selecionado">🎯 Foco</button>
+            <button type="button" class="radar-overlay-btn" id="btnRadarSpin" onclick="toggleRadarSpin()" title="Pausar ou retomar a agulha do radar">⏸</button>
+            <div class="radar-zoom-bar">
+              <button type="button" class="radar-overlay-btn" onclick="toggleRadarAppearPop(event)" title="Aparência do Radar">🎨 Visual</button>
+              <button type="button" class="radar-overlay-btn" onclick="adjustRadarZoom(-0.15)" title="Diminuir zoom">−</button>
+              <span class="radar-zoom-val" id="radarZoomVal">100%</span>
+              <button type="button" class="radar-overlay-btn" onclick="adjustRadarZoom(0.15)" title="Aumentar zoom">+</button>
+              <button type="button" class="radar-overlay-btn" onclick="resetRadarZoom()" title="Resetar zoom 100%">1:1</button>
+            </div>
+          </div>
         </div>
 
         <!-- POPOVER DE CONTROLE DE APARÊNCIA DO RADAR -->
@@ -596,53 +662,60 @@
           </div>
         </div>
 
-        <div class="radar-box" id="radarBox">
-          <div class="radar-disc"><div class="radar-sweep" id="radarSweep"></div></div>
-          <svg class="radar-svg-grid" viewBox="0 0 424 424">
-            <circle cx="212" cy="212" r="54" fill="none" stroke="#38bdf8" stroke-width="1" opacity="0.28"></circle>
-            <circle cx="212" cy="212" r="106" fill="none" stroke="#38bdf8" stroke-width="1" opacity="0.32"></circle>
-            <circle cx="212" cy="212" r="158" fill="none" stroke="#38bdf8" stroke-width="1.1" opacity="0.36"></circle>
-            <circle cx="212" cy="212" r="211" fill="none" stroke="#38bdf8" stroke-width="1.6" opacity="0.54"></circle>
-            <line x1="0" y1="212" x2="424" y2="212" stroke="#38bdf8" stroke-width="1" opacity="0.24"></line>
-            <line x1="212" y1="0" x2="212" y2="424" stroke="#38bdf8" stroke-width="1" opacity="0.24"></line>
-            <text x="212" y="20" text-anchor="middle" fill="#7dd3fc" font-family="ui-monospace,monospace" font-size="10" font-weight="700" opacity="0.76">000° N</text>
-            <text x="408" y="216" text-anchor="end" fill="#7dd3fc" font-family="ui-monospace,monospace" font-size="10" font-weight="700" opacity="0.76">090°</text>
-            <text x="212" y="412" text-anchor="middle" fill="#7dd3fc" font-family="ui-monospace,monospace" font-size="10" font-weight="700" opacity="0.76">180° S</text>
-            <text x="16" y="216" text-anchor="start" fill="#7dd3fc" font-family="ui-monospace,monospace" font-size="10" font-weight="700" opacity="0.76">270°</text>
-          </svg>
-          <div class="radar-core"></div>
-          <div id="pingsLayer"></div>
+        <!-- PALCO CENTRAL DO DISCO SONAR -->
+        <div class="radar-stage-center">
+          <div class="radar-box" id="radarBox">
+            <div class="radar-disc"><div class="radar-sweep" id="radarSweep"></div></div>
+            <svg class="radar-svg-grid" viewBox="0 0 424 424">
+              <circle cx="212" cy="212" r="54" fill="none" stroke="#38bdf8" stroke-width="1" opacity="0.28"></circle>
+              <circle cx="212" cy="212" r="106" fill="none" stroke="#38bdf8" stroke-width="1" opacity="0.32"></circle>
+              <circle cx="212" cy="212" r="158" fill="none" stroke="#38bdf8" stroke-width="1.1" opacity="0.36"></circle>
+              <circle cx="212" cy="212" r="211" fill="none" stroke="#38bdf8" stroke-width="1.6" opacity="0.54"></circle>
+              <line x1="0" y1="212" x2="424" y2="212" stroke="#38bdf8" stroke-width="1" opacity="0.24"></line>
+              <line x1="212" y1="0" x2="212" y2="424" stroke="#38bdf8" stroke-width="1" opacity="0.24"></line>
+              <text x="212" y="20" text-anchor="middle" fill="#7dd3fc" font-family="ui-monospace,monospace" font-size="10" font-weight="700" opacity="0.76">000° N</text>
+              <text x="408" y="216" text-anchor="end" fill="#7dd3fc" font-family="ui-monospace,monospace" font-size="10" font-weight="700" opacity="0.76">090°</text>
+              <text x="212" y="412" text-anchor="middle" fill="#7dd3fc" font-family="ui-monospace,monospace" font-size="10" font-weight="700" opacity="0.76">180° S</text>
+              <text x="16" y="216" text-anchor="start" fill="#7dd3fc" font-family="ui-monospace,monospace" font-size="10" font-weight="700" opacity="0.76">270°</text>
+            </svg>
+            <div class="radar-core"></div>
+            <div id="pingsLayer"></div>
+          </div>
+
+          <!-- PAINEL DE INSPEÇÃO & TRIAGEM DE SINAL CHEGANDO NO RADAR -->
+          <div class="triage-drawer" id="triageDrawer">
+            <div class="triage-head">
+              <div>
+                <span style="font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.05em;color:#10b981;">⚡ Novo Sinal no Radar (Em Triagem)</span>
+                <div id="trTitle" style="font-size:14.5px;font-weight:900;margin-top:2px;">Empresa</div>
+                <div id="trSub" style="font-size:11px;color:var(--fnw-muted,#94a3b8);">Cidade / UF</div>
+              </div>
+              <button type="button" class="radar-overlay-btn" onclick="fecharTriagemSinal()">✕</button>
+            </div>
+            <div class="triage-body" id="trBody"></div>
+            <div class="triage-foot">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+                <select id="trDestMode" onchange="onChangeTrDestMode()" style="padding:5px 7px;font-size:11.5px;">
+                  <option value="atual">📥 Lista Atual (ICP ativo)</option>
+                  <option value="nova">📂 Nova Lista / Lote...</option>
+                </select>
+                <input id="trNewListName" type="text" placeholder="Nome da nova lista..." style="display:none;padding:5px 7px;font-size:11.5px;" />
+              </div>
+              <input id="trObsInput" type="text" placeholder="Observação (obrigatória p/ Atenção ou Negativo — calibra próxima busca)" style="padding:6px 8px;font-size:11.5px;" />
+              <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;">
+                <button type="button" class="btn" style="background:#059669;border-color:#059669;font-size:11.5px;padding:7px 6px;" onclick="decidirSinalTriagem('ok')">👍 Aceitar</button>
+                <button type="button" class="btn" style="background:#d97706;border-color:#d97706;font-size:11.5px;padding:7px 6px;" onclick="decidirSinalTriagem('warn')">⚠️ Atenção</button>
+                <button type="button" class="btn" style="background:#dc2626;border-color:#dc2626;font-size:11.5px;padding:7px 6px;" onclick="decidirSinalTriagem('no')">👎 Descartar</button>
+              </div>
+            </div>
+          </div>
         </div>
 
-        <!-- PAINEL DE INSPEÇÃO & TRIAGEM DE SINAL CHEGANDO NO RADAR (ANTES DE ACEITAR NA LISTA) -->
-        <div class="triage-drawer" id="triageDrawer">
-          <div class="triage-head">
-            <div>
-              <span style="font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.05em;color:#10b981;">⚡ Novo Sinal no Radar (Em Triagem)</span>
-              <div id="trTitle" style="font-size:14.5px;font-weight:900;margin-top:2px;">Empresa</div>
-              <div id="trSub" style="font-size:11px;color:var(--fnw-muted,#94a3b8);">Cidade / UF</div>
-            </div>
-            <button type="button" class="radar-overlay-btn" onclick="fecharTriagemSinal()">✕</button>
-          </div>
-          <div class="triage-body" id="trBody"></div>
-          <div class="triage-foot">
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
-              <select id="trDestMode" onchange="onChangeTrDestMode()" style="padding:5px 7px;font-size:11.5px;">
-                <option value="atual">📥 Lista Atual (ICP ativo)</option>
-                <option value="nova">📂 Nova Lista / Lote...</option>
-              </select>
-              <input id="trNewListName" type="text" placeholder="Nome da nova lista..." style="display:none;padding:5px 7px;font-size:11.5px;" />
-            </div>
-            <input id="trObsInput" type="text" placeholder="Observação (obrigatória p/ Atenção ou Negativo — calibra próxima busca)" style="padding:6px 8px;font-size:11.5px;" />
-            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;">
-              <button type="button" class="btn" style="background:#059669;border-color:#059669;font-size:11.5px;padding:7px 6px;" onclick="decidirSinalTriagem('ok')">👍 Aceitar</button>
-              <button type="button" class="btn" style="background:#d97706;border-color:#d97706;font-size:11.5px;padding:7px 6px;" onclick="decidirSinalTriagem('warn')">⚠️ Atenção</button>
-              <button type="button" class="btn" style="background:#dc2626;border-color:#dc2626;font-size:11.5px;padding:7px 6px;" onclick="decidirSinalTriagem('no')">👎 Descartar</button>
-            </div>
-          </div>
-        </div>
-        <div class="radar-selected-bar" id="radarSelectedBar"></div>
-      </div>
+        <!-- RODAPÉ DEDICADO: MENSAGEM "RADAR VARRENDO" + BARRA DO ALVO SELECIONADO -->
+        <div class="radar-bottom-dock">
+          <div class="cont-status-pill" id="contStatusPill"></div>
+          <div class="radar-selected-bar" id="radarSelectedBar"></div>
+        </div>      </div>
     </div>
   </div>
 
@@ -1693,12 +1766,35 @@
       const showAccepted = _radarLayerMode === "both" || _radarLayerMode === "accepted";
       const showLive = _radarLayerMode === "both" || _radarLayerMode === "live";
 
-      if (showAccepted && plottedMarkers.length) {
-        if (!_selectedAnchorKey || !plottedMarkers.some(x => x.anchorKey === _selectedAnchorKey)) {
-          _selectedAnchorKey = plottedMarkers[0].anchorKey;
+      let visibleAccepted = plottedMarkers.slice();
+      const sortMode = _radarStylePref.sort || "recent";
+      if (sortMode === "oldest") {
+        visibleAccepted.reverse();
+      } else if (sortMode === "prio") {
+        visibleAccepted.sort((a, b) => ((a.prio || 9) - (b.prio || 9)));
+      } else if (sortMode === "az") {
+        visibleAccepted.sort((a, b) => String(a.lead.nome_fantasia || a.lead.razao_social || "").localeCompare(String(b.lead.nome_fantasia || b.lead.razao_social || ""), "pt-BR"));
+      }
+      const densLimit = Number(_radarStylePref.density !== undefined ? _radarStylePref.density : 7);
+      if (densLimit > 0 && visibleAccepted.length > densLimit) {
+        const sliced = visibleAccepted.slice(0, densLimit);
+        // Garante que o alvo atualmente selecionado continue visível no disco mesmo fora do recorte
+        if (_selectedAnchorKey && !sliced.some(x => x.anchorKey === _selectedAnchorKey)) {
+          const selObj = visibleAccepted.find(x => x.anchorKey === _selectedAnchorKey);
+          if (selObj) sliced[sliced.length - 1] = selObj;
+        }
+        visibleAccepted = sliced;
+      }
+      if (bAcc) bAcc.textContent = (densLimit > 0 && plottedMarkers.length > visibleAccepted.length)
+        ? `📋 Aceitos (${visibleAccepted.length}/${plottedMarkers.length})`
+        : `📋 Aceitos (${plottedMarkers.length})`;
+
+      if (showAccepted && visibleAccepted.length) {
+        if (!_selectedAnchorKey || !visibleAccepted.some(x => x.anchorKey === _selectedAnchorKey)) {
+          _selectedAnchorKey = visibleAccepted[0].anchorKey;
         }
         const buckets = { 1: [], 2: [], 3: [], 0: [] };
-        plottedMarkers.forEach(m => {
+        visibleAccepted.forEach(m => {
           const b = [1, 2, 3].includes(m.prio) ? m.prio : 0;
           buckets[b].push(m);
         });
@@ -2066,7 +2162,7 @@
       if (_contSearchActive && _incomingSignals.length < 3) setTimeout(executarCicloBuscaContinua, 1500);
     }
     const RADAR_STYLE_KEY = "fnw_radar_sonar_style_v1";
-    let _radarStylePref = { theme: "auto", accent: "", cleanLabels: false, speed: "6.5s" };
+    let _radarStylePref = { theme: "auto", accent: "", cleanLabels: false, speed: "6.5s", density: 7, sort: "recent" };
 
     function _hexToRgba(hex, alpha) {
       const m = String(hex || "").replace("#", "").trim();
@@ -2109,12 +2205,15 @@
       pane.style.setProperty("--sonar-sweep-2", _hexToRgba(acc, resolvedTheme === "claro" ? 0.26 : 0.34));
       const colInp = document.getElementById("radarCustomAccent");
       if (colInp && /^#[0-9a-f]{6}$/i.test(acc)) colInp.value = acc;
+      const dSel = document.getElementById("selRadarDensity"); if (dSel) dSel.value = String(_radarStylePref.density !== undefined ? _radarStylePref.density : 7);
+      const sSel = document.getElementById("selRadarSort"); if (sSel) sSel.value = String(_radarStylePref.sort || "recent");
     }
 
     function setRadarStylePref(patch) {
       _radarStylePref = Object.assign({}, _radarStylePref, patch || {});
       try { localStorage.setItem(RADAR_STYLE_KEY, JSON.stringify(_radarStylePref)); } catch {}
       applyRadarStylePref();
+      renderRadarSonarPings();
     }
 
     function loadRadarStylePref() {
