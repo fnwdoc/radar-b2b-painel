@@ -611,6 +611,62 @@
       }
       .split-resizer-grip { width: 38px; height: 4px; }
       .split-resizer-lbl, .split-collapse-btn { display: inline-flex; align-items: center; gap: 4px; }
+      .col3-splitter { display: none !important; }
+      aside.map-col3 { width: 100% !important; height: 55vh !important; border-left: none !important; border-top: 2px solid var(--fnw-accent, #0ea5e9); }
+    }
+
+    /* MENU ADDONS + 3ª COLUNA EMBUTIDA (COL. 3) + MODAL GERAR LOTE */
+    .map-addons-wrap { position: relative; display: inline-flex; align-items: center; }
+    .map-addons-menu {
+      display: none; position: fixed; width: 295px; max-width: 92vw; max-height: 76vh; overflow-y: auto;
+      background: var(--fnw-card, #111827); color: var(--fnw-text, #f8fafc);
+      border: 1.5px solid var(--fnw-accent, #0ea5e9); border-radius: 13px; padding: 10px;
+      box-shadow: 0 20px 50px rgba(0,0,0,.55); z-index: 99990;
+    }
+    .map-addons-menu.open { display: block; }
+    .map-addon-item {
+      width: 100%; text-align: left; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 7px 9px; border-radius: 8px; border: 1px solid transparent; background: transparent;
+      color: var(--fnw-text, #f8fafc); font-size: 12px; font-weight: 700; cursor: pointer; margin-bottom: 3px;
+    }
+    .map-addon-item:hover { background: rgba(14,165,233,.14); border-color: rgba(56,189,248,.4); }
+    .map-addon-cat { font-size: 10px; font-weight: 900; text-transform: uppercase; letter-spacing: .05em; color: var(--fnw-muted, #94a3b8); margin: 8px 4px 4px; }
+    .col3-splitter {
+      width: 12px; flex-shrink: 0; cursor: ew-resize; touch-action: none; user-select: none; z-index: 45;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--fnw-card, #111827); border-left: 1px solid var(--fnw-border, #263449);
+      transition: background .15s;
+    }
+    .col3-splitter.hidden { display: none !important; }
+    .col3-splitter::after {
+      content: ""; width: 4px; height: 64px; border-radius: 99px;
+      background: var(--fnw-border, #475569); transition: all .15s;
+    }
+    .col3-splitter:hover, .col3-splitter.dragging { background: rgba(249,115,22,.16); }
+    .col3-splitter:hover::after, .col3-splitter.dragging::after {
+      background: #f97316; width: 5px; height: 104px; box-shadow: 0 0 12px rgba(249,115,22,.48);
+    }
+    aside.map-col3 {
+      width: 440px; min-width: 280px; max-width: 72vw; height: 100%; flex-shrink: 0;
+      display: flex; flex-direction: column; gap: 6px; padding: 8px;
+      background: var(--fnw-card, #111827); border-left: 1px solid var(--fnw-border, #263449);
+      overflow: hidden; z-index: 30;
+    }
+    aside.map-col3.collapsed { display: none !important; }
+    .map-col3-frame { width: 100%; flex: 1; min-height: 0; border: 1px solid var(--fnw-border, #263449); border-radius: 9px; background: #fff; }
+    .col3-w-btn { padding: 2px 6px !important; font-size: 10px !important; font-weight: 800 !important; border: none !important; min-width: 22px; }
+    .col3-w-btn.active { background: #ea580c !important; color: #ffffff !important; }
+    body.map-col3-dragging { cursor: ew-resize !important; user-select: none !important; }
+    body.map-col3-dragging iframe { pointer-events: none !important; }
+    #mapGenModal {
+      position: fixed; inset: 0; z-index: 100010; display: none; align-items: center; justify-content: center;
+      padding: 16px; background: rgba(2,6,23,.74); backdrop-filter: blur(4px);
+    }
+    #mapGenModal.open { display: flex; }
+    .map-gen-card {
+      width: 100%; max-width: 540px; max-height: 90vh; overflow-y: auto; border-radius: 16px; padding: 18px 20px;
+      background: var(--fnw-card, #111827); color: var(--fnw-text, #f8fafc);
+      border: 1.5px solid var(--fnw-accent, #0ea5e9); box-shadow: 0 24px 64px rgba(0,0,0,.55);
     }
     </style>
   <script type="text/javascript">
@@ -638,9 +694,24 @@
         <button type="button" class="view-seg-btn" id="btnModeMap" onclick="setStageMode('map')">🗺️ Mapa</button>
         <button type="button" class="view-seg-btn active" id="btnModeHud" onclick="setStageMode('hud')" title="Radar translúcido sobreposto ao Mapa com controle de transparência e prioridade de clique">🛸 HUD</button>
       </div>
-      <button class="btn sec" type="button" onclick="recarregarLeadsMapa()" title="Recarrega os prospects ativos do Painel Web e atualiza todos os pinos e contagens no mapa">🔄 Atualizar Leads</button>
-      <button class="btn" type="button" onclick="centralizarBrasil()" title="Ajusta o zoom automaticamente para enquadrar todos os prospects filtrados na tela">🇧🇷 Enquadrar Todos</button>
-      <a class="btn sec" href="index.html" style="text-decoration:none;" title="Volta para a lista de cards, CRM e geração de lotes no Painel Web">← Painel Web</a>
+      <button class="btn" type="button" id="btnOpenMapGen" onclick="abrirGerarLoteMapaModal()" style="background:linear-gradient(135deg,#0284c7,#0ea5e9);border-color:#0284c7;color:#fff;font-weight:900;" title="Gerar um lote completo de empresas reais direto aqui no Radar + Mapa usando sua licença ativa">⚡ Gerar Lote</button>
+      <div class="map-addons-wrap">
+        <button class="btn sec" type="button" id="btnMapAddonsTop" onclick="toggleMapAddonsMenu(event)" title="Abrir Addons das 4 Máquinas na 3ª Coluna ou em Popup Lateral">🧩 Addons (Col. 3) ▾</button>
+        <div class="map-addons-menu" id="mapAddonsMenu" onclick="event.stopPropagation()">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:7px;">
+            <strong style="font-size:12px;">🧩 Addons FNW (4 Máquinas)</strong>
+            <button type="button" class="btn sec" style="padding:2px 6px;font-size:10.5px;" onclick="toggleMapAddonsMenu(null, false)">✕</button>
+          </div>
+          <div style="display:flex;gap:5px;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid var(--fnw-border,#263449);">
+            <button type="button" id="btnMapDestCol3" class="btn" style="flex:1;justify-content:center;padding:5px 6px;font-size:11px;" onclick="setMapAddonDest('col3')">✓ ◨ Col. 3</button>
+            <button type="button" id="btnMapDestPopup" class="btn sec" style="flex:1;justify-content:center;padding:5px 6px;font-size:11px;" onclick="setMapAddonDest('popup')">⧉ Popup 34%</button>
+          </div>
+          <div id="mapAddonsList"></div>
+        </div>
+      </div>
+      <button class="btn sec" type="button" id="btnToggleMapCol3" onclick="toggleMapCol3()" title="Abrir ou recolher a 3ª Coluna de Addons ao lado do Mapa/Radar">◨ Col. 3</button>
+      <button class="btn sec" type="button" onclick="recarregarLeadsMapa()" title="Recarrega os prospects ativos do Painel Web e atualiza todos os pinos e contagens no mapa">🔄 Atualizar</button>
+      <button class="btn sec" type="button" onclick="centralizarBrasil()" title="Ajusta o zoom automaticamente para enquadrar todos os prospects filtrados na tela">🇧🇷 Enquadrar</button>
       <span id="fnwDimensionMount"></span>
       <span id="fnwThemeMount"></span>
     </div>
@@ -905,7 +976,99 @@
         <div class="radar-bottom-dock">
           <div class="cont-status-pill" id="contStatusPill"></div>
           <div class="radar-selected-bar" id="radarSelectedBar"></div>
-        </div>      </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DIVISÓRIA ARRASTÁVEL + 3ª COLUNA DE ADDONS EMBUTIDA NO MAPA/RADAR -->
+    <div class="col3-splitter hidden" id="mapCol3Splitter" title="Arraste para ajustar a largura da 3ª Coluna (duplo clique alterna Larga/Padrão)"></div>
+    <aside class="map-col3 collapsed" id="mapCol3">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:5px;flex-wrap:wrap;flex-shrink:0;">
+        <strong id="mapCol3Title" style="font-size:12px;">◨ Addons (Col. 3)</strong>
+        <div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;">
+          <div style="display:inline-flex;gap:2px;padding:1px 2px;border-radius:7px;border:1px solid var(--fnw-border,#334155);background:var(--fnw-card2,#0f172a);" title="Largura rápida da 3ª Coluna">
+            <button type="button" class="btn sec col3-w-btn" data-w="360" onclick="setMapCol3Width(360)">P</button>
+            <button type="button" class="btn sec col3-w-btn active" data-w="500" onclick="setMapCol3Width(500)">M</button>
+            <button type="button" class="btn sec col3-w-btn" data-w="720" onclick="setMapCol3Width(720)">G</button>
+          </div>
+          <button type="button" class="btn sec" style="padding:3px 7px;font-size:11px;" onclick="openTriagemPopupLink(document.getElementById('mapCol3Url').value || document.getElementById('mapCol3Frame').src)" title="Abrir em Popup Lateral 34%">⧉ Popup</button>
+          <button type="button" class="btn sec" style="padding:3px 7px;font-size:11px;" onclick="toggleMapCol3(false)" title="Recolher 3ª Coluna">✕</button>
+        </div>
+      </div>
+      <div style="display:flex;gap:4px;flex-wrap:wrap;flex-shrink:0;">
+        <button type="button" class="btn sec" style="padding:3px 7px;font-size:10.5px;" onclick="abrirUrlCol3Mapa('index.html', '📋 Painel & CRM')">📋 Painel</button>
+        <button type="button" class="btn sec" style="padding:3px 7px;font-size:10.5px;" onclick="abrirUrlCol3Mapa('index.html?open=refinar', '✨ Refinar Texto')">✨ Refinar</button>
+        <button type="button" class="btn sec" style="padding:3px 7px;font-size:10.5px;" onclick="abrirUrlCol3Mapa('index.html?open=deck', '🎯 SmartCloser Deck')">🎯 Deck</button>
+        <button type="button" class="btn sec" style="padding:3px 7px;font-size:10.5px;" onclick="abrirUrlCol3Mapa('video_studio.html', '🎬 Video Studio')">🎬 Vídeo</button>
+        <button type="button" class="btn sec" style="padding:3px 7px;font-size:10.5px;" onclick="abrirUrlCol3Mapa('cobranca_fnw.html', '💳 Pix Express')">💳 Pix</button>
+      </div>
+      <div style="display:flex;gap:4px;flex-shrink:0;">
+        <input id="mapCol3Url" type="text" placeholder="URL ou addon p/ abrir na Col. 3..." style="flex:1;padding:5px 7px;font-size:11px;" onkeydown="if(event.key==='Enter') abrirUrlCol3Mapa(this.value)" />
+        <button type="button" class="btn" style="padding:4px 9px;font-size:11px;" onclick="abrirUrlCol3Mapa(document.getElementById('mapCol3Url').value)">▶</button>
+      </div>
+      <iframe id="mapCol3Frame" class="map-col3-frame" src="about:blank" title="Addon na 3ª Coluna"></iframe>
+    </aside>
+  </div>
+
+  <!-- MODAL INTEGRADO: GERAR LOTE DIRETO NO RADAR + MAPA HUD -->
+  <div id="mapGenModal" onclick="if(event.target===this) fecharGerarLoteMapaModal()">
+    <div class="map-gen-card" onclick="event.stopPropagation()">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
+        <div>
+          <div style="font-size:10.5px;font-weight:900;text-transform:uppercase;letter-spacing:.05em;color:#38bdf8;">⚡ Motor FNW Integrado ao Mapa + Radar</div>
+          <h2 style="margin:2px 0 0;font-size:17px;">Gerar Lote de Oportunidades Reais</h2>
+        </div>
+        <button type="button" class="btn sec" style="padding:4px 9px;" onclick="fecharGerarLoteMapaModal()">✕</button>
+      </div>
+      <div style="display:grid;gap:9px;">
+        <div>
+          <label for="mgPerfil">Perfil / Nicho Alvo (ICP)</label>
+          <input id="mgPerfil" type="text" placeholder="Ex.: Indústrias metalúrgicas, clínicas odontológicas, agências B2B..." />
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div>
+            <label for="mgQtd">Quantidade do Lote</label>
+            <select id="mgQtd">
+              <option value="3">3 empresas (Ideal p/ auditar)</option>
+              <option value="5">5 empresas (Ritmo rápido)</option>
+              <option value="7" selected>7 empresas (Lote padrão)</option>
+            </select>
+          </div>
+          <div>
+            <label for="mgPais">Mercado</label>
+            <select id="mgPais">
+              <option value="br" selected>🇧🇷 Brasil</option>
+              <option value="us">🇺🇸 EUA</option>
+              <option value="global">🌎 Global</option>
+            </select>
+          </div>
+        </div>
+        <div style="padding:9px 11px;border-radius:10px;background:var(--fnw-card2,#0f172a);border:1px solid var(--fnw-border,#263449);">
+          <label style="display:flex;align-items:center;gap:7px;margin:0 0 6px;cursor:pointer;font-size:12px;font-weight:800;color:var(--fnw-text,#f8fafc);">
+            <input type="checkbox" id="mgUseHudMira" checked onchange="document.getElementById('mgRegiaoManual').disabled=this.checked" style="width:auto;margin:0;" />
+            🎯 Usar a Mira Geográfica atual do Radar HUD (<span id="mgMiraLabel" style="color:#38bdf8;">detectando...</span>)
+          </label>
+          <input id="mgRegiaoManual" type="text" disabled placeholder="Ou desmarque acima e digite Cidade / Estado / País..." style="font-size:11.5px;" />
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div>
+            <label for="mgModoEntrega">Como entregar na tela</label>
+            <select id="mgModoEntrega">
+              <option value="triagem" selected>⚡ Triagem no Radar (auditar antes)</option>
+              <option value="aceitos">✅ Direto na Lista + Pinos no Mapa</option>
+            </select>
+          </div>
+          <div>
+            <label for="mgListaNome">Tag / Nome da Lista (opcional)</label>
+            <input id="mgListaNome" type="text" placeholder="Ex.: Lote HUD Sorocaba" />
+          </div>
+        </div>
+        <div id="mgStatus" style="font-size:12px;color:var(--fnw-muted,#94a3b8);min-height:18px;"></div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:4px;">
+          <button type="button" class="btn sec" onclick="fecharGerarLoteMapaModal()">Cancelar</button>
+          <button type="button" class="btn" id="btnMgSubmit" onclick="executarGerarLoteMapa()" style="background:linear-gradient(135deg,#059669,#10b981);border-color:#059669;color:#fff;font-weight:900;">⚡ Gerar Lote Agora</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -3082,6 +3245,331 @@
       window.addEventListener("mouseup", onEnd);
       window.addEventListener("touchend", onEnd);
     }
+
+    // ===== MENU ADDONS + 3ª COLUNA EMBUTIDA (COL. 3) + GERADOR DE LOTES INTEGRADO =====
+    let _mapAddonDest = "col3";
+    const MAP_ADDONS_CATALOG = [
+      { cat: "Core & Inteligência", items: [
+        { lbl: "📋 Painel Web & Mini-CRM", url: "index.html" },
+        { lbl: "🧬 GERIAH Fractal (Diagnóstico & ICP)", url: "dimensions/geriah-fractal.html" },
+        { lbl: "🎯 Calibrador de ICP (Nuvem)", url: "index.html?open=icp" },
+        { lbl: "🔑 Ativação IA & Antigravity", url: "index.html?open=ia" }
+      ]},
+      { cat: "Abordagem, Apresentação & Vídeo", items: [
+        { lbl: "✨ Refinar Texto & Abordagens IA", url: "index.html?open=refinar" },
+        { lbl: "🎯 SmartCloser Deck (Apresentação)", url: "index.html?open=deck" },
+        { lbl: "🎬 Video Pitch Studio", url: "video_studio.html" },
+        { lbl: "✨ Compositor de Oferta", url: "compositor_oferta_fnw.html" }
+      ]},
+      { cat: "Fechamento, Gestão & Vitrine", items: [
+        { lbl: "📄 Termos & Contrato (LGPD)", url: "index.html?open=contrato" },
+        { lbl: "💳 Cobrança & Pix Express", url: "cobranca_fnw.html" },
+        { lbl: "🧠 Assistente Executivo & BI", url: "assistente_executivo.html" },
+        { lbl: "⚠️ Calculadora de Risco SPOF", url: "calc_risco_spof.html" },
+        { lbl: "🏪 Vitrine das 4 Máquinas", url: "vitrine_addons.html" }
+      ]}
+    ];
+
+    function renderMapAddonsMenu() {
+      const box = document.getElementById("mapAddonsList");
+      if (!box) return;
+      box.innerHTML = MAP_ADDONS_CATALOG.map(grp => `
+        <div class="map-addon-cat">${grp.cat}</div>
+        ${grp.items.map(it => {
+          const su = it.url.replace(/'/g, "\\'");
+          const sl = it.lbl.replace(/'/g, "\\'");
+          return `<button type="button" class="map-addon-item" onclick="abrirAddonDoMapa('${su}','${sl}')"><span>${it.lbl}</span><span style="opacity:.55;font-size:10.5px;">${_mapAddonDest === "col3" ? "◨" : "⧉"}</span></button>`;
+        }).join("")}
+      `).join("");
+    }
+
+    function setMapAddonDest(dest) {
+      _mapAddonDest = (dest === "popup") ? "popup" : "col3";
+      const b3 = document.getElementById("btnMapDestCol3");
+      const bp = document.getElementById("btnMapDestPopup");
+      const top = document.getElementById("btnMapAddonsTop");
+      if (b3) { b3.className = _mapAddonDest === "col3" ? "btn" : "btn sec"; b3.textContent = _mapAddonDest === "col3" ? "✓ ◨ Col. 3" : "◨ Col. 3"; }
+      if (bp) { bp.className = _mapAddonDest === "popup" ? "btn" : "btn sec"; bp.textContent = _mapAddonDest === "popup" ? "✓ ⧉ Popup 34%" : "⧉ Popup 34%"; }
+      if (top) top.textContent = _mapAddonDest === "popup" ? "🧩 Addons (Popup) ▾" : "🧩 Addons (Col. 3) ▾";
+      renderMapAddonsMenu();
+    }
+
+    function toggleMapAddonsMenu(ev, forceState) {
+      if (ev) ev.stopPropagation();
+      const menu = document.getElementById("mapAddonsMenu");
+      const btn = document.getElementById("btnMapAddonsTop");
+      if (!menu || !btn) return;
+      const open = (typeof forceState === "boolean") ? forceState : !menu.classList.contains("open");
+      menu.classList.toggle("open", open);
+      if (open) {
+        renderMapAddonsMenu();
+        const r = btn.getBoundingClientRect();
+        const mw = Math.min(295, window.innerWidth - 20);
+        menu.style.left = Math.max(10, Math.min(r.left, window.innerWidth - mw - 12)) + "px";
+        menu.style.top = Math.min(window.innerHeight - 80, r.bottom + 6) + "px";
+      }
+    }
+    document.addEventListener("click", () => toggleMapAddonsMenu(null, false));
+
+    function abrirAddonDoMapa(url, label) {
+      toggleMapAddonsMenu(null, false);
+      if (_mapAddonDest === "popup") {
+        openTriagemPopupLink(url);
+      } else {
+        abrirUrlCol3Mapa(url, label);
+      }
+    }
+
+    function _syncMapCol3SizeBtns(w) {
+      document.querySelectorAll("#mapCol3 .col3-w-btn").forEach(b => {
+        const bw = Number(b.getAttribute("data-w") || 0);
+        const m = (bw === 360 && w <= 420) || (bw === 500 && w > 420 && w <= 610) || (bw === 720 && w > 610);
+        b.classList.toggle("active", m);
+      });
+    }
+
+    function setMapCol3Width(px) {
+      const aside = document.getElementById("mapCol3");
+      if (!aside) return;
+      if (aside.classList.contains("collapsed")) toggleMapCol3(true);
+      const maxW = Math.max(360, Math.min(920, Math.round(window.innerWidth * 0.68)));
+      const w = Math.round(Math.max(280, Math.min(maxW, Number(px) || 440)));
+      aside.style.width = w + "px";
+      _syncMapCol3SizeBtns(w);
+      try { localStorage.setItem("fnw_map_col3_w_v1", String(w)); } catch {}
+      setTimeout(() => { if (map) map.invalidateSize(); _fitRadarBoxSquare(); }, 50);
+    }
+
+    function toggleMapCol3(forceOpen) {
+      const aside = document.getElementById("mapCol3");
+      const split = document.getElementById("mapCol3Splitter");
+      const btn = document.getElementById("btnToggleMapCol3");
+      const fr = document.getElementById("mapCol3Frame");
+      if (!aside) return;
+      const willOpen = (typeof forceOpen === "boolean") ? forceOpen : aside.classList.contains("collapsed");
+      aside.classList.toggle("collapsed", !willOpen);
+      if (split) split.classList.toggle("hidden", !willOpen);
+      if (btn) btn.textContent = willOpen ? "◨ Fechar Col. 3" : "◨ Col. 3";
+      if (willOpen && fr && (!fr.src || fr.src === "about:blank")) {
+        fr.src = "index.html";
+        const inp = document.getElementById("mapCol3Url");
+        if (inp) inp.value = "index.html";
+      }
+      setTimeout(() => { if (map) map.invalidateSize(); _fitRadarBoxSquare(); }, 70);
+    }
+
+    function abrirUrlCol3Mapa(url, label) {
+      const u = String(url || "").trim();
+      if (!u) return;
+      toggleMapCol3(true);
+      const fr = document.getElementById("mapCol3Frame");
+      const inp = document.getElementById("mapCol3Url");
+      const tit = document.getElementById("mapCol3Title");
+      if (inp) inp.value = u;
+      if (tit && label) tit.textContent = label;
+      if (fr) fr.src = u;
+    }
+
+    function initMapCol3Splitter() {
+      const sp = document.getElementById("mapCol3Splitter");
+      const aside = document.getElementById("mapCol3");
+      if (!sp || !aside) return;
+      try {
+        const sw = Number(localStorage.getItem("fnw_map_col3_w_v1") || 0);
+        if (sw >= 280 && sw <= 920) { aside.style.width = sw + "px"; _syncMapCol3SizeBtns(sw); }
+      } catch {}
+      let shield = null, dragging = false, startX = 0, startW = 440;
+      const endDrag = () => {
+        if (!dragging) return;
+        dragging = false;
+        sp.classList.remove("dragging");
+        document.body.classList.remove("map-col3-dragging");
+        if (shield) shield.style.display = "none";
+        const fw = parseInt(aside.style.width, 10) || 440;
+        try { localStorage.setItem("fnw_map_col3_w_v1", String(fw)); } catch {}
+        if (map) map.invalidateSize();
+        _fitRadarBoxSquare();
+      };
+      sp.addEventListener("pointerdown", (e) => {
+        dragging = true; startX = e.clientX; startW = aside.getBoundingClientRect().width;
+        sp.classList.add("dragging");
+        document.body.classList.add("map-col3-dragging");
+        if (!shield) {
+          shield = document.createElement("div");
+          shield.style.cssText = "position:fixed;inset:0;z-index:999999;background:transparent;cursor:ew-resize;";
+          document.body.appendChild(shield);
+        }
+        shield.style.display = "block";
+        e.preventDefault();
+      });
+      sp.addEventListener("dblclick", () => {
+        const cur = aside.getBoundingClientRect().width;
+        setMapCol3Width(cur < 560 ? 700 : 400);
+      });
+      window.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        const maxW = Math.max(360, Math.min(920, Math.round(window.innerWidth * 0.68)));
+        const nw = Math.round(Math.max(280, Math.min(maxW, startW - (e.clientX - startX))));
+        aside.style.width = nw + "px";
+        _syncMapCol3SizeBtns(nw);
+        if (map) map.invalidateSize();
+        _fitRadarBoxSquare();
+      });
+      window.addEventListener("pointerup", endDrag);
+      window.addEventListener("pointercancel", endDrag);
+      window.addEventListener("blur", endDrag);
+    }
+
+    function abrirGerarLoteMapaModal() {
+      const m = document.getElementById("mapGenModal");
+      if (!m) return;
+      const icpSel = document.getElementById("fltIcp")?.value || "ALL";
+      const buscaTxt = (document.getElementById("fltBusca")?.value || "").trim();
+      const inpPerfil = document.getElementById("mgPerfil");
+      if (inpPerfil && !inpPerfil.value.trim()) {
+        inpPerfil.value = [icpSel !== "ALL" ? icpSel : "", buscaTxt].filter(Boolean).join(" — ");
+      }
+      const sc = (_stageMode === "hud" && _hudGeoLock) ? (updateHudGeoScope(false) || _hudGeoScope) : null;
+      const lbl = document.getElementById("mgMiraLabel");
+      if (lbl) {
+        lbl.textContent = sc
+          ? `${_hudGeoPlace.label || `${sc.lat.toFixed(2)}, ${sc.lng.toFixed(2)}`} • Raio ${fmtGeoKm(sc.radiusKm)}`
+          : "Ative o HUD ou digite manualmente abaixo";
+      }
+      const st = document.getElementById("mgStatus");
+      if (st) st.textContent = "";
+      m.classList.add("open");
+    }
+
+    function fecharGerarLoteMapaModal() {
+      document.getElementById("mapGenModal")?.classList.remove("open");
+    }
+
+    async function executarGerarLoteMapa() {
+      const st = document.getElementById("mgStatus");
+      const btn = document.getElementById("btnMgSubmit");
+      let cred = null;
+      try { cred = JSON.parse(localStorage.getItem("fnw_radar_b2b_license_cred_v1") || "null"); } catch {}
+      if (!cred || !cred.key || !cred.email) {
+        if (st) st.innerHTML = `<span style="color:#f59e0b;">⚠️ Conecte sua chave de licença clicando no selo no topo esquerdo para gerar lotes.</span>`;
+        return;
+      }
+      const perfilBase = (document.getElementById("mgPerfil")?.value || "").trim() || "Empresas B2B qualificadas";
+      const qtd = Number(document.getElementById("mgQtd")?.value || 7);
+      let pais = document.getElementById("mgPais")?.value || "br";
+      const useMira = !!document.getElementById("mgUseHudMira")?.checked;
+      const regManual = (document.getElementById("mgRegiaoManual")?.value || "").trim();
+      const modoEntrega = document.getElementById("mgModoEntrega")?.value || "triagem";
+      const listaNome = (document.getElementById("mgListaNome")?.value || "").trim();
+
+      const sc = useMira ? (updateHudGeoScope(false) || _hudGeoScope) : null;
+      let geoTxt = "";
+      let geoHint = "";
+      if (useMira && sc) {
+        await _resolveHudGeoPlaceNow(sc);
+        const inScope = _getCitiesAndUfsInScope(sc);
+        const cc = (_hudGeoPlace.countryCode || "br").toLowerCase();
+        pais = (cc === "br") ? "br" : (cc === "us" ? "us" : "global");
+        const ufsTxt = inScope.ufs.join(", ");
+        const citiesTxt = inScope.cities.join(", ");
+        geoTxt = citiesTxt
+          ? `SEDIADAS EXCLUSIVAMENTE em [${ufsTxt}] (${citiesTxt}) no raio de ${fmtGeoKm(sc.radiusKm)}`
+          : `SEDIADAS EXCLUSIVAMENTE na região de ${_hudGeoPlace.label || `${sc.lat.toFixed(2)}, ${sc.lng.toFixed(2)}`} (raio ${fmtGeoKm(sc.radiusKm)})`;
+        geoHint = `REGRA GEOGRÁFICA INVIOLÁVEL: retorne SOMENTE empresas reais ${geoTxt}.`;
+      } else if (regManual) {
+        geoTxt = `em ${regManual}`;
+        geoHint = `Foco geográfico estrito: ${regManual}.`;
+      }
+
+      const perfilAlvo = [perfilBase, geoTxt].filter(Boolean).join(" — ");
+      if (btn) { btn.disabled = true; btn.textContent = "⏳ Gerando lote real..."; }
+      if (st) st.innerHTML = `<span style="color:#38bdf8;">🔎 Buscando ${qtd} empresas reais (${perfilBase})...</span>`;
+
+      try {
+        const seenNames = allLeads.map(x => x.nome_fantasia || x.razao_social).concat(_incomingSignals.map(x => x.nome_fantasia || x.razao_social)).filter(Boolean).slice(-65);
+        const resp = await fetch(MAP_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "gerar_lote_dimensions_search",
+            key: cred.key,
+            email: cred.email,
+            empresa: cred.cliente || "Operação B2B",
+            perfil_alvo: perfilAlvo,
+            pais,
+            qtd: useMira && sc ? Math.min(8, qtd + 1) : qtd,
+            seen: seenNames,
+            approved: _contApprovedMem.slice(-15),
+            rejected: _contRejectedMem.slice(-15),
+            hint: [geoHint, _contLastHint].filter(Boolean).join(" | ")
+          })
+        });
+        const data = await resp.json();
+        if (!data || !data.ok || !Array.isArray(data.leads) || !data.leads.length) {
+          if (st) st.innerHTML = `<span style="color:#f87171;">⚠️ ${(data && data.error) || "Nenhuma empresa retornada. Tente ampliar a região ou detalhar o perfil."}</span>`;
+          return;
+        }
+        const existingKeys = new Set(allLeads.map(getLeadAnchorKey).concat(_incomingSignals.map(getLeadAnchorKey)));
+        let novos = data.leads.filter(l => !existingKeys.has(getLeadAnchorKey(l)));
+        await Promise.all(novos.map((s, idx) => _geocodificarSinalRecebido(s, idx)));
+        if (useMira && sc) {
+          const maxKm = Math.max(sc.radiusKm * 1.22, 18);
+          novos = novos.filter(s => Array.isArray(s._geoPt) && (sc.centerLL.distanceTo(L.latLng(s._geoPt[0], s._geoPt[1])) / 1000) <= maxKm);
+        }
+        novos = novos.slice(0, qtd);
+        if (!novos.length) {
+          if (st) st.innerHTML = `<span style="color:#f59e0b;">🛡️ As empresas retornadas estavam fora do raio da mira e foram bloqueadas. Tente novamente ou amplie o zoom.</span>`;
+          return;
+        }
+
+        if (modoEntrega === "triagem") {
+          _incomingSignals = novos.concat(_incomingSignals).slice(0, Math.max(7, qtd));
+          renderRadarSonarPings();
+          _playSubtleRadarPing();
+          _setContStatus(`⚡ Lote de ${novos.length} empresa(s) no Radar para auditar! Clique nos blips verdes.`, true);
+          fecharGerarLoteMapaModal();
+        } else {
+          const tag = listaNome || (`Lote HUD • ${perfilBase.slice(0, 26)}`);
+          const activeKey = getActiveLicenseKeyMap();
+          const enriched = novos.map(sig => {
+            const emp = sig.nome_fantasia || sig.razao_social || "Empresa";
+            const waDig = String(sig.whatsapp_num || sig.whatsapp_display || "").replace(/\D/g, "");
+            return Object.assign({}, sig, {
+              nome_fantasia: emp,
+              razao_social: sig.razao_social || emp,
+              whatsapp_num: waDig ? (waDig.startsWith("55") ? waDig : "55" + waDig) : "",
+              crm_status: "Novo",
+              icp_tag: tag,
+              icp_nome: tag,
+              icp_categoria: tag
+            });
+          });
+          if (activeKey) {
+            try {
+              const storeKey = "fnw_radar_b2b_leads_" + activeKey;
+              const prev = JSON.parse(localStorage.getItem(storeKey) || "[]");
+              const arr = Array.isArray(prev) ? prev : [];
+              localStorage.setItem(storeKey, JSON.stringify(enriched.concat(arr)));
+            } catch {}
+          }
+          allLeads = enriched.concat(allLeads);
+          const updMsg = { type: "FNW_LEADS_UPDATED", icp: tag, originId: MAP_TAB_ID, ts: Date.now() };
+          try { if (_syncChannel) _syncChannel.postMessage(updMsg); } catch {}
+          try { if (window.opener && !window.opener.closed) window.opener.postMessage(updMsg, "*"); } catch {}
+          try { if (window.parent && window.parent !== window) window.parent.postMessage(updMsg, "*"); } catch {}
+          popularFiltroIcps();
+          popularFiltroUfs();
+          aplicarFiltrosMapa(true);
+          _setContStatus(`✅ Lote de ${enriched.length} empresa(s) injetado em "${tag}" e plotado no Mapa/Radar!`, true);
+          fecharGerarLoteMapaModal();
+        }
+      } catch (e) {
+        if (st) st.innerHTML = `<span style="color:#f87171;">⚠️ Erro de conexão ao gerar lote. Tente novamente.</span>`;
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = "⚡ Gerar Lote Agora"; }
+      }
+    }
+
     (async function initMapa() {
       map = L.map("mapCanvas").setView([-14.235, -51.9253], 4);
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -3096,6 +3584,8 @@
       map.on("moveend zoomend", _onHudViewportSettled);
       loadRadarStylePref();
       initDynamicSplitResizer();
+      initMapCol3Splitter();
+      renderMapAddonsMenu();
       try { const stg = document.querySelector(".radar-stage-center"); if (stg && typeof ResizeObserver !== "undefined") new ResizeObserver(_fitRadarBoxSquare).observe(stg); window.addEventListener("resize", _fitRadarBoxSquare); } catch {}
       recarregarLeadsMapa();
       try {

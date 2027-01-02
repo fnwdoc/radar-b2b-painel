@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <link rel="icon" type="image/png" href="https://d1yei2z3i6k35z.cloudfront.net/3119789/69971d1031628_FNWNEWLogo_26.png" />
+  <link rel="apple-touch-icon" href="https://d1yei2z3i6k35z.cloudfront.net/3119789/69971d1031628_FNWNEWLogo_26.png" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dimensions Radar B2B — Encontre Clientes que Ainda Não Descobriram Seu Negócio</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script type="text/javascript">
+    (function(c,l,a,r,i,t,y){
+      c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+      t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+      y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "101wol4wmhc");
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--fnw-bg, #0b1120);
+      color: var(--fnw-text, #f8fafc);
+      line-height: 1.5;
+    }
+    /* TOPBAR */
+    .topbar {
+      position: sticky; top: 0; z-index: 500;
+      background: var(--fnw-card, #111827);
+      border-bottom: 1px solid var(--fnw-border, #263449);
+      padding: 10px 20px;
+    }
+    .topbar-inner {
+      max-width: 1220px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; }
+    .brand img { height: 32px; width: auto; object-fit: contain; background: #fff; border-radius: 7px; padding: 2px; }
+    .brand-title { font-weight: 900; font-size: 15px; letter-spacing: -.01em; }
+    .brand-sub { font-size: 11px; color: var(--fnw-muted, #94a3b8); }
+    .top-acts { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    /* LAYOUT & BOTÕES */
+    .wrap { max-width: 1220px; margin: 0 auto; padding: 26px 20px 64px; }
+    .sec-gap { margin-top: 72px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 10px 16px; border-radius: 10px; font-weight: 800; font-size: 13px; cursor: pointer;
+      border: 1px solid var(--fnw-accent, #0ea5e9); background: var(--fnw-accent, #0ea5e9); color: #ffffff;
+      text-decoration: none; transition: transform .12s, filter .15s, background .15s; font-family: inherit;
+    }
+    .btn:hover { filter: brightness(1.07); transform: translateY(-1px); }
+    .btn:disabled { opacity: .6; cursor: wait; transform: none; }
+    .btn.sec {
+      background: var(--fnw-card2, #0f172a); color: var(--fnw-text, #f8fafc);
+      border-color: var(--fnw-border, #334155);
+    }
+    .btn.green { background: linear-gradient(135deg, #059669, #10b981); border-color: #059669; color: #ffffff; }
+    .btn.orange { background: linear-gradient(135deg, #ea580c, #f97316); border-color: #ea580c; color: #ffffff; }
+    .btn.sm { padding: 6px 11px; font-size: 11.5px; border-radius: 8px; }
+
+    /* HERO */
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 5px 12px; border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase;
+      background: rgba(14,165,233,.14); border: 1px solid rgba(56,189,248,.42); color: var(--fnw-accent, #38bdf8);
+    }
+    .hero-head { max-width: 860px; margin-bottom: 26px; }
+    .hero-head h1 {
+      margin: 14px 0 12px; font-size: clamp(28px, 4.1vw, 46px); line-height: 1.12; font-weight: 900; letter-spacing: -.02em;
+    }
+    .hero-head h1 span { color: var(--fnw-accent, #38bdf8); }
+    .hero-head p { margin: 0; font-size: 16px; color: var(--fnw-muted, #94a3b8); max-width: 720px; }
+
+    /* PALCO PRINCIPAL: FORMULÁRIO + RADAR HUD INTERATIVO */
+    .hud-workbench {
+      display: grid; grid-template-columns: minmax(320px, 430px) 1fr; gap: 18px; align-items: stretch;
+    }
+    @media (max-width: 960px) { .hud-workbench { grid-template-columns: 1fr; } }
+
+    .panel-card {
+      background: var(--fnw-card, #111827);
+      border: 1px solid var(--fnw-border, #263449);
+      border-radius: 16px; padding: 18px;
+    }
+    .panel-card h2 { margin: 0 0 6px; font-size: 17px; font-weight: 900; }
+    .field { margin-bottom: 11px; }
+    .field label {
+      display: block; font-size: 11.5px; font-weight: 800; margin-bottom: 4px; color: var(--fnw-muted, #94a3b8);
+    }
+    input:not([type="checkbox"]):not([type="range"]):not([type="color"]), select, textarea {
+      width: 100%; padding: 9px 11px; border-radius: 9px; font-size: 13px; font-family: inherit;
+      background: var(--fnw-input-bg, #070e1d); color: var(--fnw-input-text, #f8fafc);
+      border: 1px solid var(--fnw-input-border, #3b4f6e); outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--fnw-accent, #0ea5e9); }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    @media (max-width: 520px) { .row2 { grid-template-columns: 1fr; } }
+
+    /* RADAR + MAPA HUD EMBUTIDO */
+    .hud-stage-card {
+      position: relative; min-height: 540px; display: flex; flex-direction: column; overflow: hidden;
+      background: var(--fnw-card, #111827); border: 1.5px solid var(--fnw-border, #263449); border-radius: 16px;
+    }
+    .hud-stage-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      padding: 9px 12px; background: var(--fnw-card2, #0f172a); border-bottom: 1px solid var(--fnw-border, #263449); z-index: 30;
+    }
+    .hud-seg {
+      display: inline-flex; gap: 3px; padding: 2px; border-radius: 8px;
+      background: var(--fnw-card, #111827); border: 1px solid var(--fnw-border, #334155);
+    }
+    .hud-seg button {
+      border: none; background: transparent; color: var(--fnw-muted, #94a3b8);
+      padding: 4px 9px; border-radius: 6px; font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+    .hud-seg button.active { background: var(--fnw-accent, #0ea5e9); color: #fff; }
+    .geo-pill {
+      display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 800; background: rgba(14,165,233,.14); border: 1px solid rgba(56,189,248,.45);
+      color: var(--fnw-accent, #38bdf8);
+    }
+    .hud-viewport { position: relative; flex: 1; min-height: 460px; background: #09101d; overflow: hidden; }
+    #lpMapCanvas { position: absolute; inset: 0; z-index: 1; transition: opacity .2s ease; }
+    .hud-viewport.mode-radar #lpMapCanvas { opacity: 0.08; }
+    .hud-viewport.mode-hud.fg-radar #lpMapCanvas { opacity: var(--hud-op, 0.45); }
+    .hud-viewport.mode-hud.fg-map #lpMapCanvas { opacity: 1; }
+
+    .radar-overlay {
+      position: absolute; inset: 0; z-index: 420; display: flex; align-items: center; justify-content: center;
+      pointer-events: none; padding: 14px;
+    }
+    .hud-viewport.mode-map .radar-overlay { display: none; }
+    .radar-disc-wrap {
+      position: relative; aspect-ratio: 1 / 1; width: min(86%, 410px); max-height: 90%;
+      transition: opacity .2s ease;
+    }
+    .hud-viewport.mode-hud.fg-map .radar-disc-wrap { opacity: var(--hud-op, 0.48); }
+    .hud-viewport.mode-hud.fg-radar .radar-disc-wrap,
+    .hud-viewport.mode-radar .radar-disc-wrap { opacity: 1; }
+    .radar-disc {
+      position: absolute; inset: 0; border-radius: 50%; overflow: hidden;
+      background: radial-gradient(circle at 50% 50%, rgba(14,165,233,.08) 0%, rgba(9,16,29,.28) 78%);
+      border: 1.5px solid rgba(56,189,248,.55);
+      box-shadow: inset 0 0 32px rgba(14,165,233,.16);
+    }
+    .radar-sweep {
+      position: absolute; inset: 0; border-radius: 50%;
+      background: conic-gradient(from 0deg, rgba(16,185,129,.34) 0deg, rgba(16,185,129,.08) 42deg, transparent 78deg);
+      animation: lpRadarSpin 6.5s linear infinite;
+    }
+    @keyframes lpRadarSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .radar-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .radar-core {
+      position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; transform: translate(-50%,-50%);
+      border-radius: 50%; background: #38bdf8; box-shadow: 0 0 12px #38bdf8;
+    }
+    .radar-pings { position: absolute; inset: 0; }
+    .lp-ping {
+      position: absolute; transform: translate(-50%,-50%); pointer-events: auto; cursor: pointer;
+      border: none; background: transparent; padding: 0; z-index: 20;
+    }
+    .lp-ping-dot {
+      width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      background: #059669; border: 2.5px solid #ffffff; color: #fff; font-size: 13px; font-weight: 900;
+      box-shadow: 0 0 0 6px rgba(16,185,129,.35), 0 6px 16px rgba(0,0,0,.45); transition: transform .15s, background .15s;
+    }
+    .lp-ping.selected .lp-ping-dot, .lp-ping:hover .lp-ping-dot {
+      background: #ea580c; transform: scale(1.18); box-shadow: 0 0 0 7px rgba(249,115,22,.42);
+    }
+    .lp-ping-lbl {
+      position: absolute; left: 50%; top: calc(100% + 5px); transform: translateX(-50%);
+      background: rgba(15,23,42,.92); color: #f8fafc; border: 1px solid rgba(56,189,248,.5);
+      border-radius: 7px; padding: 3px 8px; font-size: 10.5px; font-weight: 800; white-space: nowrap;
+      box-shadow: 0 6px 18px rgba(0,0,0,.45);
+    }
+    .lp-ping.selected .lp-ping-lbl { border-color: #f97316; }
+
+    /* OVERLAY DE INSTRUÇÃO (RADAR VAZIO ATÉ INFORMAR OS DADOS) */
+    .radar-standby-guide {
+      position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); z-index: 460;
+      width: min(90%, 380px); padding: 18px 20px; border-radius: 16px; text-align: center;
+      background: rgba(11,17,32,.90); color: #f8fafc; border: 1.5px solid rgba(56,189,248,.58);
+      backdrop-filter: blur(8px); box-shadow: 0 20px 54px rgba(0,0,0,.55);
+      pointer-events: auto;
+    }
+    .radar-standby-guide.hidden { display: none; }
+    .radar-standby-guide h3 { margin: 6px 0 6px; font-size: 16px; color: #f8fafc; }
+    .radar-standby-guide p { margin: 0 0 12px; font-size: 12.5px; color: #cbd5e1; line-height: 1.5; }
+
+    /* CARDS DE AUDITORIA DA CORTESIA */
+    .results-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 16px; margin-top: 18px; }
+    .lead-card {
+      background: var(--fnw-card, #111827); border: 1.5px solid var(--fnw-border, #263449);
+      border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .lead-card.highlight-orange {
+      border-color: #ea580c !important;
+      box-shadow: 0 0 0 3px rgba(249,115,22,.32), 0 14px 36px rgba(234,88,12,.28) !important;
+    }
+    .info-box {
+      padding: 10px 12px; border-radius: 10px; font-size: 12.5px; line-height: 1.48;
+      background: var(--fnw-card2, #0f172a); border: 1px solid var(--fnw-border, #263449);
+    }
+    .chan-strip { display: flex; flex-wrap: wrap; gap: 5px; }
+    .chan-btn {
+      border: 1px solid var(--fnw-border, #334155); background: var(--fnw-card, #111827); color: var(--fnw-text, #f8fafc);
+      padding: 4px 8px; border-radius: 7px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .chan-btn:hover { border-color: var(--fnw-accent, #0ea5e9); }
+    .lock-banner {
+      padding: 9px 11px; border-radius: 10px; font-size: 12px;
+      background: rgba(245,158,11,.10); border: 1px dashed rgba(245,158,11,.55);
+    }
+    .unlocked-banner {
+      padding: 10px 12px; border-radius: 10px; font-size: 12.5px;
+      background: rgba(16,185,129,.12); border: 1px solid rgba(16,185,129,.55);
+    }
+
+    /* OFERTA ÚNICA LIMPA */
+    .offer-card {
+      background: var(--fnw-card, #111827); border: 2px solid var(--fnw-accent, #0ea5e9);
+      border-radius: 20px; padding: 28px; display: grid; grid-template-columns: 1.25fr 1fr; gap: 24px; align-items: center;
+      box-shadow: 0 22px 60px rgba(2,6,23,.26);
+    }
+    @media (max-width: 860px) { .offer-card { grid-template-columns: 1fr; padding: 20px; } }
+    .offer-list { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 8px; font-size: 13.5px; }
+    .offer-list li::before { content: "✓ "; color: #10b981; font-weight: 900; }
+    .price-box {
+      background: var(--fnw-card2, #0f172a); border: 1px solid var(--fnw-border, #263449);
+      border-radius: 16px; padding: 20px;
+    }
+
+    /* FAQ ENXUTO */
+    .faq-list { display: grid; gap: 10px; margin-top: 16px; }
+    details.faq-item {
+      background: var(--fnw-card, #111827); border: 1px solid var(--fnw-border, #263449);
+      border-radius: 12px; padding: 12px 16px;
+    }
+    details.faq-item summary { cursor: pointer; font-weight: 800; font-size: 14px; list-style: none; display: flex; justify-content: space-between; gap: 10px; }
+    details.faq-item summary::after { content: "+"; font-weight: 900; color: var(--fnw-accent, #38bdf8); }
+    details.faq-item[open] summary::after { content: "−"; }
+    details.faq-item p { margin: 10px 0 0; font-size: 13px; color: var(--fnw-muted, #94a3b8); line-height: 1.55; }
+
+    /* DISCOVERY FOOTER: OUTROS PRODUTOS DIMENSIONS BY FNW */
+    .series-footer {
+      margin-top: 64px; padding: 22px 24px; border-radius: 16px;
+      background: var(--fnw-card, #111827); border: 1px dashed var(--fnw-border, #334155);
+      display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    }
+    .leaflet-popup-content-wrapper { border: 2.5px solid #ea580c !important; border-radius: 11px !important; }
+    .map-live-dot {
+      width: 24px; height: 24px; border-radius: 50%; background: #059669; border: 2.5px solid #fff; color: #fff;
+      display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 900;
+      box-shadow: 0 0 0 5px rgba(16,185,129,.35);
+    }
+    .map-live-dot.sel { background: #ea580c; box-shadow: 0 0 0 7px rgba(249,115,22,.42); transform: scale(1.18); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#topo">
+        <img src="https://d1yei2z3i6k35z.cloudfront.net/3119789/69971d1031628_FNWNEWLogo_26.png" alt="FNW" />
+        <div>
+          <div class="brand-title">Dimensions Radar B2B</div>
+          <div class="brand-sub">Radar + Mapa HUD Auditável • Cortesia 3+3</div>
+        </div>
+      </a>
+      <div class="top-acts">
+        <a href="#radar-ao-vivo" class="btn sec sm">📡 Testar em Cortesia</a>
+        <a href="#oferta" class="btn sm">🚀 Ativar Chave Própria</a>
+        <a href="#faq" class="btn sec sm">Dúvidas (FAQ)</a>
+        <span id="fnwThemeMount"></span>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap" id="topo">
+    <!-- 1. HERO CIRÚRGICO -->
+    <section class="hero-head">
+      <span class="eyebrow">📡 Dimensions Radar B2B • Busca + Mira Geográfica + Auditoria</span>
+      <h1>Encontre os clientes que <span>ainda não descobriram</span> o seu negócio.</h1>
+      <p>
+        Mire na cidade ou região desejada, audite empresas reais antes de abordar (site, conteúdo, LinkedIn, Maps e CNPJ) e veja <strong>fato verificável, dor operacional e argumento de ROI</strong> integrados ao vivo no Radar + Mapa HUD.
+      </p>
+    </section>
+
+    <!-- 2. WORKBENCH INTERATIVO: FORMULÁRIO + RADAR HUD (ABRE VAZIO COM INSTRUÇÃO) -->
+    <section id="radar-ao-vivo" class="hud-workbench">
+      <!-- ESQUERDA: DADOS PARA ACENDER O RADAR -->
+      <div class="panel-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+          <h2>1. Acenda o Radar em Cortesia</h2>
+          <span id="badgeCortesiaStatus" style="font-size:10.5px;font-weight:900;padding:3px 8px;border-radius:999px;background:rgba(16,185,129,.15);color:#10b981;border:1px solid rgba(16,185,129,.45);">Cortesia: 3 + 3</span>
+        </div>
+        <p style="margin:0 0 14px;font-size:12.5px;color:var(--fnw-muted,#94a3b8);">
+          Você testa agora com a <strong>chave de cortesia FNW</strong> (3 oportunidades para calibrar + 3 para confirmar). Quando aprovar, ativa sua chave própria.
+        </p>
+
+        <div class="field">
+          <label for="fEmpresa">Sua Empresa ou CNPJ (autocompleta CNAE e cidade)</label>
+          <div style="display:flex;gap:6px;">
+            <input id="fEmpresa" type="text" placeholder="Nome da empresa ou 00.000.000/0001-00" />
+            <button type="button" class="btn sec sm" id="btnLookupCnpj" onclick="consultarCnpjHero()" title="Consultar CNPJ na Receita Federal">🔍 CNPJ</button>
+          </div>
+          <div id="cnpjFeedback" style="font-size:11px;color:var(--fnw-muted,#94a3b8);margin-top:4px;min-height:14px;"></div>
+        </div>
+
+        <div class="field">
+          <label for="fSite">Site oficial da sua empresa (opcional — melhora a oferta e o ROI)</label>
+          <input id="fSite" type="text" placeholder="https://suaempresa.com.br" />
+        </div>
+
+        <div class="field">
+          <label for="fAlvo">Quem você quer encontrar? (Nicho / Perfil do Cliente Ideal) *</label>
+          <input id="fAlvo" type="text" placeholder="Ex.: Indústrias metalúrgicas, clínicas odontológicas, agências B2B..." />
+        </div>
+
+        <div class="field" style="padding:10px 11px;border-radius:10px;background:var(--fnw-card2,#0f172a);border:1px solid var(--fnw-border,#263449);">
+          <label style="display:flex;align-items:center;gap:7px;margin:0 0 6px;cursor:pointer;color:var(--fnw-text,#f8fafc);">
+            <input type="checkbox" id="chkUseMapMira" checked onchange="toggleManualRegion()" style="width:auto;margin:0;" />
+            🎯 Buscar na região da Mira do Mapa ao lado (<span id="formMiraTxt" style="color:var(--fnw-accent,#38bdf8);">Brasil</span>)
+          </label>
+          <div class="row2">
+            <input id="fRegiaoManual" type="text" disabled placeholder="Ou digite Cidade / Estado / País" style="font-size:12px;" />
+            <select id="fPais" style="font-size:12px;">
+              <option value="br" selected>🇧🇷 Brasil</option>
+              <option value="us">🇺🇸 EUA</option>
+              <option value="global">🌎 Global</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label for="fNome">Seu Nome *</label>
+            <input id="fNome" type="text" placeholder="Ex.: Alex" />
+          </div>
+          <div class="field">
+            <label for="fWhats">WhatsApp *</label>
+            <input id="fWhats" type="tel" placeholder="(11) 99999-9999" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="fEmail">Seu E-mail corporativo *</label>
+          <input id="fEmail" type="email" placeholder="voce@suaempresa.com.br" />
+        </div>
+
+        <div id="formStatus" style="font-size:12px;min-height:18px;margin-bottom:8px;"></div>
+        <button type="button" class="btn green" id="btnAcenderRadar" onclick="executarRodadaCortesia()" style="width:100%;padding:12px;font-size:14px;">
+          📡 Acender o Radar — Cortesia (3 oportunidades)
+        </button>
+      </div>
+
+      <!-- DIREITA: RADAR + MAPA HUD AO VIVO (ABRE VAZIO COM INSTRUÇÃO) -->
+      <div class="hud-stage-card">
+        <div class="hud-stage-bar">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <div class="hud-seg" title="Alternar visualização">
+              <button type="button" class="active" id="segHud" onclick="setLpHudMode('hud')">🛸 HUD</button>
+              <button type="button" id="segMap" onclick="setLpHudMode('map')">🗺️ Mapa</button>
+              <button type="button" id="segRad" onclick="setLpHudMode('radar')">📡 Radar</button>
+            </div>
+            <div class="hud-seg" id="fgToggleSeg" title="Escolher camada em 1º plano">
+              <button type="button" class="active" id="fgMapBtn" onclick="setLpFg('map')">1º Mapa</button>
+              <button type="button" id="fgRadBtn" onclick="setLpFg('radar')">1º Radar</button>
+            </div>
+          </div>
+          <span class="geo-pill" id="lpGeoPill">📍 Posicione o mapa na sua região</span>
+        </div>
+
+        <div class="hud-viewport mode-hud fg-map" id="lpHudViewport">
+          <div id="lpMapCanvas"></div>
+
+          <div class="radar-overlay">
+            <div class="radar-disc-wrap" id="lpRadarBox">
+              <div class="radar-disc"><div class="radar-sweep"></div></div>
+              <svg class="radar-svg" viewBox="0 0 400 400">
+                <circle cx="200" cy="200" r="55" fill="none" stroke="#38bdf8" stroke-width="1" opacity="0.32"></circle>
+                <circle cx="200" cy="200" r="110" fill="none" stroke="#38bdf8" stroke-width="1" opacity="0.36"></circle>
+                <circle cx="200" cy="200" r="165" fill="none" stroke="#38bdf8" stroke-width="1.1" opacity="0.42"></circle>
+                <circle cx="200" cy="200" r="198" fill="none" stroke="#38bdf8" stroke-width="1.6" opacity="0.58"></circle>
+                <line x1="0" y1="200" x2="400" y2="200" stroke="#38bdf8" stroke-width="1" opacity="0.24"></line>
+                <line x1="200" y1="0" x2="200" y2="400" stroke="#38bdf8" stroke-width="1" opacity="0.24"></line>
+                <text x="200" y="20" id="lpScaleOuter" text-anchor="middle" fill="#38bdf8" font-family="ui-monospace,monospace" font-size="10.5" font-weight="800"></text>
+                <text x="200" y="106" id="lpScaleMid" text-anchor="middle" fill="#38bdf8" font-family="ui-monospace,monospace" font-size="9.5" font-weight="700" opacity="0.8"></text>
+              </svg>
+              <div class="radar-core"></div>
+              <div class="radar-pings" id="lpRadarPings"></div>
+            </div>
+          </div>
+
+          <!-- INSTRUÇÃO CLARA ENQUANTO O RADAR ESTÁ VAZIO -->
+          <div class="radar-standby-guide" id="radarStandbyGuide">
+            <div style="font-size:26px;">📡</div>
+            <h3>Radar pronto e aguardando seu alvo</h3>
+            <p>
+              <strong>1.</strong> Arraste ou dê zoom neste mapa para mirar a região desejada.<br />
+              <strong>2.</strong> Informe sua empresa e o perfil de cliente ao lado.<br />
+              <strong>3.</strong> Clique em <strong>Acender o Radar</strong> para receber <strong>3 empresas reais em Cortesia</strong> direto no Radar + Mapa.
+            </p>
+            <button type="button" class="btn sm sec" onclick="document.getElementById('radarStandbyGuide').classList.add('hidden')">🗺️ Ajustar o Mapa Primeiro</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. MESA DE AUDITORIA (APARECE ASSIM QUE AS OPORTUNIDADES CHEGAM) -->
+    <section id="mesa-auditoria" style="display:none;margin-top:34px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+        <div>
+          <h2 style="margin:0;font-size:22px;">2. Audite antes de abordar (Fato, Dor, ROI &amp; Canais)</h2>
+          <p style="margin:4px 0 0;font-size:13px;color:var(--fnw-muted,#94a3b8);">
+            Clique nos ícones <strong>🔗</strong> (fonte/evidência em popup) e <strong>ⓘ</strong> (racional interno + gancho pronto). Aprove os melhores para desbloquear Decisor e WhatsApp e calibrar a Rodada 2!
+          </p>
+        </div>
+        <div id="round2Wrap" style="display:none;">
+          <button type="button" class="btn orange" id="btnRodada2" onclick="executarRodadaCortesia(true)">🎯 Rodar +3 Calibradas (Cortesia 2/2)</button>
+        </div>
+      </div>
+      <div class="results-grid" id="lpResultsGrid"></div>
+    </section>
+
+    <!-- 4. OFERTA ÚNICA LIMPA (SEM DISTRAÇÃO DE OUTROS PRODUTOS) -->
+    <section id="oferta" class="sec-gap">
+      <div style="margin-bottom:18px;">
+        <span class="eyebrow">🚀 Operação com a Sua Chave Própria</span>
+        <h2 style="margin:10px 0 6px;font-size:clamp(24px,3.2vw,34px);">Ative o Dimensions Radar B2B na sua operação</h2>
+        <p style="margin:0;font-size:14.5px;color:var(--fnw-muted,#94a3b8);">
+          Você calibrou na cortesia acima. Agora opere direto no <strong>Radar + Mapa HUD completo</strong> com a sua própria chave de acesso — sem mensalidade nem fidelidade.
+        </p>
+      </div>
+
+      <div class="offer-card">
+        <div>
+          <div style="display:inline-flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+            <span style="font-size:11px;font-weight:900;padding:4px 10px;border-radius:999px;background:rgba(16,185,129,.16);color:#10b981;border:1px solid rgba(16,185,129,.45);">OFERTA DIRETA • PAGAMENTO ÚNICO</span>
+            <span style="font-size:11px;font-weight:900;padding:4px 10px;border-radius:999px;background:rgba(249,115,22,.16);color:#fb923c;border:1px solid rgba(249,115,22,.45);">POR TEMPO LIMITADO • VAGAS LIMITADAS</span>
+          </div>
+          <h3 style="margin:0 0 6px;font-size:26px;font-weight:900;">40 oportunidades + 9 de bônus</h3>
+          <p style="margin:0;font-size:13.5px;color:var(--fnw-muted,#94a3b8);">
+            <strong>49 oportunidades reais</strong> • Válido por <strong>30 dias</strong> • Pode adquirir quantos pacotes quiser • Brasil, EUA ou Global
+          </p>
+          <ul class="offer-list">
+            <li><strong>Radar + Mapa HUD Completo:</strong> mira geográfica por bairro, cidade ou região + gerador de lotes integrado.</li>
+            <li><strong>Regra Justa:</strong> só consome cota nas oportunidades que você aprovar após auditar.</li>
+            <li><strong>Auditoria completa em Popup Lateral:</strong> Site, Conteúdo/Posts, LinkedIn (Empresa e Decisor), Maps, CNPJ, Fato (🔗), Dor (🔗/ⓘ) e ROI (ⓘ).</li>
+            <li><strong>Chave própria entregue por e-mail</strong> automaticamente após confirmação do Pix/Boleto + exportação CSV.</li>
+          </ul>
+        </div>
+
+        <div class="price-box">
+          <div style="font-size:12px;color:var(--fnw-muted,#94a3b8);font-weight:700;">Sem fidelidade • Liberação automática (Asaas)</div>
+          <div style="margin:10px 0 2px;font-size:14px;color:var(--fnw-muted,#94a3b8);text-decoration:line-through;">De R$ 297,00</div>
+          <div style="font-size:38px;font-weight:900;line-height:1.05;color:var(--fnw-accent,#38bdf8);">
+            R$ 197,00 <span style="font-size:14px;font-weight:700;color:var(--fnw-muted,#94a3b8);">único</span>
+          </div>
+          <div style="font-size:11.5px;color:#fb923c;font-weight:800;margin:4px 0 14px;">Condição promocional por tempo limitado • Vagas limitadas</div>
+
+          <button type="button" class="btn green" onclick="abrirCheckoutOfertaUnica()" style="width:100%;padding:13px;font-size:14.5px;">
+            💳 Ativar Minha Chave — Pix ou Boleto →
+          </button>
+
+          <div style="margin-top:16px;padding-top:14px;border-top:1px dashed var(--fnw-border,#334155);">
+            <div style="font-size:11.5px;font-weight:800;margin-bottom:6px;">Já possui sua chave de acesso?</div>
+            <div style="display:grid;gap:6px;">
+              <input id="actKey" type="text" placeholder="Sua chave (ex.: FNW-XXXX-XXXX)" style="padding:7px 9px;font-size:12px;" />
+              <div style="display:flex;gap:6px;">
+                <input id="actEmail" type="email" placeholder="Seu e-mail cadastrado" style="padding:7px 9px;font-size:12px;flex:1;" />
+                <button type="button" class="btn sm" onclick="ativarChavePropriaEAbrirHud()">🔑 Entrar</button>
+              </div>
+            </div>
+            <div id="actStatus" style="font-size:11.5px;margin-top:5px;min-height:15px;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. FAQ ENXUTO (FOCADO SÓ NESTA OFERTA) -->
+    <section id="faq" class="sec-gap" style="max-width:860px;">
+      <h2 style="margin:0 0 6px;font-size:24px;">Dúvidas Frequentes</h2>
+      <p style="margin:0;font-size:13.5px;color:var(--fnw-muted,#94a3b8);">Respostas objetivas sobre a Cortesia, a Regra Justa e sua chave própria.</p>
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary>Como funciona a Cortesia (3 + 3) aqui nesta página?</summary>
+          <p>Você informa sua empresa, escolhe o perfil de cliente e a região no Mapa HUD e recebe <strong>3 oportunidades reais</strong> usando nossa chave de cortesia para testar e auditar. Depois de avaliar esses 3 cards, liberamos mais <strong>3 oportunidades calibradas</strong> para confirmar a assertividade antes de você decidir ativar sua chave própria.</p>
+        </details>
+        <details class="faq-item">
+          <summary>O que é a Regra Justa no pacote de 49 oportunidades?</summary>
+          <p>Você audita primeiro os canais públicos (Site, Conteúdo, LinkedIn, Maps, CNPJ, Fato e Dor) e <strong>só consome cota nas empresas que você aprovar</strong>. Oportunidades descartadas servem para calibrar automaticamente a próxima rodada sem desperdiçar seu saldo.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Qual a validade do pacote de R$ 197,00 e posso comprar mais de um?</summary>
+          <p>Cada pacote tem validade de <strong>30 dias</strong> (40 oportunidades + 9 de bônus = 49 reais) e você pode adquirir quantos pacotes quiser — renovando o saldo e somando +30 dias na mesma chave de acesso.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Preciso instalar algum programa ou usar alguma IA específica?</summary>
+          <p>Não. O Dimensions Radar B2B roda <strong>100% no navegador</strong> (Windows, Mac ou celular) direto pelo link oficial, usando o motor FNW fechado. Assim que confirmar o Pix/Boleto, sua chave pessoal chega por e-mail para acessar o painel completo.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Funciona para prospectar fora do Brasil (EUA ou Global)?</summary>
+          <p>Sim. Basta arrastar o Mapa HUD para a região desejada ou selecionar EUA / Global no filtro de mercado para encontrar empresas reais fora do Brasil com site, LinkedIn, decisor e fato verificável.</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- 6. DESCOBERTA PÓS-OFERTA: CONHEÇA OUTROS PRODUTOS DA SÉRIE DIMENSIONS BY FNW -->
+    <section class="series-footer">
+      <div>
+        <div style="font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.06em;color:var(--fnw-accent,#38bdf8);">Série Dimensions by FNW</div>
+        <h3 style="margin:3px 0 4px;font-size:17px;">Conheça outros produtos da série Dimensions by FNW</h3>
+        <p style="margin:0;font-size:12.5px;color:var(--fnw-muted,#94a3b8);">
+          Quer conhecer o ecossistema completo (Dimensions OS Web, Desktop C-Level e a Vitrine das 4 Máquinas)? Explore quando fizer sentido para o seu momento.
+        </p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a href="dimensions_radar.html" class="btn sec sm">🌐 Ecossistema Completo Dimensions</a>
+        <a href="vitrine_addons.html" class="btn sec sm">🧩 Vitrine das 4 Máquinas</a>
+      </div>
+    </section>
+  </main>
+
+  <script src="fnw_theme_kit.js?v=20270102e"></script>
+  <script>
+    if (window.FNWThemeKit) window.FNWThemeKit.mount("#fnwThemeMount", { showIa: false, showLicense: false });
+
+    const API_URL = "https://script.google.com/macros/s/AKfycby2_Ac3uSksuJCybRcX1djvKyD2c86oX44hwrG2kNYdYNcP5giT-grBu5u8tvpz6_nU/exec";
+    const DEMO_KEY = "FNW-DEMO-LPLITE-024";
+    const DEMO_EMAIL = "demo@fnw.com.br";
+    const ASAAS_URL_197 = "https://www.asaas.com/000/c/yhzbqbuhrmrto8mg";
+    const LP_SESSION_ID = "LPHUD-" + Math.random().toString(36).slice(2, 9);
+
+    const BR_COORDS = {
+      "sao paulo|sp": [-23.5505, -46.6333], "campinas|sp": [-22.9056, -47.0608], "ribeirao preto|sp": [-21.1704, -47.8103],
+      "sorocaba|sp": [-23.5015, -47.4526], "santos|sp": [-23.9608, -46.3336], "sao jose dos campos|sp": [-23.2237, -45.9009],
+      "guarulhos|sp": [-23.4538, -46.5333], "barueri|sp": [-23.5113, -46.8729], "jundiai|sp": [-23.1857, -46.8978],
+      "rio de janeiro|rj": [-22.9068, -43.1729], "belo horizonte|mg": [-19.9167, -43.9345], "uberlandia|mg": [-18.9186, -48.2772],
+      "curitiba|pr": [-25.4284, -49.2733], "londrina|pr": [-23.3045, -51.1696], "maringa|pr": [-23.4205, -51.9333],
+      "porto alegre|rs": [-30.0346, -51.2177], "canoas|rs": [-29.9178, -51.1836], "caxias do sul|rs": [-29.1678, -51.1794],
+      "florianopolis|sc": [-27.5954, -48.5480], "joinville|sc": [-26.3045, -48.8487], "blumenau|sc": [-26.9194, -49.0661],
+      "brasilia|df": [-15.7939, -47.8828], "goiania|go": [-16.6869, -49.2648], "salvador|ba": [-12.9714, -38.5014],
+      "recife|pe": [-8.0476, -34.8770], "fortaleza|ce": [-3.7319, -38.5267], "natal|rn": [-5.7945, -35.2110],
+      "joao pessoa|pb": [-7.1195, -34.8450], "maceio|al": [-9.6498, -35.7089], "aracaju|se": [-10.9472, -37.0731],
+      "sao luis|ma": [-2.5307, -44.3068], "teresina|pi": [-5.0892, -42.8019], "belem|pa": [-1.4558, -48.4902],
+      "manaus|am": [-3.1190, -60.0217], "vitoria|es": [-20.3155, -40.3128]
+    };
+    const UF_CENTRO = {
+      sp: [-22.25, -48.6], rj: [-22.25, -42.66], mg: [-18.51, -44.55], es: [-19.18, -40.3],
+      pr: [-24.89, -51.55], sc: [-27.24, -50.21], rs: [-30.03, -53.23], df: [-15.79, -47.88],
+      go: [-15.82, -49.83], mt: [-12.68, -56.92], ms: [-20.77, -54.78], ba: [-12.57, -41.7],
+      pe: [-8.81, -36.95], ce: [-5.49, -39.32], rn: [-5.4, -36.95], pb: [-7.24, -36.78],
+      al: [-9.57, -36.78], se: [-10.57, -37.38], ma: [-4.96, -45.27], pi: [-7.71, -42.72],
+      pa: [-3.79, -52.48], am: [-3.41, -65.85], to: [-10.17, -48.29]
+    };
+
+    let lpMap = null, lpPinsLayer = null;
+    let lpHudMode = "hud", lpFg = "map";
+    let lpScope = null, lpPlace = { label: "Brasil", bairro: "", cidade: "", estado: "", countryCode: "br" };
+    let lpRevTimer = null;
+    let lpLeads = [];
+    let lpTriagem = {};
+    let lpSelectedIdx = -1;
+    let lpRoundsUsed = 0;
+    let lpSeen = [], lpApproved = [], lpRejected = [];
+    let lpCnpjMeta = { razao: "", cnae: "", cidade: "" };
+
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[m]));
+    }
+    function normTxt(s) {
+      return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+    }
+    function fmtKm(km) {
+      const v = Number(km || 0);
+      if (v < 1) return Math.round(v * 1000) + " m";
+      if (v < 10) return v.toFixed(1).replace(".", ",") + " km";
+      return Math.round(v) + " km";
+    }
+    function openPopupSide(url) {
+      if (!url) return;
+      if (window.FNWEvidenceKit && window.FNWEvidenceKit.openExternal) {
+        window.FNWEvidenceKit.openExternal(url);
+        return;
+      }
+      if (window.innerWidth > 820) {
+        const w = Math.max(430, Math.round(window.screen.availWidth * 0.34));
+        const h = window.screen.availHeight;
+        window.open(url, "radarB2BSidePopup", `width=${w},height=${h},left=${Math.max(0, window.screen.availWidth - w)},top=0,resizable=yes,scrollbars=yes`);
+      } else {
+        window.open(url, "_blank", "noopener,noreferrer");
+      }
+    }
+
+    function trackHudLp(evento, extra) {
+      try {
+        const qs = new URLSearchParams(window.location.search || "");
+        fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(Object.assign({
+            action: "registrar_telemetria_vitrine",
+            session_id: LP_SESSION_ID,
+            evento,
+            pagina: "lp_hud_v2",
+            utm_source: qs.get("utm_source") || qs.get("ref") || "",
+            utm_medium: qs.get("utm_medium") || "",
+            utm_campaign: qs.get("utm_campaign") || "lp_hud_v2",
+            referrer: document.referrer || "",
+            device: window.innerWidth <= 820 ? "mobile" : "desktop",
+            email: (document.getElementById("fEmail")?.value || "").trim(),
+            empresa: (document.getElementById("fEmpresa")?.value || "").trim()
+          }, extra || {}))
+        }).catch(() => {});
+      } catch {}
+    }
+
+    function toggleManualRegion() {
+      const useM = !!document.getElementById("chkUseMapMira")?.checked;
+      const inp = document.getElementById("fRegiaoManual");
+      if (inp) inp.disabled = useM;
+    }
+
+    function setLpHudMode(m) {
+      lpHudMode = m;
+      const vp = document.getElementById("lpHudViewport");
+      if (vp) {
+        vp.classList.remove("mode-hud", "mode-map", "mode-radar");
+        vp.classList.add("mode-" + m);
+      }
+      ["segHud", "segMap", "segRad"].forEach(id => document.getElementById(id)?.classList.remove("active"));
+      document.getElementById(m === "hud" ? "segHud" : (m === "map" ? "segMap" : "segRad"))?.classList.add("active");
+      const fgSeg = document.getElementById("fgToggleSeg");
+      if (fgSeg) fgSeg.style.display = (m === "hud") ? "inline-flex" : "none";
+      setTimeout(() => { if (lpMap) lpMap.invalidateSize(); updateLpGeoScope(); renderLpRadarPings(); }, 40);
+    }
+
+    function setLpFg(fg) {
+      lpFg = fg === "radar" ? "radar" : "map";
+      const vp = document.getElementById("lpHudViewport");
+      if (vp) {
+        vp.classList.toggle("fg-map", lpFg === "map");
+        vp.classList.toggle("fg-radar", lpFg === "radar");
+      }
+      document.getElementById("fgMapBtn")?.classList.toggle("active", lpFg === "map");
+      document.getElementById("fgRadBtn")?.classList.toggle("active", lpFg === "radar");
+    }
+
+    function updateLpGeoScope() {
+      if (!lpMap) return null;
+      const box = document.getElementById("lpRadarBox");
+      const mapEl = document.getElementById("lpMapCanvas");
+      if (!box || !mapEl) return null;
+      const rr = box.getBoundingClientRect();
+      const mr = mapEl.getBoundingClientRect();
+      if (rr.width < 40 || mr.width < 40) return null;
+      const cx = (rr.left + rr.width / 2) - mr.left;
+      const cy = (rr.top + rr.height / 2) - mr.top;
+      const rPx = Math.min(rr.width, rr.height) / 2;
+      const cLL = lpMap.containerPointToLatLng([cx, cy]);
+      const eLL = lpMap.containerPointToLatLng([cx + rPx, cy]);
+      const radiusKm = Math.max(0.2, cLL.distanceTo(eLL) / 1000);
+      lpScope = { cx, cy, rPx, lat: cLL.lat, lng: cLL.lng, cLL, radiusKm };
+
+      const sO = document.getElementById("lpScaleOuter");
+      const sM = document.getElementById("lpScaleMid");
+      if (sO) sO.textContent = "R " + fmtKm(radiusKm);
+      if (sM) sM.textContent = fmtKm(radiusKm * 0.5);
+
+      const txt = `${lpPlace.label || `${cLL.lat.toFixed(2)}, ${cLL.lng.toFixed(2)}`} • R ${fmtKm(radiusKm)}`;
+      const pill = document.getElementById("lpGeoPill");
+      const fTxt = document.getElementById("formMiraTxt");
+      if (pill) pill.textContent = "📍 " + txt;
+      if (fTxt) fTxt.textContent = txt;
+      return lpScope;
+    }
+
+    async function resolveLpPlaceNow() {
+      const sc = lpScope || updateLpGeoScope();
+      if (!sc) return lpPlace;
+      const z = sc.radiusKm <= 8 ? 14 : (sc.radiusKm <= 60 ? 11 : (sc.radiusKm <= 350 ? 7 : 4));
+      try {
+        const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${sc.lat.toFixed(5)}&lon=${sc.lng.toFixed(5)}&zoom=${z}&accept-language=pt-BR`);
+        const d = await res.json();
+        const a = (d && d.address) || {};
+        const bairro = a.suburb || a.neighbourhood || "";
+        const cidade = a.city || a.town || a.village || a.municipality || "";
+        const estado = a.state || "";
+        const cc = String(a.country_code || "br").toLowerCase();
+        let label = "";
+        if (sc.radiusKm <= 8 && bairro && cidade) label = `${bairro}, ${cidade}`;
+        else if (sc.radiusKm <= 200 && cidade) label = estado ? `${cidade}, ${estado}` : cidade;
+        else if (estado) label = a.country ? `${estado}, ${a.country}` : estado;
+        else label = a.country || "Brasil";
+        lpPlace = { label, bairro, cidade, estado, countryCode: cc };
+        updateLpGeoScope();
+      } catch {}
+      return lpPlace;
+    }
+
+    function scheduleLpReverse() {
+      clearTimeout(lpRevTimer);
+      lpRevTimer = setTimeout(resolveLpPlaceNow, 650);
+    }
+
+    function getInScopeCities(sc) {
+      const cities = [], ufs = new Set();
+      if (!sc || !sc.cLL) return { cities, ufs: [] };
+      const maxKm = Math.max(sc.radiusKm * 1.15, 25);
+      Object.entries(BR_COORDS).forEach(([k, pt]) => {
+        const d = sc.cLL.distanceTo(L.latLng(pt[0], pt[1])) / 1000;
+        if (d <= maxKm) {
+          const [c, u] = k.split("|");
+          cities.push({ lbl: `${c.replace(/\b\w/g, x => x.toUpperCase())}/${u.toUpperCase()}`, d });
+          ufs.add(u.toUpperCase());
+        }
+      });
+      Object.entries(UF_CENTRO).forEach(([u, pt]) => {
+        if ((sc.cLL.distanceTo(L.latLng(pt[0], pt[1])) / 1000) <= maxKm + 140) ufs.add(u.toUpperCase());
+      });
+      cities.sort((a, b) => a.d - b.d);
+      return { cities: cities.map(x => x.lbl).slice(0, 10), ufs: Array.from(ufs) };
+    }
+
+    async function geocodeLeadPt(lead, idx) {
+      const raw = String(lead.cidade_uf || "").trim();
+      const parts = raw.split(/[\/,\-]/).map(s => s.trim()).filter(Boolean);
+      const cid = parts[0] || "";
+      const uf = parts[1] || "";
+      const k = `${normTxt(cid)}|${normTxt(uf)}`;
+      let pt = BR_COORDS[k] || null;
+      if (!pt && cid) {
+        try {
+          const q = encodeURIComponent(`${cid}, ${uf}, Brasil`);
+          const arr = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${q}`).then(r => r.json());
+          if (Array.isArray(arr) && arr[0]) pt = [parseFloat(arr[0].lat), parseFloat(arr[0].lon)];
+        } catch {}
+      }
+      if (!pt && UF_CENTRO[normTxt(uf)]) pt = UF_CENTRO[normTxt(uf)];
+      if (pt) {
+        const j = 0.015;
+        const a = (idx + 1) * 2.1;
+        lead._pt = [pt[0] + Math.sin(a) * j, pt[1] + Math.cos(a) * j];
+      } else {
+        lead._pt = null;
+      }
+    }
+
+    async function consultarCnpjHero() {
+      const inp = document.getElementById("fEmpresa");
+      const fb = document.getElementById("cnpjFeedback");
+      const digits = String(inp?.value || "").replace(/\D/g, "");
+      if (digits.length !== 14) {
+        if (fb) fb.textContent = "Digite os 14 números do CNPJ para consultar automaticamente na Receita.";
+        return;
+      }
+      if (fb) fb.textContent = "⏳ Consultando Receita Federal...";
+      try {
+        const d = await fetch(`https://brasilapi.com.br/api/cnpj/v1/${digits}`).then(r => r.json());
+        if (d && (d.razao_social || d.nome_fantasia)) {
+          const nm = d.nome_fantasia || d.razao_social;
+          inp.value = `${nm} (${digits})`;
+          lpCnpjMeta = { razao: nm, cnae: d.cnae_fiscal_descricao || "", cidade: `${d.municipio || ""}/${d.uf || ""}` };
+          if (fb) fb.innerHTML = `<span style="color:#10b981;">✅ ${esc(nm)} • ${esc(lpCnpjMeta.cidade)} • ${esc(lpCnpjMeta.cnae.slice(0, 60))}</span>`;
+          trackHudLp("cnpj_lookup_ok");
+        } else {
+          if (fb) fb.textContent = "CNPJ não localizado automaticamente — pode digitar o nome da empresa normalmente.";
+        }
+      } catch {
+        if (fb) fb.textContent = "Consulta indisponível agora — pode digitar o nome da empresa normalmente.";
+      }
+    }
+
+    function renderLpRadarPings() {
+      const layer = document.getElementById("lpRadarPings");
+      if (!layer) return;
+      layer.innerHTML = "";
+      if (lpPinsLayer) lpPinsLayer.clearLayers();
+      if (!lpLeads.length) return;
+
+      const sc = updateLpGeoScope();
+      lpLeads.forEach((l, idx) => {
+        const nm = String(l.nome_fantasia || l.razao_social || "Empresa").slice(0, 22);
+        const isSel = idx === lpSelectedIdx;
+
+        // Pino real no Mapa Leaflet
+        if (lpPinsLayer && Array.isArray(l._pt)) {
+          const ic = L.divIcon({
+            className: "",
+            html: `<div class="map-live-dot ${isSel ? "sel" : ""}">⚡</div>`,
+            iconSize: [24, 24], iconAnchor: [12, 12]
+          });
+          const mk = L.marker(l._pt, { icon: ic, zIndexOffset: isSel ? 900 : 700 }).addTo(lpPinsLayer);
+          mk.bindTooltip(`<strong>${esc(nm)}</strong> • ${esc(l.cidade_uf || "")}`, { direction: "top", offset: [0, -12] });
+          mk.on("click", () => focusLeadCard(idx));
+        }
+
+        // Blip no Disco do Radar
+        let x = 50, y = 50;
+        if (lpHudMode === "hud" && sc && Array.isArray(l._pt)) {
+          const p = lpMap.latLngToContainerPoint(l._pt);
+          let dx = p.x - sc.cx, dy = p.y - sc.cy;
+          const d = Math.hypot(dx, dy);
+          if (d > sc.rPx * 0.92 && d > 0) {
+            dx = (dx / d) * sc.rPx * 0.92;
+            dy = (dy / d) * sc.rPx * 0.92;
+          }
+          x = 50 + (dx / sc.rPx) * 50;
+          y = 50 + (dy / sc.rPx) * 50;
+        } else {
+          const ang = (30 + idx * (360 / Math.max(1, lpLeads.length))) * Math.PI / 180;
+          x = 50 + Math.cos(ang) * 32;
+          y = 50 + Math.sin(ang) * 32;
+        }
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "lp-ping" + (isSel ? " selected" : "");
+        btn.style.left = x.toFixed(1) + "%";
+        btn.style.top = y.toFixed(1) + "%";
+        btn.onclick = () => focusLeadCard(idx);
+        btn.innerHTML = `<div class="lp-ping-dot">${idx + 1}</div><div class="lp-ping-lbl">${esc(nm)}</div>`;
+        layer.appendChild(btn);
+      });
+    }
+
+    function focusLeadCard(idx) {
+      lpSelectedIdx = idx;
+      renderLpRadarPings();
+      document.querySelectorAll(".lead-card").forEach((el, i) => el.classList.toggle("highlight-orange", i === idx));
+      const card = document.getElementById("lpLeadCard_" + idx);
+      if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
+      const l = lpLeads[idx];
+      if (l && Array.isArray(l._pt) && lpMap) {
+        lpMap.flyTo(l._pt, Math.max(lpMap.getZoom(), 9), { animate: true, duration: 0.7 });
+      }
+    }
+
+    function renderLpResults() {
+      const sec = document.getElementById("mesa-auditoria");
+      const grid = document.getElementById("lpResultsGrid");
+      if (!sec || !grid) return;
+      sec.style.display = lpLeads.length ? "block" : "none";
+      const r2Wrap = document.getElementById("round2Wrap");
+      if (r2Wrap) r2Wrap.style.display = (lpRoundsUsed === 1 && lpLeads.length) ? "block" : "none";
+
+      grid.innerHTML = lpLeads.map((l, idx) => {
+        const emp = l.nome_fantasia || l.razao_social || "Empresa";
+        const empClean = emp.replace(/\([^)]*\)/g, " ").trim();
+        const cid = l.cidade_uf || "Brasil";
+        const cidOnly = cid.split(/[\/\-–]/)[0].trim();
+        const cnpjDig = String(l.cnpj || "").replace(/\D/g, "");
+        const rawSite = l.site ? (/^https?:\/\//i.test(l.site) ? l.site : "https://" + l.site) : "";
+        const siteUrl = rawSite || `https://www.google.com/search?q=${encodeURIComponent('"' + empClean + '" ' + cidOnly)}`;
+        let dom = ""; try { if (rawSite) dom = new URL(rawSite).hostname.replace(/^www\./i, ""); } catch {}
+        const contentUrl = `https://www.google.com/search?q=${encodeURIComponent(dom ? `(site:${dom} OR site:linkedin.com "${empClean}") (blog OR artigo OR case OR clientes)` : `"${empClean}" ${cidOnly} (blog OR artigo OR case OR linkedin)`)}`;
+        const instaUrl = l.instagram ? (/^https?:\/\//i.test(l.instagram) ? l.instagram : "https://instagram.com/" + String(l.instagram).replace(/^@/, "")) : `https://www.google.com/search?q=${encodeURIComponent(`site:instagram.com "${empClean}" ${cidOnly}`)}`;
+        const liEmpUrl = l.linkedin || `https://www.linkedin.com/search/results/companies/?keywords=${encodeURIComponent(empClean)}`;
+        const decRaw = String(l.decisor_nome || "").trim();
+        const liDecUrl = `https://www.linkedin.com/search/results/people/?keywords=${encodeURIComponent(`${empClean} ${cidOnly}`)}`;
+        const mapsUrl = l.maps_url || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(empClean + " " + cidOnly)}`;
+        const cnpjUrl = cnpjDig.length === 14 ? `https://cnpj.biz/${cnpjDig}` : `https://www.google.com/search?q=${encodeURIComponent('CNPJ "' + empClean + '" ' + cidOnly)}`;
+
+        const evId = window.FNWEvidenceKit ? window.FNWEvidenceKit.registerLead(l) : "";
+        const evFact = evId ? window.FNWEvidenceKit.iconsHtml("fact", evId, l) : "";
+        const evPain = evId ? window.FNWEvidenceKit.iconsHtml("pain", evId, l) : "";
+        const evRoi  = evId ? window.FNWEvidenceKit.iconsHtml("roi", evId, l) : "";
+
+        const tri = lpTriagem[idx] || {};
+        const isUnlocked = tri.status === "ok" || tri.status === "warn";
+        const waDig = String(l.whatsapp_num || l.whatsapp_display || "").replace(/\D/g, "");
+        const waHref = waDig ? `https://wa.me/${waDig.startsWith("55") ? waDig : "55" + waDig}?text=${encodeURIComponent(`Olá ${decRaw.split(" ")[0] || ""}! Vi o trabalho da ${empClean} e gostaria de trocar uma ideia rápida.`)}` : "";
+        const safeU = (u) => String(u || "").replace(/'/g, "%27");
+
+        return `
+          <article class="lead-card ${idx === lpSelectedIdx ? "highlight-orange" : ""}" id="lpLeadCard_${idx}" onclick="focusLeadCard(${idx})">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+              <div>
+                <div style="font-size:15.5px;font-weight:900;">${idx + 1}. ${esc(emp)}</div>
+                <div style="font-size:11.5px;color:var(--fnw-muted,#94a3b8);">${esc(l.razao_social && l.razao_social !== emp ? l.razao_social + " • " : "")}📍 ${esc(cid)}${l.cnpj ? " • " + esc(l.cnpj) : ""}</div>
+              </div>
+              <span style="font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:999px;background:rgba(14,165,233,.14);color:var(--fnw-accent,#38bdf8);white-space:nowrap;">${esc(l.porte_estimado || "B2B")}</span>
+            </div>
+
+            <div class="chan-strip" onclick="event.stopPropagation()">
+              <button type="button" class="chan-btn" onclick="openPopupSide('${safeU(siteUrl)}')">🌐 Site ↗</button>
+              <button type="button" class="chan-btn" onclick="openPopupSide('${safeU(contentUrl)}')">📰 Conteúdo ↗</button>
+              <button type="button" class="chan-btn" onclick="openPopupSide('${safeU(instaUrl)}')">📸 Instagram ↗</button>
+              <button type="button" class="chan-btn" onclick="openPopupSide('${safeU(liEmpUrl)}')">💼 LinkedIn ↗</button>
+              <button type="button" class="chan-btn" onclick="openPopupSide('${safeU(liDecUrl)}')">👤 Decisores ↗</button>
+              <button type="button" class="chan-btn" onclick="openPopupSide('${safeU(mapsUrl)}')">📍 Maps ↗</button>
+              <button type="button" class="chan-btn" onclick="openPopupSide('${safeU(cnpjUrl)}')">🏢 CNPJ ↗</button>
+            </div>
+
+            <div class="info-box">
+              <div class="fnw-ev-head"><strong>📌 Fato Verificável</strong>${evFact}</div>
+              ${esc(l.fato_verificavel || "Empresa ativa verificada.")}
+            </div>
+            <div class="info-box">
+              <div class="fnw-ev-head"><strong>⚠️ Dor Operacional</strong>${evPain}</div>
+              ${esc(l.dor_operacional || "-")}
+            </div>
+            <div class="info-box">
+              <div class="fnw-ev-head"><strong>💰 Argumento de ROI</strong>${evRoi}</div>
+              ${esc(l.argumento_roi || "-")}
+            </div>
+
+            ${isUnlocked ? `
+              <div class="unlocked-banner" onclick="event.stopPropagation()">
+                <div><strong>👤 Decisor:</strong> ${esc(decRaw || "Diretoria")} (${esc(l.decisor_cargo || "Decisor")})</div>
+                <div style="margin-top:4px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                  <span><strong>💬 Contato:</strong> ${esc(l.whatsapp_display || "Ver no Maps / Site")}</span>
+                  ${waHref ? `<a href="${waHref}" target="_blank" rel="noopener noreferrer" class="btn green sm">💬 WhatsApp</a>` : `<button type="button" class="btn sec sm" onclick="openPopupSide('${safeU(mapsUrl)}')">📍 Ver Tel. Maps</button>`}
+                </div>
+              </div>
+            ` : `
+              <div class="lock-banner" onclick="event.stopPropagation()">
+                🔒 <strong>Decisor e WhatsApp protegidos pela Regra Justa.</strong> Audite os canais acima e clique em <strong>👍 Aprovar</strong> para desbloquear.
+              </div>
+            `}
+
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:auto;" onclick="event.stopPropagation()">
+              <button type="button" class="btn sm ${tri.status === "ok" ? "green" : "sec"}" onclick="avaliarCardLp(${idx},'ok')">👍 Aprovar</button>
+              <button type="button" class="btn sm ${tri.status === "warn" ? "orange" : "sec"}" onclick="avaliarCardLp(${idx},'warn')">⚠️ Atenção</button>
+              <button type="button" class="btn sm sec" style="${tri.status === "no" ? "border-color:#ef4444;color:#ef4444;" : ""}" onclick="avaliarCardLp(${idx},'no')">👎 Descartar</button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function avaliarCardLp(idx, status) {
+      const l = lpLeads[idx];
+      if (!l) return;
+      const emp = l.nome_fantasia || l.razao_social || "Empresa";
+      let obs = "";
+      if (status === "no" || status === "warn") {
+        obs = prompt(status === "no" ? `Por que "${emp}" não encaixa? (Calibra a Rodada 2):` : `Ponto de atenção em "${emp}" (opcional):`, "") || "";
+      }
+      lpTriagem[idx] = { status, obs };
+      if (status === "ok") lpApproved.push(emp);
+      if (status === "no") lpRejected.push(obs ? `${emp} (${obs})` : emp);
+      trackHudLp("card_eval_" + status, { detalhe: emp });
+      renderLpResults();
+    }
+
+    async function executarRodadaCortesia(isRound2) {
+      const st = document.getElementById("formStatus");
+      const btn = isRound2 ? document.getElementById("btnRodada2") : document.getElementById("btnAcenderRadar");
+      const emp = (document.getElementById("fEmpresa")?.value || "").trim();
+      const site = (document.getElementById("fSite")?.value || "").trim();
+      const alvo = (document.getElementById("fAlvo")?.value || "").trim();
+      const nome = (document.getElementById("fNome")?.value || "").trim();
+      const whats = (document.getElementById("fWhats")?.value || "").trim();
+      const email = (document.getElementById("fEmail")?.value || "").trim();
+
+      if (!alvo || !nome || !email || !whats) {
+        if (st) st.innerHTML = `<span style="color:#f59e0b;">⚠️ Preencha Perfil Alvo, Nome, WhatsApp e E-mail para acender o Radar em Cortesia.</span>`;
+        return;
+      }
+      if (lpRoundsUsed >= 2) {
+        if (st) st.innerHTML = `<span style="color:#38bdf8;">✅ Você já concluiu suas 2 rodadas de Cortesia (3+3). Ative sua chave própria abaixo para continuar!</span>`;
+        document.getElementById("oferta")?.scrollIntoView({ behavior: "smooth" });
+        return;
+      }
+
+      const useMira = !!document.getElementById("chkUseMapMira")?.checked;
+      const regManual = (document.getElementById("fRegiaoManual")?.value || "").trim();
+      let pais = document.getElementById("fPais")?.value || "br";
+
+      if (btn) { btn.disabled = true; btn.textContent = "⏳ Varrendo empresas reais..."; }
+      if (st) st.innerHTML = `<span style="color:#38bdf8;">📡 Radar varrendo 3 oportunidades reais para você...</span>`;
+      document.getElementById("radarStandbyGuide")?.classList.add("hidden");
+
+      try {
+        const sc = useMira ? (updateLpGeoScope() || lpScope) : null;
+        let geoTxt = "", geoHint = "";
+        if (useMira && sc) {
+          await resolveLpPlaceNow();
+          const inSc = getInScopeCities(sc);
+          const cc = (lpPlace.countryCode || "br").toLowerCase();
+          pais = (cc === "br") ? "br" : (cc === "us" ? "us" : "global");
+          geoTxt = inSc.cities.length
+            ? `SEDIADAS EXCLUSIVAMENTE em [${inSc.ufs.join(", ")}] (${inSc.cities.slice(0, 8).join(", ")}) no raio de ${fmtKm(sc.radiusKm)}`
+            : `na região de ${lpPlace.label} (raio de ${fmtKm(sc.radiusKm)})`;
+          geoHint = `FOCO GEOGRÁFICO ESTRITO DA MIRA DO RADAR: retorne SOMENTE empresas reais ${geoTxt}.`;
+        } else if (regManual) {
+          geoTxt = `em ${regManual}`;
+          geoHint = `Região alvo: ${regManual}.`;
+        }
+
+        // Registra lead na planilha sem travar a busca
+        fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "registrar_lp_lite",
+            tipo_registro: "DIMENSIONS_HUD_V2",
+            nome, empresa: emp || lpCnpjMeta.razao || nome, email, whatsapp: whats, site,
+            regiao: regManual || lpPlace.label || "Brasil",
+            rodada: isRound2 ? "CORTESIA_R2" : "CORTESIA_R1"
+          })
+        }).catch(() => {});
+        trackHudLp(isRound2 ? "cortesia_r2_start" : "cortesia_r1_start", { detalhe: alvo });
+
+        const resp = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "gerar_lote_dimensions_search",
+            key: DEMO_KEY,
+            email: DEMO_EMAIL,
+            empresa: emp || lpCnpjMeta.razao || nome,
+            site,
+            site_resumo: lpCnpjMeta.cnae ? `Empresa: ${lpCnpjMeta.razao} (${lpCnpjMeta.cidade}) • CNAE: ${lpCnpjMeta.cnae}` : "",
+            perfil_alvo: [alvo, geoTxt].filter(Boolean).join(" — "),
+            pais,
+            qtd: 3,
+            seen: lpSeen,
+            approved: lpApproved,
+            rejected: lpRejected,
+            hint: geoHint
+          })
+        });
+        const data = await resp.json();
+        if (!data || !data.ok || !Array.isArray(data.leads) || !data.leads.length) {
+          throw new Error((data && data.error) || "Nenhuma empresa encontrada neste filtro. Tente detalhar o nicho ou ampliar o zoom do mapa.");
+        }
+
+        lpLeads = data.leads.slice(0, 3);
+        lpTriagem = {};
+        lpSelectedIdx = 0;
+        lpRoundsUsed++;
+        lpLeads.forEach(x => { const nm = x.nome_fantasia || x.razao_social; if (nm) lpSeen.push(nm); });
+        await Promise.all(lpLeads.map((l, i) => geocodeLeadPt(l, i)));
+
+        const pts = lpLeads.map(l => l._pt).filter(Boolean);
+        if (pts.length && lpMap) {
+          if (pts.length === 1) lpMap.flyTo(pts[0], 11, { duration: 0.7 });
+          else lpMap.fitBounds(L.latLngBounds(pts), { padding: [54, 54], maxZoom: 12 });
+        }
+
+        const badge = document.getElementById("badgeCortesiaStatus");
+        if (badge) badge.textContent = lpRoundsUsed === 1 ? "Rodada 1/2 concluída" : "Cortesia 3+3 concluída";
+        if (st) st.innerHTML = `<span style="color:#10b981;">✅ ${lpLeads.length} empresas reais acenderam no Radar + Mapa! Audite abaixo.</span>`;
+        setTimeout(() => { updateLpGeoScope(); renderLpRadarPings(); }, 450);
+        renderLpResults();
+        trackHudLp(isRound2 ? "cortesia_r2_ok" : "cortesia_r1_ok", { qtd: lpLeads.length });
+      } catch (err) {
+        if (st) st.innerHTML = `<span style="color:#f87171;">⚠️ ${esc(err && err.message ? err.message : "Erro ao consultar o radar.")}</span>`;
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = isRound2 ? "🎯 Rodar +3 Calibradas (Cortesia 2/2)" : (lpRoundsUsed >= 2 ? "✅ Cortesia concluída — Ative abaixo" : "📡 Acender o Radar — Cortesia (3 oportunidades)");
+        }
+      }
+    }
+
+    function abrirCheckoutOfertaUnica() {
+      trackHudLp("checkout_click_197", { valor: 197 });
+      window.open(ASAAS_URL_197, "_blank", "noopener,noreferrer");
+    }
+
+    async function ativarChavePropriaEAbrirHud() {
+      const k = (document.getElementById("actKey")?.value || "").trim().toUpperCase();
+      const em = (document.getElementById("actEmail")?.value || "").trim().toLowerCase();
+      const st = document.getElementById("actStatus");
+      if (!k || !em) {
+        if (st) st.innerHTML = `<span style="color:#f59e0b;">Informe sua Chave e E-mail cadastrados.</span>`;
+        return;
+      }
+      if (st) st.innerHTML = `<span style="color:#38bdf8;">⏳ Validando sua chave na nuvem FNW...</span>`;
+      try {
+        const d = await fetch(`${API_URL}?key=${encodeURIComponent(k)}&email=${encodeURIComponent(em)}`).then(r => r.json());
+        if (d && d.valid) {
+          localStorage.setItem("fnw_radar_b2b_license_cred_v1", JSON.stringify({ key: k, email: em, cliente: d.cliente || d.empresa || "" }));
+          if (st) st.innerHTML = `<span style="color:#10b981;">✅ Licença validada! Abrindo seu Radar + Mapa HUD completo...</span>`;
+          setTimeout(() => { window.location.href = "mapa_territorial.html"; }, 650);
+        } else {
+          if (st) st.innerHTML = `<span style="color:#f87171;">⚠️ ${(d && d.error) || "Chave ou e-mail inválidos."}</span>`;
+        }
+      } catch {
+        if (st) st.innerHTML = `<span style="color:#f87171;">⚠️ Erro de conexão ao validar chave.</span>`;
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      lpMap = L.map("lpMapCanvas", { zoomControl: true }).setView([-14.235, -51.9253], 4);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "&copy; OpenStreetMap • Dimensions Radar B2B",
+        maxZoom: 18
+      }).addTo(lpMap);
+      lpPinsLayer = L.layerGroup().addTo(lpMap);
+      lpMap.on("move zoom", () => { updateLpGeoScope(); renderLpRadarPings(); });
+      lpMap.on("moveend zoomend", () => { updateLpGeoScope(); scheduleLpReverse(); renderLpRadarPings(); });
+      setTimeout(() => { lpMap.invalidateSize(); updateLpGeoScope(); }, 180);
+      trackHudLp("page_view");
+    });
+  </script>
+</body>
+</html>
