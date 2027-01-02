@@ -407,9 +407,8 @@
       flex-wrap: nowrap !important; overflow-x: auto;
     }
     .radar-box {
-      margin-bottom: 26px;
-      width: min(calc(100% - 76px), calc(100vh - 185px), 520px) !important;
-      height: min(calc(100% - 76px), calc(100vh - 185px), 520px) !important;
+      margin-bottom: 0;
+      aspect-ratio: 1 / 1;
     }
       /* TOPO LIMPO EM FLEX + STATUS DE VARREDURA NO RODAPÉ (ZERO TUMULTO) */
     #radarSonarPane {
@@ -436,6 +435,9 @@
       margin-bottom: 0 !important;
       width: min(88cqmin, 480px);
       height: min(88cqmin, 480px);
+      aspect-ratio: 1 / 1;
+      max-width: calc(100% - 12px);
+      max-height: calc(100% - 12px);
       flex-shrink: 0;
     }
     .radar-zoom-bar { position: static !important; }
@@ -1866,9 +1868,10 @@
       const box = document.getElementById("radarBox");
       if (!stage || !box) return;
       const r = stage.getBoundingClientRect();
-      const side = Math.max(180, Math.min(Math.floor(Math.min(r.width, r.height) - 24), 490));
-      box.style.width = side + "px";
-      box.style.height = side + "px";
+      if (r.width < 20 || r.height < 20) return;
+      const side = Math.max(110, Math.min(Math.floor(Math.min(r.width, r.height) - 18), 490));
+      box.style.setProperty("width", side + "px", "important");
+      box.style.setProperty("height", side + "px", "important");
     }
 
     function toggleRadarSpin() {
@@ -2442,9 +2445,9 @@
         const savedH = Number(localStorage.getItem("fnw_map_side_h_v1") || 0);
         if (savedH >= 60 && savedH <= 600) aside.style.setProperty("--side-h", savedH + "px");
         const savedCol = localStorage.getItem("fnw_map_side_collapsed_v1");
-        if (savedCol === "1") toggleSideFilters(true);
+        if (savedCol === "1" || (savedCol === null && window.innerWidth <= 500)) toggleSideFilters(true);
         const savedBar = localStorage.getItem("fnw_radar_bar_compact_v1");
-        if (savedBar === "1") toggleCompactRadarBar(true);
+        if (savedBar === "1" || (savedBar === null && window.innerWidth <= 500)) toggleCompactRadarBar(true);
       } catch {}
 
       let dragging = false;

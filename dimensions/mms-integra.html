@@ -31,7 +31,7 @@
       --col-left: 285px;
       --col-right: 360px;
       display: grid;
-      grid-template-columns: var(--col-left) 8px minmax(360px, 1fr) 8px var(--col-right);
+      grid-template-columns: var(--col-left) 12px minmax(260px, 1fr) 12px var(--col-right);
       gap: 0;
       width: 100%;
       max-width: 100%;
@@ -41,28 +41,30 @@
     }
     .mms-shell.left-collapsed { --col-left: 0px; }
     .mms-shell.left-collapsed aside.mms-drawer, .mms-shell.left-collapsed #splitLeft { display: none; }
-    .mms-shell.left-collapsed { grid-template-columns: minmax(360px, 1fr) 8px var(--col-right); }
+    .mms-shell.left-collapsed { grid-template-columns: minmax(260px, 1fr) 12px var(--col-right); }
     .mms-shell.right-collapsed aside.mms-right, .mms-shell.right-collapsed #splitRight { display: none; }
-    .mms-shell.right-collapsed { grid-template-columns: var(--col-left) 8px minmax(360px, 1fr); }
+    .mms-shell.right-collapsed { grid-template-columns: var(--col-left) 12px minmax(260px, 1fr); }
     .mms-shell.left-collapsed.right-collapsed { grid-template-columns: 1fr; }
     .col-splitter {
-      width: 8px;
-      min-height: calc(100vh - 82px);
-      cursor: ew-resize;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      user-select: none;
+      position: sticky; top: 64px;
+      width: 12px; height: calc(100vh - 76px); min-height: 460px;
+      cursor: ew-resize; z-index: 25; touch-action: none;
+      display: flex; align-items: center; justify-content: center; user-select: none;
+      border-radius: 6px; transition: background .15s;
     }
+    .col-splitter:hover, .col-splitter.dragging { background: rgba(249,115,22,.14); }
     .col-splitter::after {
-      content: "";
-      width: 3px;
-      height: 52px;
-      border-radius: 99px;
-      background: var(--fnw-border, #334155);
-      transition: background .15s, height .15s;
+      content: ""; width: 4px; height: 68px; border-radius: 99px;
+      background: var(--fnw-border, #334155); transition: background .15s, height .15s, width .15s, box-shadow .15s;
     }
-    .col-splitter:hover::after { background: var(--fnw-accent, #10b981); height: 84px; }
+    .col-splitter:hover::after, .col-splitter.dragging::after {
+      background: #f97316; width: 5px; height: 112px; box-shadow: 0 0 12px rgba(249,115,22,.5);
+    }
+    body.fnw-col-dragging { cursor: ew-resize !important; user-select: none !important; }
+    body.fnw-row-dragging { cursor: ns-resize !important; user-select: none !important; }
+    body.fnw-col-dragging iframe, body.fnw-row-dragging iframe { pointer-events: none !important; }
+    .col3-w-btn { padding: 2px 6px !important; font-size: 10px !important; font-weight: 800 !important; border: none !important; min-width: 22px; justify-content: center; }
+    .col3-w-btn.active { background: #ea580c !important; color: #ffffff !important; }
     aside.mms-drawer, aside.mms-right {
       position: sticky; top: 64px;
       height: calc(100vh - 76px);
@@ -507,13 +509,18 @@
         </div>
       </div>
     </section>
-    <div class="col-splitter" id="splitRight" title="Arraste para ajustar a largura da Coluna 3 (Acesso Imediato)"></div>
+    <div class="col-splitter" id="splitRight" title="Arraste para ajustar a largura da Coluna 3 (duplo clique alterna Larga/Padrão)"></div>
 
     <!-- COLUNA 3: PAINEL DIREITO DE ACESSO IMEDIATO (EMBED SIMULTÂNEO) -->
     <aside class="mms-right" id="mmsRight">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;flex-shrink:0;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;flex-shrink:0;">
         <strong style="font-size:12.5px;">◨ Acesso Imediato (Col. 3)</strong>
-        <div style="display:flex;gap:4px;">
+        <div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;">
+          <div style="display:inline-flex;gap:2px;align-items:center;border:1px solid var(--fnw-border,#334155);border-radius:7px;padding:1px 2px;background:var(--fnw-card2,#0f172a);" title="Largura rápida da Coluna 3">
+            <button type="button" class="btn sec sm col3-w-btn" data-w="360" onclick="setCol3Width(360)" title="Coluna 3 Padrão (360px)">P</button>
+            <button type="button" class="btn sec sm col3-w-btn" data-w="540" onclick="setCol3Width(540)" title="Coluna 3 Média (540px)">M</button>
+            <button type="button" class="btn sec sm col3-w-btn" data-w="760" onclick="setCol3Width(760)" title="Coluna 3 Larga (760px)">G</button>
+          </div>
           <button type="button" class="btn sec sm" onclick="abrirPopupUrl(document.getElementById('mmsRightUrl').value || document.getElementById('mmsRightFrame').src)" title="Abrir conteúdo da Coluna 3 em janela Popup">⧉ Popup</button>
           <button type="button" class="btn sec sm" onclick="window.open(document.getElementById('mmsRightUrl').value || document.getElementById('mmsRightFrame').src, '_blank')" title="Abrir em nova aba">↗</button>
           <button type="button" class="btn sec sm" onclick="toggleMmsRight()" title="Recolher Coluna 3">✕</button>
@@ -783,50 +790,144 @@
 
     function abrirNaColuna3ById(id) { abrirNaColuna3(getResUrlById(id)); }
 
+    function _colStorageKey() { return "fnw_dim_cols_" + (typeof DIM_SLUG !== "undefined" ? DIM_SLUG : "default"); }
+    function _getMaxRightColWidth(sh) {
+      const leftCollapsed = sh && sh.classList.contains("left-collapsed");
+      const leftW = leftCollapsed ? 0 : (parseInt(getComputedStyle(sh).getPropertyValue("--col-left"), 10) || 285);
+      return Math.max(460, Math.min(1150, window.innerWidth - leftW - 280));
+    }
+    function _syncCol3PresetBtns(w) {
+      document.querySelectorAll(".col3-w-btn").forEach(btn => {
+        const bw = Number(btn.getAttribute("data-w") || 0);
+        const match = (bw === 360 && w <= 430) || (bw === 540 && w > 430 && w <= 650) || (bw === 760 && w > 650);
+        btn.classList.toggle("active", match);
+      });
+    }
+    function setCol3Width(px) {
+      const sh = document.getElementById("mmsShell");
+      if (!sh) return;
+      if (sh.classList.contains("right-collapsed")) toggleMmsRight();
+      const maxR = _getMaxRightColWidth(sh);
+      const w = Math.round(Math.max(260, Math.min(maxR, Number(px) || 360)));
+      sh.style.setProperty("--col-right", w + "px");
+      _syncCol3PresetBtns(w);
+      try {
+        const saved = JSON.parse(localStorage.getItem(_colStorageKey()) || "{}");
+        saved.right = w;
+        localStorage.setItem(_colStorageKey(), JSON.stringify(saved));
+      } catch {}
+      setTimeout(() => window.dispatchEvent(new Event("resize")), 40);
+    }
+
     (function initColSplitters() {
       const sh = document.getElementById("mmsShell");
       const sL = document.getElementById("splitLeft");
       const sR = document.getElementById("splitRight");
-      const fC = document.getElementById("mmsVisorFrame");
-      const fR = document.getElementById("mmsRightFrame");
       if (!sh) return;
+
+      try {
+        const saved = JSON.parse(localStorage.getItem(_colStorageKey()) || "null");
+        if (saved && saved.left >= 210 && saved.left <= 520) sh.style.setProperty("--col-left", Math.round(saved.left) + "px");
+        if (saved && saved.right >= 260) {
+          const rw = Math.round(Math.max(260, Math.min(_getMaxRightColWidth(sh), saved.right)));
+          sh.style.setProperty("--col-right", rw + "px");
+          _syncCol3PresetBtns(rw);
+        } else {
+          _syncCol3PresetBtns(360);
+        }
+      } catch {}
+
+      let shield = null;
+      const mountShield = (cursor) => {
+        if (!shield) {
+          shield = document.createElement("div");
+          shield.id = "fnwDragShield";
+          shield.style.cssText = "position:fixed;inset:0;z-index:999999;background:transparent;";
+          document.body.appendChild(shield);
+        }
+        shield.style.cursor = cursor;
+        shield.style.display = "block";
+      };
+      const unmountShield = () => { if (shield) shield.style.display = "none"; };
+
       let mode = null, startX = 0, startW = 0;
-      const setPtr = (v) => { if (fC) fC.style.pointerEvents = v; if (fR) fR.style.pointerEvents = v; };
-      if (sL) sL.addEventListener("mousedown", (e) => {
-        mode = "L"; startX = e.clientX;
-        startW = parseInt(getComputedStyle(sh).getPropertyValue("--col-left"), 10) || 285;
-        setPtr("none"); e.preventDefault();
-      });
-      if (sR) sR.addEventListener("mousedown", (e) => {
-        mode = "R"; startX = e.clientX;
-        startW = parseInt(getComputedStyle(sh).getPropertyValue("--col-right"), 10) || 360;
-        setPtr("none"); e.preventDefault();
-      });
-      window.addEventListener("mousemove", (e) => {
+      const startColDrag = (which, e) => {
+        if (e.button !== undefined && e.button !== 0) return;
+        mode = which;
+        startX = e.clientX;
+        startW = parseInt(getComputedStyle(sh).getPropertyValue(which === "L" ? "--col-left" : "--col-right"), 10) || (which === "L" ? 285 : 360);
+        document.body.classList.add("fnw-col-dragging");
+        (which === "L" ? sL : sR)?.classList.add("dragging");
+        mountShield("ew-resize");
+        e.preventDefault();
+      };
+      const endColDrag = () => {
+        if (!mode) return;
+        const finished = mode;
+        mode = null;
+        document.body.classList.remove("fnw-col-dragging");
+        sL?.classList.remove("dragging");
+        sR?.classList.remove("dragging");
+        unmountShield();
+        try {
+          const saved = JSON.parse(localStorage.getItem(_colStorageKey()) || "{}");
+          if (finished === "L") saved.left = parseInt(getComputedStyle(sh).getPropertyValue("--col-left"), 10) || 285;
+          if (finished === "R") {
+            saved.right = parseInt(getComputedStyle(sh).getPropertyValue("--col-right"), 10) || 360;
+            _syncCol3PresetBtns(saved.right);
+          }
+          localStorage.setItem(_colStorageKey(), JSON.stringify(saved));
+        } catch {}
+        window.dispatchEvent(new Event("resize"));
+      };
+
+      if (sL) sL.addEventListener("pointerdown", (e) => startColDrag("L", e));
+      if (sR) {
+        sR.addEventListener("pointerdown", (e) => startColDrag("R", e));
+        sR.addEventListener("dblclick", () => {
+          const cur = parseInt(getComputedStyle(sh).getPropertyValue("--col-right"), 10) || 360;
+          setCol3Width(cur < 520 ? Math.min(760, Math.round(window.innerWidth * 0.54)) : 360);
+        });
+      }
+      window.addEventListener("pointermove", (e) => {
         if (!mode) return;
         if (mode === "L") {
           const w = Math.max(210, Math.min(520, startW + (e.clientX - startX)));
           sh.style.setProperty("--col-left", Math.round(w) + "px");
         } else if (mode === "R") {
-          const w = Math.max(240, Math.min(680, startW - (e.clientX - startX)));
+          const maxR = _getMaxRightColWidth(sh);
+          const w = Math.max(260, Math.min(maxR, startW - (e.clientX - startX)));
           sh.style.setProperty("--col-right", Math.round(w) + "px");
+          _syncCol3PresetBtns(w);
         }
       });
-      window.addEventListener("mouseup", () => { if (mode) { mode = null; setPtr(""); } });
+      window.addEventListener("pointerup", endColDrag);
+      window.addEventListener("pointercancel", endColDrag);
+      window.addEventListener("blur", endColDrag);
 
       const rRes = document.getElementById("mmsRightResizer");
       const rBox = document.getElementById("mmsRight");
       if (rRes && rBox) {
         let dragY = false, sy = 0, sh0 = 0;
-        rRes.addEventListener("mousedown", (e) => {
+        const endY = () => {
+          if (!dragY) return;
+          dragY = false;
+          document.body.classList.remove("fnw-row-dragging");
+          unmountShield();
+        };
+        rRes.addEventListener("pointerdown", (e) => {
           dragY = true; sy = e.clientY; sh0 = rBox.getBoundingClientRect().height;
-          setPtr("none"); e.preventDefault();
+          document.body.classList.add("fnw-row-dragging");
+          mountShield("ns-resize");
+          e.preventDefault();
         });
-        window.addEventListener("mousemove", (e) => {
+        window.addEventListener("pointermove", (e) => {
           if (!dragY) return;
           rBox.style.height = Math.round(Math.max(360, Math.min(1800, sh0 + (e.clientY - sy)))) + "px";
         });
-        window.addEventListener("mouseup", () => { if (dragY) { dragY = false; setPtr(""); } });
+        window.addEventListener("pointerup", endY);
+        window.addEventListener("pointercancel", endY);
+        window.addEventListener("blur", endY);
       }
     })();
 
