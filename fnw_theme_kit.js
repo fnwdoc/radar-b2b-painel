@@ -137,6 +137,14 @@
     return String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[m]));
   }
 
+  function _maskLicKey(k) {
+    const s = String(k || "").trim();
+    if (!s) return "••••";
+    const parts = s.split("-");
+    if (parts.length >= 2) return parts[0] + "-" + parts.slice(1).map(() => "••••").join("-");
+    return s.slice(0, 3) + "••••••";
+  }
+
   function refreshLicenseBadges() {
     const cred = getSavedLicenseCreds();
     const meta = (_licMetaMem && cred && _licMetaMem._keyMatch !== false) ? _licMetaMem : (cred ? _readLicMetaCache(cred.key, cred.email) : null);
@@ -149,16 +157,15 @@
       } else if (meta && meta.valid === false) {
         btn.classList.remove("lic-ok", "lic-none");
         btn.classList.add("lic-bad");
-        btn.innerHTML = `<span class="fnw-lic-dot"></span><span>${_escLicHtml(cred.key.slice(0, 14))} (Inválida)</span>`;
-        btn.title = `Licença ${cred.key} inválida ou expirada — clique para trocar`;
+        btn.innerHTML = `<span class="fnw-lic-dot"></span><span>Licença Inválida</span>`;
+        btn.title = "Licença inválida ou expirada — clique para ver ou trocar";
       } else {
         btn.classList.remove("lic-bad", "lic-none");
         btn.classList.add("lic-ok");
         const cli = (meta && (meta.cliente || meta.empresa)) || cred.cliente || "";
-        const shortCli = cli ? (cli.length > 22 ? cli.slice(0, 21) + "…" : cli) : "";
-        const fullKey = cred.key.length > 24 ? cred.key.slice(0, 23) + "…" : cred.key;
-        btn.innerHTML = `<span class="fnw-lic-dot"></span><span>${_escLicHtml(shortCli ? `${shortCli} • ${fullKey}` : fullKey)}</span>`;
-        btn.title = `Licença ativa: ${cred.key}${cli ? " • " + cli : ""} (${cred.email}) — clique para copiar ou trocar`;
+        const label = cli ? (cli.length > 26 ? cli.slice(0, 25) + "…" : cli) : "Licença Ativa";
+        btn.innerHTML = `<span class="fnw-lic-dot"></span><span>${_escLicHtml(label)}</span>`;
+        btn.title = `Licença ativa: ${cli || "Conta conectada"} — clique para revelar/copiar a chave ou trocar`;
       }
     });
     document.querySelectorAll(".fnw-lic-info-body").forEach(box => {
@@ -173,25 +180,39 @@
       const cli = (meta && (meta.cliente || meta.empresa)) || cred.cliente || "Operador Licenciado";
       const tier = (meta && (meta.tier_label || meta.plano || meta.tier)) || "";
       const exp = (meta && (meta.validade || meta.expires_at || meta.expira_em)) || "";
+      const masked = _maskLicKey(cred.key);
       box.innerHTML = `
         <div style="padding:8px 10px;border-radius:9px;background:${isBad ? "#fee2e2" : "#ecfdf5"};border:1px solid ${isBad ? "#ef4444" : "#10b981"};color:${isBad ? "#991b1b" : "#065f46"};font-size:11.5px;font-weight:800;margin-bottom:8px;">
           ${isBad ? "❌ Licença expirada ou inválida" : "✅ Licença Ativa e Sincronizada"}
         </div>
         <div style="display:grid;gap:5px;font-size:11.5px;color:#334155;">
           <div><strong style="color:#0f172a;">Conta:</strong> ${_escLicHtml(cli)}</div>
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
-            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><strong style="color:#0f172a;">Chave:</strong> <code style="font-size:11px;background:#f1f5f9;padding:1px 5px;border-radius:4px;color:#0f172a;">${_escLicHtml(cred.key)}</code></span>
-            <button type="button" class="fnw-ap-reset fnw-lic-copy" data-key="${_escLicHtml(cred.key)}" style="flex-shrink:0;">📋 Copiar</button>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;">
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><strong style="color:#0f172a;">Chave:</strong> <code class="fnw-lic-key-val" data-revealed="0" data-key="${_escLicHtml(cred.key)}" data-masked="${_escLicHtml(masked)}" style="font-size:11px;background:#f1f5f9;padding:1px 5px;border-radius:4px;color:#0f172a;">${_escLicHtml(masked)}</code></span>
+            <span style="display:inline-flex;gap:3px;flex-shrink:0;">
+              <button type="button" class="fnw-ap-reset fnw-lic-reveal" title="Mostrar ou ocultar número da chave (proteção em call)">👁️</button>
+              <button type="button" class="fnw-ap-reset fnw-lic-copy" data-key="${_escLicHtml(cred.key)}" title="Copiar chave sem exibir na tela">📋</button>
+            </span>
           </div>
           <div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><strong style="color:#0f172a;">E-mail:</strong> ${_escLicHtml(cred.email)}</div>
           ${tier ? `<div><strong style="color:#0f172a;">Plano:</strong> ${_escLicHtml(tier)}</div>` : ""}
           ${exp ? `<div><strong style="color:#0f172a;">Validade:</strong> ${_escLicHtml(String(exp).slice(0, 10))}</div>` : ""}
         </div>`;
+      box.querySelector(".fnw-lic-reveal")?.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        const codeEl = box.querySelector(".fnw-lic-key-val");
+        if (!codeEl) return;
+        const rev = codeEl.getAttribute("data-revealed") === "1";
+        codeEl.setAttribute("data-revealed", rev ? "0" : "1");
+        codeEl.textContent = rev ? codeEl.getAttribute("data-masked") : codeEl.getAttribute("data-key");
+        ev.currentTarget.textContent = rev ? "👁️" : "🙈";
+      });
       box.querySelector(".fnw-lic-copy")?.addEventListener("click", (ev) => {
+        ev.stopPropagation();
         const k = ev.currentTarget.getAttribute("data-key") || "";
         navigator.clipboard?.writeText(k).then(() => {
-          ev.currentTarget.textContent = "✅ Copiado";
-          setTimeout(() => { ev.currentTarget.textContent = "📋 Copiar"; }, 1300);
+          ev.currentTarget.textContent = "✅";
+          setTimeout(() => { ev.currentTarget.textContent = "📋"; }, 1300);
         }).catch(() => {});
       });
     });
@@ -725,7 +746,7 @@
           <div style="margin-top:9px;padding-top:8px;border-top:1px solid #e2e8f0;">
             <button type="button" class="fnw-ap-reset fnw-lic-toggle-form" style="width:100% !important;text-align:center;margin-bottom:6px !important;">🔄 Trocar / Conectar Licença</button>
             <div class="fnw-lic-form" style="display:none;margin-top:6px;">
-              <input type="text" class="fnw-lic-inp-key" placeholder="Chave (ex.: FNW-XXXX-XXXX)" />
+              <input type="password" class="fnw-lic-inp-key" placeholder="Chave (ex.: FNW-XXXX-XXXX)" />
               <input type="email" class="fnw-lic-inp-email" placeholder="E-mail da licença" />
               <div style="display:flex;gap:6px;margin-top:2px;">
                 <button type="button" class="fnw-ap-reset fnw-lic-save" style="flex:1;background:#0284c7 !important;color:#fff !important;border-color:#0284c7 !important;">Salvar &amp; Aplicar</button>
