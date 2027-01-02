@@ -429,14 +429,14 @@
     .radar-topbar-grp { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
     .radar-layer-btn, .radar-overlay-btn { white-space: nowrap !important; }
     .radar-stage-center {
-      position: relative; flex: 1; min-height: 0;
+      position: relative; flex: 1; min-height: 0; container-type: size;
       display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 10px;
     }
     .radar-box {
       margin-bottom: 0 !important;
-      width: min(calc(100% - 36px), calc(100% - 20px), 490px) !important;
-      height: min(calc(100% - 36px), calc(100% - 20px), 490px) !important;
-      aspect-ratio: 1 / 1;
+      width: min(88cqmin, 480px);
+      height: min(88cqmin, 480px);
+      flex-shrink: 0;
     }
     .radar-zoom-bar { position: static !important; }
     .radar-top-left { position: static !important; max-width: none !important; }
@@ -1666,6 +1666,7 @@
       if (radEl) radEl.classList.toggle("active", _stageMode === "radar");
 
       if (_stageMode === "radar") {
+        setTimeout(_fitRadarBoxSquare, 20);
         renderRadarSonarPings();
       } else if (map) {
         setTimeout(() => {
@@ -1724,11 +1725,36 @@
       document.getElementById("radarSonarPane")?.classList.toggle("focus-mode", _radarFocusMode);
       document.getElementById("btnRadarFocus")?.classList.toggle("active", _radarFocusMode);
     }
+    function _fitRadarBoxSquare() {
+      const stage = document.querySelector(".radar-stage-center");
+      const box = document.getElementById("radarBox");
+      if (!stage || !box) return;
+      const r = stage.getBoundingClientRect();
+      const side = Math.max(180, Math.min(Math.floor(Math.min(r.width, r.height) - 24), 490));
+      box.style.width = side + "px";
+      box.style.height = side + "px";
+    }
+
     function toggleRadarSpin() {
       _radarSpinning = !_radarSpinning;
       document.getElementById("radarSweep")?.classList.toggle("paused", !_radarSpinning);
       const b = document.getElementById("btnRadarSpin");
-      if (b) b.textContent = _radarSpinning ? "⏸" : "▶";
+      if (b) {
+        b.textContent = _radarSpinning ? "⏸" : "▶";
+        b.classList.toggle("active", !_radarSpinning);
+        b.title = _radarSpinning ? "Pausar radar e busca ao vivo (zero consumo)" : "Retomar radar e busca ao vivo";
+      }
+      if (!_radarSpinning) {
+        clearInterval(_contSearchTimer);
+        _setContStatus("⏸️ Radar pausado — busca suspensa (zero consumo de tokens enquanto pausado).", true);
+      } else if (_contSearchActive) {
+        _setContStatus("📡 Radar retomado — monitorando novos sinais...", true);
+        clearInterval(_contSearchTimer);
+        _contSearchTimer = setInterval(executarCicloBuscaContinua, 14000);
+        executarCicloBuscaContinua();
+      } else {
+        _setContStatus(_incomingSignals.length ? `⚡ ${_incomingSignals.length} sinal(is) aguardando triagem` : "", _incomingSignals.length > 0);
+      }
     }
 
     function selectRadarTarget(anchorKey) {
@@ -1938,7 +1964,7 @@
     }
 
     function _soltarProximoSinalDoBuffer() {
-      if (!_incomingQueueBuffer.length) return;
+      if (!_radarSpinning || !_incomingQueueBuffer.length) return;
       if (_incomingSignals.length >= 4) return;
       const next = _incomingQueueBuffer.shift();
       if (!next) return;
@@ -1952,7 +1978,7 @@
     }
 
     async function executarCicloBuscaContinua() {
-      if (!_contSearchActive || _contFetching) return;
+      if (!_contSearchActive || !_radarSpinning || _contFetching || document.hidden) return;
       if (_incomingQueueBuffer.length) {
         _soltarProximoSinalDoBuffer();
         return;
@@ -2237,6 +2263,7 @@
       routeLayer = L.layerGroup().addTo(map);
       pulseLayer = L.layerGroup().addTo(map);
       loadRadarStylePref();
+      try { const stg = document.querySelector(".radar-stage-center"); if (stg && typeof ResizeObserver !== "undefined") new ResizeObserver(_fitRadarBoxSquare).observe(stg); window.addEventListener("resize", _fitRadarBoxSquare); } catch {}
       recarregarLeadsMapa();
       try { if (new URLSearchParams(window.location.search).get('view') === 'radar') setStageMode('radar'); } catch {}
       if (window.FNWDimensions) {
