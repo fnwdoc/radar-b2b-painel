@@ -86,6 +86,15 @@
       overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 8px; padding-right: 3px;
     }
     @media (max-width: 1020px) {
+      body:not([data-fnw-compact="1"]) .mms-shell,
+      body:not([data-fnw-compact="1"]) .mms-shell.left-collapsed,
+      body:not([data-fnw-compact="1"]) .mms-shell.right-collapsed { grid-template-columns: 1fr !important; gap: 12px; }
+      body:not([data-fnw-compact="1"]) .col-splitter { display: none !important; }
+      body:not([data-fnw-compact="1"]) aside.mms-drawer,
+      body:not([data-fnw-compact="1"]) aside.mms-right { position: static; max-height: 460px; }
+      body[data-fnw-compact="1"] .mms-shell { --col-left: 225px; --col-right: 300px; }
+    }
+    @media (max-width: 680px) {
       .mms-shell, .mms-shell.left-collapsed, .mms-shell.right-collapsed { grid-template-columns: 1fr !important; gap: 12px; }
       .col-splitter { display: none !important; }
       aside.mms-drawer, aside.mms-right { position: static; max-height: 460px; }
@@ -547,7 +556,7 @@
     </aside>
   </div>
 
-  <script src="../fnw_theme_kit.js?v=20270102c"></script>
+  <script src="../fnw_theme_kit.js?v=20270102e"></script>
   <script src="../fnw_dimensions_core.js?v=20261229d"></script>
   <script>
     const DIM_SLUG = "mms-integra";

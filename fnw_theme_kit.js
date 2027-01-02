@@ -43,7 +43,7 @@
           theme: s.theme,
           accent: /^#[0-9a-fA-F]{6}$/.test(String(s.accent || "")) ? String(s.accent) : "",
           customBg: /^#[0-9a-fA-F]{6}$/.test(String(s.customBg || "")) ? String(s.customBg) : "",
-          scale: Math.max(75, Math.min(125, Number(s.scale) || 100))
+          scale: Math.max(50, Math.min(140, Number(s.scale) || 100))
         };
       }
     } catch {}
@@ -65,7 +65,7 @@
       }
       if (qs.has("fnw_scale")) {
         const qsc = Number(qs.get("fnw_scale"));
-        if (Number.isFinite(qsc) && qsc >= 75 && qsc <= 125) {
+        if (Number.isFinite(qsc) && qsc >= 50 && qsc <= 140) {
           base.scale = Math.round(qsc);
           changed = true;
         }
@@ -682,7 +682,7 @@
     root.setProperty("--text", text);
     root.setProperty("--muted", muted);
 
-    const sc = Math.max(75, Math.min(125, Number(state.scale) || 100));
+    const sc = Math.max(50, Math.min(140, Number(state.scale) || 100));
     root.setProperty("--fnw-scale", (sc / 100).toFixed(2));
     document.documentElement.style.zoom = sc === 100 ? "" : String(sc / 100);
 
@@ -690,15 +690,17 @@
     document.body.setAttribute("data-fnw-theme", state.theme);
     document.body.setAttribute("data-fnw-light", isLight ? "1" : "0");
     document.body.setAttribute("data-fnw-scale", String(sc));
+    document.body.setAttribute("data-fnw-compact", sc <= 85 ? "1" : "0");
     refreshMenus(state);
   }
 
   function refreshMenus(state) {
-    const sc = Math.max(75, Math.min(125, Number(state.scale) || 100));
+    const sc = Math.max(50, Math.min(140, Number(state.scale) || 100));
     document.querySelectorAll(".fnw-ap-tbtn").forEach(b => b.classList.toggle("active", b.dataset.theme === state.theme));
     document.querySelectorAll(".fnw-ap-dot").forEach(d => d.classList.toggle("active", d.dataset.color === state.accent));
     document.querySelectorAll(".fnw-ap-sbtn[data-scale]").forEach(b => b.classList.toggle("active", Number(b.dataset.scale) === sc));
     document.querySelectorAll(".fnw-ap-scale-val").forEach(el => el.textContent = sc + "%");
+    document.querySelectorAll(".fnw-ap-scale-range").forEach(inp => { inp.value = String(sc); });
     document.querySelectorAll(".fnw-ap-bgpicker").forEach(inp => inp.value = state.customBg || (THEMES[state.theme] || THEMES.fnw).bg);
     document.querySelectorAll(".fnw-ap-acpicker").forEach(inp => inp.value = state.accent || (THEMES[state.theme] || THEMES.fnw).accent);
   }
@@ -747,13 +749,21 @@
             ${PASTELS.map(c => `<button type="button" class="fnw-ap-dot" data-color="${c}" style="background:${c};" title="${c}"></button>`).join("")}
             <input type="color" class="fnw-ap-acpicker" title="Cor livre de destaque" style="width:28px;height:24px;padding:0;border:1px solid #cbd5e1;border-radius:6px;cursor:pointer;" />
           </div>
-          <div class="fnw-ap-lbl">Fonte &amp; Escala (<span class="fnw-ap-scale-val">100%</span>)</div>
+          <div class="fnw-ap-lbl" style="display:flex;justify-content:space-between;align-items:center;">
+            <span>Fonte &amp; Escala</span>
+            <span class="fnw-ap-scale-val" style="font-family:ui-monospace,monospace;color:#0284c7;">100%</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:7px;padding:6px 8px;border:1px solid #e2e8f0;border-radius:9px;background:#f8fafc;">
+            <span style="font-size:10px;font-weight:800;color:#64748b;">50%</span>
+            <input type="range" class="fnw-ap-scale-range" min="50" max="140" step="1" value="100" title="Arraste livremente para ajustar o tamanho de fonte e escala (50% a 140%)" style="flex:1;margin:0;padding:0;accent-color:#0284c7;cursor:pointer;" />
+            <span style="font-size:10px;font-weight:800;color:#64748b;">140%</span>
+          </div>
           <div class="fnw-ap-scale-bar">
-            <button type="button" class="fnw-ap-sbtn fnw-ap-sminus" title="Diminuir fonte/escala">A−</button>
-            <button type="button" class="fnw-ap-sbtn" data-scale="80" title="Compacto (ideal para painel lateral)">80%</button>
-            <button type="button" class="fnw-ap-sbtn" data-scale="90" title="Médio compacto">90%</button>
+            <button type="button" class="fnw-ap-sbtn fnw-ap-sminus" title="Diminuir fonte/escala (−2%)">A−</button>
+            <button type="button" class="fnw-ap-sbtn" data-scale="65" title="Ultra compacto (ideal no Antigravity)">65%</button>
+            <button type="button" class="fnw-ap-sbtn" data-scale="80" title="Compacto (painel lateral)">80%</button>
             <button type="button" class="fnw-ap-sbtn" data-scale="100" title="Tamanho padrão">100%</button>
-            <button type="button" class="fnw-ap-sbtn fnw-ap-splus" title="Aumentar fonte/escala">A+</button>
+            <button type="button" class="fnw-ap-sbtn fnw-ap-splus" title="Aumentar fonte/escala (+2%)">A+</button>
           </div>
           <div class="fnw-ap-lbl">Cor do Fundo (Contraste Automático)</div>
           <div class="fnw-ap-row">
@@ -959,6 +969,11 @@
       const st = loadState(); st.customBg = e.target.value;
       saveState(st); applyTheme(st);
     });
+    bar.querySelector(".fnw-ap-scale-range")?.addEventListener("input", (e) => {
+      const st = loadState();
+      st.scale = Math.max(50, Math.min(140, Number(e.target.value) || 100));
+      saveState(st); applyTheme(st);
+    });
     bar.querySelectorAll(".fnw-ap-sbtn[data-scale]").forEach(btn => {
       btn.addEventListener("click", () => {
         const st = loadState(); st.scale = Number(btn.dataset.scale) || 100;
@@ -966,11 +981,11 @@
       });
     });
     bar.querySelector(".fnw-ap-sminus")?.addEventListener("click", () => {
-      const st = loadState(); st.scale = Math.max(75, (Number(st.scale) || 100) - 5);
+      const st = loadState(); st.scale = Math.max(50, (Number(st.scale) || 100) - 2);
       saveState(st); applyTheme(st);
     });
     bar.querySelector(".fnw-ap-splus")?.addEventListener("click", () => {
-      const st = loadState(); st.scale = Math.min(125, (Number(st.scale) || 100) + 5);
+      const st = loadState(); st.scale = Math.min(140, (Number(st.scale) || 100) + 2);
       saveState(st); applyTheme(st);
     });
     bar.querySelector(".fnw-ap-reset").addEventListener("click", () => {
