@@ -525,7 +525,7 @@
         <div id="adminLeadsSearchRow" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; align-items:center;">
           <input id="buscaLeadCockpit" class="search-inp" type="text" placeholder="Buscar em Leads_Demo ou Licenças (nome, empresa, e-mail ou chave)..." style="flex:1; min-width:210px;" onkeydown="if(event.key==='Enter'){event.preventDefault();buscarLeadsCockpit();}" />
           <button class="pill primary" onclick="buscarLeadsCockpit()">🔍 Puxar Leads &amp; Licenças (Admin)</button>
-          <button class="pill" onclick="togglePainelTelemetriaAdmin()" title="Ver semáforo anti-churn e consumo de tokens IA por licença">📡 Saúde &amp; Tokens IA</button>
+          <button id="btnSaudeTokensAdmin" class="pill" onclick="togglePainelTelemetriaAdmin()" title="Ver saúde ao vivo do Motor Gemini (AI Studio), semáforo anti-churn e consumo de tokens IA por licença">📡 Saúde &amp; Tokens IA</button>
           <button class="pill" onclick="togglePainelAddonsGlobal()" title="Controlar Addons Globalmente (Ativo / Lista de Espera / Oculto) e chaves Beta de exceção">🌍 Global / Lista de Espera</button>
           <button class="pill" onclick="togglePainelOperadoresAdmin()" title="Gerenciar contas de Operadores e atribuir/remover perfil ADMIN (acesso exclusivo ao Cockpit)">👥 Operadores &amp; Admins</button>
           <button class="pill primary" onclick="togglePainelDimensionsAdmin()" title="Criar/pausar Cupons Convite, ver feedbacks NPS, Lista de Espera Dimensions Go e revogar convidados com 1 clique">🎟️ Cupons &amp; Dimensions</button>
@@ -683,13 +683,15 @@
         </div>
         <div id="telemetriaAdminBox" style="display:none;margin-bottom:12px;padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--card2);color:var(--text);">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-            <strong style="font-size:13px;color:var(--text-strong);">📡 Saúde das Licenças (Anti-Churn) &amp; Consumo de IA</strong>
-            <div style="display:flex;gap:6px;align-items:center;">
+            <strong style="font-size:13px;color:var(--text-strong);">📡 Saúde do Motor IA (Servidor) &amp; Licenças (Anti-Churn / Tokens)</strong>
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
               <span id="telemetriaAdminResumo" class="small"></span>
+              <button type="button" id="btnTestarGeminiAdmin" class="pill primary" style="padding:3px 9px;font-size:11px;" onclick="testarSaudeGeminiAdmin()" title="Faz um ping mínimo (~5 tokens) direto na chave GEMINI_API_KEY do servidor para checar saldo/billing do AI Studio">🩺 Testar Motor IA</button>
               <button type="button" class="pill" style="padding:3px 9px;font-size:11px;" onclick="carregarTelemetriaAdmin()">🔄 Atualizar</button>
               <button type="button" class="pill" style="padding:3px 9px;font-size:11px;" onclick="document.getElementById('telemetriaAdminBox').style.display='none'">✕</button>
             </div>
           </div>
+          <div id="geminiServerHealthBox" style="margin-bottom:10px;"></div>
           <div id="telemetriaAdminList" style="max-height:260px;overflow-y:auto;font-size:12px;color:var(--text);">Clique em Atualizar para consultar Eventos_Uso e Tokens na nuvem.</div>
         </div>
         <div id="operadoresAdminBox" style="display:none;margin-bottom:12px;padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--card2);color:var(--text);">
@@ -1991,6 +1993,121 @@
       salvarOperadorAdmin({ email, funcao, perfil, status });
     }
 
+    function _fmtHealthTs(iso) {
+      if (!iso) return "—";
+      try {
+        const d = new Date(iso);
+        if (isNaN(d.getTime())) return String(iso);
+        return d.toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+      } catch { return String(iso); }
+    }
+
+    function _atualizarBotaoSaudeGemini_(h) {
+      const btn = document.getElementById("btnSaudeTokensAdmin");
+      if (!btn) return;
+      if (h && h.ok === false) {
+        const tag = h.type === "BILLING_DEPLETED" ? "⚠️ CRÉDITO IA ZERADO" : (h.type === "QUOTA" ? "⚠️ COTA IA" : "⚠️ MOTOR IA OFF");
+        btn.innerHTML = `📡 Saúde &amp; Tokens IA <span style="margin-left:5px;padding:1px 6px;border-radius:999px;background:#ef4444;color:#fff;font-size:10px;font-weight:800;">${tag}</span>`;
+        btn.style.borderColor = "#ef4444";
+      } else {
+        btn.innerHTML = "📡 Saúde &amp; Tokens IA";
+        btn.style.borderColor = "";
+      }
+    }
+
+    function renderGeminiServerHealth_(h) {
+      const box = document.getElementById("geminiServerHealthBox");
+      _atualizarBotaoSaudeGemini_(h);
+      if (!box) return;
+      const esc = (s) => String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+      if (!h) {
+        box.innerHTML = `
+          <div style="padding:9px 11px;border-radius:8px;border:1px dashed var(--border);background:var(--card);font-size:11.5px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div><strong>🤖 Motor Gemini (Servidor FNW):</strong> <span>Reimplante o <code>backend/Code.gs</code> atualizado no Apps Script para ativar o semáforo de saldo/billing do AI Studio aqui.</span></div>
+            <button type="button" class="pill" style="padding:3px 9px;font-size:11px;" onclick="testarSaudeGeminiAdmin()">🩺 Testar Motor IA</button>
+          </div>`;
+        return;
+      }
+
+      const isErr = h.ok === false;
+      const isOk = h.ok === true;
+      const borderCol = isErr ? "#ef4444" : (isOk ? "#10b981" : "var(--border)");
+      const bgCol = isErr ? "rgba(239,68,68,.12)" : (isOk ? "rgba(16,185,129,.10)" : "var(--card)");
+      const titleMap = {
+        OK: "🟢 Motor Gemini (Chave Servidor FNW): OPERACIONAL",
+        BILLING_DEPLETED: "🔴 ALERTA CRÍTICO — CRÉDITOS PRÉ-PAGOS DO AI STUDIO ESGOTADOS",
+        QUOTA: "🟠 ALERTA DE COTA / LIMITE NA API GEMINI (429 / Rate Limit)",
+        AUTH: "🔴 ALERTA DE CHAVE — GEMINI_API_KEY INVÁLIDA OU AUSENTE",
+        MODEL: "🟠 ALERTA DE MODELO — MODELO GEMINI INDISPONÍVEL",
+        ERROR: "🔴 FALHA NO MOTOR GEMINI (SERVIDOR)",
+        UNKNOWN: "⚪ Motor Gemini (Chave Servidor FNW): Aguardando 1ª verificação"
+      };
+      const titulo = titleMap[h.type] || (isOk ? titleMap.OK : (isErr ? titleMap.ERROR : titleMap.UNKNOWN));
+      const metaParts = [];
+      if (h.key_mask) metaParts.push(`Chave: <code>${esc(h.key_mask)}</code>`);
+      if (h.model) metaParts.push(`Modelo: <code>${esc(h.model)}</code>`);
+      if (h.ts) metaParts.push(`Última leitura: <strong>${esc(_fmtHealthTs(h.ts))}</strong>`);
+      if (isErr && h.last_ok_ts) metaParts.push(`Último OK: ${esc(_fmtHealthTs(h.last_ok_ts))}`);
+      if (isErr && Number(h.error_count_seq) > 0) metaParts.push(`Falhas seguidas: <strong style="color:#ef4444;">${Number(h.error_count_seq)}</strong>`);
+
+      box.innerHTML = `
+        <div style="padding:10px 12px;border-radius:9px;border:1.5px solid ${borderCol};background:${bgCol};color:var(--text);">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;">
+            <div style="flex:1;min-width:240px;">
+              <div style="font-size:12.5px;font-weight:800;color:var(--text-strong);">${titulo}</div>
+              <div style="font-size:11.5px;margin-top:3px;line-height:1.45;word-break:break-word;">${esc(h.message || "")}</div>
+              <div style="font-size:10.5px;opacity:.82;margin-top:5px;">${metaParts.join(" • ")}</div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+              <button type="button" class="pill primary" style="padding:4px 10px;font-size:11px;" onclick="testarSaudeGeminiAdmin()">🩺 Testar Agora</button>
+              <a href="https://aistudio.google.com/billing" target="_blank" rel="noopener" class="pill" style="padding:4px 10px;font-size:11px;text-decoration:none;${h.type === "BILLING_DEPLETED" ? "border-color:#ef4444;font-weight:800;" : ""}">💳 AI Studio Billing ↗</a>
+              <a href="https://aistudio.google.com/projects" target="_blank" rel="noopener" class="pill" style="padding:4px 10px;font-size:11px;text-decoration:none;">🔑 Chaves AI Studio ↗</a>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    async function testarSaudeGeminiAdmin() {
+      const btn = document.getElementById("btnTestarGeminiAdmin");
+      const box = document.getElementById("geminiServerHealthBox");
+      const token = getAdminTokenPrompt_("Cole seu Token Admin FNW para testar o Motor Gemini do servidor:");
+      if (!token) return;
+      if (btn) { btn.disabled = true; btn.textContent = "⏳ Testando..."; }
+      if (box) box.innerHTML = `<div style="padding:9px 11px;border-radius:8px;border:1px solid var(--border);background:var(--card);font-size:11.5px;">⏳ Enviando ping leve (~5 tokens) direto na chave <code>GEMINI_API_KEY</code> do Apps Script...</div>`;
+      try {
+        const resp = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "testar_saude_gemini_admin", token })
+        }).then(r => r.json());
+        if (!resp || !resp.ok) {
+          if (box) box.innerHTML = `<div style="padding:9px 11px;border-radius:8px;border:1.5px solid #ef4444;background:rgba(239,68,68,.12);font-size:11.5px;">⚠️ ${(resp && resp.error) || "Rota testar_saude_gemini_admin ainda não implantada no Code.gs."}</div>`;
+          return;
+        }
+        renderGeminiServerHealth_(resp.gemini_health);
+      } catch (e) {
+        if (box) box.innerHTML = `<div style="padding:9px 11px;border-radius:8px;border:1.5px solid #ef4444;background:rgba(239,68,68,.12);font-size:11.5px;">Erro de conexão ao testar motor IA: ${e.message || e}</div>`;
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = "🩺 Testar Motor IA"; }
+      }
+    }
+
+    async function checarSaudeGeminiBoot_() {
+      let token = "";
+      try { token = (localStorage.getItem(TOKEN_KEY) || "").trim(); } catch {}
+      if (!token) return;
+      try {
+        const resp = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "listar_eventos_uso", token, only_health: true })
+        }).then(r => r.json());
+        if (resp && resp.ok && resp.gemini_health) {
+          renderGeminiServerHealth_(resp.gemini_health);
+        }
+      } catch {}
+    }
+
     async function carregarTelemetriaAdmin() {
       const listEl = document.getElementById("telemetriaAdminList");
       const resEl = document.getElementById("telemetriaAdminResumo");
@@ -2001,7 +2118,7 @@
         if (!token) return;
         try { localStorage.setItem(TOKEN_KEY, token); } catch {}
       }
-      listEl.textContent = "Consultando Eventos_Uso e Franquia de Tokens na planilha...";
+      listEl.textContent = "Consultando Motor Gemini, Eventos_Uso e Franquia de Tokens na planilha...";
       try {
         const resp = await fetch(API_URL, {
           method: "POST",
@@ -2012,6 +2129,7 @@
           listEl.innerHTML = `<span style="color:#f87171;">⚠️ ${(resp && resp.error) || "Atualize o Code.gs com a rota listar_eventos_uso."}</span>`;
           return;
         }
+        renderGeminiServerHealth_(resp.gemini_health || null);
         const rows = Array.isArray(resp.saude) ? resp.saude : [];
         const nAtivo = rows.filter(r => r.semaforo === "ativo").length;
         const nEsfr = rows.filter(r => r.semaforo === "esfriando").length;
@@ -4625,6 +4743,7 @@
         renderDrawerSyncBtn();
         if (isDrawerSyncEnabled()) syncCockpitFromPanelCreds(true);
         if (wrap) wrap.style.visibility = "visible";
+        checarSaudeGeminiBoot_();
       } catch {}
     });
   </script>

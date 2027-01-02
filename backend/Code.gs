@@ -274,17 +274,146 @@ function resolverModelosFlashTexto_(apiKey) {
   return candidates;
 }
 
+function classificarErroGemini_(msg) {
+  const s = String(msg || "").toLowerCase();
+  if (!s) return "OK";
+  if (/prepayment|credits are depleted|billing|payment|spending limit|account is not active|billing account/.test(s)) {
+    return "BILLING_DEPLETED";
+  }
+  if (/quota|resource_exhausted|rate limit|too many requests|429/.test(s)) {
+    return "QUOTA";
+  }
+  if (/api_key_invalid|api key not valid|unauthorized|permission_denied|nao configurada|401|403/.test(s)) {
+    return "AUTH";
+  }
+  if (/not found|404|model/.test(s)) {
+    return "MODEL";
+  }
+  return "ERROR";
+}
+
+function mascararChaveServidor_(key) {
+  const k = String(key || "").trim();
+  if (!k) return "";
+  if (k.length <= 10) return k.slice(0, 3) + "••••";
+  return k.slice(0, 6) + "••••" + k.slice(-4);
+}
+
+function registrarSaudeGemini_(ok, model, errMsg) {
+  try {
+    const props = PropertiesService.getScriptProperties();
+    const prev = safeParseJson_(props.getProperty("LAST_GEMINI_HEALTH_JSON") || "{}", {}) || {};
+    const nowIso = new Date().toISOString();
+    const payload = {
+      ok: Boolean(ok),
+      type: ok ? "OK" : classificarErroGemini_(errMsg),
+      model: String(model || prev.model || ""),
+      message: ok ? "Motor Gemini respondendo normalmente." : String(errMsg || "Erro desconhecido na API Gemini.").slice(0, 420),
+      ts: nowIso,
+      last_ok_ts: ok ? nowIso : String(prev.last_ok_ts || ""),
+      error_count_seq: ok ? 0 : (Number(prev.error_count_seq) || 0) + 1
+    };
+    props.setProperty("LAST_GEMINI_HEALTH_JSON", JSON.stringify(payload));
+    return payload;
+  } catch (e) {
+    return { ok: Boolean(ok), type: ok ? "OK" : classificarErroGemini_(errMsg), model: String(model || ""), message: String(errMsg || ""), ts: new Date().toISOString() };
+  }
+}
+
+function lerSaudeGemini_() {
+  const props = PropertiesService.getScriptProperties();
+  const apiKey = String(props.getProperty("GEMINI_API_KEY") || "").trim();
+  const saved = safeParseJson_(props.getProperty("LAST_GEMINI_HEALTH_JSON") || "{}", null);
+  const keyMask = mascararChaveServidor_(apiKey);
+  if (!apiKey) {
+    return {
+      configured: false,
+      key_mask: "",
+      ok: false,
+      type: "AUTH",
+      model: "",
+      message: "GEMINI_API_KEY nao configurada nas Propriedades do Script do servidor.",
+      ts: saved && saved.ts ? saved.ts : "",
+      last_ok_ts: saved && saved.last_ok_ts ? saved.last_ok_ts : "",
+      error_count_seq: saved && saved.error_count_seq ? Number(saved.error_count_seq) : 1
+    };
+  }
+  if (!saved || typeof saved.ok === "undefined") {
+    return {
+      configured: true,
+      key_mask: keyMask,
+      ok: null,
+      type: "UNKNOWN",
+      model: "",
+      message: "Ainda sem leitura recente. Clique em 'Testar Motor Agora' para verificar saldo e resposta no Google AI Studio.",
+      ts: "",
+      last_ok_ts: "",
+      error_count_seq: 0
+    };
+  }
+  return Object.assign({ configured: true, key_mask: keyMask }, saved);
+}
+
+function testarSaudeGeminiAdmin_(body) {
+  const op = validateOperator_(body.token);
+  if (!op.ok) return { ok: false, error: op.error };
+  if (op.perfil !== "admin" && op.perfil !== "franqueado") {
+    return getUpgradeInfo_(op.perfil, "admin");
+  }
+  const props = PropertiesService.getScriptProperties();
+  const apiKey = String(props.getProperty("GEMINI_API_KEY") || "").trim();
+  if (!apiKey) {
+    const h = registrarSaudeGemini_(false, "", "GEMINI_API_KEY nao configurada nas Propriedades do Script do servidor.");
+    return { ok: true, gemini_health: Object.assign({ configured: false, key_mask: "" }, h) };
+  }
+  try { CacheService.getScriptCache().remove("fnw_flash_text_models_v1"); } catch (e) {}
+  const modelos = resolverModelosFlashTexto_(apiKey);
+  let lastErr = "Erro na API Gemini do servidor.";
+  let lastModel = modelos[0] || "";
+  for (let i = 0; i < modelos.length; i++) {
+    const mdl = modelos[i];
+    lastModel = mdl;
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${mdl}:generateContent?key=${apiKey}`;
+    try {
+      const resp = UrlFetchApp.fetch(url, {
+        method: "post",
+        contentType: "application/json",
+        payload: JSON.stringify({
+          contents: [{ parts: [{ text: "Responda apenas: OK" }] }],
+          generationConfig: { temperature: 0, maxOutputTokens: 16 }
+        }),
+        muteHttpExceptions: true
+      });
+      const json = safeParseJson_(resp.getContentText(), {});
+      if (json.error) {
+        lastErr = `${mdl}: ${json.error.message || lastErr}`;
+        continue;
+      }
+      registrarSaudeGemini_(true, mdl, "");
+      return { ok: true, gemini_health: lerSaudeGemini_() };
+    } catch (e) {
+      lastErr = `${mdl}: ${String(e && e.message ? e.message : e)}`;
+    }
+  }
+  registrarSaudeGemini_(false, lastModel, lastErr);
+  return { ok: true, gemini_health: lerSaudeGemini_() };
+}
+
 function chamarGeminiComMedidor_(promptText, expectJson, ctx, useSearch) {
   const apiKey = PropertiesService.getScriptProperties().getProperty("GEMINI_API_KEY");
   if (!apiKey) {
-    return { ok: false, error: "GEMINI_API_KEY nao configurada nas Propriedades do Script do servidor." };
+    const msg = "GEMINI_API_KEY nao configurada nas Propriedades do Script do servidor.";
+    registrarSaudeGemini_(false, "", msg);
+    return { ok: false, error: msg };
   }
 
   const modelos = resolverModelosFlashTexto_(apiKey);
   let lastErr = "Erro na API Gemini do servidor.";
+  let lastModel = modelos[0] || "";
 
   for (let i = 0; i < modelos.length; i++) {
     const mdl = modelos[i];
+    lastModel = mdl;
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${mdl}:generateContent?key=${apiKey}`;
     const payload = {
       contents: [{ parts: [{ text: promptText }] }]
@@ -313,10 +442,12 @@ function chamarGeminiComMedidor_(promptText, expectJson, ctx, useSearch) {
     const texto = parts.map(p => p.text || "").join("\n").trim() || "Sem resposta da IA.";
     const metaTokens = Number(json?.usageMetadata?.totalTokenCount) || Math.ceil((promptText.length + texto.length) / 4);
     const saldo = debitarTokens_(ctx, metaTokens);
+    registrarSaudeGemini_(true, mdl, "");
 
     return Object.assign({ ok: true, modelo: mdl, cliente: ctx.lic.cliente, resultado: texto }, saldo);
   }
 
+  registrarSaudeGemini_(false, lastModel, lastErr);
   return { ok: false, error: lastErr };
 }
 
@@ -2980,6 +3111,9 @@ function listarEventosUso_(body) {
     if (op.perfil !== "admin" && op.perfil !== "franqueado") {
       return getUpgradeInfo_(op.perfil, "admin");
     }
+    if (body.only_health) {
+      return { ok: true, modo: "health", gemini_health: lerSaudeGemini_() };
+    }
 
     const byKey = {};
     const recentes = [];
@@ -3048,7 +3182,7 @@ function listarEventosUso_(body) {
       };
     });
 
-    return { ok: true, modo: "admin", saude, recentes };
+    return { ok: true, modo: "admin", gemini_health: lerSaudeGemini_(), saude, recentes };
   }
 
   // Modo 2: Cliente Licenciado (Assistente Executivo) -> Auditoria & ROI da propria licenca
@@ -3146,6 +3280,10 @@ function doPost(e) {
     }
     if (action === "listar_eventos_uso") {
       return ContentService.createTextOutput(JSON.stringify(listarEventosUso_(body)))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+    if (action === "testar_saude_gemini_admin") {
+      return ContentService.createTextOutput(JSON.stringify(testarSaudeGeminiAdmin_(body)))
         .setMimeType(ContentService.MimeType.JSON);
     }
     if (action === "salvar_perfil_monitoramento") {
