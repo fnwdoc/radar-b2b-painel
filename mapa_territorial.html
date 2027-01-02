@@ -293,6 +293,124 @@
       backdrop-filter: blur(6px);
     }
     .cont-status-pill.show { display: inline-flex; }
+      /* CONTROLE DE APARÊNCIA DO RADAR SONAR (AUTO / ESCURO / CLARO / GRAFITE / TÁTICO + COR LIVRE) */
+    #radarSonarPane {
+      --sonar-bg-1: rgba(15,23,42,.92);
+      --sonar-bg-2: #09101d;
+      --sonar-disc-1: rgba(30,58,138,.28);
+      --sonar-disc-2: rgba(15,23,42,.95);
+      --sonar-accent: #38bdf8;
+      --sonar-accent-soft: rgba(56,189,248,.22);
+      --sonar-sweep-1: rgba(56,189,248,.09);
+      --sonar-sweep-2: rgba(56,189,248,.30);
+      --sonar-label-bg: rgba(15,23,42,.92);
+      --sonar-label-text: #f8fafc;
+      --sonar-label-border: rgba(148,163,184,.42);
+      --sonar-spin-dur: 6.5s;
+      background: radial-gradient(circle at 50% 50%, var(--sonar-bg-1) 0%, var(--sonar-bg-2) 100%) !important;
+    }
+    #radarSonarPane[data-radar-theme="claro"] {
+      --sonar-bg-1: #ffffff;
+      --sonar-bg-2: #e8eef6;
+      --sonar-disc-1: rgba(30,36,155,.06);
+      --sonar-disc-2: rgba(255,255,255,.94);
+      --sonar-label-bg: rgba(255,255,255,.96);
+      --sonar-label-text: #0f172a;
+      --sonar-label-border: rgba(148,163,184,.65);
+    }
+    #radarSonarPane[data-radar-theme="grafite"] {
+      --sonar-bg-1: #273142;
+      --sonar-bg-2: #18202c;
+      --sonar-disc-1: rgba(148,163,184,.14);
+      --sonar-disc-2: rgba(24,32,44,.94);
+      --sonar-label-bg: rgba(24,32,44,.94);
+      --sonar-label-text: #f1f5f9;
+      --sonar-label-border: rgba(148,163,184,.45);
+    }
+    #radarSonarPane[data-radar-theme="tatico"] {
+      --sonar-bg-1: #072219;
+      --sonar-bg-2: #03120d;
+      --sonar-disc-1: rgba(16,185,129,.18);
+      --sonar-disc-2: rgba(3,18,13,.96);
+      --sonar-label-bg: rgba(6,34,24,.94);
+      --sonar-label-text: #ecfdf5;
+      --sonar-label-border: rgba(16,185,129,.48);
+    }
+    #radarSonarPane .radar-disc {
+      background: radial-gradient(circle at 50% 50%, var(--sonar-disc-1) 0%, var(--sonar-disc-2) 75%) !important;
+      border-color: var(--sonar-accent) !important;
+    }
+    #radarSonarPane .radar-sweep {
+      background: conic-gradient(from 282deg at 50% 50%, transparent 0deg, var(--sonar-sweep-1) 52deg, var(--sonar-sweep-2) 77deg, var(--sonar-accent) 78deg, transparent 79deg, transparent 360deg) !important;
+      animation-duration: var(--sonar-spin-dur) !important;
+    }
+    #radarSonarPane .radar-core {
+      background: var(--sonar-accent) !important;
+      box-shadow: 0 0 0 7px var(--sonar-accent-soft) !important;
+    }
+    #radarSonarPane .radar-svg-grid circle,
+    #radarSonarPane .radar-svg-grid line { stroke: var(--sonar-accent) !important; }
+    #radarSonarPane .radar-svg-grid text { fill: var(--sonar-accent) !important; }
+    #radarSonarPane .ping-circle { border-color: var(--sonar-accent); color: var(--sonar-accent); background: var(--sonar-label-bg); }
+    #radarSonarPane .ping-label { background: var(--sonar-label-bg); border-color: var(--sonar-label-border); }
+    #radarSonarPane .ping-lbl-name { color: var(--sonar-label-text); }
+    #radarSonarPane .ping-lbl-fact { color: var(--sonar-accent); }
+    #radarSonarPane[data-radar-theme="claro"] .radar-overlay-btn {
+      background: rgba(255,255,255,.94); color: #0f172a; border-color: #cbd5e1;
+    }
+    #radarSonarPane[data-radar-theme="claro"] .radar-zoom-bar {
+      background: rgba(255,255,255,.94); border-color: #cbd5e1;
+    }
+    #radarSonarPane[data-radar-theme="claro"] .radar-selected-bar {
+      background: rgba(255,255,255,.97); color: #0f172a;
+    }
+    #radarSonarPane.labels-clean .ping-btn:not(.selected):not(.incoming):not(:hover) .ping-label {
+      opacity: 0; pointer-events: none; transform: translateX(-50%) translateY(-3px); transition: opacity .15s ease, transform .15s ease;
+    }
+    #radarSonarPane.labels-clean .ping-btn:hover { z-index: 48; }
+    #radarSonarPane.labels-clean .ping-btn:hover .ping-label { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* FILTRO ACEITOS | AO VIVO | AMBOS */
+    .radar-layer-seg {
+      display: inline-flex; align-items: center; gap: 2px; padding: 2px; border-radius: 8px;
+      background: rgba(15,23,42,.86); border: 1px solid rgba(148,163,184,.36); backdrop-filter: blur(6px);
+    }
+    #radarSonarPane[data-radar-theme="claro"] .radar-layer-seg {
+      background: rgba(255,255,255,.94); border-color: #cbd5e1;
+    }
+    .radar-layer-btn {
+      border: none; background: transparent; color: #94a3b8;
+      padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 800; cursor: pointer; font-family: inherit;
+    }
+    #radarSonarPane[data-radar-theme="claro"] .radar-layer-btn { color: #475569; }
+    .radar-layer-btn.active { background: #1e249b; color: #ffffff !important; }
+    .radar-layer-btn.live-tab.active { background: #059669; color: #ffffff !important; }
+
+    /* POPOVER APARÊNCIA DO RADAR */
+    .radar-appear-pop {
+      display: none; position: absolute; top: 52px; right: 14px; z-index: 85; width: 265px;
+      padding: 12px; border-radius: 12px;
+      background: var(--fnw-card, #111827); color: var(--fnw-text, #f8fafc);
+      border: 1.5px solid var(--fnw-accent, #0ea5e9);
+      box-shadow: 0 18px 42px rgba(0,0,0,.45); font-size: 11.5px;
+    }
+    .radar-appear-pop.open { display: block; }
+    .radar-appear-lbl { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: var(--fnw-muted, #94a3b8); margin: 8px 0 5px; }
+    .radar-appear-lbl:first-child { margin-top: 0; }
+    .radar-appear-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+    .radar-swatch-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .radar-sw { width: 22px; height: 22px; border-radius: 999px; border: 2px solid rgba(255,255,255,.65); cursor: pointer; padding: 0; }
+
+    /* BARRA INFERIOR MAIS COMPACTA PARA NÃO TAMPAR ALVOS DE BAIXO */
+    .radar-selected-bar {
+      bottom: 8px !important; padding: 6px 10px !important; gap: 6px !important; font-size: 11.5px !important;
+      flex-wrap: nowrap !important; overflow-x: auto;
+    }
+    .radar-box {
+      margin-bottom: 26px;
+      width: min(calc(100% - 76px), calc(100vh - 185px), 520px) !important;
+      height: min(calc(100% - 76px), calc(100vh - 185px), 520px) !important;
+    }
     </style>
   <script type="text/javascript">
     (function(c,l,a,r,i,t,y){
@@ -423,17 +541,59 @@
       <div id="mapCanvas"></div>
 
       <div id="radarSonarPane">
-        <div class="radar-top-left">
+        <div class="radar-top-left" style="flex-wrap:wrap;max-width:calc(100% - 240px);">
+          <div class="radar-layer-seg" title="Alterne entre visualizar os Aceitos (lista atual), apenas a Busca ao Vivo ou Ambos juntos">
+            <button type="button" class="radar-layer-btn active" id="btnLayerBoth" onclick="setRadarLayerMode('both')">🔀 Ambos</button>
+            <button type="button" class="radar-layer-btn" id="btnLayerAccepted" onclick="setRadarLayerMode('accepted')">📋 Aceitos (0)</button>
+            <button type="button" class="radar-layer-btn live-tab" id="btnLayerLive" onclick="setRadarLayerMode('live')">⚡ Ao Vivo (0)</button>
+          </div>
+          <button type="button" class="radar-overlay-btn btn-cont-live" id="btnBuscaContinua" onclick="toggleBuscaContinuaRadar()" title="Liga varredura contínua: novos sinais chegam pulsando em verde para você auditar (Positivo / Atenção / Negativo) antes de injetar na lista">📡 Busca ao Vivo: OFF</button>
           <button type="button" class="radar-overlay-btn" id="btnRadarFocus" onclick="toggleRadarFocus()" title="Destacar apenas o ponto selecionado">🎯 Foco</button>
-          <button type="button" class="radar-overlay-btn" id="btnRadarSpin" onclick="toggleRadarSpin()" title="Pausar ou retomar a agulha do radar">⏸ Pausar</button>
-          <button type="button" class="radar-overlay-btn btn-cont-live" id="btnBuscaContinua" onclick="toggleBuscaContinuaRadar()" title="Liga varredura contínua: novos sinais chegam pulsando em verde no radar para você auditar (Positivo / Atenção / Negativo) antes de injetar na lista">📡 Busca Contínua: OFF</button>
+          <button type="button" class="radar-overlay-btn" id="btnRadarSpin" onclick="toggleRadarSpin()" title="Pausar ou retomar a agulha do radar">⏸</button>
         </div>
         <div class="cont-status-pill" id="contStatusPill"></div>
         <div class="radar-zoom-bar">
+          <button type="button" class="radar-overlay-btn" onclick="toggleRadarAppearPop(event)" title="Personalizar tema, cor da agulha, rótulos e velocidade do Radar">🎨 Visual</button>
           <button type="button" class="radar-overlay-btn" onclick="adjustRadarZoom(-0.15)" title="Diminuir zoom">−</button>
           <span class="radar-zoom-val" id="radarZoomVal">100%</span>
           <button type="button" class="radar-overlay-btn" onclick="adjustRadarZoom(0.15)" title="Aumentar zoom">+</button>
           <button type="button" class="radar-overlay-btn" onclick="resetRadarZoom()" title="Resetar zoom 100%">1:1</button>
+        </div>
+
+        <!-- POPOVER DE CONTROLE DE APARÊNCIA DO RADAR -->
+        <div class="radar-appear-pop" id="radarAppearPop" onclick="event.stopPropagation()">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <strong>🎨 Aparência do Radar</strong>
+            <button type="button" class="radar-overlay-btn" style="padding:2px 6px;" onclick="toggleRadarAppearPop()">✕</button>
+          </div>
+          <div class="radar-appear-lbl">Tema do Fundo</div>
+          <div class="radar-appear-grid">
+            <button type="button" class="btn sec" style="padding:5px 6px;font-size:11px;" onclick="setRadarStylePref({theme:'auto'})">🔄 Auto (FNW)</button>
+            <button type="button" class="btn sec" style="padding:5px 6px;font-size:11px;" onclick="setRadarStylePref({theme:'escuro'})">🌑 Sonar Escuro</button>
+            <button type="button" class="btn sec" style="padding:5px 6px;font-size:11px;" onclick="setRadarStylePref({theme:'claro'})">☀️ Claro Gelo</button>
+            <button type="button" class="btn sec" style="padding:5px 6px;font-size:11px;" onclick="setRadarStylePref({theme:'grafite'})">🪨 Grafite</button>
+            <button type="button" class="btn sec" style="padding:5px 6px;font-size:11px;grid-column:1 / -1;" onclick="setRadarStylePref({theme:'tatico'})">🟢 Verde Tático (Militar)</button>
+          </div>
+          <div class="radar-appear-lbl">Cor da Agulha &amp; Anéis</div>
+          <div class="radar-swatch-row">
+            <button type="button" class="radar-sw" style="background:#38bdf8;" title="Azul Ciano" onclick="setRadarStylePref({accent:'#38bdf8'})"></button>
+            <button type="button" class="radar-sw" style="background:#10b981;" title="Esmeralda" onclick="setRadarStylePref({accent:'#10b981'})"></button>
+            <button type="button" class="radar-sw" style="background:#f97316;" title="Laranja FNW" onclick="setRadarStylePref({accent:'#f97316'})"></button>
+            <button type="button" class="radar-sw" style="background:#8b5cf6;" title="Lavanda/Roxo" onclick="setRadarStylePref({accent:'#8b5cf6'})"></button>
+            <button type="button" class="radar-sw" style="background:#1e249b;" title="Azul FNW" onclick="setRadarStylePref({accent:'#1e249b'})"></button>
+            <input type="color" id="radarCustomAccent" value="#38bdf8" title="Escolher cor livre" style="width:28px;height:24px;padding:0;border:none;background:transparent;cursor:pointer;" oninput="setRadarStylePref({accent:this.value})" />
+          </div>
+          <div class="radar-appear-lbl">Rótulos dos Alvos</div>
+          <div class="radar-appear-grid">
+            <button type="button" class="btn sec" style="padding:5px 6px;font-size:11px;" onclick="setRadarStylePref({cleanLabels:false})">🏷️ Todos</button>
+            <button type="button" class="btn sec" style="padding:5px 6px;font-size:11px;" onclick="setRadarStylePref({cleanLabels:true})">✨ Limpo (Hover)</button>
+          </div>
+          <div class="radar-appear-lbl">Velocidade da Agulha</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;">
+            <button type="button" class="btn sec" style="padding:4px;font-size:10.5px;" onclick="setRadarStylePref({speed:'10s'})">Suave</button>
+            <button type="button" class="btn sec" style="padding:4px;font-size:10.5px;" onclick="setRadarStylePref({speed:'6.5s'})">Normal</button>
+            <button type="button" class="btn sec" style="padding:4px;font-size:10.5px;" onclick="setRadarStylePref({speed:'3.5s'})">Rápida</button>
+          </div>
         </div>
 
         <div class="radar-box" id="radarBox">
@@ -1495,7 +1655,7 @@
       _radarSpinning = !_radarSpinning;
       document.getElementById("radarSweep")?.classList.toggle("paused", !_radarSpinning);
       const b = document.getElementById("btnRadarSpin");
-      if (b) b.textContent = _radarSpinning ? "⏸ Pausar" : "▶ Rodar";
+      if (b) b.textContent = _radarSpinning ? "⏸" : "▶";
     }
 
     function selectRadarTarget(anchorKey) {
@@ -1508,87 +1668,109 @@
       if (st) st.textContent = `📡 Alvo selecionado no Radar: ${m.lead.nome_fantasia || m.lead.razao_social}`;
     }
 
+    let _radarLayerMode = "both"; // "both" | "accepted" | "live"
+    function setRadarLayerMode(m) {
+      _radarLayerMode = ["both", "accepted", "live"].includes(m) ? m : "both";
+      document.getElementById("btnLayerBoth")?.classList.toggle("active", _radarLayerMode === "both");
+      document.getElementById("btnLayerAccepted")?.classList.toggle("active", _radarLayerMode === "accepted");
+      document.getElementById("btnLayerLive")?.classList.toggle("active", _radarLayerMode === "live");
+      if (_radarLayerMode === "live" && !_contSearchActive && !_incomingSignals.length) {
+        toggleBuscaContinuaRadar();
+      }
+      renderRadarSonarPings();
+    }
+
     function renderRadarSonarPings() {
       const layer = document.getElementById("pingsLayer");
       const bar = document.getElementById("radarSelectedBar");
+      const bAcc = document.getElementById("btnLayerAccepted");
+      const bLiv = document.getElementById("btnLayerLive");
+      if (bAcc) bAcc.textContent = `📋 Aceitos (${plottedMarkers.length})`;
+      if (bLiv) bLiv.textContent = `⚡ Ao Vivo (${_incomingSignals.length})`;
       if (!layer) return;
       layer.innerHTML = "";
-      if (!plottedMarkers.length) {
-        if (bar) { bar.classList.remove("show"); bar.innerHTML = ""; }
-        return;
+
+      const showAccepted = _radarLayerMode === "both" || _radarLayerMode === "accepted";
+      const showLive = _radarLayerMode === "both" || _radarLayerMode === "live";
+
+      if (showAccepted && plottedMarkers.length) {
+        if (!_selectedAnchorKey || !plottedMarkers.some(x => x.anchorKey === _selectedAnchorKey)) {
+          _selectedAnchorKey = plottedMarkers[0].anchorKey;
+        }
+        const buckets = { 1: [], 2: [], 3: [], 0: [] };
+        plottedMarkers.forEach(m => {
+          const b = [1, 2, 3].includes(m.prio) ? m.prio : 0;
+          buckets[b].push(m);
+        });
+        const distByBucket = { 1: 0.28, 2: 0.48, 3: 0.65, 0: 0.78 };
+        const offsetDeg = { 1: 18, 2: 42, 3: 10, 0: 27 };
+
+        [1, 2, 3, 0].forEach(bKey => {
+          const arr = buckets[bKey];
+          const n = arr.length;
+          if (!n) return;
+          arr.forEach((m, idx) => {
+            const ang = (offsetDeg[bKey] + (idx * (360 / n))) % 360;
+            const dst = distByBucket[bKey] + (n > 8 && idx % 2 === 1 ? -0.07 : 0);
+            const rad = (ang - 90) * Math.PI / 180;
+            const x = 50 + Math.cos(rad) * (dst * 50);
+            const y = 50 + Math.sin(rad) * (dst * 50);
+
+            const isSel = m.anchorKey === _selectedAnchorKey;
+            const nm = String(m.lead.nome_fantasia || m.lead.razao_social || "Empresa").slice(0, 22);
+            const prioCls = m.prio === 1 ? "prio-p1" : (m.prio === 2 ? "prio-p2" : (m.prio === 3 ? "prio-p3" : "outer"));
+            const prioTxt = m.prio === 1 ? "P1" : (m.prio === 2 ? "P2" : (m.prio === 3 ? "P3" : (m.lead.crm_status || "ACEITO").toUpperCase()));
+
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = `ping-btn ${prioCls} ${isSel ? "selected" : ""}`;
+            btn.style.left = x.toFixed(2) + "%";
+            btn.style.top = y.toFixed(2) + "%";
+            btn.onclick = () => selectRadarTarget(m.anchorKey);
+            btn.innerHTML = `
+              <div class="ping-ripple" style="animation-delay:${((ang / 360) * 6.5).toFixed(2)}s;"></div>
+              <div class="ping-lock-ring"></div>
+              <div class="ping-circle">${HEX_SVG}</div>
+              <div class="ping-label">
+                <div class="ping-lbl-name">${nm} • ${m.praca}</div>
+                <div class="ping-lbl-fact">${prioTxt}${m.inRoute ? " • NA ROTA" : ""}</div>
+              </div>`;
+            layer.appendChild(btn);
+          });
+        });
       }
 
-      if (!_selectedAnchorKey || !plottedMarkers.some(x => x.anchorKey === _selectedAnchorKey)) {
-        _selectedAnchorKey = plottedMarkers[0].anchorKey;
-      }
-
-      // Agrupa por anel (P1 -> 0.27, P2 -> 0.48, P3 -> 0.65, demais -> 0.78) para distribuir ângulos sem sobreposição
-      const buckets = { 1: [], 2: [], 3: [], 0: [] };
-      plottedMarkers.forEach(m => {
-        const b = [1, 2, 3].includes(m.prio) ? m.prio : 0;
-        buckets[b].push(m);
-      });
-      const distByBucket = { 1: 0.28, 2: 0.48, 3: 0.65, 0: 0.79 };
-      const offsetDeg = { 1: 18, 2: 42, 3: 10, 0: 27 };
-
-      [1, 2, 3, 0].forEach(bKey => {
-        const arr = buckets[bKey];
-        const n = arr.length;
-        if (!n) return;
-        arr.forEach((m, idx) => {
-          const ang = (offsetDeg[bKey] + (idx * (360 / n))) % 360;
-          const dst = distByBucket[bKey] + (n > 8 && idx % 2 === 1 ? -0.07 : 0);
+      if (showLive && _incomingSignals.length) {
+        _incomingSignals.forEach((sig, sIdx) => {
+          const nLive = _incomingSignals.length;
+          const ang = _radarLayerMode === "live" ? ((35 + sIdx * (360 / Math.max(1, nLive))) % 360) : ((335 + sIdx * 52) % 360);
+          const dst = _radarLayerMode === "live" ? 0.48 : 0.84;
           const rad = (ang - 90) * Math.PI / 180;
           const x = 50 + Math.cos(rad) * (dst * 50);
           const y = 50 + Math.sin(rad) * (dst * 50);
-
-          const isSel = m.anchorKey === _selectedAnchorKey;
-          const nm = String(m.lead.nome_fantasia || m.lead.razao_social || "Empresa").slice(0, 24);
-          const prioCls = m.prio === 1 ? "prio-p1" : (m.prio === 2 ? "prio-p2" : (m.prio === 3 ? "prio-p3" : "outer"));
-          const prioTxt = m.prio === 1 ? "P1" : (m.prio === 2 ? "P2" : (m.prio === 3 ? "P3" : (m.lead.crm_status || "NOVO").toUpperCase()));
-
+          const nm = String(sig.nome_fantasia || sig.razao_social || "Novo Sinal").slice(0, 22);
           const btn = document.createElement("button");
           btn.type = "button";
-          btn.className = `ping-btn ${prioCls} ${isSel ? "selected" : ""}`;
+          btn.className = "ping-btn incoming" + (_activeTriageIdx === sIdx ? " selected" : "");
           btn.style.left = x.toFixed(2) + "%";
           btn.style.top = y.toFixed(2) + "%";
-          btn.onclick = () => selectRadarTarget(m.anchorKey);
+          btn.onclick = () => abrirTriagemSinal(sIdx);
           btn.innerHTML = `
-            <div class="ping-ripple" style="animation-delay:${((ang / 360) * 6.5).toFixed(2)}s;"></div>
-            <div class="ping-lock-ring"></div>
-            <div class="ping-circle">${HEX_SVG}</div>
+            <div class="ping-ripple" style="border-color:#10b981;animation-delay:0s;"></div>
+            <div class="ping-lock-ring" style="border-color:#10b981;"></div>
+            <div class="ping-circle">⚡</div>
             <div class="ping-label">
-              <div class="ping-lbl-name">${nm} • ${m.praca}</div>
-              <div class="ping-lbl-fact">${prioTxt}${m.inRoute ? " • NA ROTA" : ""}</div>
+              <div class="ping-lbl-name">⚡ ${nm}</div>
+              <div class="ping-lbl-fact">AO VIVO • CLIQUE P/ AUDITAR</div>
             </div>`;
           layer.appendChild(btn);
         });
-      });
+      }
 
-      // Renderiza também os SINAIS NOVOS (Modo Busca Contínua) pulsando em verde no anel externo de chegada!
-      _incomingSignals.forEach((sig, sIdx) => {
-        const ang = (335 + sIdx * 48) % 360;
-        const dst = 0.84;
-        const rad = (ang - 90) * Math.PI / 180;
-        const x = 50 + Math.cos(rad) * (dst * 50);
-        const y = 50 + Math.sin(rad) * (dst * 50);
-        const nm = String(sig.nome_fantasia || sig.razao_social || "Novo Sinal").slice(0, 22);
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "ping-btn incoming" + (_activeTriageIdx === sIdx ? " selected" : "");
-        btn.style.left = x.toFixed(2) + "%";
-        btn.style.top = y.toFixed(2) + "%";
-        btn.onclick = () => abrirTriagemSinal(sIdx);
-        btn.innerHTML = `
-          <div class="ping-ripple" style="border-color:#10b981;animation-delay:0s;"></div>
-          <div class="ping-lock-ring" style="border-color:#10b981;"></div>
-          <div class="ping-circle">⚡</div>
-          <div class="ping-label">
-            <div class="ping-lbl-name">⚡ ${nm}</div>
-            <div class="ping-lbl-fact">NOVO • CLIQUE P/ VALIDAR</div>
-          </div>`;
-        layer.appendChild(btn);
-      });
+      if (!showAccepted && bar) {
+        bar.classList.remove("show");
+        return;
+      }
       const sel = plottedMarkers.find(x => x.anchorKey === _selectedAnchorKey);
       if (bar && sel) {
         const nmFull = sel.lead.nome_fantasia || sel.lead.razao_social || "Empresa";
@@ -1645,7 +1827,7 @@
       const btn = document.getElementById("btnBuscaContinua");
       if (btn) {
         btn.classList.toggle("on", _contSearchActive);
-        btn.textContent = _contSearchActive ? "📡 Busca Contínua: ON" : "📡 Busca Contínua: OFF";
+        btn.textContent = _contSearchActive ? "📡 Busca ao Vivo: ON" : "📡 Busca ao Vivo: OFF";
       }
       if (_contSearchActive) {
         if (!_radarSpinning) toggleRadarSpin();
@@ -1690,7 +1872,7 @@
         _setContStatus("⚠️ Conecte sua licença no Painel Radar para usar Busca Contínua.", true);
         _contSearchActive = false;
         const btn = document.getElementById("btnBuscaContinua");
-        if (btn) { btn.classList.remove("on"); btn.textContent = "📡 Busca Contínua: OFF"; }
+        if (btn) { btn.classList.remove("on"); btn.textContent = "📡 Busca ao Vivo: OFF"; }
         clearInterval(_contSearchTimer);
         return;
       }
@@ -1883,6 +2065,69 @@
       _setContStatus(`✅ "${emp}" injetado em "${targetIcpTag}" (pronto p/ CSV e abordagens no Painel)!`, true);
       if (_contSearchActive && _incomingSignals.length < 3) setTimeout(executarCicloBuscaContinua, 1500);
     }
+    const RADAR_STYLE_KEY = "fnw_radar_sonar_style_v1";
+    let _radarStylePref = { theme: "auto", accent: "", cleanLabels: false, speed: "6.5s" };
+
+    function _hexToRgba(hex, alpha) {
+      const m = String(hex || "").replace("#", "").trim();
+      if (m.length !== 6) return `rgba(56,189,248,${alpha})`;
+      const r = parseInt(m.slice(0, 2), 16), g = parseInt(m.slice(2, 4), 16), b = parseInt(m.slice(4, 6), 16);
+      return `rgba(${r},${g},${b},${alpha})`;
+    }
+
+    function toggleRadarAppearPop(ev) {
+      if (ev) ev.stopPropagation();
+      document.getElementById("radarAppearPop")?.classList.toggle("open");
+    }
+    document.addEventListener("click", () => {
+      document.getElementById("radarAppearPop")?.classList.remove("open");
+    });
+
+    function applyRadarStylePref() {
+      const pane = document.getElementById("radarSonarPane");
+      if (!pane) return;
+      let resolvedTheme = _radarStylePref.theme || "auto";
+      if (resolvedTheme === "auto") {
+        let gTh = "dark";
+        try {
+          const ap = JSON.parse(localStorage.getItem("fnw_global_appearance_v1") || "{}");
+          gTh = ap.theme || document.documentElement.getAttribute("data-theme") || "dark";
+        } catch {}
+        resolvedTheme = (gTh === "light") ? "claro" : (gTh === "dark-light" ? "grafite" : "escuro");
+      }
+      pane.setAttribute("data-radar-theme", resolvedTheme);
+      pane.classList.toggle("labels-clean", Boolean(_radarStylePref.cleanLabels));
+      pane.style.setProperty("--sonar-spin-dur", _radarStylePref.speed || "6.5s");
+
+      let acc = _radarStylePref.accent || "";
+      if (!acc) {
+        acc = (resolvedTheme === "tatico") ? "#10b981" : (resolvedTheme === "claro" ? "#1e249b" : "#38bdf8");
+      }
+      pane.style.setProperty("--sonar-accent", acc);
+      pane.style.setProperty("--sonar-accent-soft", _hexToRgba(acc, 0.22));
+      pane.style.setProperty("--sonar-sweep-1", _hexToRgba(acc, resolvedTheme === "claro" ? 0.08 : 0.11));
+      pane.style.setProperty("--sonar-sweep-2", _hexToRgba(acc, resolvedTheme === "claro" ? 0.26 : 0.34));
+      const colInp = document.getElementById("radarCustomAccent");
+      if (colInp && /^#[0-9a-f]{6}$/i.test(acc)) colInp.value = acc;
+    }
+
+    function setRadarStylePref(patch) {
+      _radarStylePref = Object.assign({}, _radarStylePref, patch || {});
+      try { localStorage.setItem(RADAR_STYLE_KEY, JSON.stringify(_radarStylePref)); } catch {}
+      applyRadarStylePref();
+    }
+
+    function loadRadarStylePref() {
+      try {
+        const s = JSON.parse(localStorage.getItem(RADAR_STYLE_KEY) || "null");
+        if (s && typeof s === "object") _radarStylePref = Object.assign({}, _radarStylePref, s);
+      } catch {}
+      applyRadarStylePref();
+    }
+
+    window.addEventListener("storage", (ev) => {
+      if (ev && ev.key === "fnw_global_appearance_v1") applyRadarStylePref();
+    });
     (async function initMapa() {
       map = L.map("mapCanvas").setView([-14.235, -51.9253], 4);
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -1892,6 +2137,7 @@
       markersLayer = L.layerGroup().addTo(map);
       routeLayer = L.layerGroup().addTo(map);
       pulseLayer = L.layerGroup().addTo(map);
+      loadRadarStylePref();
       recarregarLeadsMapa();
       try { if (new URLSearchParams(window.location.search).get('view') === 'radar') setStageMode('radar'); } catch {}
       if (window.FNWDimensions) {
