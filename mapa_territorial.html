@@ -469,7 +469,7 @@
       position: static !important; bottom: auto !important; left: auto !important; transform: none !important;
       max-width: 100% !important;
     }
-    .radar-appear-pop { top: 48px !important; right: 10px !important; max-height: calc(100% - 62px); overflow-y: auto; }
+    .radar-appear-pop { top: 50px !important; right: 12px !important; z-index: 140 !important; max-height: calc(100% - 66px); overflow-y: auto; }
     .radar-mini-sel {
       background: rgba(15,23,42,.86); color: #e2e8f0; border: 1px solid rgba(148,163,184,.36);
       border-radius: 7px; padding: 4px 7px; font-size: 11px; font-weight: 700; width: auto !important; cursor: pointer;
@@ -758,10 +758,10 @@
               <button type="button" class="radar-overlay-btn" onclick="toggleSideFilters()" title="Ocultar/Mostrar barra de filtros para dar tela cheia ao Radar">☰ Filtros</button>
             </div>
             <div class="radar-zoom-bar">
-              <button type="button" class="radar-overlay-btn" onclick="toggleRadarAppearPop(event)" title="Aparência do Radar">🎨</button>
-              <button type="button" class="radar-overlay-btn" onclick="adjustRadarZoom(-0.15)" title="Diminuir zoom">−</button>
+              <button type="button" class="radar-overlay-btn" id="btnRadarVisual" onclick="toggleRadarAppearPop(event)" title="Aparência do Visor do Radar (tema, cor da agulha, velocidade e rótulos)">🎨 Visual</button>
+              <button type="button" class="radar-overlay-btn" onclick="adjustRadarZoom(-0.15)" title="Diminuir zoom do disco do radar">−</button>
               <span class="radar-zoom-val" id="radarZoomVal">100%</span>
-              <button type="button" class="radar-overlay-btn" onclick="adjustRadarZoom(0.15)" title="Aumentar zoom">+</button>
+              <button type="button" class="radar-overlay-btn" onclick="adjustRadarZoom(0.15)" title="Aumentar zoom do disco do radar">+</button>
               <button type="button" class="radar-overlay-btn" onclick="resetRadarZoom()" title="Resetar zoom 100%">1:1</button>
             </div>
           </div>
@@ -2269,6 +2269,10 @@
         ? `📋 Aceitos (${visibleAccepted.length}/${plottedMarkers.length})`
         : `📋 Aceitos (${plottedMarkers.length})`;
 
+      if (_stageMode === "hud" && _hudGeoLock && map) {
+        const freshSc = computeHudGeoScope();
+        if (freshSc) _hudGeoScope = freshSc;
+      }
       const isHudGeo = (_stageMode === "hud" && _hudGeoLock && _hudGeoScope && map);
       const geoSc = isHudGeo ? _hudGeoScope : null;
 
@@ -2440,8 +2444,13 @@
     function _setContStatus(txt, show) {
       const el = document.getElementById("contStatusPill");
       if (!el) return;
+      const wasShown = el.classList.contains("show");
       el.textContent = txt || "";
-      el.classList.toggle("show", Boolean(show && txt));
+      const willShow = Boolean(show && txt);
+      el.classList.toggle("show", willShow);
+      if (wasShown !== willShow && _stageMode === "hud" && _hudGeoLock) {
+        requestAnimationFrame(() => updateHudGeoScope(true));
+      }
     }
 
     function _playSubtleRadarPing() {
