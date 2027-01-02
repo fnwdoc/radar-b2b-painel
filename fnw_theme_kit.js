@@ -155,10 +155,10 @@
         btn.classList.remove("lic-bad", "lic-none");
         btn.classList.add("lic-ok");
         const cli = (meta && (meta.cliente || meta.empresa)) || cred.cliente || "";
-        const shortCli = cli ? (cli.length > 16 ? cli.slice(0, 15) + "…" : cli) : "";
-        const shortKey = cred.key.length > 15 ? cred.key.slice(0, 14) + "…" : cred.key;
-        btn.innerHTML = `<span class="fnw-lic-dot"></span><span>${_escLicHtml(shortCli ? `${shortCli} • ${shortKey}` : shortKey)}</span>`;
-        btn.title = `Licença ativa: ${cred.key}${cli ? " • " + cli : ""} (${cred.email}) — clique para ver detalhes ou trocar`;
+        const shortCli = cli ? (cli.length > 22 ? cli.slice(0, 21) + "…" : cli) : "";
+        const fullKey = cred.key.length > 24 ? cred.key.slice(0, 23) + "…" : cred.key;
+        btn.innerHTML = `<span class="fnw-lic-dot"></span><span>${_escLicHtml(shortCli ? `${shortCli} • ${fullKey}` : fullKey)}</span>`;
+        btn.title = `Licença ativa: ${cred.key}${cli ? " • " + cli : ""} (${cred.email}) — clique para copiar ou trocar`;
       }
     });
     document.querySelectorAll(".fnw-lic-info-body").forEach(box => {
@@ -299,11 +299,13 @@
       .fnw-ap-menu.open, .fnw-ia-menu.open, .fnw-lic-menu.open { display: block; }
       .fnw-lic-trigger {
         display: inline-flex !important; align-items: center !important; gap: 6px !important;
-        padding: 5px 10px !important; border-radius: 999px !important; font-size: 11.5px !important; font-weight: 800 !important;
+        padding: 4px 10px !important; border-radius: 999px !important; font-size: 11px !important; font-weight: 800 !important;
         cursor: pointer !important; white-space: nowrap !important; width: auto !important; margin: 0 !important;
-        max-width: 240px; overflow: hidden; text-overflow: ellipsis; transition: .15s;
-        background: rgba(16,185,129,.14) !important; border: 1px solid rgba(16,185,129,.55) !important; color: #34d399 !important;
+        max-width: 340px; overflow: hidden; text-overflow: ellipsis; transition: .15s;
+        background: rgba(16,185,129,.15) !important; border: 1px solid rgba(16,185,129,.58) !important; color: #34d399 !important;
       }
+      .fnw-lic-brand-host { flex-wrap: wrap !important; row-gap: 4px !important; }
+      .fnw-lic-brand-slot { margin-left: 6px; display: inline-flex; align-items: center; flex-shrink: 0; }
       body.fnw-themed[data-fnw-light="1"] .fnw-lic-trigger.lic-ok {
         background: #d1fae5 !important; border-color: #10b981 !important; color: #065f46 !important;
       }
@@ -655,27 +657,6 @@
     const bar = document.createElement("span");
     bar.className = "fnw-kit-bar";
     bar.innerHTML = `
-      ${showLicense ? `
-      <div class="fnw-lic-wrap">
-        <button type="button" class="fnw-lic-trigger lic-none" title="Licença ativa FNW">
-          <span class="fnw-lic-dot"></span><span>Licença</span>
-        </button>
-        <div class="fnw-lic-menu">
-          <div class="fnw-ap-lbl">🛡️ Licença Ativa FNW</div>
-          <div class="fnw-lic-info-body"></div>
-          <div style="margin-top:9px;padding-top:8px;border-top:1px solid #e2e8f0;">
-            <button type="button" class="fnw-ap-reset fnw-lic-toggle-form" style="width:100% !important;text-align:center;margin-bottom:6px !important;">🔄 Trocar / Conectar Licença</button>
-            <div class="fnw-lic-form" style="display:none;margin-top:6px;">
-              <input type="text" class="fnw-lic-inp-key" placeholder="Chave (ex.: FNW-XXXX-XXXX)" />
-              <input type="email" class="fnw-lic-inp-email" placeholder="E-mail da licença" />
-              <div style="display:flex;gap:6px;margin-top:2px;">
-                <button type="button" class="fnw-ap-reset fnw-lic-save" style="flex:1;background:#0284c7 !important;color:#fff !important;border-color:#0284c7 !important;">Salvar &amp; Aplicar</button>
-                <button type="button" class="fnw-ap-reset fnw-lic-logout" style="color:#b91c1c !important;border-color:#fca5a5 !important;" title="Desconectar licença deste navegador">🚪 Sair</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>` : ""}
       ${showIa ? `
       <div class="fnw-ia-wrap">
         <button type="button" class="btn fnw-ia-trigger" style="padding:6px 10px;font-size:12px;width:auto;margin:0;">🔑 IA</button>
@@ -729,6 +710,45 @@
     `;
     host.appendChild(bar);
 
+    // Monta o selo da Licença Ativa SEMPRE VISÍVEL logo após o Logo + Título (nunca escondido no menu ☰ nem apertado nos botões da direita)
+    let licWrap = null;
+    if (showLicense && !document.querySelector(".fnw-lic-wrap")) {
+      licWrap = document.createElement("div");
+      licWrap.className = "fnw-lic-wrap fnw-lic-brand-slot";
+      licWrap.innerHTML = `
+        <button type="button" class="fnw-lic-trigger lic-none" title="Licença ativa FNW">
+          <span class="fnw-lic-dot"></span><span>Licença</span>
+        </button>
+        <div class="fnw-lic-menu">
+          <div class="fnw-ap-lbl">🛡️ Licença Ativa FNW</div>
+          <div class="fnw-lic-info-body"></div>
+          <div style="margin-top:9px;padding-top:8px;border-top:1px solid #e2e8f0;">
+            <button type="button" class="fnw-ap-reset fnw-lic-toggle-form" style="width:100% !important;text-align:center;margin-bottom:6px !important;">🔄 Trocar / Conectar Licença</button>
+            <div class="fnw-lic-form" style="display:none;margin-top:6px;">
+              <input type="text" class="fnw-lic-inp-key" placeholder="Chave (ex.: FNW-XXXX-XXXX)" />
+              <input type="email" class="fnw-lic-inp-email" placeholder="E-mail da licença" />
+              <div style="display:flex;gap:6px;margin-top:2px;">
+                <button type="button" class="fnw-ap-reset fnw-lic-save" style="flex:1;background:#0284c7 !important;color:#fff !important;border-color:#0284c7 !important;">Salvar &amp; Aplicar</button>
+                <button type="button" class="fnw-ap-reset fnw-lic-logout" style="color:#b91c1c !important;border-color:#fca5a5 !important;" title="Desconectar licença deste navegador">🚪 Sair</button>
+              </div>
+            </div>
+          </div>
+        </div>`;
+      const brandHost =
+        document.querySelector("header.dim-hdr .dim-brand") ||
+        document.querySelector("header.map-hdr .brand") ||
+        document.querySelector("header .brand") ||
+        document.querySelector(".topbar .brand") ||
+        document.querySelector(".hdr .brand") ||
+        document.querySelector("header > div:first-child");
+      if (brandHost && !brandHost.contains(host)) {
+        brandHost.classList.add("fnw-lic-brand-host");
+        brandHost.appendChild(licWrap);
+      } else {
+        bar.insertBefore(licWrap, bar.firstChild);
+      }
+    }
+
     function positionMenu(trigger, menu) {
       const z = parseFloat(document.documentElement.style.zoom || "1") || 1;
       const r = trigger.getBoundingClientRect();
@@ -750,8 +770,8 @@
 
     const apTrigger = bar.querySelector(".fnw-ap-trigger");
     const apMenu = bar.querySelector(".fnw-ap-menu");
-    const licTrigger = bar.querySelector(".fnw-lic-trigger");
-    const licMenu = bar.querySelector(".fnw-lic-menu");
+    const licTrigger = licWrap ? licWrap.querySelector(".fnw-lic-trigger") : null;
+    const licMenu = licWrap ? licWrap.querySelector(".fnw-lic-menu") : null;
     apTrigger.addEventListener("click", (e) => {
       e.stopPropagation();
       bar.querySelector(".fnw-ia-menu")?.classList.remove("open");
@@ -855,6 +875,8 @@
       if (!bar.contains(e.target)) {
         apMenu.classList.remove("open");
         iaMenu?.classList.remove("open");
+      }
+      if (licWrap && !licWrap.contains(e.target)) {
         licMenu?.classList.remove("open");
       }
     });
