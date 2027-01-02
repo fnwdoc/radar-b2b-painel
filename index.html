@@ -682,7 +682,7 @@
       <textarea id="smartAppExtraNote" rows="2" placeholder="Ex.: No site deles diz 'Falta acesso — chegar às contas e decisores certos continua difícil'. Eles vendem estruturação comercial + SDRs..."></textarea>
     </div>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;">
-      <button type="button" class="btn btn-primary" id="btnRunSmartApproach" onclick="runSmartApproachIA()">⚡ Gerar 3 Ângulos Cirúrgicos (IA)</button>
+      <button type="button" class="btn btn-primary" id="btnRunSmartApproach" onclick="runSmartApproachIA()">⚡ Gerar Toque 1 + Abordagens (IA)</button>
       <span id="smartAppStatus" style="font-size:12px;color:var(--muted);"></span>
     </div>
     <div id="smartAppResults" style="display:flex;flex-direction:column;gap:10px;max-height:46vh;overflow-y:auto;"></div>
@@ -2022,20 +2022,22 @@ async function runSmartApproachIA() {
   try {
     const icpObj = getActiveIcpObj ? getActiveIcpObj() : {};
     const opName = (document.getElementById("operatorNameInput")?.value || "").trim();
-    const saud = getSaudacaoAgora ? getSaudacaoAgora() : "tudo bem";
+    const horaAtual = new Date().getHours();
+    const saudRelogio = horaAtual < 12 ? "Bom dia" : (horaAtual < 18 ? "Boa tarde" : "Boa noite");
     const prompt = [
       "Você é um estrategista B2B sênior especialista em abordagens de alta resposta no WhatsApp/LinkedIn (estilo anti-pitch consultivo).",
       "ANALISE PRIMEIRO O PAPEL DO PROSPECT: se o prospect for consultoria comercial, agência, representação comercial ou B2B que ajuda clientes a vender (ex.: entrega reuniões/CRM/prospecção), trate-o como PARCEIRO DE INFRAESTRUTURA (acelerar a entrega deles com mais margem), NÃO como cliente comum. Se for empresa final, conecte diretamente com a dor/momento observável.",
-      "REGRAS OBRIGATÓRIAS DE COPY:",
-      "- Mensagens curtas (2 a 4 linhas no máximo, estilo WhatsApp real).",
-      "- PROIBIDO clichês ('sem compromisso', 'solução sob medida', 'acelerar vendas', 'posso marcar 15 min?').",
-      "- Use o vocabulário real do prospect (do fato verificável ou trecho do site/conteúdo informado) para provar que NÃO é disparo genérico.",
-      "- Termine com uma pergunta leve de baixa fricção que gere curiosidade ('como funciona?').",
-      `OPERADOR: ${opName || "(não informar nome)"} | SAUDAÇÃO: ${saud}`,
+      `SAUDAÇÃO OBRIGATÓRIA PELO RELÓGIO AGORA: use exatamente "${saudRelogio}" no início das mensagens (ex.: "Olá, ${saudRelogio.toLowerCase()}!" ou "${saudRelogio}!").`,
+      "SEQUÊNCIA OBRIGATÓRIA (3 OPÇÕES NA ORDEM NATURAL DA CONVERSA):",
+      `1) Toque 1 — Confirmação de Contato & Decisor: curtíssimo (1 a 2 linhas), começando com "${saudRelogio}", personalizado para confirmar se fala com o decisor ou com quem cuida da frente/área real ligada ao que a empresa faz (SEM fazer pitch ainda).`,
+      "2) Toque 2 — Curiosidade & Gancho Real: 2 a 4 linhas, usando o vocabulário real do prospect (fato verificável ou trecho do site/conteúdo) e terminando com uma pergunta leve que gere curiosidade ('como funciona?').",
+      "3) Toque 2b — Sinergia / Direto ao Ponto: 2 a 4 linhas, ângulo alternativo sob medida (infraestrutura/parceria quando for agência/consultoria, ou direto ao ponto para empresa final).",
+      "PROIBIDO clichês ('sem compromisso', 'solução sob medida', 'acelerar vendas', 'posso marcar 15 min?').",
+      `OPERADOR: ${opName || "(não informar nome)"} | HORÁRIO/SAUDAÇÃO: ${saudRelogio}`,
       `QUEM ABORDA (NOSSA CONTA/ICP): Cliente=${activeLicense?.cliente || "FNW"} | ICP=${icpObj?.nome || ""} | Obs=${icpObj?.observacao || ""}`,
       `PROSPECT ALVO: Empresa=${l.nome_fantasia || l.razao_social} | Cidade=${l.cidade_uf || ""} | Decisor=${l.decisor_nome || "Sócio/Diretoria"} (${l.decisor_cargo || ""}) | O que entrega=${l.principais_produtos || ""} | Fato/Conteúdo=${l.fato_verificavel || ""} | Dor=${l.dor_operacional || ""} | ROI=${l.argumento_roi || ""} | Fit=${l.fit_status || "fit_limpo"}`,
       extra ? `TRECHO DO SITE / CONTEÚDO / AUDITORIA DO OPERADOR: ${extra}` : "",
-      'Retorne APENAS um JSON válido neste formato exato: {"leitura_estrategica":"1 frase resumindo o papel/ângulo certo para esta empresa","opcoes":[{"titulo":"🎯 Curiosidade & Pesquisa","texto":"..."},{"titulo":"🤝 Sinergia / Infraestrutura","texto":"..."},{"titulo":"⚡ Direto ao Ponto (Curta)","texto":"..."}]}'
+      'Retorne APENAS um JSON válido neste formato exato: {"leitura_estrategica":"1 frase resumindo o papel/ângulo certo para esta empresa","opcoes":[{"titulo":"✅ Toque 1 — Confirmação de Contato & Decisor","texto":"..."},{"titulo":"🎯 Toque 2 — Curiosidade & Gancho Real","texto":"..."},{"titulo":"🤝 Toque 2b — Sinergia / Direto ao Ponto","texto":"..."}]}'
     ].filter(Boolean).join("\n");
 
     const raw = await window.FNWIAKit.call(prompt, { expectJson: true });
@@ -2071,7 +2073,7 @@ async function runSmartApproachIA() {
     if (st) { st.style.color = "#f87171"; st.textContent = "⚠️ " + (err?.message || "Erro ao gerar abordagem. Verifique sua chave em 🔑 IA."); }
   } finally {
     btn.disabled = false;
-    btn.textContent = "⚡ Gerar 3 Ângulos Cirúrgicos (IA)";
+    btn.textContent = "⚡ Gerar Toque 1 + Abordagens (IA)";
   }
 }
 

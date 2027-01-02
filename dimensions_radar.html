@@ -3536,7 +3536,7 @@ function _resolverSecaoDom(el) {
     <label for="clubSmartAppExtra" style="display:block;font-size:11.5px;font-weight:700;margin-bottom:4px;">Trecho do site / conteúdo / observação da sua auditoria (opcional)</label>
     <textarea id="clubSmartAppExtra" rows="2" placeholder="Ex.: No site deles diz 'Falta acesso — chegar às contas e decisores certos continua difícil'..." style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--fnw-input-border,#cbd5e1);background:var(--fnw-input-bg,#fff);color:var(--fnw-input-text,#0f172a);font-size:12.5px;margin-bottom:8px;"></textarea>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;">
-      <button type="button" class="btn btn-primary" id="btnRunClubSmartApp" style="padding:7px 12px;font-size:12px;" onclick="runClubSmartApproachIA()">⚡ Gerar 2 Ângulos Cirúrgicos (IA)</button>
+      <button type="button" class="btn btn-primary" id="btnRunClubSmartApp" style="padding:7px 12px;font-size:12px;" onclick="runClubSmartApproachIA()">⚡ Gerar Toque 1 + Abordagens (IA)</button>
       <span id="clubSmartAppStatus" style="font-size:12px;color:var(--fnw-muted,#64748b);"></span>
     </div>
     <div id="clubSmartAppResults" style="display:flex;flex-direction:column;gap:10px;"></div>
@@ -3596,14 +3596,22 @@ async function runClubSmartApproachIA() {
   if (st) { st.style.color = "var(--fnw-accent,#1e249b)"; st.textContent = "Cruzando sua oferta + perfil e discurso do prospect..."; }
   if (resEl) resEl.innerHTML = "";
 
+  const horaAtual = new Date().getHours();
+  const saudRelogio = horaAtual < 12 ? "Bom dia" : (horaAtual < 18 ? "Boa tarde" : "Boa noite");
+
   const prompt = [
     "Você é um estrategista comercial B2B sênior especialista em abordagens anti-pitch de alta resposta no WhatsApp/LinkedIn.",
     "ANALISE PRIMEIRO O PAPEL DO PROSPECT: se o prospect for consultoria comercial, agência, representação comercial ou B2B que ajuda clientes a vender, trate-o como PARCEIRO DE INFRAESTRUTURA (acelerar a entrega deles), NÃO como cliente comum. Se for empresa final, conecte diretamente com a dor/momento observável.",
-    "REGRAS: mensagens curtas (2 a 4 linhas), sem clichês ('sem compromisso', 'solução sob medida', 'acelerar vendas'), usando o vocabulário real do prospect e terminando com uma pergunta leve de curiosidade.",
+    `SAUDAÇÃO OBRIGATÓRIA PELO RELÓGIO AGORA: use exatamente "${saudRelogio}" no início das mensagens (ex.: "Olá, ${saudRelogio.toLowerCase()}!" ou "${saudRelogio}!").`,
+    "SEQUÊNCIA OBRIGATÓRIA (3 OPÇÕES NA ORDEM DA CONVERSA):",
+    `1) Toque 1 — Confirmação de Contato & Decisor: curtíssimo (1 a 2 linhas), começando com "${saudRelogio}", personalizado com o nome/cargo ou frente real da empresa (ex.: confirmar se fala com o decisor ou com quem cuida da frente ligada ao que eles entregam, SEM fazer pitch ainda).`,
+    "2) Toque 2 — Curiosidade & Gancho Real: 2 a 4 linhas, usando o vocabulário real do prospect (fato verificável ou trecho do site/conteúdo) e terminando com uma pergunta leve de curiosidade.",
+    "3) Toque 2b — Sinergia / Direto ao Ponto: 2 a 4 linhas, ângulo alternativo sob medida (infraestrutura/parceria para agências/consultorias ou direto ao ponto para empresa final).",
+    "PROIBIDO clichês ('sem compromisso', 'solução sob medida', 'acelerar vendas').",
     `QUEM ABORDA: Nome=${meuNome || "(não informar)"} | Empresa=${minhaEmp} | Foco/Alvo=${meuAlvo}`,
     `PROSPECT APROVADO: Empresa=${l.nome_fantasia || l.razao_social} | Cidade=${l.cidade_uf || ""} | Decisor=${l.decisor_nome || "Decisor"} (${l.decisor_cargo || ""}) | Produtos=${l.principais_produtos || ""} | Fato=${l.fato_verificavel || ""} | Dor=${l.dor_operacional || ""} | ROI=${l.argumento_roi || ""}`,
     extra ? `TRECHO DO SITE / CONTEÚDO / AUDITORIA DO VISITANTE: ${extra}` : "",
-    'Retorne APENAS um JSON válido neste formato exato: {"leitura_estrategica":"1 frase resumindo o ângulo certo para esta empresa","opcoes":[{"titulo":"🎯 Curiosidade / Pesquisa","texto":"..."},{"titulo":"🤝 Sinergia / Direto ao Ponto","texto":"..."}]}'
+    'Retorne APENAS um JSON válido neste formato exato: {"leitura_estrategica":"1 frase resumindo o ângulo certo para esta empresa","opcoes":[{"titulo":"✅ Toque 1 — Confirmação de Contato & Decisor","texto":"..."},{"titulo":"🎯 Toque 2 — Curiosidade & Gancho Real","texto":"..."},{"titulo":"🤝 Toque 2b — Sinergia / Direto ao Ponto","texto":"..."}]}'
   ].filter(Boolean).join("\n");
 
   try {
@@ -3651,7 +3659,7 @@ async function runClubSmartApproachIA() {
   } catch (err) {
     if (st) { st.style.color = "#dc2626"; st.textContent = "⚠️ " + (err?.message || "Erro ao gerar abordagem."); }
   } finally {
-    if (btn) { btn.disabled = false; btn.textContent = "⚡ Gerar 2 Ângulos Cirúrgicos (IA)"; }
+    if (btn) { btn.disabled = false; btn.textContent = "⚡ Gerar Toque 1 + Abordagens (IA)"; }
   }
 }
 
