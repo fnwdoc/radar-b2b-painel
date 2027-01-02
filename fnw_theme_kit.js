@@ -37,9 +37,12 @@
   function loadState() {
     try {
       const s = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
-      if (s && s.theme) return s;
+      if (s && s.theme) {
+        if (typeof s.scale !== "number") s.scale = 100;
+        return s;
+      }
     } catch {}
-    return { theme: "fnw", accent: "", customBg: "" };
+    return { theme: "fnw", accent: "", customBg: "", scale: 100 };
   }
   function saveState(st) {
     try { localStorage.setItem(STORE_KEY, JSON.stringify(st)); } catch {}
@@ -197,6 +200,15 @@
         border: 1px solid #cbd5e1 !important; background: #ffffff !important; color: #0f172a !important; border-radius: 7px;
         padding: 4px 9px !important; font-size: 11px !important; font-weight: 700; cursor: pointer; width: auto !important; margin: 0 !important;
       }
+      .fnw-ap-scale-bar {
+        display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px;
+      }
+      .fnw-ap-sbtn {
+        border: 1px solid #cbd5e1 !important; background: #f8fafc !important; color: #0f172a !important; border-radius: 8px;
+        padding: 6px 4px !important; font-size: 11.5px !important; font-weight: 700; cursor: pointer; transition: .15s;
+        width: auto !important; margin: 0 !important; text-align: center;
+      }
+      .fnw-ap-sbtn.active { background: #475569 !important; color: #ffffff !important; border-color: #475569 !important; }
       .fnw-ia-menu input,
       body.fnw-themed .fnw-ia-menu input:not([type="color"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]) {
         background: #ffffff !important; color: #0f172a !important; border: 1px solid #94a3b8 !important;
@@ -453,15 +465,23 @@
     root.setProperty("--text", text);
     root.setProperty("--muted", muted);
 
+    const sc = Math.max(75, Math.min(125, Number(state.scale) || 100));
+    root.setProperty("--fnw-scale", (sc / 100).toFixed(2));
+    document.documentElement.style.zoom = sc === 100 ? "" : String(sc / 100);
+
     document.body.classList.add("fnw-themed");
     document.body.setAttribute("data-fnw-theme", state.theme);
     document.body.setAttribute("data-fnw-light", isLight ? "1" : "0");
+    document.body.setAttribute("data-fnw-scale", String(sc));
     refreshMenus(state);
   }
 
   function refreshMenus(state) {
+    const sc = Math.max(75, Math.min(125, Number(state.scale) || 100));
     document.querySelectorAll(".fnw-ap-tbtn").forEach(b => b.classList.toggle("active", b.dataset.theme === state.theme));
     document.querySelectorAll(".fnw-ap-dot").forEach(d => d.classList.toggle("active", d.dataset.color === state.accent));
+    document.querySelectorAll(".fnw-ap-sbtn[data-scale]").forEach(b => b.classList.toggle("active", Number(b.dataset.scale) === sc));
+    document.querySelectorAll(".fnw-ap-scale-val").forEach(el => el.textContent = sc + "%");
     document.querySelectorAll(".fnw-ap-bgpicker").forEach(inp => inp.value = state.customBg || (THEMES[state.theme] || THEMES.fnw).bg);
     document.querySelectorAll(".fnw-ap-acpicker").forEach(inp => inp.value = state.accent || (THEMES[state.theme] || THEMES.fnw).accent);
   }
@@ -507,6 +527,14 @@
             ${PASTELS.map(c => `<button type="button" class="fnw-ap-dot" data-color="${c}" style="background:${c};" title="${c}"></button>`).join("")}
             <input type="color" class="fnw-ap-acpicker" title="Cor livre de destaque" style="width:28px;height:24px;padding:0;border:1px solid #cbd5e1;border-radius:6px;cursor:pointer;" />
           </div>
+          <div class="fnw-ap-lbl">Fonte &amp; Escala (<span class="fnw-ap-scale-val">100%</span>)</div>
+          <div class="fnw-ap-scale-bar">
+            <button type="button" class="fnw-ap-sbtn fnw-ap-sminus" title="Diminuir fonte/escala">A−</button>
+            <button type="button" class="fnw-ap-sbtn" data-scale="80" title="Compacto (ideal para painel lateral)">80%</button>
+            <button type="button" class="fnw-ap-sbtn" data-scale="90" title="Médio compacto">90%</button>
+            <button type="button" class="fnw-ap-sbtn" data-scale="100" title="Tamanho padrão">100%</button>
+            <button type="button" class="fnw-ap-sbtn fnw-ap-splus" title="Aumentar fonte/escala">A+</button>
+          </div>
           <div class="fnw-ap-lbl">Cor do Fundo (Contraste Automático)</div>
           <div class="fnw-ap-row">
             <label style="display:flex;align-items:center;gap:7px;cursor:pointer;margin:0;color:#334155 !important;">
@@ -521,21 +549,22 @@
     host.appendChild(bar);
 
     function positionMenu(trigger, menu) {
+      const z = parseFloat(document.documentElement.style.zoom || "1") || 1;
       const r = trigger.getBoundingClientRect();
-      const vw = document.documentElement.clientWidth || window.innerWidth;
-      const vh = document.documentElement.clientHeight || window.innerHeight;
+      const vw = (document.documentElement.clientWidth || window.innerWidth) / z;
+      const vh = (document.documentElement.clientHeight || window.innerHeight) / z;
       const menuW = Math.min(276, vw - 20);
       menu.style.position = "fixed";
       menu.style.boxSizing = "border-box";
       menu.style.width = menuW + "px";
       menu.style.maxHeight = (vh - 24) + "px";
       menu.style.overflowY = "auto";
-      let left = r.left;
+      let left = r.left / z;
       if (left + menuW > vw - 12) left = vw - menuW - 12;
       if (left < 10) left = 10;
       menu.style.left = left + "px";
       menu.style.right = "auto";
-      menu.style.top = Math.min(vh - 40, r.bottom + 6) + "px";
+      menu.style.top = Math.min(vh - 40, (r.bottom / z) + 6) + "px";
     }
 
     const apTrigger = bar.querySelector(".fnw-ap-trigger");
@@ -608,8 +637,22 @@
       const st = loadState(); st.customBg = e.target.value;
       saveState(st); applyTheme(st);
     });
+    bar.querySelectorAll(".fnw-ap-sbtn[data-scale]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const st = loadState(); st.scale = Number(btn.dataset.scale) || 100;
+        saveState(st); applyTheme(st);
+      });
+    });
+    bar.querySelector(".fnw-ap-sminus")?.addEventListener("click", () => {
+      const st = loadState(); st.scale = Math.max(75, (Number(st.scale) || 100) - 5);
+      saveState(st); applyTheme(st);
+    });
+    bar.querySelector(".fnw-ap-splus")?.addEventListener("click", () => {
+      const st = loadState(); st.scale = Math.min(125, (Number(st.scale) || 100) + 5);
+      saveState(st); applyTheme(st);
+    });
     bar.querySelector(".fnw-ap-reset").addEventListener("click", () => {
-      const st = { theme: "fnw", accent: "", customBg: "" };
+      const st = { theme: "fnw", accent: "", customBg: "", scale: 100 };
       saveState(st); applyTheme(st);
     });
 
