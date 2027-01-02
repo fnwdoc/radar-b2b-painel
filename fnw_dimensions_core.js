@@ -1251,7 +1251,12 @@
       }
     } catch {}
 
-    const shell = document.querySelector(".dim-shell");
+    const shell = document.querySelector(".dim-shell, .mms-shell");
+    const leftDrawer = document.querySelector("aside.dim-drawer, aside.mms-drawer");
+    const rightPanel = document.querySelector("aside.dim-right, aside.mms-right");
+    const visorWrap = document.getElementById("dimVisorWrap") || document.getElementById("mmsVisorWrap") || document.querySelector(".visor-frame-wrap");
+    const resSearchEl = document.getElementById("resSearch");
+    const activeLeftFilterBtn = document.querySelector("#fResAll.active-f, #fResEco.active-f, #fResWeb.active-f, #fResPos.active-f, #fResLocal.active-f");
     const accStates = {};
     try {
       document.querySelectorAll("details.dim-acc[data-acc-key]").forEach(det => {
@@ -1259,11 +1264,17 @@
       });
     } catch {}
 
+    const csShell = shell ? getComputedStyle(shell) : null;
     const layout = shell ? {
       leftCollapsed: shell.classList.contains("left-collapsed"),
       rightCollapsed: shell.classList.contains("right-collapsed"),
-      colLeft: shell.style.getPropertyValue("--col-left") || "",
-      colRight: shell.style.getPropertyValue("--col-right") || "",
+      colLeft: (shell.style.getPropertyValue("--col-left") || (csShell && csShell.getPropertyValue("--col-left")) || "").trim(),
+      colRight: (shell.style.getPropertyValue("--col-right") || (csShell && csShell.getPropertyValue("--col-right")) || "").trim(),
+      leftHeight: leftDrawer ? (leftDrawer.style.height || "") : "",
+      rightHeight: rightPanel ? (rightPanel.style.height || "") : "",
+      visorHeight: visorWrap ? (visorWrap.style.height || "") : "",
+      leftFilterId: activeLeftFilterBtn ? activeLeftFilterBtn.id : "",
+      leftSearch: resSearchEl ? String(resSearchEl.value || "") : "",
       hideVisorUrl: document.body.classList.contains("fnw-visor-hide-url"),
       hideTopChrome: document.body.classList.contains("fnw-visor-hide-top"),
       accordions: accStates
@@ -1356,13 +1367,63 @@
       } catch {}
     }
 
-    // 2. Layout (.dim-shell + accordions)
-    const shell = document.querySelector(".dim-shell");
+    // 2. Layout (.dim-shell / .mms-shell + Coluna 1 + Visor + Coluna 3 + accordions)
+    const shell = document.querySelector(".dim-shell, .mms-shell");
+    const leftDrawer = document.querySelector("aside.dim-drawer, aside.mms-drawer");
+    const rightPanel = document.querySelector("aside.dim-right, aside.mms-right");
+    const visorWrap = document.getElementById("dimVisorWrap") || document.getElementById("mmsVisorWrap") || document.querySelector(".visor-frame-wrap");
     if (shell && snap.layout) {
-      shell.classList.toggle("left-collapsed", !!snap.layout.leftCollapsed);
-      shell.classList.toggle("right-collapsed", !!snap.layout.rightCollapsed);
+      const lCol = !!snap.layout.leftCollapsed;
+      const rCol = !!snap.layout.rightCollapsed;
+      shell.classList.toggle("left-collapsed", lCol);
+      shell.classList.toggle("right-collapsed", rCol);
+      const btnL = document.getElementById("btnToggleDimDrawer") || document.getElementById("btnToggleMmsDrawer");
+      if (btnL) btnL.textContent = lCol ? "◧ Abrir Ferramentas" : "◧ Ferramentas";
+      const btnR = document.getElementById("btnToggleDimRight") || document.getElementById("btnToggleMmsRight");
+      if (btnR) btnR.textContent = rCol ? "◨ Abrir Col. 3" : "◨ Painel Direito";
+
       if (snap.layout.colLeft) shell.style.setProperty("--col-left", snap.layout.colLeft);
-      if (snap.layout.colRight) shell.style.setProperty("--col-right", snap.layout.colRight);
+      if (snap.layout.colRight) {
+        shell.style.setProperty("--col-right", snap.layout.colRight);
+        if (typeof window._syncCol3PresetBtns === "function") {
+          window._syncCol3PresetBtns(parseInt(snap.layout.colRight, 10) || 360);
+        }
+      }
+      if (leftDrawer && typeof snap.layout.leftHeight === "string") leftDrawer.style.height = snap.layout.leftHeight;
+      if (rightPanel && typeof snap.layout.rightHeight === "string") rightPanel.style.height = snap.layout.rightHeight;
+      if (visorWrap && typeof snap.layout.visorHeight === "string") visorWrap.style.height = snap.layout.visorHeight;
+
+      // Sincroniza também as medidas salvas das colunas/alturas para não perder ao recarregar
+      try {
+        const colKey = "fnw_dim_cols_" + (_activeSlug || "default");
+        const curCols = JSON.parse(localStorage.getItem(colKey) || "{}");
+        const lw = parseInt(snap.layout.colLeft, 10);
+        const rw = parseInt(snap.layout.colRight, 10);
+        const lh = parseInt(snap.layout.leftHeight, 10);
+        const rh = parseInt(snap.layout.rightHeight, 10);
+        if (lw >= 200) curCols.left = lw;
+        if (rw >= 240) curCols.right = rw;
+        if (lh >= 360) curCols.leftH = lh;
+        if (rh >= 360) curCols.rightH = rh;
+        localStorage.setItem(colKey, JSON.stringify(curCols));
+      } catch {}
+
+      // Restaura busca e filtro da Coluna 1 (Ferramentas & Acessos)
+      const resSearchEl = document.getElementById("resSearch");
+      if (resSearchEl && typeof snap.layout.leftSearch === "string") {
+        resSearchEl.value = snap.layout.leftSearch;
+      }
+      if (snap.layout.leftFilterId) {
+        const filterMap = { fResAll: "ALL", fResEco: "ECO", fResWeb: "WEB", fResPos: "POS", fResLocal: "LOCAL" };
+        if (typeof window.setResFilter === "function" && filterMap[snap.layout.leftFilterId]) {
+          window.setResFilter(filterMap[snap.layout.leftFilterId]);
+        } else if (typeof window.renderResources === "function") {
+          window.renderResources();
+        }
+      } else if (resSearchEl && typeof snap.layout.leftSearch === "string" && typeof window.renderResources === "function") {
+        window.renderResources();
+      }
+      setTimeout(() => window.dispatchEvent(new Event("resize")), 60);
     }
     if (snap.layout) {
       if (typeof snap.layout.hideVisorUrl === "boolean") setVisorChromeState("url", snap.layout.hideVisorUrl);
