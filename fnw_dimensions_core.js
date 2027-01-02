@@ -13,6 +13,168 @@
   let _registryCache = null;
   let _activeLicense = null;
   let _activeSlug = "vendas";
+  let _memCreds = null;
+  const _memStore = {};
+  const _isEmbedded = (() => {
+    try { return window.parent && window.parent !== window; } catch { return true; }
+  })();
+
+  function _postToHost(payload) {
+    if (!_isEmbedded) return false;
+    try {
+      window.parent.postMessage(payload, "*");
+      return true;
+    } catch { return false; }
+  }
+
+  function withCredsUrl(rawUrl) {
+    const s = String(rawUrl || "").trim();
+    if (!s || /^javascript:|^mailto:|^tel:|^blob:|^data:/i.test(s)) return s;
+    const creds = (_activeLicense && _activeLicense.key && _activeLicense.email)
+      ? { key: _activeLicense.key, email: _activeLicense.email }
+      : getSavedCreds();
+    if (!creds || !creds.key || !creds.email) return s;
+    try {
+      const u = new URL(s, window.location.href);
+      if (u.origin !== window.location.origin) return s;
+      if (!u.searchParams.get("email")) u.searchParams.set("email", creds.email);
+      if (!u.searchParams.get("key")) u.searchParams.set("key", creds.key);
+      return u.toString();
+    } catch { return s; }
+  }
+
+  // Sandbox-safe non-blocking themed modals (works inside Antigravity iframes where prompt/confirm are blocked)
+  function _ensureDialogStyles() {
+    if (document.getElementById("fnwDimDialogStyle")) return;
+    const st = document.createElement("style");
+    st.id = "fnwDimDialogStyle";
+    st.textContent = `
+      .fnw-dlg-bg{position:fixed;inset:0;z-index:999998;background:rgba(2,6,23,.72);display:flex;align-items:center;justify-content:center;padding:16px;}
+      .fnw-dlg-box{width:100%;max-width:420px;background:var(--fnw-card,#0f172a);color:var(--fnw-text,#f8fafc);border:1px solid var(--fnw-border,#334155);border-radius:12px;padding:16px;box-shadow:0 20px 50px rgba(0,0,0,.5);font-family:inherit;}
+      .fnw-dlg-msg{font-size:13px;font-weight:700;margin:0 0 10px;line-height:1.45;}
+      .fnw-dlg-inp{width:100%;box-sizing:border-box;padding:8px 10px;border-radius:8px;border:1px solid var(--fnw-input-border,#475569);background:var(--fnw-input-bg,#070e1d);color:var(--fnw-input-text,#f8fafc);font-size:13px;outline:none;margin-bottom:12px;}
+      .fnw-dlg-inp:focus{border-color:var(--fnw-accent,#0ea5e9);}
+      .fnw-dlg-acts{display:flex;justify-content:flex-end;gap:8px;}
+      .fnw-dlg-btn{padding:7px 13px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;border:1px solid var(--fnw-border,#334155);background:var(--fnw-card2,#1e293b);color:var(--fnw-text,#f8fafc);}
+      .fnw-dlg-btn.pri{background:var(--fnw-accent,#0ea5e9);border-color:var(--fnw-accent,#0ea5e9);color:var(--fnw-accent-fg,#fff);}
+    `;
+    document.head.appendChild(st);
+  }
+
+  function uiPrompt(message, defaultVal = "") {
+    return new Promise((resolve) => {
+      _ensureDialogStyles();
+      const bg = document.createElement("div");
+      bg.className = "fnw-dlg-bg";
+      bg.innerHTML = `
+        <div class="fnw-dlg-box">
+          <div class="fnw-dlg-msg"></div>
+          <input type="text" class="fnw-dlg-inp" />
+          <div class="fnw-dlg-acts">
+            <button type="button" class="fnw-dlg-btn" data-act="cancel">Cancelar</button>
+            <button type="button" class="fnw-dlg-btn pri" data-act="ok">Confirmar</button>
+          </div>
+        </div>
+      `;
+      bg.querySelector(".fnw-dlg-msg").textContent = String(message || "");
+      const inp = bg.querySelector(".fnw-dlg-inp");
+      inp.value = String(defaultVal ?? "");
+      const done = (val) => { bg.remove(); resolve(val); };
+      bg.querySelector("[data-act='cancel']").addEventListener("click", () => done(null));
+      bg.querySelector("[data-act='ok']").addEventListener("click", () => done(inp.value));
+      bg.addEventListener("click", (e) => { if (e.target === bg) done(null); });
+      inp.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") { e.preventDefault(); done(inp.value); }
+        if (e.key === "Escape") { e.preventDefault(); done(null); }
+      });
+      document.body.appendChild(bg);
+      setTimeout(() => { inp.focus(); inp.select(); }, 20);
+    });
+  }
+
+  function uiConfirm(message) {
+    return new Promise((resolve) => {
+      _ensureDialogStyles();
+      const bg = document.createElement("div");
+      bg.className = "fnw-dlg-bg";
+      bg.innerHTML = `
+        <div class="fnw-dlg-box">
+          <div class="fnw-dlg-msg"></div>
+          <div class="fnw-dlg-acts">
+            <button type="button" class="fnw-dlg-btn" data-act="cancel">Cancelar</button>
+            <button type="button" class="fnw-dlg-btn pri" data-act="ok">Confirmar</button>
+          </div>
+        </div>
+      `;
+      bg.querySelector(".fnw-dlg-msg").textContent = String(message || "");
+      const done = (val) => { bg.remove(); resolve(val); };
+      bg.querySelector("[data-act='cancel']").addEventListener("click", () => done(false));
+      bg.querySelector("[data-act='ok']").addEventListener("click", () => done(true));
+      bg.addEventListener("click", (e) => { if (e.target === bg) done(false); });
+      document.body.appendChild(bg);
+      setTimeout(() => bg.querySelector("[data-act='ok']")?.focus(), 20);
+    });
+  }
+
+  function openExternal(url) {
+    const clean = String(url || "").trim();
+    if (!clean) return;
+    if (_isEmbedded) {
+      _postToHost({ type: "fnw-open-external", url: clean });
+      return;
+    }
+    const w = window.open(clean, "_blank", "noopener,noreferrer");
+    if (!w) _postToHost({ type: "fnw-open-external", url: clean });
+  }
+
+  function openLocal(uri) {
+    const clean = String(uri || "").trim();
+    if (!clean) return;
+    if (_isEmbedded) {
+      _postToHost({ type: "fnw-open-local", uri: clean });
+      return;
+    }
+    const a = document.createElement("a");
+    a.href = clean;
+    a.style.display = "none";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => a.remove(), 200);
+  }
+
+  // Embedded Antigravity iframe compatibility bridge (alert -> toast, blocked window.open -> postMessage, disk storage hydration)
+  if (_isEmbedded) {
+    try {
+      window.alert = (msg) => showRecallToast(String(msg || ""));
+    } catch {}
+    try {
+      const _origOpen = window.open.bind(window);
+      window.open = function (url, target, features) {
+        const clean = String(url || "").trim();
+        if (clean && /^fnwlaunch:\/\//i.test(clean)) {
+          _postToHost({ type: "fnw-open-local", uri: clean });
+          return null;
+        }
+        try {
+          const w = _origOpen(url, target, features);
+          if (w) return w;
+        } catch {}
+        if (clean && /^https?:\/\//i.test(clean)) {
+          _postToHost({ type: "fnw-open-external", url: clean });
+        }
+        return null;
+      };
+    } catch {}
+    window.addEventListener("message", (ev) => {
+      if (!ev.data || ev.data.type !== "fnw-dim-storage-hydrate" || !ev.data.items) return;
+      const items = ev.data.items;
+      Object.keys(items).forEach((k) => {
+        _memStore[k] = items[k];
+        try { localStorage.setItem(k, items[k]); } catch {}
+      });
+    });
+    _postToHost({ type: "fnw-dim-ready", pathname: window.location.pathname });
+  }
 
   function isInSubdir() {
     return /\/dimensions\//i.test(window.location.pathname || "");
@@ -35,8 +197,10 @@
     const p = new URLSearchParams(window.location.search);
     const qKey = (p.get("key") || "").trim();
     const qEmail = (p.get("email") || "").trim();
-    if (qKey && qEmail) return { key: qKey, email: qEmail };
-    // Cockpit Admin usa sessão própria isolada para nunca perder acesso quando o Painel Web troca de cliente
+    if (qKey && qEmail) {
+      _memCreds = { key: qKey, email: qEmail };
+      return _memCreds;
+    }
     if (slug === "cockpit-admin") {
       try {
         const adm = JSON.parse(localStorage.getItem(ADMIN_CRED_STORAGE_KEY) || "null");
@@ -51,18 +215,18 @@
         return { key: String(saved.key).trim(), email: String(saved.email).trim() };
       }
     } catch {}
+    if (_memCreds && _memCreds.key && _memCreds.email) return _memCreds;
     return null;
   }
 
   function saveCreds(key, email, slugOverride) {
     const slug = String(slugOverride || _activeSlug || "").toLowerCase();
-    const payload = JSON.stringify({
-      key: String(key || "").trim(),
-      email: String(email || "").trim()
-    });
+    const cleanKey = String(key || "").trim();
+    const cleanEmail = String(email || "").trim();
+    if (cleanKey && cleanEmail) _memCreds = { key: cleanKey, email: cleanEmail };
+    const payload = JSON.stringify({ key: cleanKey, email: cleanEmail });
     try {
       if (slug === "cockpit-admin") {
-        // Salva na sessão isolada do Cockpit ADMIN sem sobrescrever a licença do cliente no Painel Web
         localStorage.setItem(ADMIN_CRED_STORAGE_KEY, payload);
         if (!localStorage.getItem(CRED_STORAGE_KEY)) {
           localStorage.setItem(CRED_STORAGE_KEY, payload);
@@ -178,15 +342,23 @@
   }
 
   function saveLocal(slug, key, value) {
-    try { localStorage.setItem(storageNamespace(slug, key), JSON.stringify(value)); } catch {}
+    const ns = storageNamespace(slug, key);
+    const raw = JSON.stringify(value);
+    _memStore[ns] = raw;
+    try { localStorage.setItem(ns, raw); } catch {}
+    _postToHost({ type: "fnw-dim-storage-set", key: ns, value: raw });
   }
 
   function loadLocal(slug, key, fallback) {
+    const ns = storageNamespace(slug, key);
     try {
-      const raw = localStorage.getItem(storageNamespace(slug, key));
-      if (raw === null || raw === undefined) return fallback;
-      return JSON.parse(raw);
-    } catch { return fallback; }
+      const raw = localStorage.getItem(ns);
+      if (raw !== null && raw !== undefined) return JSON.parse(raw);
+    } catch {}
+    if (_memStore[ns] !== undefined) {
+      try { return JSON.parse(_memStore[ns]); } catch {}
+    }
+    return fallback;
   }
 
   async function callIA(prompt, opts) {
@@ -1019,14 +1191,29 @@
   }
 
   function listRecalls() {
+    const k = recallStoreKey();
     try {
-      const arr = JSON.parse(localStorage.getItem(recallStoreKey()) || "[]");
-      return Array.isArray(arr) ? arr : [];
-    } catch { return []; }
+      const raw = localStorage.getItem(k);
+      if (raw) {
+        const arr = JSON.parse(raw);
+        if (Array.isArray(arr)) return arr;
+      }
+    } catch {}
+    if (_memStore[k]) {
+      try {
+        const arr = JSON.parse(_memStore[k]);
+        if (Array.isArray(arr)) return arr;
+      } catch {}
+    }
+    return [];
   }
 
   function saveRecallsList(arr) {
-    try { localStorage.setItem(recallStoreKey(), JSON.stringify(arr || [])); } catch {}
+    const k = recallStoreKey();
+    const raw = JSON.stringify(arr || []);
+    _memStore[k] = raw;
+    try { localStorage.setItem(k, raw); } catch {}
+    _postToHost({ type: "fnw-dim-storage-set", key: k, value: raw });
   }
 
   function captureRecallSnapshot(name) {
@@ -1201,6 +1388,10 @@
           <strong style="font-size:12.5px;">📌 Recall de Visualização</strong>
           <button type="button" id="fnwRecallSaveBtn" style="padding:5px 10px;border-radius:8px;border:none;background:var(--fnw-accent,#0284c7);color:#fff;font-size:11.5px;font-weight:800;cursor:pointer;">+ Salvar Atual</button>
         </div>
+        <div id="fnwRecallSaveForm" style="display:none;gap:6px;margin-bottom:8px;align-items:center;">
+          <input type="text" id="fnwRecallNameInp" placeholder="Nome do Recall (ex: Operação MMS)" style="flex:1;padding:6px 8px;border-radius:7px;border:1px solid var(--fnw-input-border,#475569);background:var(--fnw-input-bg,#070e1d);color:var(--fnw-input-text,#f8fafc);font-size:12px;" />
+          <button type="button" id="fnwRecallConfirmSave" style="padding:6px 10px;border-radius:7px;border:none;background:var(--fnw-accent,#0284c7);color:#fff;font-size:11.5px;font-weight:800;cursor:pointer;">Salvar</button>
+        </div>
         <div id="fnwRecallList" style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px;"></div>
         <div style="display:flex;gap:6px;padding-top:8px;border-top:1px solid var(--fnw-border,#334155);">
           <button type="button" id="fnwRecallExportBtn" style="flex:1;padding:5px 8px;border-radius:7px;border:1px solid var(--fnw-border,#334155);background:transparent;color:inherit;font-size:11px;font-weight:700;cursor:pointer;">⬇️ Exportar JSON</button>
@@ -1276,23 +1467,45 @@
       menu.style.display = willOpen ? "block" : "none";
       if (willOpen) {
         renderRecallMenu();
+        const z = parseFloat(document.documentElement.style.zoom || "1") || 1;
         const r = btn.getBoundingClientRect();
-        const vw = window.innerWidth || 1200;
-        const left = Math.max(10, Math.min(r.left, vw - 318));
-        menu.style.top = (r.bottom + 6) + "px";
+        const vw = (document.documentElement.clientWidth || window.innerWidth || 1200) / z;
+        const left = Math.max(10, Math.min(r.left / z, vw - 318));
+        menu.style.top = ((r.bottom / z) + 6) + "px";
         menu.style.left = left + "px";
       }
     });
 
-    wrap.querySelector("#fnwRecallSaveBtn").addEventListener("click", () => {
-      const nome = prompt("Nome deste Recall (ex: Demo KSC 15h, Operação GSB, Fechamento):", "");
-      if (!nome || !nome.trim()) return;
-      const snap = captureRecallSnapshot(nome.trim());
+    const saveForm = wrap.querySelector("#fnwRecallSaveForm");
+    const nameInp = wrap.querySelector("#fnwRecallNameInp");
+    const doSaveRecall = () => {
+      const nome = String(nameInp.value || "").trim() || ("Recall " + new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }));
+      const snap = captureRecallSnapshot(nome);
       const items = listRecalls();
       items.unshift(snap);
       saveRecallsList(items.slice(0, 25));
+      nameInp.value = "";
+      saveForm.style.display = "none";
       renderRecallMenu();
       showRecallToast(`📌 Recall "${snap.name}" salvo!`);
+    };
+
+    wrap.querySelector("#fnwRecallSaveBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      const open = saveForm.style.display !== "flex";
+      saveForm.style.display = open ? "flex" : "none";
+      if (open) {
+        nameInp.value = "";
+        setTimeout(() => nameInp.focus(), 20);
+      }
+    });
+    wrap.querySelector("#fnwRecallConfirmSave").addEventListener("click", (e) => {
+      e.stopPropagation();
+      doSaveRecall();
+    });
+    nameInp.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); doSaveRecall(); }
+      if (e.key === "Escape") { e.preventDefault(); saveForm.style.display = "none"; }
     });
 
     wrap.querySelector("#fnwRecallExportBtn").addEventListener("click", () => {
@@ -1493,9 +1706,9 @@
             lic = await showLicenseGate(Object.assign({}, cfg, {
               reason: denyReason
             }));
-          } else if (_activeSlug === "cockpit-admin") {
-            // Garante que a sessão ADMIN validada fique salva de forma isolada
-            saveCreds(creds.key, creds.email, "cockpit-admin");
+          } else {
+            // Persiste a licença validada (inclusive via ?email=&key=) para sincronizar badge FNWThemeKit e Coluna 3
+            saveCreds(lic.key || creds.key, lic.email || creds.email, _activeSlug);
           }
         } catch (e) {
           lic = await showLicenseGate(Object.assign({}, cfg, { reason: e.message }));
@@ -1506,8 +1719,19 @@
     } else {
       const creds = getSavedCreds();
       if (creds) {
-        try { lic = await validateLicense(creds.key, creds.email, cfg.customApiUrl); } catch {}
+        try {
+          lic = await validateLicense(creds.key, creds.email, cfg.customApiUrl);
+          saveCreds(lic.key || creds.key, lic.email || creds.email, _activeSlug);
+        } catch {}
       }
+    }
+
+    // Atualiza badges de licença e IA do FNWThemeKit após validação da licença
+    if (lic && window.FNWThemeKit && typeof window.FNWThemeKit.refreshBadges === "function") {
+      try { window.FNWThemeKit.refreshBadges(); } catch {}
+    }
+    if (lic && window.FNWIAKit && typeof window.FNWIAKit.refresh === "function") {
+      try { window.FNWIAKit.refresh(); } catch {}
     }
 
     if (document.querySelector("#fnwDimensionMount")) {
@@ -1551,6 +1775,11 @@
     callIA,
     openWhatsApp,
     openPix,
+    openExternal,
+    openLocal,
+    uiPrompt,
+    uiConfirm,
+    withCredsUrl,
     saveLocal,
     loadLocal,
     getActiveLicense: () => _activeLicense

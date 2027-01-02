@@ -659,6 +659,12 @@
       if (badge && lic) {
         badge.textContent = `Licença ativa: ${lic.cliente || lic.email} • Storage isolado`;
       }
+      // Propaga licença ativa para o iframe inicial da Coluna 3 (Mapa Territorial B2B)
+      const initRightFrame = document.getElementById("mmsRightFrame");
+      if (initRightFrame && window.FNWDimensions && typeof window.FNWDimensions.withCredsUrl === "function") {
+        const curSrc = initRightFrame.getAttribute("src") || "../mapa_territorial.html";
+        initRightFrame.src = window.FNWDimensions.withCredsUrl(curSrc);
+      }
       const savedRes = window.FNWDimensions.loadLocal(DIM_SLUG, "resources", null);
       resources = Array.isArray(savedRes) && savedRes.length ? savedRes : DEFAULT_RESOURCES.slice();
       // Auto-atualiza qualquer atalho local do LST BioCLEAN para a versão online WEB e garante que exista na lista
@@ -785,6 +791,9 @@
       if (yt) return "https://www.youtube.com/embed/" + yt[1];
       const vm = u.match(/vimeo\.com\/(\d+)/);
       if (vm && !u.includes("player.vimeo.com")) return "https://player.vimeo.com/video/" + vm[1];
+      if (window.FNWDimensions && typeof window.FNWDimensions.withCredsUrl === "function") {
+        return window.FNWDimensions.withCredsUrl(u);
+      }
       return u;
     }
 
@@ -1105,11 +1114,14 @@
       toggleFormRecurso(true);
     }
 
-    function excluirRecursoAtual() {
+    async function excluirRecursoAtual() {
       if (!editingResId) return;
       const r = resources.find(x => x.id === editingResId);
       const nome = r ? r.name : "esta ferramenta";
-      if (!confirm(`Excluir "${nome}" da sua lista de Ferramentas & Acessos?`)) return;
+      const ok = window.FNWDimensions && window.FNWDimensions.uiConfirm
+        ? await window.FNWDimensions.uiConfirm(`Excluir "${nome}" da sua lista de Ferramentas & Acessos?`)
+        : confirm(`Excluir "${nome}" da sua lista de Ferramentas & Acessos?`);
+      if (!ok) return;
       resources = resources.filter(x => x.id !== editingResId);
       saveResources();
       renderResources();
@@ -1198,20 +1210,24 @@
       persistVisorState();
       return _visorTabs.length;
     }
-    function renomearAbaVisor(tabId, ev) {
+    async function renomearAbaVisor(tabId, ev) {
       if (ev) ev.stopPropagation();
       const tab = _visorTabs.find(t => t.id === tabId);
       if (!tab) return;
-      const novo = prompt("Nome personalizado desta aba:", tab.title);
+      const novo = window.FNWDimensions && window.FNWDimensions.uiPrompt
+        ? await window.FNWDimensions.uiPrompt("Nome personalizado desta aba:", tab.title)
+        : prompt("Nome personalizado desta aba:", tab.title);
       if (!novo || !novo.trim()) return;
       tab.title = novo.trim();
       renderVisorTabs();
       persistVisorState();
     }
-    function salvarSequenciaAbas() {
+    async function salvarSequenciaAbas() {
       const snap = getVisorStateSnapshot();
       if (!snap.tabs.length) { alert("Abra pelo menos 1 aba web no Visor antes de salvar a sequência."); return; }
-      const nome = prompt("Nome para esta sequência de abas favoritas:", `Sequência (${snap.tabs.length} abas)`);
+      const nome = window.FNWDimensions && window.FNWDimensions.uiPrompt
+        ? await window.FNWDimensions.uiPrompt("Nome para esta sequência de abas favoritas:", `Sequência (${snap.tabs.length} abas)`)
+        : prompt("Nome para esta sequência de abas favoritas:", `Sequência (${snap.tabs.length} abas)`);
       if (!nome || !nome.trim()) return;
       const presets = getTabPresets();
       presets.unshift({ id: "tp_" + Date.now(), name: nome.trim(), tabs: snap.tabs, col3Url: snap.col3Url || "" });
@@ -1330,12 +1346,14 @@
       }
       saveCol3Shortcuts(list);
     }
-    function fixarUrlAtualCol3() {
+    async function fixarUrlAtualCol3() {
       const inp = document.getElementById("mmsRightUrl");
       const fr = document.getElementById("mmsRightFrame");
       const url = (inp && inp.value.trim()) || (fr && fr.getAttribute("src")) || "";
       if (!url) { alert("Digite ou abra uma URL na Coluna 3 primeiro."); return; }
-      const label = prompt("Nome curto do botão na Coluna 3:", inferVisorTabTitle(url).slice(0, 16));
+      const label = window.FNWDimensions && window.FNWDimensions.uiPrompt
+        ? await window.FNWDimensions.uiPrompt("Nome curto do botão na Coluna 3:", inferVisorTabTitle(url).slice(0, 16))
+        : prompt("Nome curto do botão na Coluna 3:", inferVisorTabTitle(url).slice(0, 16));
       if (!label || !label.trim()) return;
       const list = getCol3Shortcuts().filter(x => x.url !== url);
       list.push({ label: "⭐ " + label.trim(), url });
@@ -1540,12 +1558,16 @@
     function abrirNoPc(path) {
       if (!path) return;
       const uri = "fnwlaunch://open?path=" + encodeURIComponent(path);
-      const a = document.createElement("a");
-      a.href = uri;
-      a.style.display = "none";
-      document.body.appendChild(a);
-      a.click();
-      setTimeout(() => a.remove(), 200);
+      if (window.FNWDimensions && typeof window.FNWDimensions.openLocal === "function") {
+        window.FNWDimensions.openLocal(uri);
+      } else {
+        const a = document.createElement("a");
+        a.href = uri;
+        a.style.display = "none";
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => a.remove(), 200);
+      }
       const st = document.getElementById("mmsRadarStatus");
       if (st) {
         st.innerHTML = `🚀 Solicitado ao Windows: <code>${esc(path)}</code>. Se ainda não instalou o conector, clique em <strong>🔌 PC</strong> no topo do Drawer esquerdo.`;

@@ -1,7 +1,7 @@
 {
-  "version": "2.2.0",
+  "version": "2.3.0",
   "published_at": "2027-01-02",
-  "notes": "Visor Interno Multi-Abas (▣ Abrir no Painel sem sair do Antigravity), herança global de aparência, Escada Oficial de Ofertas, 4 Máquinas e atualização em 1 clique.",
+  "notes": "Recall funcionando dentro do Antigravity (sem prompt bloqueado), modais inline, propagação automática de licença para Coluna 3, ponte postMessage para popups/WhatsApp/fnwlaunch://, persistência em disco de Recalls/abas e visor sem corte lateral.",
   "files": [
     "plugin.json",
     "mcp_config.json",

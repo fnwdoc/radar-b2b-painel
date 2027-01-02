@@ -42297,7 +42297,7 @@ var {
   ListResourcesRequestSchema,
   ReadResourceRequestSchema
 } = require_types2();
-var PLUGIN_VERSION = "2.2.0";
+var PLUGIN_VERSION = "2.3.0";
 var PLUGIN_ROOT = path.resolve(__dirname, "..");
 var UPDATE_BASE_URL = "https://fnwdoc.github.io/radar-b2b-painel/downloads/fnw-dimensions-os/";
 var UPDATE_MANIFEST_URL = UPDATE_BASE_URL + "manifest.json";
@@ -43786,6 +43786,25 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
         _meta: APP_ONLY_META
       },
       {
+        name: "dim_storage_get",
+        description: "L\xEA mapa de storage persistido em disco para Dimens\xF5es embarcadas (Recalls, abas e ferramentas).",
+        inputSchema: { type: "object", properties: {} },
+        _meta: APP_ONLY_META
+      },
+      {
+        name: "dim_storage_set",
+        description: "Grava chave/valor de uma Dimens\xE3o embarcada (Recall, abas, ferramentas) em disco.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            key: { type: "string" },
+            value: { type: "string" }
+          },
+          required: ["key", "value"]
+        },
+        _meta: APP_ONLY_META
+      },
+      {
         name: "launch_local_protocol",
         description: "Dispara protocolo local fnwlaunch:// de forma segura no sistema operacional.",
         inputSchema: {
@@ -44104,6 +44123,28 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
     if (name === "apply_plugin_update") {
       const res = await applyPluginUpdate();
       return jsonToolResult(res.message || res.error || "Atualiza\xE7\xE3o conclu\xEDda.", res);
+    }
+    if (name === "dim_storage_get") {
+      const store = readJsonFile("dim_storage.json", { items: {} });
+      return jsonToolResult("Storage carregado.", {
+        ok: true,
+        items: store && store.items && typeof store.items === "object" ? store.items : {}
+      });
+    }
+    if (name === "dim_storage_set") {
+      const k = String(args.key || "").trim();
+      const v = String(args.value ?? "");
+      if (!k || k.length > 200 || !/^fnw_/i.test(k)) {
+        return jsonToolResult("Chave inv\xE1lida.", { ok: false, error: "Chave deve come\xE7ar com fnw_." });
+      }
+      if (v.length > 512 * 1024) {
+        return jsonToolResult("Valor muito grande.", { ok: false, error: "Limite de 512 KB por chave." });
+      }
+      const store = readJsonFile("dim_storage.json", { items: {} });
+      if (!store.items || typeof store.items !== "object") store.items = {};
+      store.items[k] = v;
+      writeJsonFile("dim_storage.json", store);
+      return jsonToolResult("Storage gravado.", { ok: true, key: k });
     }
     if (name === "launch_local_protocol") {
       const res = launchLocalProtocol(args.uri);
