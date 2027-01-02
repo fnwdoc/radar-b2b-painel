@@ -70,9 +70,131 @@
   function getSavedLicenseCreds() {
     try {
       const c = JSON.parse(localStorage.getItem(LICENSE_CRED_KEY) || "null");
-      if (c && c.key && c.email) return { key: String(c.key).trim(), email: String(c.email).trim() };
+      if (c && c.key && c.email) {
+        return {
+          key: String(c.key).trim(),
+          email: String(c.email).trim(),
+          cliente: String(c.cliente || c.empresa || "").trim()
+        };
+      }
     } catch {}
     return null;
+  }
+
+  const LIC_META_CACHE_KEY = "fnw_lic_meta_cache_v1";
+  let _licMetaMem = null;
+  let _licMetaFetching = null;
+
+  function _readLicMetaCache(key, email) {
+    try {
+      const raw = JSON.parse(sessionStorage.getItem(LIC_META_CACHE_KEY) || "null");
+      if (raw && raw.key === key && raw.email === email && (Date.now() - Number(raw.ts || 0)) < 300000) {
+        return raw.data || null;
+      }
+    } catch {}
+    return null;
+  }
+
+  function _writeLicMetaCache(key, email, data) {
+    try {
+      sessionStorage.setItem(LIC_META_CACHE_KEY, JSON.stringify({ key, email, ts: Date.now(), data }));
+    } catch {}
+  }
+
+  async function fetchLicenseMetaSilently(force) {
+    const cred = getSavedLicenseCreds();
+    if (!cred) { _licMetaMem = null; refreshLicenseBadges(); return null; }
+    if (!force) {
+      const cached = _readLicMetaCache(cred.key, cred.email);
+      if (cached) { _licMetaMem = cached; refreshLicenseBadges(); return cached; }
+    }
+    if (_licMetaFetching) return _licMetaFetching;
+    _licMetaFetching = fetch(`${LICENSE_API_IA}?key=${encodeURIComponent(cred.key)}&email=${encodeURIComponent(cred.email)}`)
+      .then(r => r.json())
+      .then(d => {
+        if (d && typeof d === "object") {
+          _licMetaMem = d;
+          _writeLicMetaCache(cred.key, cred.email, d);
+          if (d.valid && (d.cliente || d.empresa)) {
+            try {
+              const cur = JSON.parse(localStorage.getItem(LICENSE_CRED_KEY) || "{}");
+              if (cur && cur.key === cred.key && !cur.cliente) {
+                cur.cliente = d.cliente || d.empresa;
+                localStorage.setItem(LICENSE_CRED_KEY, JSON.stringify(cur));
+              }
+            } catch {}
+          }
+          refreshLicenseBadges();
+        }
+        return d;
+      })
+      .catch(() => null)
+      .finally(() => { _licMetaFetching = null; });
+    return _licMetaFetching;
+  }
+
+  function _escLicHtml(s) {
+    return String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[m]));
+  }
+
+  function refreshLicenseBadges() {
+    const cred = getSavedLicenseCreds();
+    const meta = (_licMetaMem && cred && _licMetaMem._keyMatch !== false) ? _licMetaMem : (cred ? _readLicMetaCache(cred.key, cred.email) : null);
+    document.querySelectorAll(".fnw-lic-trigger").forEach(btn => {
+      if (!cred) {
+        btn.classList.remove("lic-ok", "lic-bad");
+        btn.classList.add("lic-none");
+        btn.innerHTML = `<span class="fnw-lic-dot"></span><span>Sem Licença</span>`;
+        btn.title = "Nenhuma licença conectada — clique para conectar sua chave FNW";
+      } else if (meta && meta.valid === false) {
+        btn.classList.remove("lic-ok", "lic-none");
+        btn.classList.add("lic-bad");
+        btn.innerHTML = `<span class="fnw-lic-dot"></span><span>${_escLicHtml(cred.key.slice(0, 14))} (Inválida)</span>`;
+        btn.title = `Licença ${cred.key} inválida ou expirada — clique para trocar`;
+      } else {
+        btn.classList.remove("lic-bad", "lic-none");
+        btn.classList.add("lic-ok");
+        const cli = (meta && (meta.cliente || meta.empresa)) || cred.cliente || "";
+        const shortCli = cli ? (cli.length > 16 ? cli.slice(0, 15) + "…" : cli) : "";
+        const shortKey = cred.key.length > 15 ? cred.key.slice(0, 14) + "…" : cred.key;
+        btn.innerHTML = `<span class="fnw-lic-dot"></span><span>${_escLicHtml(shortCli ? `${shortCli} • ${shortKey}` : shortKey)}</span>`;
+        btn.title = `Licença ativa: ${cred.key}${cli ? " • " + cli : ""} (${cred.email}) — clique para ver detalhes ou trocar`;
+      }
+    });
+    document.querySelectorAll(".fnw-lic-info-body").forEach(box => {
+      if (!cred) {
+        box.innerHTML = `
+          <div style="padding:8px 10px;border-radius:9px;background:#fef3c7;border:1px solid #f59e0b;color:#78350f;font-size:11.5px;line-height:1.4;">
+            <strong>⚠️ Nenhuma licença ativa</strong><br/>Conecte sua chave e e-mail abaixo para sincronizar todos os módulos e Dimensões.
+          </div>`;
+        return;
+      }
+      const isBad = meta && meta.valid === false;
+      const cli = (meta && (meta.cliente || meta.empresa)) || cred.cliente || "Operador Licenciado";
+      const tier = (meta && (meta.tier_label || meta.plano || meta.tier)) || "";
+      const exp = (meta && (meta.validade || meta.expires_at || meta.expira_em)) || "";
+      box.innerHTML = `
+        <div style="padding:8px 10px;border-radius:9px;background:${isBad ? "#fee2e2" : "#ecfdf5"};border:1px solid ${isBad ? "#ef4444" : "#10b981"};color:${isBad ? "#991b1b" : "#065f46"};font-size:11.5px;font-weight:800;margin-bottom:8px;">
+          ${isBad ? "❌ Licença expirada ou inválida" : "✅ Licença Ativa e Sincronizada"}
+        </div>
+        <div style="display:grid;gap:5px;font-size:11.5px;color:#334155;">
+          <div><strong style="color:#0f172a;">Conta:</strong> ${_escLicHtml(cli)}</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><strong style="color:#0f172a;">Chave:</strong> <code style="font-size:11px;background:#f1f5f9;padding:1px 5px;border-radius:4px;color:#0f172a;">${_escLicHtml(cred.key)}</code></span>
+            <button type="button" class="fnw-ap-reset fnw-lic-copy" data-key="${_escLicHtml(cred.key)}" style="flex-shrink:0;">📋 Copiar</button>
+          </div>
+          <div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><strong style="color:#0f172a;">E-mail:</strong> ${_escLicHtml(cred.email)}</div>
+          ${tier ? `<div><strong style="color:#0f172a;">Plano:</strong> ${_escLicHtml(tier)}</div>` : ""}
+          ${exp ? `<div><strong style="color:#0f172a;">Validade:</strong> ${_escLicHtml(String(exp).slice(0, 10))}</div>` : ""}
+        </div>`;
+      box.querySelector(".fnw-lic-copy")?.addEventListener("click", (ev) => {
+        const k = ev.currentTarget.getAttribute("data-key") || "";
+        navigator.clipboard?.writeText(k).then(() => {
+          ev.currentTarget.textContent = "✅ Copiado";
+          setTimeout(() => { ev.currentTarget.textContent = "📋 Copiar"; }, 1300);
+        }).catch(() => {});
+      });
+    });
   }
 
   function refreshIaBadges() {
@@ -167,14 +289,49 @@
     const st = document.createElement("style");
     st.id = "fnwThemeKitStyles";
     st.textContent = `
-      .fnw-kit-bar { display: inline-flex; align-items: center; gap: 6px; position: relative; }
-      .fnw-ap-wrap, .fnw-ia-wrap { position: relative; display: inline-block; }
-      .fnw-ap-menu, .fnw-ia-menu {
-        display: none; position: absolute; top: calc(100% + 6px); right: 0; width: 276px; box-sizing: border-box !important;
+      .fnw-kit-bar { display: inline-flex; align-items: center; gap: 6px; position: relative; flex-wrap: wrap; }
+      .fnw-ap-wrap, .fnw-ia-wrap, .fnw-lic-wrap { position: relative; display: inline-block; }
+      .fnw-ap-menu, .fnw-ia-menu, .fnw-lic-menu {
+        display: none; position: absolute; top: calc(100% + 6px); right: 0; width: 286px; box-sizing: border-box !important;
         background: #ffffff !important; color: #0f172a !important; border: 1px solid #cbd5e1 !important;
         border-radius: 14px; padding: 13px; box-shadow: 0 18px 40px rgba(2,6,23,.38); z-index: 9999; text-align: left;
       }
-      .fnw-ap-menu.open, .fnw-ia-menu.open { display: block; }
+      .fnw-ap-menu.open, .fnw-ia-menu.open, .fnw-lic-menu.open { display: block; }
+      .fnw-lic-trigger {
+        display: inline-flex !important; align-items: center !important; gap: 6px !important;
+        padding: 5px 10px !important; border-radius: 999px !important; font-size: 11.5px !important; font-weight: 800 !important;
+        cursor: pointer !important; white-space: nowrap !important; width: auto !important; margin: 0 !important;
+        max-width: 240px; overflow: hidden; text-overflow: ellipsis; transition: .15s;
+        background: rgba(16,185,129,.14) !important; border: 1px solid rgba(16,185,129,.55) !important; color: #34d399 !important;
+      }
+      body.fnw-themed[data-fnw-light="1"] .fnw-lic-trigger.lic-ok {
+        background: #d1fae5 !important; border-color: #10b981 !important; color: #065f46 !important;
+      }
+      .fnw-lic-trigger.lic-none {
+        background: rgba(245,158,11,.14) !important; border-color: rgba(245,158,11,.6) !important; color: #fbbf24 !important;
+      }
+      body.fnw-themed[data-fnw-light="1"] .fnw-lic-trigger.lic-none {
+        background: #fef3c7 !important; border-color: #f59e0b !important; color: #92400e !important;
+      }
+      .fnw-lic-trigger.lic-bad {
+        background: rgba(239,68,68,.16) !important; border-color: rgba(239,68,68,.65) !important; color: #fca5a5 !important;
+      }
+      body.fnw-themed[data-fnw-light="1"] .fnw-lic-trigger.lic-bad {
+        background: #fee2e2 !important; border-color: #ef4444 !important; color: #991b1b !important;
+      }
+      .fnw-lic-dot {
+        width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; background: #10b981;
+        box-shadow: 0 0 0 3px rgba(16,185,129,.22);
+      }
+      .fnw-lic-trigger.lic-none .fnw-lic-dot { background: #f59e0b; box-shadow: 0 0 0 3px rgba(245,158,11,.22); }
+      .fnw-lic-trigger.lic-bad .fnw-lic-dot { background: #ef4444; box-shadow: 0 0 0 3px rgba(239,68,68,.22); }
+      .fnw-lic-menu input,
+      body.fnw-themed .fnw-lic-menu input:not([type="color"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]) {
+        background: #ffffff !important; color: #0f172a !important; border: 1px solid #94a3b8 !important;
+        padding: 7px 9px !important; border-radius: 7px !important; font-size: 12px !important; width: 100% !important; margin-bottom: 6px; box-sizing: border-box !important;
+      }
+      .fnw-lic-menu input::placeholder,
+      body.fnw-themed .fnw-lic-menu input::placeholder { color: #64748b !important; opacity: 1 !important; }
       .fnw-ap-lbl { font-size: 10.5px; font-weight: 800; letter-spacing: .05em; color: #475569 !important; text-transform: uppercase; margin: 10px 0 6px; }
       .fnw-ap-lbl:first-child { margin-top: 0; }
       .fnw-ap-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
@@ -491,10 +648,34 @@
     const host = typeof selector === "string" ? document.querySelector(selector) : selector;
     if (!host) return;
     const showIa = opts.showIa !== false;
+    const _pathLowLic = (window.location.pathname || "").toLowerCase();
+    const _isPublicLpOrRoot = /\/(index\.html)?$|demo_lp|lp_saude|dimensions_radar|b2b_club|lead_club|checkout_fnw/.test(_pathLowLic);
+    const showLicense = (opts.showLicense !== undefined) ? !!opts.showLicense : !_isPublicLpOrRoot;
 
     const bar = document.createElement("span");
     bar.className = "fnw-kit-bar";
     bar.innerHTML = `
+      ${showLicense ? `
+      <div class="fnw-lic-wrap">
+        <button type="button" class="fnw-lic-trigger lic-none" title="Licença ativa FNW">
+          <span class="fnw-lic-dot"></span><span>Licença</span>
+        </button>
+        <div class="fnw-lic-menu">
+          <div class="fnw-ap-lbl">🛡️ Licença Ativa FNW</div>
+          <div class="fnw-lic-info-body"></div>
+          <div style="margin-top:9px;padding-top:8px;border-top:1px solid #e2e8f0;">
+            <button type="button" class="fnw-ap-reset fnw-lic-toggle-form" style="width:100% !important;text-align:center;margin-bottom:6px !important;">🔄 Trocar / Conectar Licença</button>
+            <div class="fnw-lic-form" style="display:none;margin-top:6px;">
+              <input type="text" class="fnw-lic-inp-key" placeholder="Chave (ex.: FNW-XXXX-XXXX)" />
+              <input type="email" class="fnw-lic-inp-email" placeholder="E-mail da licença" />
+              <div style="display:flex;gap:6px;margin-top:2px;">
+                <button type="button" class="fnw-ap-reset fnw-lic-save" style="flex:1;background:#0284c7 !important;color:#fff !important;border-color:#0284c7 !important;">Salvar &amp; Aplicar</button>
+                <button type="button" class="fnw-ap-reset fnw-lic-logout" style="color:#b91c1c !important;border-color:#fca5a5 !important;" title="Desconectar licença deste navegador">🚪 Sair</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>` : ""}
       ${showIa ? `
       <div class="fnw-ia-wrap">
         <button type="button" class="btn fnw-ia-trigger" style="padding:6px 10px;font-size:12px;width:auto;margin:0;">🔑 IA</button>
@@ -569,13 +750,72 @@
 
     const apTrigger = bar.querySelector(".fnw-ap-trigger");
     const apMenu = bar.querySelector(".fnw-ap-menu");
+    const licTrigger = bar.querySelector(".fnw-lic-trigger");
+    const licMenu = bar.querySelector(".fnw-lic-menu");
     apTrigger.addEventListener("click", (e) => {
       e.stopPropagation();
       bar.querySelector(".fnw-ia-menu")?.classList.remove("open");
+      licMenu?.classList.remove("open");
       const willOpen = !apMenu.classList.contains("open");
       apMenu.classList.toggle("open");
       if (willOpen) positionMenu(apTrigger, apMenu);
     });
+
+    if (licTrigger && licMenu) {
+      licTrigger.addEventListener("click", (e) => {
+        e.stopPropagation();
+        apMenu.classList.remove("open");
+        bar.querySelector(".fnw-ia-menu")?.classList.remove("open");
+        const willOpen = !licMenu.classList.contains("open");
+        licMenu.classList.toggle("open");
+        if (willOpen) {
+          refreshLicenseBadges();
+          positionMenu(licTrigger, licMenu);
+          fetchLicenseMetaSilently(false);
+        }
+      });
+      const toggleFormBtn = licMenu.querySelector(".fnw-lic-toggle-form");
+      const formBox = licMenu.querySelector(".fnw-lic-form");
+      if (toggleFormBtn && formBox) {
+        toggleFormBtn.addEventListener("click", () => {
+          const open = formBox.style.display === "none";
+          formBox.style.display = open ? "block" : "none";
+          if (open) {
+            const c = getSavedLicenseCreds();
+            if (c) {
+              licMenu.querySelector(".fnw-lic-inp-key").value = c.key;
+              licMenu.querySelector(".fnw-lic-inp-email").value = c.email;
+            }
+          }
+        });
+      }
+      licMenu.querySelector(".fnw-lic-save")?.addEventListener("click", () => {
+        const k = String(licMenu.querySelector(".fnw-lic-inp-key")?.value || "").trim().toUpperCase();
+        const em = String(licMenu.querySelector(".fnw-lic-inp-email")?.value || "").trim().toLowerCase();
+        if (!k || !em) { alert("Informe a Chave e o E-mail da licença."); return; }
+        try {
+          localStorage.setItem(LICENSE_CRED_KEY, JSON.stringify({ key: k, email: em }));
+          sessionStorage.removeItem(LIC_META_CACHE_KEY);
+        } catch {}
+        _licMetaMem = null;
+        licMenu.classList.remove("open");
+        refreshLicenseBadges();
+        refreshIaBadges();
+        fetchLicenseMetaSilently(true).finally(() => location.reload());
+      });
+      licMenu.querySelector(".fnw-lic-logout")?.addEventListener("click", () => {
+        if (!confirm("Desconectar a licença ativa deste navegador?")) return;
+        try {
+          localStorage.removeItem(LICENSE_CRED_KEY);
+          sessionStorage.removeItem(LIC_META_CACHE_KEY);
+        } catch {}
+        _licMetaMem = null;
+        licMenu.classList.remove("open");
+        refreshLicenseBadges();
+        refreshIaBadges();
+        location.reload();
+      });
+    }
 
     const iaTrigger = bar.querySelector(".fnw-ia-trigger");
     const iaMenu = bar.querySelector(".fnw-ia-menu");
@@ -583,6 +823,7 @@
       iaTrigger.addEventListener("click", (e) => {
         e.stopPropagation();
         apMenu.classList.remove("open");
+        licMenu?.classList.remove("open");
         const k = getIaKeys();
         iaMenu.querySelector(".fnw-ia-gem").value = k.gemini;
         const willOpen = !iaMenu.classList.contains("open");
@@ -614,6 +855,7 @@
       if (!bar.contains(e.target)) {
         apMenu.classList.remove("open");
         iaMenu?.classList.remove("open");
+        licMenu?.classList.remove("open");
       }
     });
 
@@ -658,6 +900,10 @@
 
     applyTheme(loadState());
     refreshIaBadges();
+    if (showLicense) {
+      refreshLicenseBadges();
+      fetchLicenseMetaSilently(false);
+    }
 
     // Botão universal "🏠 Início" nos Addons abertos em aba própria (nunca aparece dentro de iframe/Visor nem nas LPs/Dimensões principais)
     try {
@@ -696,6 +942,12 @@
   window.addEventListener("storage", (e) => {
     if (e.key === STORE_KEY) applyTheme(loadState());
     if (e.key === IA_STORE_KEY) refreshIaBadges();
+    if (e.key === LICENSE_CRED_KEY) {
+      _licMetaMem = null;
+      refreshIaBadges();
+      refreshLicenseBadges();
+      fetchLicenseMetaSilently(true);
+    }
   });
   window.addEventListener("message", (e) => {
     if (e.data && e.data.type === "fnw_theme_sync") applyTheme(loadState());
