@@ -2770,27 +2770,52 @@
       if (Array.isArray(sig._geoPt)) mostrarPulsoNoPino(sig._geoPt);
 
       const emp = sig.nome_fantasia || sig.razao_social || "Empresa";
+      const empClean = String(emp).replace(/\([^)]*\)/g, " ").replace(/[\/|]+/g, " ").replace(/\s+/g, " ").trim();
       const cid = sig.cidade_uf || "Brasil";
+      const cidOnly = String(cid).split(/[\/\-–]/)[0].trim();
       const cnpjDig = String(sig.cnpj || "").replace(/\D/g, "");
-      const siteUrl = sig.site ? (/^https?:\/\//i.test(sig.site) ? sig.site : "https://" + sig.site) : `https://www.google.com/search?q=${encodeURIComponent('"' + emp + '" ' + cid)}`;
-      const mapsUrl = sig.maps_url || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(emp + " " + cid)}`;
-      const liUrl = sig.linkedin || `https://www.linkedin.com/search/results/companies/?keywords=${encodeURIComponent(emp)}`;
-      const cnpjUrl = cnpjDig.length === 14 ? `https://cnpj.biz/${cnpjDig}` : `https://www.google.com/search?q=${encodeURIComponent('CNPJ "' + emp + '" ' + cid)}`;
+      const rawSite = sig.site ? (/^https?:\/\//i.test(sig.site) ? sig.site : "https://" + sig.site) : "";
+      const siteUrl = rawSite || `https://www.google.com/search?q=${encodeURIComponent('"' + empClean + '" ' + cidOnly)}`;
+      let siteDomain = "";
+      try { if (rawSite) siteDomain = new URL(rawSite).hostname.replace(/^www\./i, ""); } catch {}
+      const contentQuery = siteDomain
+        ? `(site:${siteDomain} OR site:linkedin.com "${empClean}") (blog OR artigo OR case OR clientes OR "como funciona")`
+        : `"${empClean}" ${cidOnly} (blog OR artigo OR case OR linkedin OR youtube)`.trim();
+      const contentUrl = `https://www.google.com/search?q=${encodeURIComponent(contentQuery)}`;
+      const instaRaw = String(sig.instagram || "").trim();
+      const instaUrl = instaRaw
+        ? (/^https?:\/\//i.test(instaRaw) ? instaRaw : "https://instagram.com/" + instaRaw.replace(/^@/, ""))
+        : `https://www.google.com/search?q=${encodeURIComponent(`site:instagram.com "${empClean}" ${cidOnly}`.trim())}`;
+      const mapsUrl = sig.maps_url || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(empClean + " " + cidOnly)}`;
+      const liUrl = sig.linkedin || `https://www.linkedin.com/search/results/companies/?keywords=${encodeURIComponent(empClean)}`;
+      const decRaw = String(sig.decisor_nome || "").trim();
+      const isGenericDec = !decRaw || /^(s[oó]cio|diretor|gestor|gerente|comercial|decisor|propriet[aá]rio|respons[aá]vel|a confirmar|n[aã]o informado)/i.test(decRaw);
+      const decClean = decRaw.replace(/\([^)]*\)/g, "").trim().split(/\s+/).slice(0, 2).join(" ");
+      const liDecQuery = isGenericDec ? `${empClean} ${cidOnly}`.trim() : `${decClean} ${empClean}`.trim();
+      const liDecUrl = `https://www.linkedin.com/search/results/people/?keywords=${encodeURIComponent(liDecQuery)}`;
+      const liDecLbl = isGenericDec ? "👤 Decisores (LinkedIn)" : `👤 LinkedIn (${decRaw.split(" ")[0]})`;
+      const gDecUrl = !isGenericDec ? `https://www.google.com/search?q=${encodeURIComponent(`${decClean} ${empClean} ${cidOnly}`.trim())}` : "";
+      const cnpjUrl = cnpjDig.length === 14 ? `https://cnpj.biz/${cnpjDig}` : `https://www.google.com/search?q=${encodeURIComponent('CNPJ "' + empClean + '" ' + cidOnly)}`;
 
       document.getElementById("trTitle").textContent = emp;
       document.getElementById("trSub").textContent = `${sig.razao_social && sig.razao_social !== emp ? sig.razao_social + " • " : ""}📍 ${cid}${sig.cnpj ? " • " + sig.cnpj : ""}`;
       document.getElementById("trObsInput").value = "";
 
+      const safeU = (u) => String(u || "").replace(/'/g, "%27");
       const body = document.getElementById("trBody");
       if (body) {
         body.innerHTML = `
           <div class="triage-box">
-            <strong style="color:#38bdf8;display:block;margin-bottom:3px;">🌐 Auditar Canais antes de aceitar (Popup Lateral)</strong>
+            <strong style="color:#38bdf8;display:block;margin-bottom:5px;">🌐 Auditar Canais antes de aceitar (Popup Lateral)</strong>
             <div style="display:flex;gap:5px;flex-wrap:wrap;">
-              <button type="button" class="btn sec" style="padding:4px 8px;font-size:11px;" onclick="openTriagemPopupLink('${siteUrl.replace(/'/g, "%27")}')">🌐 Site ↗</button>
-              <button type="button" class="btn sec" style="padding:4px 8px;font-size:11px;" onclick="openTriagemPopupLink('${mapsUrl.replace(/'/g, "%27")}')">📍 Maps ↗</button>
-              <button type="button" class="btn sec" style="padding:4px 8px;font-size:11px;" onclick="openTriagemPopupLink('${liUrl.replace(/'/g, "%27")}')">💼 LinkedIn ↗</button>
-              <button type="button" class="btn sec" style="padding:4px 8px;font-size:11px;" onclick="openTriagemPopupLink('${cnpjUrl.replace(/'/g, "%27")}')">🏢 CNPJ ↗</button>
+              <button type="button" class="btn sec" style="padding:4px 8px;font-size:11px;" onclick="openTriagemPopupLink('${safeU(siteUrl)}')">🌐 Site ↗</button>
+              <button type="button" class="btn sec" style="padding:4px 8px;font-size:11px;" onclick="openTriagemPopupLink('${safeU(contentUrl)}')" title="Buscar blog, artigos, cases e posts da empresa">📰 Conteúdo &amp; Posts ↗</button>
+              <button type="button" class="btn sec" style="padding:4px 8px;font-size:11px;" onclick="openTriagemPopupLink('${safeU(instaUrl)}')">📸 Instagram ↗</button>
+              <button type="button" class="btn sec" style="padding:4px 8px;font-size:11px;" onclick="openTriagemPopupLink('${safeU(liUrl)}')">💼 LinkedIn Emp. ↗</button>
+              <button type="button" class="btn sec" style="padding:4px 8px;font-size:11px;border-color:#0ea5e9;" onclick="openTriagemPopupLink('${safeU(liDecUrl)}')" title="Buscar o decisor diretamente no LinkedIn (Pessoas)">${liDecLbl} ↗</button>
+              ${gDecUrl ? `<button type="button" class="btn sec" style="padding:4px 8px;font-size:11px;" onclick="openTriagemPopupLink('${safeU(gDecUrl)}')">🔎 Google (${decRaw.split(" ")[0]}) ↗</button>` : ""}
+              <button type="button" class="btn sec" style="padding:4px 8px;font-size:11px;" onclick="openTriagemPopupLink('${safeU(mapsUrl)}')">📍 Maps ↗</button>
+              <button type="button" class="btn sec" style="padding:4px 8px;font-size:11px;" onclick="openTriagemPopupLink('${safeU(cnpjUrl)}')">🏢 CNPJ ↗</button>
             </div>
           </div>
           <div class="triage-box"><strong>📌 Fato Verificável:</strong><br/>${sig.fato_verificavel || "Empresa ativa verificada."}</div>
