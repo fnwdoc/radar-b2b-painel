@@ -101,6 +101,18 @@
       border: 3.5px solid #ea580c; background: rgba(249,115,22,.32);
       animation: mapPulseRing 0.9s ease-out infinite;
     }
+    .map-live-pin {
+      width: 26px; height: 26px; border-radius: 999px;
+      background: #059669; border: 2.5px solid #ffffff; color: #ffffff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 900; cursor: pointer;
+      box-shadow: 0 0 0 5px rgba(16,185,129,.35), 0 6px 16px rgba(0,0,0,.45);
+      transition: transform .15s, border-color .15s, background .15s;
+    }
+    .map-live-pin.active-triage {
+      background: #ea580c; border-color: #fef08a; transform: scale(1.22);
+      box-shadow: 0 0 0 7px rgba(249,115,22,.42), 0 8px 22px rgba(234,88,12,.55);
+    }
     .leaflet-popup-content-wrapper {
       border: 3px solid #ea580c !important;
       border-radius: 12px !important;
@@ -928,6 +940,7 @@
 
     let map = null;
     let markersLayer = null;
+    let liveSignalsLayer = null;
     let routeLayer = null;
     let pulseLayer = null;
     let allLeads = [];
@@ -2123,6 +2136,15 @@
       if (btn) { btn.disabled = true; btn.classList.add("is-on"); btn.textContent = "🟢 Varrendo Região..."; }
       try {
         await _resolveHudGeoPlaceNow(sc);
+        // Remove sinais antigos que ficaram fora da nova mira geográfica
+        if (sc && _incomingSignals.length) {
+          _incomingSignals = _incomingSignals.filter(s => {
+            if (!Array.isArray(s._geoPt)) return false;
+            const dKm = sc.centerLL.distanceTo(L.latLng(s._geoPt[0], s._geoPt[1])) / 1000;
+            return dKm <= Math.max(sc.radiusKm * 1.22, 15);
+          });
+          renderRadarSonarPings();
+        }
         _incomingQueueBuffer = [];
         await executarCicloBuscaContinua(true);
       } finally {
@@ -2345,16 +2367,14 @@
         _incomingSignals.forEach((sig, sIdx) => {
           const nLive = _incomingSignals.length;
           let x, y, distBadge = "AO VIVO";
-          if (isHudGeo && Array.isArray(sig._geoPt)) {
+          if (isHudGeo) {
+            if (!Array.isArray(sig._geoPt)) return;
             const p = map.latLngToContainerPoint(sig._geoPt);
-            let dx = p.x - geoSc.cx;
-            let dy = p.y - geoSc.cy;
+            const dx = p.x - geoSc.cx;
+            const dy = p.y - geoSc.cy;
             const dPx = Math.hypot(dx, dy);
-            const maxPx = geoSc.rPx * 0.90;
-            if (dPx > maxPx && dPx > 0) {
-              dx = (dx / dPx) * maxPx;
-              dy = (dy / dPx) * maxPx;
-            }
+            // Só mostra no disco quem realmente está dentro da área da mira (sem falsificar na borda!)
+            if (dPx > geoSc.rPx * 1.15) return;
             x = 50 + (dx / geoSc.rPx) * 50;
             y = 50 + (dy / geoSc.rPx) * 50;
             const dKm = geoSc.centerLL.distanceTo(L.latLng(sig._geoPt[0], sig._geoPt[1])) / 1000;
@@ -2384,6 +2404,7 @@
           layer.appendChild(btn);
         });
       }
+      renderLiveSignalsOnMap();
 
       if (!showAccepted && bar) {
         bar.classList.remove("show");
@@ -2475,22 +2496,69 @@
       }
     }
 
+    function renderLiveSignalsOnMap() {
+      if (!liveSignalsLayer || !map) return;
+      liveSignalsLayer.clearLayers();
+      const showLive = _radarLayerMode === "both" || _radarLayerMode === "live";
+      if (!showLive || !_incomingSignals.length) return;
+      _incomingSignals.forEach((sig, sIdx) => {
+        if (!Array.isArray(sig._geoPt)) return;
+        const isSel = _activeTriageIdx === sIdx;
+        const nm = sig.nome_fantasia || sig.razao_social || "Novo Sinal";
+        const cid = sig.cidade_uf || "";
+        const icon = L.divIcon({
+          className: "",
+          html: `<div class="map-live-pin ${isSel ? "active-triage" : ""}" title="${nm}${cid ? " • " + cid : ""}">⚡</div>`,
+          iconSize: [26, 26],
+          iconAnchor: [13, 13]
+        });
+        const mk = L.marker(sig._geoPt, { icon, zIndexOffset: isSel ? 950 : 750 }).addTo(liveSignalsLayer);
+        mk.bindTooltip(`⚡ <strong>${nm}</strong>${cid ? " • " + cid : ""}`, { direction: "top", offset: [0, -14] });
+        mk.on("click", () => abrirTriagemSinal(sIdx));
+      });
+    }
+
+    function _getCitiesAndUfsInScope(geoSc) {
+      const cities = [];
+      const ufsSet = new Set();
+      if (!geoSc || !geoSc.centerLL) return { cities, ufs: [] };
+      const maxKm = Math.max(geoSc.radiusKm * 1.12, 25);
+      Object.entries(BR_COORDS).forEach(([k, pt]) => {
+        const dKm = geoSc.centerLL.distanceTo(L.latLng(pt[0], pt[1])) / 1000;
+        if (dKm <= maxKm) {
+          const [cName, uf] = k.split("|");
+          const cap = cName.replace(/\b\w/g, ch => ch.toUpperCase());
+          cities.push({ label: `${cap}/${uf.toUpperCase()}`, uf: uf.toUpperCase(), dKm });
+          ufsSet.add(uf.toUpperCase());
+        }
+      });
+      Object.entries(UF_CENTRO).forEach(([uf, pt]) => {
+        const dKm = geoSc.centerLL.distanceTo(L.latLng(pt[0], pt[1])) / 1000;
+        if (dKm <= maxKm + 140) ufsSet.add(uf.toUpperCase());
+      });
+      cities.sort((a, b) => a.dKm - b.dKm);
+      return { cities: cities.map(x => x.label).slice(0, 12), ufs: Array.from(ufsSet) };
+    }
+
     async function _geocodificarSinalRecebido(sig, idx) {
       try {
         const raw = String(sig.cidade_uf || "").trim();
         const parts = raw.split(/[\/,\-]/).map(s => s.trim()).filter(Boolean);
-        const cid = parts[0] || _hudGeoPlace.cidade || "";
-        const uf = parts[1] || _hudGeoPlace.estado || "";
-        let pt = null;
-        if (cid) pt = await geocodificarCidade(cid, uf);
-        if (!pt && _hudGeoScope) pt = [_hudGeoScope.lat, _hudGeoScope.lng];
-        if (Array.isArray(pt)) {
-          // Pequeno espalhamento proporcional ao raio da mira para evitar sobreposição exata
-          const jitterDeg = _hudGeoScope ? Math.min(0.06, Math.max(0.002, (_hudGeoScope.radiusKm / 111) * 0.24)) : 0.015;
+        const cid = parts[0] || "";
+        const uf = parts[1] || "";
+        if (!cid && !uf) { sig._geoPt = null; return; }
+        const pt = await geocodificarCidade(cid, uf);
+        if (Array.isArray(pt) && !(pt[0] === -14.235 && pt[1] === -51.9253)) {
+          // Pequeno espalhamento local (máx ~2km) apenas para evitar dois pinos na mesma cidade ficarem 100% empilhados
+          const jitterDeg = _hudGeoScope ? Math.min(0.025, Math.max(0.002, (_hudGeoScope.radiusKm / 111) * 0.08)) : 0.012;
           const ang = ((idx + 1) * 2.15);
           sig._geoPt = [pt[0] + Math.sin(ang) * jitterDeg, pt[1] + Math.cos(ang) * jitterDeg];
+        } else {
+          sig._geoPt = null;
         }
-      } catch {}
+      } catch {
+        sig._geoPt = null;
+      }
     }
 
     async function executarCicloBuscaContinua(forceOneShot) {
@@ -2518,12 +2586,13 @@
 
       const useHudGeo = (_stageMode === "hud" && _hudGeoLock);
       const geoSc = useHudGeo ? (updateHudGeoScope(false) || _hudGeoScope) : null;
+      const inScope = (useHudGeo && geoSc) ? _getCitiesAndUfsInScope(geoSc) : { cities: [], ufs: [] };
 
       _contFetching = true;
       syncHudScanBtnState();
       if (useHudGeo && geoSc) {
-        const regLbl = _hudGeoPlace.label || `${geoSc.lat.toFixed(2)}, ${geoSc.lng.toFixed(2)}`;
-        _setContStatus(`🎯 Varrendo empresas reais em ${regLbl} (Raio ${fmtGeoKm(geoSc.radiusKm)})...`, true);
+        const regLbl = _hudGeoPlace.label || (inScope.cities[0] || `${geoSc.lat.toFixed(2)}, ${geoSc.lng.toFixed(2)}`);
+        _setContStatus(`🎯 Varrendo empresas reais estritamente em ${regLbl} (Raio ${fmtGeoKm(geoSc.radiusKm)})...`, true);
       } else {
         _setContStatus("🔍 Radar varrendo novas empresas reais (Brasil/Global)...", true);
       }
@@ -2540,16 +2609,24 @@
           const cc = (_hudGeoPlace.countryCode || "br").toLowerCase();
           paisParam = (cc === "br") ? "br" : (cc === "us" ? "us" : "global");
           const rTxt = fmtGeoKm(geoSc.radiusKm);
+          const ufsTxt = inScope.ufs.length ? inScope.ufs.join(", ") : (_hudGeoPlace.estado || "");
+          const citiesTxt = inScope.cities.length ? inScope.cities.join(", ") : (_hudGeoPlace.cidade || _hudGeoPlace.label || "");
           if (geoSc.radiusKm <= 6 && _hudGeoPlace.bairro && _hudGeoPlace.cidade) {
-            geoTargetTxt = `localizadas no bairro ${_hudGeoPlace.bairro}, ${_hudGeoPlace.cidade}/${_hudGeoPlace.estado} (raio exato de ${rTxt})`;
+            geoTargetTxt = `SEDIADAS EXCLUSIVAMENTE no bairro ${_hudGeoPlace.bairro} ou em ${_hudGeoPlace.cidade}/${_hudGeoPlace.estado} (raio de ${rTxt})`;
           } else if (geoSc.radiusKm <= 60 && _hudGeoPlace.cidade) {
-            geoTargetTxt = `localizadas em ${_hudGeoPlace.cidade}${_hudGeoPlace.estado ? "/" + _hudGeoPlace.estado : ""} e entorno imediato (raio de ${rTxt})`;
+            geoTargetTxt = `SEDIADAS EXCLUSIVAMENTE em ${_hudGeoPlace.cidade}${_hudGeoPlace.estado ? "/" + _hudGeoPlace.estado : ""} e cidades vizinhas num raio de ${rTxt}`;
+          } else if (citiesTxt) {
+            geoTargetTxt = `SEDIADAS EXCLUSIVAMENTE nos estados [${ufsTxt}] (cidades como ${citiesTxt}) dentro do raio de ${rTxt}`;
           } else if (_hudGeoPlace.label) {
-            geoTargetTxt = `na região de ${_hudGeoPlace.label} (raio de ${rTxt})`;
+            geoTargetTxt = `SEDIADAS EXCLUSIVAMENTE na região de ${_hudGeoPlace.label} (raio de ${rTxt})`;
           } else {
-            geoTargetTxt = `próximas às coordenadas ${geoSc.lat.toFixed(3)}, ${geoSc.lng.toFixed(3)} (raio de ${rTxt})`;
+            geoTargetTxt = `SEDIADAS EXCLUSIVAMENTE próximas a ${geoSc.lat.toFixed(3)}, ${geoSc.lng.toFixed(3)} (raio de ${rTxt})`;
           }
-          geoHintExtra = `FOCO GEOGRÁFICO ESTRITO DA MIRA DO RADAR: priorize empresas reais ${geoTargetTxt}, centro GPS (${geoSc.lat.toFixed(4)}, ${geoSc.lng.toFixed(4)}), área N:${geoSc.bbox.n.toFixed(3)} S:${geoSc.bbox.s.toFixed(3)} L:${geoSc.bbox.e.toFixed(3)} O:${geoSc.bbox.w.toFixed(3)}.`;
+          const forbiddenUfs = ["SP", "RJ", "MG", "PR", "SC", "RS", "DF"].filter(u => !inScope.ufs.includes(u));
+          const forbidNote = (paisParam === "br" && inScope.ufs.length && forbiddenUfs.length)
+            ? ` É TERMINANTEMENTE PROIBIDO retornar empresas sediadas em ${forbiddenUfs.join("/")} ou fora dos estados ${ufsTxt}.`
+            : "";
+          geoHintExtra = `REGRA GEOGRÁFICA INVIOLÁVEL: retorne APENAS empresas reais com matriz/unidade ${geoTargetTxt}.${forbidNote} Coordenadas do centro da mira: (${geoSc.lat.toFixed(4)}, ${geoSc.lng.toFixed(4)}).`;
         } else if (ufSel) {
           geoTargetTxt = `no estado ${ufSel}`;
         }
@@ -2558,41 +2635,82 @@
           icpSel !== "ALL" ? icpSel : "",
           buscaTxt,
           geoTargetTxt
-        ].filter(Boolean).join(" ") || "Empresas B2B qualificadas no Brasil";
+        ].filter(Boolean).join(" — ") || "Empresas B2B qualificadas no Brasil";
 
-        const seenNames = allLeads.map(x => x.nome_fantasia || x.razao_social).concat(_incomingSignals.map(x => x.nome_fantasia || x.razao_social)).filter(Boolean).slice(-60);
-        const hintFinal = [geoHintExtra, _contLastHint].filter(Boolean).join(" | ");
+        const existingKeys = new Set(allLeads.map(getLeadAnchorKey).concat(_incomingSignals.map(getLeadAnchorKey)));
+        let rejectedOutOfArea = [];
+        let acceptedNovos = [];
 
-        const resp = await fetch(MAP_API_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "gerar_lote_dimensions_search",
-            key: cred.key,
-            email: cred.email,
-            empresa: cred.cliente || "Operação B2B",
-            perfil_alvo: perfilAlvo,
-            pais: paisParam,
-            qtd: 3,
-            seen: seenNames,
-            approved: _contApprovedMem.slice(-15),
-            rejected: _contRejectedMem.slice(-15),
-            hint: hintFinal
-          })
-        });
-        const data = await resp.json();
-        if (data && data.ok && Array.isArray(data.leads) && data.leads.length) {
-          const existingKeys = new Set(allLeads.map(getLeadAnchorKey).concat(_incomingSignals.map(getLeadAnchorKey)));
-          const novos = data.leads.filter(l => !existingKeys.has(getLeadAnchorKey(l)));
-          if (novos.length) {
-            await Promise.all(novos.map((s, idx) => _geocodificarSinalRecebido(s, idx)));
-            _incomingQueueBuffer.push(...novos);
-            _soltarProximoSinalDoBuffer(Boolean(forceOneShot));
+        const runAttempt = async (attemptNum) => {
+          const seenNames = allLeads.map(x => x.nome_fantasia || x.razao_social)
+            .concat(_incomingSignals.map(x => x.nome_fantasia || x.razao_social))
+            .concat(rejectedOutOfArea)
+            .filter(Boolean).slice(-65);
+          const retryBoost = attemptNum > 1
+            ? ` ATENÇÃO CRÍTICA: sua resposta anterior trouxe empresas FORA DA ÁREA DA MIRA (${rejectedOutOfArea.join(", ")}), que foram descartadas! Traga SOMENTE empresas com cidade_uf REAL dentro de ${inScope.cities.slice(0, 8).join(", ") || _hudGeoPlace.label}!`
+            : "";
+          const hintFinal = [geoHintExtra + retryBoost, _contLastHint].filter(Boolean).join(" | ");
+
+          const resp = await fetch(MAP_API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              action: "gerar_lote_dimensions_search",
+              key: cred.key,
+              email: cred.email,
+              empresa: cred.cliente || "Operação B2B",
+              perfil_alvo: perfilAlvo,
+              pais: paisParam,
+              qtd: 4,
+              seen: seenNames,
+              approved: _contApprovedMem.slice(-15),
+              rejected: _contRejectedMem.slice(-15),
+              hint: hintFinal
+            })
+          });
+          const data = await resp.json();
+          if (!data || !data.ok || !Array.isArray(data.leads) || !data.leads.length) return { ok: false, err: data && data.error };
+
+          const dedup = data.leads.filter(l => !existingKeys.has(getLeadAnchorKey(l)));
+          await Promise.all(dedup.map((s, idx) => _geocodificarSinalRecebido(s, idx)));
+
+          if (useHudGeo && geoSc) {
+            const maxAllowedKm = Math.max(geoSc.radiusKm * 1.18, 18);
+            dedup.forEach(s => {
+              const nm = s.nome_fantasia || s.razao_social || "Empresa";
+              if (!Array.isArray(s._geoPt)) {
+                rejectedOutOfArea.push(`${nm} (${s.cidade_uf || "sem local"})`);
+                return;
+              }
+              const dKm = geoSc.centerLL.distanceTo(L.latLng(s._geoPt[0], s._geoPt[1])) / 1000;
+              if (dKm <= maxAllowedKm) {
+                acceptedNovos.push(s);
+              } else {
+                rejectedOutOfArea.push(`${nm} (${s.cidade_uf || "?"} • ${fmtGeoKm(dKm)})`);
+              }
+            });
           } else {
-            _setContStatus("📡 Região varrida — nenhum novo CNPJ fora da sua lista atual.", true);
+            acceptedNovos.push(...dedup);
           }
+          return { ok: true };
+        };
+
+        const r1 = await runAttempt(1);
+        if (useHudGeo && geoSc && !acceptedNovos.length && rejectedOutOfArea.length) {
+          _setContStatus(`🎯 Filtrados ${rejectedOutOfArea.length} fora do raio — refazendo varredura estrita em ${_hudGeoPlace.label || "sua mira"}...`, true);
+          await runAttempt(2);
+        }
+
+        if (acceptedNovos.length) {
+          const toDeliver = acceptedNovos.slice(0, 3);
+          _incomingQueueBuffer.push(...toDeliver);
+          _soltarProximoSinalDoBuffer(Boolean(forceOneShot));
+        } else if (rejectedOutOfArea.length) {
+          _setContStatus(`🛡️ ${rejectedOutOfArea.length} empresa(s) fora do círculo foram bloqueadas (nenhuma intrusa!). Tente clicar em Varrer Região novamente ou ampliar o raio.`, true);
+        } else if (!r1.ok) {
+          _setContStatus("⚠️ " + (r1.err || "Sem novos sinais nesta região."), true);
         } else {
-          _setContStatus("⚠️ " + ((data && data.error) || "Sem novos sinais nesta região."), true);
+          _setContStatus("📡 Região varrida — nenhum novo CNPJ fora da sua lista atual.", true);
         }
       } catch (e) {
         _setContStatus("⚠️ Erro de conexão na varredura. Tente novamente.", true);
@@ -2627,6 +2745,7 @@
       if (!sig) return;
       _activeTriageIdx = sIdx;
       renderRadarSonarPings();
+      if (Array.isArray(sig._geoPt)) mostrarPulsoNoPino(sig._geoPt);
 
       const emp = sig.nome_fantasia || sig.razao_social || "Empresa";
       const cid = sig.cidade_uf || "Brasil";
@@ -2909,6 +3028,7 @@
         maxZoom: 18
       }).addTo(map);
       markersLayer = L.layerGroup().addTo(map);
+      liveSignalsLayer = L.layerGroup().addTo(map);
       routeLayer = L.layerGroup().addTo(map);
       pulseLayer = L.layerGroup().addTo(map);
       map.on("move zoom", _onHudViewportLiveChange);
