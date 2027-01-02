@@ -142,21 +142,49 @@
     .hud-viewport.mode-radar .radar-disc-wrap { opacity: 1; }
     .radar-disc {
       position: absolute; inset: 0; border-radius: 50%; overflow: hidden;
-      background: radial-gradient(circle at 50% 50%, rgba(14,165,233,.08) 0%, rgba(9,16,29,.28) 78%);
-      border: 1.5px solid rgba(56,189,248,.55);
-      box-shadow: inset 0 0 32px rgba(14,165,233,.16);
+      background: radial-gradient(circle at 50% 50%, var(--lp-radar-glow, rgba(14,165,233,.08)) 0%, var(--lp-radar-bg, rgba(9,16,29,.28)) 78%);
+      border: 1.5px solid var(--lp-radar-accent, #38bdf8);
+      box-shadow: inset 0 0 32px var(--lp-radar-glow, rgba(14,165,233,.16));
     }
     .radar-sweep {
       position: absolute; inset: 0; border-radius: 50%;
-      background: conic-gradient(from 0deg, rgba(16,185,129,.34) 0deg, rgba(16,185,129,.08) 42deg, transparent 78deg);
-      animation: lpRadarSpin 6.5s linear infinite;
+      background: conic-gradient(from 0deg, var(--lp-sweep-strong, rgba(16,185,129,.34)) 0deg, var(--lp-sweep-soft, rgba(16,185,129,.08)) 42deg, transparent 78deg);
+      animation: lpRadarSpin var(--lp-spin-dur, 6.5s) linear infinite;
     }
+    .radar-sweep.paused { animation-play-state: paused !important; }
     @keyframes lpRadarSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
     .radar-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .radar-svg circle, .radar-svg line { stroke: var(--lp-radar-accent, #38bdf8) !important; }
+    .radar-svg text { fill: var(--lp-radar-accent, #38bdf8) !important; }
     .radar-core {
       position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; transform: translate(-50%,-50%);
-      border-radius: 50%; background: #38bdf8; box-shadow: 0 0 12px #38bdf8;
+      border-radius: 50%; background: var(--lp-radar-accent, #38bdf8); box-shadow: 0 0 12px var(--lp-radar-accent, #38bdf8);
     }
+    .hud-viewport[data-rtheme="claro"] { background: #e2e8f0; }
+    .hud-viewport[data-rtheme="grafite"] { background: #1e293b; }
+    .hud-viewport[data-rtheme="tatico"] { background: #041b15; }
+    .lp-appear-pop {
+      display: none; position: absolute; top: 54px; right: 12px; z-index: 490; width: 258px;
+      padding: 12px; border-radius: 13px;
+      background: var(--fnw-card, #111827); color: var(--fnw-text, #f8fafc);
+      border: 1.5px solid var(--fnw-accent, #0ea5e9); box-shadow: 0 18px 46px rgba(0,0,0,.48);
+      font-size: 11.5px;
+    }
+    .lp-appear-pop.open { display: block; }
+    .lp-ap-lbl { font-size: 10px; font-weight: 900; text-transform: uppercase; letter-spacing: .05em; color: var(--fnw-muted, #94a3b8); margin: 8px 0 5px; }
+    .lp-ap-lbl:first-child { margin-top: 0; }
+    .lp-ap-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+    .lp-sw { width: 22px; height: 22px; border-radius: 999px; border: 2px solid rgba(255,255,255,.7); cursor: pointer; padding: 0; }
+    .lp-zoom-seg {
+      display: inline-flex; align-items: center; gap: 2px; padding: 2px 4px; border-radius: 8px;
+      background: var(--fnw-card, #111827); border: 1px solid var(--fnw-border, #334155);
+      font-size: 11px; font-weight: 800;
+    }
+    .lp-zoom-seg button {
+      border: none; background: transparent; color: var(--fnw-text, #f8fafc);
+      padding: 3px 6px; border-radius: 5px; font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+    .lp-zoom-seg button:hover { background: rgba(14,165,233,.18); }
     .radar-pings { position: absolute; inset: 0; }
     .lp-ping {
       position: absolute; transform: translate(-50%,-50%); pointer-events: auto; cursor: pointer;
@@ -370,8 +398,53 @@
               <button type="button" class="active" id="fgMapBtn" onclick="setLpFg('map')">1º Mapa</button>
               <button type="button" id="fgRadBtn" onclick="setLpFg('radar')">1º Radar</button>
             </div>
+            <label id="lpOpacityWrap" style="display:inline-flex;align-items:center;gap:5px;margin:0;font-size:11px;font-weight:800;color:var(--fnw-muted,#94a3b8);cursor:pointer;" title="Ajustar transparência da camada de fundo">
+              <span id="lpOpLbl">Radar:</span>
+              <input id="lpOpRange" type="range" min="15" max="100" value="48" oninput="setLpHudOpacity(this.value)" style="width:66px;margin:0;padding:0;accent-color:#ea580c;cursor:pointer;" />
+              <span id="lpOpVal" style="min-width:28px;font-family:ui-monospace,monospace;">48%</span>
+            </label>
           </div>
-          <span class="geo-pill" id="lpGeoPill">📍 Posicione o mapa na sua região</span>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <div class="lp-zoom-seg">
+              <button type="button" onclick="toggleLpAppearPop(event)" title="Aparência do Visor do Radar (tema, cor da agulha, velocidade)">🎨 Visual</button>
+              <button type="button" id="btnLpSpin" onclick="toggleLpRadarSpin()" title="Pausar ou retomar agulha">⏸</button>
+              <button type="button" onclick="adjustLpRadarZoom(-0.12)" title="Diminuir disco do radar">−</button>
+              <span id="lpZoomVal" style="padding:0 3px;font-family:ui-monospace,monospace;color:var(--fnw-accent,#38bdf8);">100%</span>
+              <button type="button" onclick="adjustLpRadarZoom(0.12)" title="Aumentar disco do radar">+</button>
+              <button type="button" onclick="setLpRadarZoom(1)" title="Resetar tamanho 100%">1:1</button>
+            </div>
+            <span class="geo-pill" id="lpGeoPill">📍 Posicione o mapa na sua região</span>
+          </div>
+        </div>
+
+        <!-- POPOVER DE APARÊNCIA DO RADAR NO TOPO DO VISOR -->
+        <div class="lp-appear-pop" id="lpAppearPop" onclick="event.stopPropagation()">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <strong>🎨 Aparência do Radar</strong>
+            <button type="button" class="btn sec sm" style="padding:2px 6px;" onclick="toggleLpAppearPop()">✕</button>
+          </div>
+          <div class="lp-ap-lbl">Tema do Visor</div>
+          <div class="lp-ap-grid">
+            <button type="button" class="btn sec sm" onclick="setLpRadarStyle({theme:'escuro'})">🌑 Escuro</button>
+            <button type="button" class="btn sec sm" onclick="setLpRadarStyle({theme:'claro'})">☀️ Claro</button>
+            <button type="button" class="btn sec sm" onclick="setLpRadarStyle({theme:'grafite'})">🪨 Grafite</button>
+            <button type="button" class="btn sec sm" onclick="setLpRadarStyle({theme:'tatico'})">🟢 Tático</button>
+          </div>
+          <div class="lp-ap-lbl">Cor da Agulha &amp; Anéis</div>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="lp-sw" style="background:#38bdf8;" title="Ciano" onclick="setLpRadarStyle({accent:'#38bdf8'})"></button>
+            <button type="button" class="lp-sw" style="background:#10b981;" title="Esmeralda" onclick="setLpRadarStyle({accent:'#10b981'})"></button>
+            <button type="button" class="lp-sw" style="background:#f97316;" title="Laranja FNW" onclick="setLpRadarStyle({accent:'#f97316'})"></button>
+            <button type="button" class="lp-sw" style="background:#8b5cf6;" title="Roxo" onclick="setLpRadarStyle({accent:'#8b5cf6'})"></button>
+            <button type="button" class="lp-sw" style="background:#1e249b;" title="Azul FNW" onclick="setLpRadarStyle({accent:'#1e249b'})"></button>
+            <input type="color" id="lpAccentPicker" value="#38bdf8" oninput="setLpRadarStyle({accent:this.value})" style="width:26px;height:22px;padding:0;border:none;background:transparent;cursor:pointer;" />
+          </div>
+          <div class="lp-ap-lbl">Velocidade da Agulha</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;">
+            <button type="button" class="btn sec sm" onclick="setLpRadarStyle({speed:'10s'})">Suave</button>
+            <button type="button" class="btn sec sm" onclick="setLpRadarStyle({speed:'6.5s'})">Normal</button>
+            <button type="button" class="btn sec sm" onclick="setLpRadarStyle({speed:'3.5s'})">Rápida</button>
+          </div>
         </div>
 
         <div class="hud-viewport mode-hud fg-map" id="lpHudViewport">
@@ -635,7 +708,9 @@
       ["segHud", "segMap", "segRad"].forEach(id => document.getElementById(id)?.classList.remove("active"));
       document.getElementById(m === "hud" ? "segHud" : (m === "map" ? "segMap" : "segRad"))?.classList.add("active");
       const fgSeg = document.getElementById("fgToggleSeg");
+      const opWrap = document.getElementById("lpOpacityWrap");
       if (fgSeg) fgSeg.style.display = (m === "hud") ? "inline-flex" : "none";
+      if (opWrap) opWrap.style.display = (m === "hud") ? "inline-flex" : "none";
       setTimeout(() => { if (lpMap) lpMap.invalidateSize(); updateLpGeoScope(); renderLpRadarPings(); }, 40);
     }
 
@@ -648,7 +723,68 @@
       }
       document.getElementById("fgMapBtn")?.classList.toggle("active", lpFg === "map");
       document.getElementById("fgRadBtn")?.classList.toggle("active", lpFg === "radar");
+      const lbl = document.getElementById("lpOpLbl");
+      if (lbl) lbl.textContent = lpFg === "radar" ? "Mapa:" : "Radar:";
     }
+
+    let lpRadarZoom = 1, lpRadarSpinning = true;
+    let lpRadarStyle = { theme: "escuro", accent: "#38bdf8", speed: "6.5s", opacity: 48 };
+
+    function _lpHexRgba(hex, a) {
+      const m = String(hex || "").replace("#", "");
+      if (m.length !== 6) return `rgba(56,189,248,${a})`;
+      return `rgba(${parseInt(m.slice(0,2),16)},${parseInt(m.slice(2,4),16)},${parseInt(m.slice(4,6),16)},${a})`;
+    }
+    function applyLpRadarStyle() {
+      const vp = document.getElementById("lpHudViewport");
+      if (!vp) return;
+      const th = lpRadarStyle.theme || "escuro";
+      const acc = lpRadarStyle.accent || (th === "tatico" ? "#10b981" : (th === "claro" ? "#1e249b" : "#38bdf8"));
+      vp.setAttribute("data-rtheme", th);
+      vp.style.setProperty("--lp-radar-accent", acc);
+      vp.style.setProperty("--lp-radar-glow", _lpHexRgba(acc, 0.18));
+      vp.style.setProperty("--lp-sweep-strong", _lpHexRgba(acc, th === "claro" ? 0.28 : 0.36));
+      vp.style.setProperty("--lp-sweep-soft", _lpHexRgba(acc, 0.08));
+      vp.style.setProperty("--lp-radar-bg", th === "claro" ? "rgba(241,245,249,.32)" : (th === "tatico" ? "rgba(4,27,21,.34)" : "rgba(9,16,29,.28)"));
+      vp.style.setProperty("--lp-spin-dur", lpRadarStyle.speed || "6.5s");
+      const op = Math.max(15, Math.min(100, Number(lpRadarStyle.opacity || 48)));
+      vp.style.setProperty("--hud-op", (op / 100).toFixed(2));
+      const rng = document.getElementById("lpOpRange"), val = document.getElementById("lpOpVal"), pk = document.getElementById("lpAccentPicker");
+      if (rng) rng.value = String(op);
+      if (val) val.textContent = op + "%";
+      if (pk && /^#[0-9a-f]{6}$/i.test(acc)) pk.value = acc;
+    }
+    function setLpRadarStyle(patch) {
+      lpRadarStyle = Object.assign({}, lpRadarStyle, patch || {});
+      if (patch && patch.theme && !patch.accent) {
+        lpRadarStyle.accent = patch.theme === "tatico" ? "#10b981" : (patch.theme === "claro" ? "#1e249b" : "#38bdf8");
+      }
+      applyLpRadarStyle();
+    }
+    function setLpHudOpacity(v) {
+      lpRadarStyle.opacity = Math.max(15, Math.min(100, Number(v || 48)));
+      applyLpRadarStyle();
+    }
+    function toggleLpAppearPop(ev) {
+      if (ev) ev.stopPropagation();
+      document.getElementById("lpAppearPop")?.classList.toggle("open");
+    }
+    document.addEventListener("click", () => document.getElementById("lpAppearPop")?.classList.remove("open"));
+    function toggleLpRadarSpin() {
+      lpRadarSpinning = !lpRadarSpinning;
+      document.querySelector("#lpRadarBox .radar-sweep")?.classList.toggle("paused", !lpRadarSpinning);
+      const b = document.getElementById("btnLpSpin");
+      if (b) b.textContent = lpRadarSpinning ? "⏸" : "▶";
+    }
+    function setLpRadarZoom(z) {
+      lpRadarZoom = Math.max(0.65, Math.min(1.65, Number(Number(z).toFixed(2))));
+      const box = document.getElementById("lpRadarBox");
+      if (box) box.style.transform = `scale(${lpRadarZoom})`;
+      const lbl = document.getElementById("lpZoomVal");
+      if (lbl) lbl.textContent = Math.round(lpRadarZoom * 100) + "%";
+      setTimeout(() => { updateLpGeoScope(); scheduleLpReverse(); renderLpRadarPings(); }, 60);
+    }
+    function adjustLpRadarZoom(d) { setLpRadarZoom(lpRadarZoom + d); }
 
     function updateLpGeoScope() {
       if (!lpMap) return null;
@@ -1096,6 +1232,7 @@
       lpPinsLayer = L.layerGroup().addTo(lpMap);
       lpMap.on("move zoom", () => { updateLpGeoScope(); renderLpRadarPings(); });
       lpMap.on("moveend zoomend", () => { updateLpGeoScope(); scheduleLpReverse(); renderLpRadarPings(); });
+      applyLpRadarStyle();
       setTimeout(() => { lpMap.invalidateSize(); updateLpGeoScope(); }, 180);
       trackHudLp("page_view");
     });
