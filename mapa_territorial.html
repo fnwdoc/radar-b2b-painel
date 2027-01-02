@@ -522,38 +522,50 @@
       pointer-events: auto !important;
     }
     .hud-controls-bar {
-      display: none; align-items: center; gap: 7px; flex-wrap: wrap;
-      padding: 3px 8px; border-radius: 8px;
-      background: rgba(15,23,42,.88); border: 1px solid rgba(56,189,248,.48);
+      display: none; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap;
+      width: 100%; padding: 6px 10px; border-radius: 9px;
+      background: rgba(15,23,42,.88); border: 1px solid rgba(56,189,248,.42);
       font-size: 11px; color: #e2e8f0;
+    }
+    .hud-grp {
+      display: inline-flex; align-items: center; gap: 7px; flex-wrap: wrap;
     }
     #radarSonarPane[data-radar-theme="claro"] .hud-controls-bar {
       background: rgba(255,255,255,.94); color: #0f172a; border-color: #94a3b8;
     }
-    #radarSonarPane.hud-mode .hud-controls-bar { display: inline-flex; }
+    #radarSonarPane.hud-mode .hud-controls-bar { display: flex; }
     .hud-prio-btn {
-      border: 1px solid rgba(148,163,184,.4); background: transparent; color: inherit;
-      padding: 3px 7px; border-radius: 6px; font-size: 10.5px; font-weight: 800; cursor: pointer;
+      border: 1px solid rgba(148,163,184,.45); background: transparent; color: inherit;
+      padding: 4px 8px; border-radius: 6px; font-size: 10.5px; font-weight: 800; cursor: pointer;
     }
     .hud-prio-btn.active {
       background: #ea580c; border-color: #ea580c; color: #ffffff !important;
     }
     .hud-geo-pill {
-      display: inline-flex; align-items: center; gap: 5px;
-      padding: 3px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 800;
-      background: rgba(14,165,233,.16); border: 1px solid rgba(56,189,248,.48);
-      color: #7dd3fc; max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800;
+      background: rgba(14,165,233,.14); border: 1px solid rgba(56,189,248,.45);
+      color: #7dd3fc; line-height: 1.25; white-space: normal;
     }
     #radarSonarPane[data-radar-theme="claro"] .hud-geo-pill {
       background: #eff6ff; border-color: #93c5fd; color: #1e3a8a;
     }
     .hud-scan-btn {
-      border: 1px solid #10b981; background: #059669; color: #ffffff !important;
-      padding: 3px 9px; border-radius: 6px; font-size: 10.5px; font-weight: 900;
-      cursor: pointer; white-space: nowrap; transition: transform .12s, background .15s;
+      display: inline-flex; align-items: center; gap: 5px;
+      border: 1px solid rgba(148,163,184,.5); background: rgba(30,41,59,.78); color: #cbd5e1 !important;
+      padding: 4px 10px; border-radius: 7px; font-size: 10.5px; font-weight: 800;
+      cursor: pointer; white-space: nowrap; transition: background .15s, border-color .15s, box-shadow .15s;
     }
-    .hud-scan-btn:hover { background: #10b981; transform: translateY(-1px); }
-    .hud-scan-btn:disabled { opacity: .65; cursor: wait; transform: none; }
+    #radarSonarPane[data-radar-theme="claro"] .hud-scan-btn {
+      background: #f1f5f9; color: #334155 !important; border-color: #94a3b8;
+    }
+    .hud-scan-btn:hover { border-color: #10b981; color: #ffffff !important; background: rgba(5,150,105,.32); }
+    #radarSonarPane[data-radar-theme="claro"] .hud-scan-btn:hover { color: #065f46 !important; background: #d1fae5; }
+    .hud-scan-btn.is-on {
+      border-color: #10b981 !important; background: #059669 !important; color: #ffffff !important;
+      box-shadow: 0 0 0 3px rgba(16,185,129,.28);
+    }
+    .hud-scan-btn:disabled { cursor: wait; }
     .hud-geo-btn.on { background: #0284c7; border-color: #38bdf8; color: #ffffff !important; }
       /* DIVISÓRIA ARRASTÁVEL DINÂMICA (FILTROS <-> MAPA/RADAR) + RECOLHER BARRAS EM 1 CLIQUE */
     .split-resizer {
@@ -742,19 +754,21 @@
             </div>
           </div>
           <div class="hud-controls-bar" id="hudControlsBar" title="Alterne quem fica 100% em 1º plano, ajuste a transparência e mire regiões reais no mapa">
-            <span style="font-weight:800;">🛸 1º Plano:</span>
-            <button type="button" class="hud-prio-btn active" id="btnHudPrioMap" onclick="setHudPriority('map')" title="Mapa 100% em 1º plano e clicável; Radar fica transparente por cima">🗺️ Mapa</button>
-            <button type="button" class="hud-prio-btn" id="btnHudPrioRadar" onclick="setHudPriority('radar')" title="Radar 100% em 1º plano e clicável; Mapa fica transparente ao fundo">📡 Radar</button>
-            <span style="opacity:.45;">|</span>
-            <label style="display:inline-flex;align-items:center;gap:4px;margin:0;font-size:10.5px;font-weight:700;cursor:pointer;">
-              <span id="hudOpacityLbl">Radar fundo:</span>
-              <input id="hudOpacityRange" type="range" min="15" max="100" value="45" oninput="setHudOpacity(this.value)" style="width:68px;padding:0;margin:0;accent-color:#ea580c;cursor:pointer;" />
-              <span id="hudOpacityVal" style="min-width:28px;font-family:ui-monospace,monospace;">45%</span>
-            </label>
-            <span style="opacity:.45;">|</span>
-            <button type="button" class="hud-prio-btn hud-geo-btn on" id="btnHudGeoLock" onclick="toggleHudGeoLock()" title="Mira Geográfica Dinâmica: os alvos e a busca seguem exatamente a região e o raio real cobertos pelo disco do radar sobre o mapa">🎯 Mira Geo: ON</button>
-            <span class="hud-geo-pill" id="hudGeoScopePill" title="Região real e raio cobertos pelo disco do radar agora">📍 Calculando mira...</span>
-            <button type="button" class="hud-scan-btn" id="btnHudScanRegion" onclick="varrerRegiaoDaMiraAgora()" title="Dispara 1 varredura IA buscando empresas reais exatamente dentro do círculo atual do radar">🔍 Varrer Região</button>
+            <div class="hud-grp">
+              <span style="font-weight:800;">🛸 1º Plano:</span>
+              <button type="button" class="hud-prio-btn active" id="btnHudPrioMap" onclick="setHudPriority('map')" title="Mapa 100% em 1º plano e clicável; Radar fica transparente por cima">🗺️ Mapa</button>
+              <button type="button" class="hud-prio-btn" id="btnHudPrioRadar" onclick="setHudPriority('radar')" title="Radar 100% em 1º plano e clicável; Mapa fica transparente ao fundo">📡 Radar</button>
+              <label style="display:inline-flex;align-items:center;gap:5px;margin:0 0 0 4px;font-size:10.5px;font-weight:700;cursor:pointer;">
+                <span id="hudOpacityLbl">Radar fundo:</span>
+                <input id="hudOpacityRange" type="range" min="15" max="100" value="45" oninput="setHudOpacity(this.value)" style="width:72px;padding:0;margin:0;accent-color:#ea580c;cursor:pointer;" />
+                <span id="hudOpacityVal" style="min-width:28px;font-family:ui-monospace,monospace;">45%</span>
+              </label>
+            </div>
+            <div class="hud-grp">
+              <button type="button" class="hud-prio-btn hud-geo-btn on" id="btnHudGeoLock" onclick="toggleHudGeoLock()" title="Mira Geográfica Dinâmica: os alvos e a busca seguem exatamente a região e o raio real cobertos pelo disco do radar sobre o mapa">🎯 Mira Geo: ON</button>
+              <button type="button" class="hud-scan-btn" id="btnHudScanRegion" onclick="varrerRegiaoDaMiraAgora()" title="OFF = parado (zero consumo). Clique para varrer empresas reais exatamente dentro do círculo atual do radar">🔍 Varrer Região: OFF</button>
+              <span class="hud-geo-pill" id="hudGeoScopePill" title="Região real e raio cobertos pelo disco do radar agora">📍 Calculando mira...</span>
+            </div>
           </div>
           <div class="radar-topbar-grp radar-topbar-collapsible">
             <div class="radar-layer-seg" title="Alterne entre Aceitos (lista atual), Busca ao Vivo ou Ambos">
@@ -1942,6 +1956,7 @@
         if (sM) sM.textContent = "";
         renderRadarSonarPings();
       }
+      syncHudScanBtnState();
     }
 
     function computeHudGeoScope() {
@@ -2076,18 +2091,42 @@
       }
     }
 
+    function syncHudScanBtnState() {
+      const btn = document.getElementById("btnHudScanRegion");
+      if (!btn) return;
+      if (_contFetching) {
+        btn.disabled = true;
+        btn.classList.add("is-on");
+        btn.textContent = "🟢 Varrendo Região...";
+      } else if (_contSearchActive && _radarSpinning && _hudGeoLock) {
+        btn.disabled = false;
+        btn.classList.add("is-on");
+        btn.textContent = "🟢 Varrer Região: ON";
+      } else {
+        btn.disabled = false;
+        btn.classList.remove("is-on");
+        btn.textContent = "🔍 Varrer Região: OFF";
+      }
+    }
+
     async function varrerRegiaoDaMiraAgora() {
       if (_stageMode !== "hud") setStageMode("hud");
       if (!_hudGeoLock) toggleHudGeoLock(true);
+      if (_contSearchActive && _radarSpinning) {
+        // Se já estava em varredura contínua ON, clicar desliga (OFF)
+        toggleBuscaContinuaRadar();
+        syncHudScanBtnState();
+        return;
+      }
       const sc = updateHudGeoScope(true);
       const btn = document.getElementById("btnHudScanRegion");
-      if (btn) { btn.disabled = true; btn.textContent = "⏳ Varrendo..."; }
+      if (btn) { btn.disabled = true; btn.classList.add("is-on"); btn.textContent = "🟢 Varrendo Região..."; }
       try {
         await _resolveHudGeoPlaceNow(sc);
         _incomingQueueBuffer = [];
         await executarCicloBuscaContinua(true);
       } finally {
-        if (btn) { btn.disabled = false; btn.textContent = "🔍 Varrer Região"; }
+        syncHudScanBtnState();
       }
     }
 
@@ -2142,6 +2181,7 @@
       } else {
         _setContStatus(_incomingSignals.length ? `⚡ ${_incomingSignals.length} sinal(is) aguardando triagem` : "", _incomingSignals.length > 0);
       }
+      syncHudScanBtnState();
     }
 
     function selectRadarTarget(anchorKey) {
@@ -2418,6 +2458,7 @@
         clearInterval(_contSearchTimer);
         _setContStatus(_incomingSignals.length ? `⚡ ${_incomingSignals.length} sinal(is) aguardando sua triagem` : "", _incomingSignals.length > 0);
       }
+      syncHudScanBtnState();
     }
 
     function _soltarProximoSinalDoBuffer(ignoreSpin) {
@@ -2479,6 +2520,7 @@
       const geoSc = useHudGeo ? (updateHudGeoScope(false) || _hudGeoScope) : null;
 
       _contFetching = true;
+      syncHudScanBtnState();
       if (useHudGeo && geoSc) {
         const regLbl = _hudGeoPlace.label || `${geoSc.lat.toFixed(2)}, ${geoSc.lng.toFixed(2)}`;
         _setContStatus(`🎯 Varrendo empresas reais em ${regLbl} (Raio ${fmtGeoKm(geoSc.radiusKm)})...`, true);
@@ -2556,6 +2598,7 @@
         _setContStatus("⚠️ Erro de conexão na varredura. Tente novamente.", true);
       } finally {
         _contFetching = false;
+        syncHudScanBtnState();
       }
     }
 
