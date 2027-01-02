@@ -35,14 +35,51 @@
   }
 
   function loadState() {
+    let base = { theme: "fnw", accent: "", customBg: "", scale: 100 };
     try {
       const s = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
-      if (s && s.theme) {
-        if (typeof s.scale !== "number") s.scale = 100;
-        return s;
+      if (s && s.theme && THEMES[s.theme]) {
+        base = {
+          theme: s.theme,
+          accent: /^#[0-9a-fA-F]{6}$/.test(String(s.accent || "")) ? String(s.accent) : "",
+          customBg: /^#[0-9a-fA-F]{6}$/.test(String(s.customBg || "")) ? String(s.customBg) : "",
+          scale: Math.max(75, Math.min(125, Number(s.scale) || 100))
+        };
       }
     } catch {}
-    return { theme: "fnw", accent: "", customBg: "", scale: 100 };
+    // Herança automática a partir do FNW Dimensions OS (via query params fnw_theme/fnw_accent/fnw_bg/fnw_scale)
+    try {
+      const qs = new URLSearchParams(window.location.search || "");
+      let changed = false;
+      const qt = String(qs.get("fnw_theme") || "").trim().toLowerCase();
+      if (qt && THEMES[qt]) { base.theme = qt; changed = true; }
+      if (qs.has("fnw_accent")) {
+        const qa = String(qs.get("fnw_accent") || "").trim();
+        base.accent = /^#[0-9a-fA-F]{6}$/.test(qa) ? qa : "";
+        changed = true;
+      }
+      if (qs.has("fnw_bg")) {
+        const qb = String(qs.get("fnw_bg") || "").trim();
+        base.customBg = /^#[0-9a-fA-F]{6}$/.test(qb) ? qb : "";
+        changed = true;
+      }
+      if (qs.has("fnw_scale")) {
+        const qsc = Number(qs.get("fnw_scale"));
+        if (Number.isFinite(qsc) && qsc >= 75 && qsc <= 125) {
+          base.scale = Math.round(qsc);
+          changed = true;
+        }
+      }
+      if (changed) {
+        saveState(base);
+        // Mantém a URL limpa preservando email, key, open e demais parâmetros
+        ["fnw_theme", "fnw_accent", "fnw_bg", "fnw_scale"].forEach(k => qs.delete(k));
+        const cleanQuery = qs.toString();
+        const cleanUrl = window.location.pathname + (cleanQuery ? "?" + cleanQuery : "") + (window.location.hash || "");
+        try { window.history.replaceState(null, "", cleanUrl); } catch {}
+      }
+    } catch {}
+    return base;
   }
   function saveState(st) {
     try { localStorage.setItem(STORE_KEY, JSON.stringify(st)); } catch {}
