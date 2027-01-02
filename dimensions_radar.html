@@ -2335,10 +2335,18 @@ function renderMesaCafe() {
     const cnpjDig = cnpj.replace(/\D/g, "");
     const fatoAuditUrl = `https://www.google.com/search?q=${encodeURIComponent('"' + empAlvo + '" ' + cidOnly + " " + String(l.fato_verificavel || "").slice(0, 50))}`;
 
+    let siteDomClub = "";
+    try { const uo = siteUrl ? new URL(siteUrl) : null; if (uo && uo.hostname) siteDomClub = uo.hostname.replace(/^www\./i, ""); } catch {}
+    const contentClubQ = siteDomClub
+      ? `(site:${siteDomClub} OR site:linkedin.com "${empAlvo}") (blog OR artigo OR case OR clientes OR "como funciona")`
+      : `"${empAlvo}" ${cidOnly} (blog OR artigo OR case OR linkedin OR youtube)`.trim();
+    const contentClubUrl = `https://www.google.com/search?q=${encodeURIComponent(contentClubQ)}`;
+
     // Canais de auditoria da EMPRESA ficam 100% abertos ANTES da validação (em popup lateral igual ao Radar!)
     // Canais do DECISOR só aparecem DEPOIS de aprovar (👍 ou ⚠️)
     const channels = [
       { key: "site", ic: "🌐", lb: "Site Oficial", u: siteUrl || `https://www.google.com/search?q=${encodeURIComponent('"' + empAlvo + '" ' + cidOnly)}` },
+      { key: "conteudo", ic: "📰", lb: "Conteúdo & Posts (Blog/Cases/LI)", u: contentClubUrl },
       { key: "instagram", ic: "📸", lb: "Instagram", u: l.instagram ? `https://www.instagram.com/${l.instagram.replace(/^@/, "")}/` : `https://www.google.com/search?q=${encodeURIComponent('site:instagram.com "' + empAlvo + '" ' + cidOnly)}` },
       { key: "linkedin_empresa", ic: "💼", lb: "LinkedIn Empresa", u: l.linkedin || `https://www.linkedin.com/search/results/companies/?keywords=${encodeURIComponent(empAlvo)}` },
       ...(isUnlocked ? [{ key: "linkedin_decisor", ic: "👤", lb: `LinkedIn (${firstDec})`, u: `https://www.linkedin.com/search/results/people/?keywords=${encodeURIComponent((isGen ? "" : decNome + " ") + empAlvo)}` }] : []),
@@ -2471,6 +2479,7 @@ function renderMesaCafe() {
 
         <div class="card-acts">
           ${leftActionBtn}
+          ${isUnlocked ? `<button type="button" class="btn-chan" onclick="openClubSmartApproach(${idx})" title="Gerar abordagens cirúrgicas sob medida com IA (usa sua empresa + dor + observação da auditoria)">✨ Abordagem IA</button>` : ""}
           <div class="chan-wrap">
             <button type="button" class="btn-chan" onclick="toggleClubChan(${idx}, event)">🌐 Canais${visited.length ? ` (${visited.length})` : ""} ▾</button>
             <div class="chan-menu" id="clubChan_${idx}" onclick="event.stopPropagation()">
@@ -3507,6 +3516,157 @@ function _resolverSecaoDom(el) {
     trackDimEvent("CLIQUE_MAPA_CALOR", secInfo.key, label || secInfo.key, hit.tagName || "", { x: xPct, y: yPct });
   }, { passive: true });
 })();
+</script>
+<!-- MODAL ABORDAGEM CIRURGICA IA NA VITRINE (SOMENTE CARDS DESBLOQUEADOS — REGRA JUSTA) -->
+<div id="clubSmartAppBackdrop" onclick="if(event.target===this) closeClubSmartApproach()" style="display:none;position:fixed;inset:0;z-index:9995;background:rgba(2,6,23,.76);backdrop-filter:blur(5px);align-items:center;justify-content:center;padding:16px;">
+  <div style="width:100%;max-width:600px;max-height:90vh;overflow-y:auto;background:var(--fnw-card,#fff);border:1px solid var(--fnw-border,#cbd5e1);border-radius:16px;padding:18px;color:var(--fnw-text,#0f172a);box-shadow:0 24px 60px rgba(0,0,0,.45);">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+      <strong style="font-size:16px;">✨ Abordagem Cirúrgica (IA) — Sob Medida</strong>
+      <button type="button" class="mini-btn" onclick="closeClubSmartApproach()">✕</button>
+    </div>
+    <div id="clubSmartAppSummary" style="font-size:12px;color:var(--fnw-muted,#64748b);margin-bottom:10px;padding:8px 10px;border-radius:9px;border:1px solid var(--fnw-border,#e2e8f0);background:var(--fnw-card2,rgba(15,23,42,.04));"></div>
+    <label for="clubSmartAppExtra" style="display:block;font-size:11.5px;font-weight:700;margin-bottom:4px;">Trecho do site / conteúdo / observação da sua auditoria (opcional)</label>
+    <textarea id="clubSmartAppExtra" rows="2" placeholder="Ex.: No site deles diz 'Falta acesso — chegar às contas e decisores certos continua difícil'..." style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--fnw-input-border,#cbd5e1);background:var(--fnw-input-bg,#fff);color:var(--fnw-input-text,#0f172a);font-size:12.5px;margin-bottom:8px;"></textarea>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;">
+      <button type="button" class="btn btn-primary" id="btnRunClubSmartApp" style="padding:7px 12px;font-size:12px;" onclick="runClubSmartApproachIA()">⚡ Gerar 2 Ângulos Cirúrgicos (IA)</button>
+      <span id="clubSmartAppStatus" style="font-size:12px;color:var(--fnw-muted,#64748b);"></span>
+    </div>
+    <div id="clubSmartAppResults" style="display:flex;flex-direction:column;gap:10px;"></div>
+  </div>
+</div>
+
+<script>
+let _clubSmartAppIdx = -1;
+
+function openClubSmartApproach(idx) {
+  const l = (_clubState && Array.isArray(_clubState.leads)) ? _clubState.leads[idx] : null;
+  if (!l) return;
+  const tri = _getTri(idx);
+  if (!tri.unlocked || tri.pendingObs) {
+    showToast("Valide com 👍 Positivo ou ⚠️ Atenção primeiro para liberar a Abordagem IA.");
+    return;
+  }
+  _clubSmartAppIdx = idx;
+  const emp = l.nome_fantasia || l.razao_social || "Empresa";
+  const dec = l.decisor_nome || "Decisor";
+  const cargo = l.decisor_cargo || "";
+  const sumEl = document.getElementById("clubSmartAppSummary");
+  if (sumEl) {
+    sumEl.innerHTML =
+      `<strong>${escHtml(emp)}</strong> (${escHtml(l.cidade_uf || "")}) • <strong>Decisor:</strong> ${escHtml(dec)}${cargo ? " (" + escHtml(cargo) + ")" : ""}` +
+      (l.dor_operacional ? `<div style="margin-top:4px;"><strong>Dor mapeada:</strong> ${escHtml(l.dor_operacional)}</div>` : "");
+  }
+  const extraEl = document.getElementById("clubSmartAppExtra");
+  if (extraEl) extraEl.value = tri.obs || "";
+  const resEl = document.getElementById("clubSmartAppResults");
+  if (resEl) resEl.innerHTML = "";
+  const stEl = document.getElementById("clubSmartAppStatus");
+  if (stEl) { stEl.style.color = "var(--fnw-muted,#64748b)"; stEl.textContent = ""; }
+  const bd = document.getElementById("clubSmartAppBackdrop");
+  if (bd) bd.style.display = "flex";
+  runClubSmartApproachIA();
+}
+
+function closeClubSmartApproach() {
+  const bd = document.getElementById("clubSmartAppBackdrop");
+  if (bd) bd.style.display = "none";
+}
+
+async function runClubSmartApproachIA() {
+  const l = (_clubState && Array.isArray(_clubState.leads)) ? _clubState.leads[_clubSmartAppIdx] : null;
+  if (!l) return;
+  const btn = document.getElementById("btnRunClubSmartApp");
+  const st = document.getElementById("clubSmartAppStatus");
+  const resEl = document.getElementById("clubSmartAppResults");
+  const extra = (document.getElementById("clubSmartAppExtra")?.value || "").trim();
+  const u = (_clubState && _clubState.user) || {};
+  const minhaEmp = (u.empresa || (_cnpjInfo && _cnpjInfo.empresa) || "minha empresa").trim();
+  const meuNome = (u.nome || document.getElementById("cNome")?.value || "").trim();
+  const meuAlvo = (u.alvo || document.getElementById("cAlvoOpcional")?.value || "").trim();
+
+  if (btn) { btn.disabled = true; btn.textContent = "⏳ Gerando abordagens..."; }
+  if (st) { st.style.color = "var(--fnw-accent,#1e249b)"; st.textContent = "Cruzando sua oferta + perfil e discurso do prospect..."; }
+  if (resEl) resEl.innerHTML = "";
+
+  const prompt = [
+    "Você é um estrategista comercial B2B sênior especialista em abordagens anti-pitch de alta resposta no WhatsApp/LinkedIn.",
+    "ANALISE PRIMEIRO O PAPEL DO PROSPECT: se o prospect for consultoria comercial, agência, representação comercial ou B2B que ajuda clientes a vender, trate-o como PARCEIRO DE INFRAESTRUTURA (acelerar a entrega deles), NÃO como cliente comum. Se for empresa final, conecte diretamente com a dor/momento observável.",
+    "REGRAS: mensagens curtas (2 a 4 linhas), sem clichês ('sem compromisso', 'solução sob medida', 'acelerar vendas'), usando o vocabulário real do prospect e terminando com uma pergunta leve de curiosidade.",
+    `QUEM ABORDA: Nome=${meuNome || "(não informar)"} | Empresa=${minhaEmp} | Foco/Alvo=${meuAlvo}`,
+    `PROSPECT APROVADO: Empresa=${l.nome_fantasia || l.razao_social} | Cidade=${l.cidade_uf || ""} | Decisor=${l.decisor_nome || "Decisor"} (${l.decisor_cargo || ""}) | Produtos=${l.principais_produtos || ""} | Fato=${l.fato_verificavel || ""} | Dor=${l.dor_operacional || ""} | ROI=${l.argumento_roi || ""}`,
+    extra ? `TRECHO DO SITE / CONTEÚDO / AUDITORIA DO VISITANTE: ${extra}` : "",
+    'Retorne APENAS um JSON válido neste formato exato: {"leitura_estrategica":"1 frase resumindo o ângulo certo para esta empresa","opcoes":[{"titulo":"🎯 Curiosidade / Pesquisa","texto":"..."},{"titulo":"🤝 Sinergia / Direto ao Ponto","texto":"..."}]}'
+  ].filter(Boolean).join("\n");
+
+  try {
+    const r = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        action: "proxy_ia_licenciado",
+        key: (_clubState.isMember && _clubState.memberKey && _clubState.memberKey.startsWith("FNW-")) ? _clubState.memberKey : DEMO_KEY,
+        email: (_clubState.isMember && _clubState.memberEmail) ? _clubState.memberEmail : DEMO_EMAIL,
+        prompt,
+        pedido: prompt,
+        expectJson: true,
+        useSearch: false
+      })
+    }).then(x => x.json());
+
+    const raw = (r && (r.resultado || r.text || r.resposta)) || "";
+    const cleaned = String(raw).replace(/^```(?:json)?/i, "").replace(/```$/i, "").trim();
+    const m = cleaned.match(/\{[\s\S]*\}/);
+    const parsed = JSON.parse(m ? m[0] : cleaned);
+    const opts = Array.isArray(parsed.opcoes) ? parsed.opcoes : [];
+    if (!opts.length) throw new Error("Não foi possível montar as opções agora. Tente novamente.");
+
+    const leituraHtml = parsed.leitura_estrategica
+      ? `<div style="font-size:12px;padding:8px 10px;border-radius:9px;border:1px solid var(--fnw-accent,#1e249b);background:var(--fnw-card2,rgba(30,36,155,.06));"><strong>🧠 Leitura Estratégica:</strong> ${escHtml(parsed.leitura_estrategica)}</div>`
+      : "";
+
+    if (resEl) {
+      resEl.innerHTML = leituraHtml + opts.map((o, i) => `
+        <div style="padding:10px 12px;border-radius:10px;border:1px solid var(--fnw-border,#cbd5e1);background:var(--fnw-card2,rgba(15,23,42,.03));">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;flex-wrap:wrap;">
+            <strong style="font-size:12.5px;color:var(--fnw-accent,#1e249b);">${escHtml(o.titulo || ("Opção " + (i + 1)))}</strong>
+            <div style="display:flex;gap:5px;flex-wrap:wrap;">
+              <button type="button" class="mini-btn" onclick="copyClubSmartApproach(${i}, this)">📋 Copiar</button>
+              <button type="button" class="btn btn-primary" style="padding:4px 9px;font-size:11px;" onclick="sendClubSmartApproachWhats(${i})">💬 Enviar no WhatsApp</button>
+            </div>
+          </div>
+          <textarea id="clubSmartTxt_${i}" rows="4" style="width:100%;font-size:12.5px;line-height:1.45;padding:7px 9px;border-radius:7px;background:var(--fnw-input-bg,#fff);color:var(--fnw-input-text,#0f172a);border:1px solid var(--fnw-input-border,#cbd5e1);">${escHtml(o.texto || "")}</textarea>
+        </div>
+      `).join("");
+    }
+    if (st) { st.style.color = "var(--fnw-muted,#64748b)"; st.textContent = "✅ Prontas! Edite livremente antes de enviar."; }
+    if (typeof trackDimEvent === "function") trackDimEvent("GEROU_ABORDAGEM_IA", "mesa_oportunidades", l.nome_fantasia || "", "Vitrine");
+  } catch (err) {
+    if (st) { st.style.color = "#dc2626"; st.textContent = "⚠️ " + (err?.message || "Erro ao gerar abordagem."); }
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = "⚡ Gerar 2 Ângulos Cirúrgicos (IA)"; }
+  }
+}
+
+async function copyClubSmartApproach(i, btn) {
+  const txt = document.getElementById(`clubSmartTxt_${i}`)?.value || "";
+  if (!txt) return;
+  try { await navigator.clipboard.writeText(txt); } catch {}
+  const orig = btn ? btn.textContent : "";
+  if (btn) { btn.textContent = "✅ Copiado!"; setTimeout(() => { btn.textContent = orig; }, 1400); }
+}
+
+function sendClubSmartApproachWhats(i) {
+  const l = (_clubState && Array.isArray(_clubState.leads)) ? _clubState.leads[_clubSmartAppIdx] : null;
+  const txt = (document.getElementById(`clubSmartTxt_${i}`)?.value || "").trim();
+  if (!l || !txt) return;
+  const d = String(l.whatsapp_num || l.whatsapp_display || "").replace(/\D/g, "");
+  const isBrMob = isWhatsappCelularBrVerificado(l);
+  const full = isBrMob ? (d.startsWith("55") ? d : "55" + d) : "";
+  const url = full
+    ? `https://api.whatsapp.com/send?phone=${full}&text=${encodeURIComponent(txt)}`
+    : `https://api.whatsapp.com/send?text=${encodeURIComponent(txt)}`;
+  openExt(url, true);
+}
 </script>
 </body>
 </html>
