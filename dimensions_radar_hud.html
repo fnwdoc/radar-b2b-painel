@@ -57,8 +57,16 @@
       background: var(--fnw-card2, #0f172a); color: var(--fnw-text, #f8fafc);
       border-color: var(--fnw-border, #334155);
     }
-    .btn.green { background: linear-gradient(135deg, #059669, #10b981); border-color: #059669; color: #ffffff; }
-    .btn.orange { background: linear-gradient(135deg, #ea580c, #f97316); border-color: #ea580c; color: #ffffff; }
+    .btn.green {
+      background: linear-gradient(135deg, #059669, #10b981) !important;
+      border-color: #059669 !important;
+      color: #ffffff !important;
+    }
+    .btn.orange {
+      background: linear-gradient(135deg, #ea580c, #f97316) !important;
+      border-color: #ea580c !important;
+      color: #ffffff !important;
+    }
     .btn.sm { padding: 6px 11px; font-size: 11.5px; border-radius: 8px; }
 
     /* HERO */
@@ -863,7 +871,7 @@
       if (b) b.textContent = lpRadarSpinning ? "⏸" : "▶";
     }
     function setLpRadarZoom(z) {
-      lpRadarZoom = Math.max(0.65, Math.min(1.65, Number(Number(z).toFixed(2))));
+      lpRadarZoom = Math.max(0.65, Math.min(1.25, Number(Number(z).toFixed(2))));
       const box = document.getElementById("lpRadarBox");
       if (box) box.style.transform = `scale(${lpRadarZoom})`;
       const lbl = document.getElementById("lpZoomVal");
@@ -1074,16 +1082,40 @@
           })
         });
         const data = await resp.json();
-        if (data && !data.ok && data.error) {
-          if (fb) fb.innerHTML = `<span style="color:#f59e0b;">⚠️ ${esc(sanitizePublicApiErr(data.error))}</span>`;
-          return;
-        }
         let arr = [];
         if (data && data.ok && data.resultado) {
           const cl = String(data.resultado).replace(/```(?:json)?/gi, "").replace(/```/g, "").trim();
           const m = cl.match(/\[[\s\S]*\]/);
           const parsed = JSON.parse((m ? m[0] : cl).replace(/,\s*([}\]])/g, "$1"));
           if (Array.isArray(parsed)) arr = parsed.filter(x => x && (x.nome_fantasia || x.razao_social)).slice(0, 4);
+        }
+
+        // Fallback público (OpenStreetMap Nominatim) caso a busca IA esteja em pico/indisponível
+        if (!arr.length && data && !data.ok) {
+          try {
+            const nom = await fetch(`https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=4&countrycodes=br&q=${encodeURIComponent(raw)}`).then(r => r.json());
+            if (Array.isArray(nom) && nom.length) {
+              arr = nom.map(it => {
+                const a = it.address || {};
+                const cid = a.city || a.town || a.village || a.municipality || "";
+                const est = a.state || "";
+                const nm = String(it.name || (it.display_name || "").split(",")[0] || raw).trim();
+                return {
+                  nome_fantasia: nm,
+                  razao_social: nm,
+                  cnpj: "",
+                  cidade_uf: cid && est ? `${cid} / ${est}` : (cid || est || "Brasil"),
+                  site: "",
+                  setor_cnae: String(it.display_name || "").split(",").slice(1, 4).join(",").trim(),
+                  icps_sugeridos: []
+                };
+              });
+            }
+          } catch {}
+          if (!arr.length && data.error) {
+            if (fb) fb.innerHTML = `<div style="margin-top:4px;padding:7px 9px;border-radius:8px;background:rgba(245,158,11,.14);border:1px solid rgba(217,119,6,.5);color:var(--fnw-text,#f8fafc);font-size:11.5px;line-height:1.4;">⚠️ ${esc(sanitizePublicApiErr(data.error))}</div>`;
+            return;
+          }
         }
 
         if (!arr.length) {
