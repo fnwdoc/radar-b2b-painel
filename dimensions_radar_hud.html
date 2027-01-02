@@ -95,6 +95,19 @@
       background: var(--fnw-input-bg, #070e1d); color: var(--fnw-input-text, #f8fafc);
       border: 1px solid var(--fnw-input-border, #3b4f6e); outline: none;
     }
+    input::placeholder, textarea::placeholder { color: var(--fnw-placeholder, #94a3b8); opacity: 1; }
+    select option { background: var(--fnw-input-bg, #070e1d); color: var(--fnw-input-text, #f8fafc); }
+    input:-webkit-autofill,
+    input:-webkit-autofill:hover,
+    input:-webkit-autofill:focus,
+    textarea:-webkit-autofill,
+    select:-webkit-autofill {
+      -webkit-text-fill-color: var(--fnw-input-text, #f8fafc) !important;
+      -webkit-box-shadow: 0 0 0 1000px var(--fnw-input-bg, #070e1d) inset !important;
+      box-shadow: 0 0 0 1000px var(--fnw-input-bg, #070e1d) inset !important;
+      caret-color: var(--fnw-input-text, #f8fafc);
+      transition: background-color 9999s ease-in-out 0s;
+    }
     input:focus, select:focus, textarea:focus { border-color: var(--fnw-accent, #0ea5e9); }
     .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
     @media (max-width: 520px) { .row2 { grid-template-columns: 1fr; } }
@@ -350,9 +363,9 @@
 
         <div class="field">
           <label for="fEmpresa">Sua Empresa ou CNPJ (digite o nome para ver opções ou o CNPJ)</label>
-          <div style="display:flex;gap:6px;">
+          <div style="display:flex;gap:6px;align-items:stretch;">
             <input id="fEmpresa" type="text" placeholder="Ex.: Totvs, Novus, Espaço Bionova ou 00.000.000/0001-00" onkeydown="if(event.key==='Enter'){event.preventDefault();buscarEmpresaOuCnpjHero();}" />
-            <button type="button" class="btn sm" id="btnLookupCnpj" onclick="buscarEmpresaOuCnpjHero()" title="Buscar opções reais pelo nome da empresa ou consultar CNPJ">🔍 Buscar</button>
+            <button type="button" class="btn sm" id="btnLookupCnpj" onclick="buscarEmpresaOuCnpjHero()" style="white-space:nowrap;flex-shrink:0;" title="Buscar opções reais pelo nome da empresa ou consultar CNPJ">🔍 Buscar</button>
           </div>
           <div id="cnpjFeedback" style="font-size:11px;color:var(--fnw-muted,#94a3b8);margin-top:4px;min-height:14px;"></div>
           <div id="empresaPickerBox" class="emp-picker"></div>
@@ -370,17 +383,17 @@
         </div>
 
         <div class="field" style="padding:10px 11px;border-radius:10px;background:var(--fnw-card2,#0f172a);border:1px solid var(--fnw-border,#263449);">
-          <label style="display:flex;align-items:center;gap:7px;margin:0 0 6px;cursor:pointer;color:var(--fnw-text,#f8fafc);flex-wrap:wrap;">
-            <input type="checkbox" id="chkUseMapMira" checked onchange="toggleManualRegion()" style="width:auto;margin:0;" />
+          <label style="display:flex;align-items:flex-start;gap:8px;margin:0 0 8px;cursor:pointer;color:var(--fnw-text,#f8fafc);flex-wrap:nowrap;line-height:1.35;">
+            <input type="checkbox" id="chkUseMapMira" checked onchange="toggleManualRegion()" style="width:15px;height:15px;margin:2px 0 0;flex-shrink:0;accent-color:var(--fnw-accent,#0ea5e9);" />
             <span>🎯 Usar a Mira do Mapa ao lado (<span id="formMiraTxt" style="color:var(--fnw-accent,#38bdf8);">Brasil</span>)</span>
           </label>
-          <div style="display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center;">
-            <input id="fRegiaoManual" type="text" placeholder="Digite Cidade/UF (ex.: Santo André, SP) e clique 🎯" style="font-size:12px;" onkeydown="if(event.key==='Enter'){event.preventDefault();voarMapaParaRegiaoDigitada();}" />
-            <button type="button" class="btn sec sm" onclick="voarMapaParaRegiaoDigitada()" title="Centralizar a Mira do Mapa HUD nesta cidade">🎯 Mirar</button>
-            <select id="fPais" style="font-size:12px;width:auto;">
-              <option value="br" selected>🇧🇷 BR</option>
-              <option value="us">🇺🇸 EUA</option>
-              <option value="global">🌎 Global</option>
+          <div style="display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:stretch;">
+            <input id="fRegiaoManual" type="text" placeholder="Digite Cidade/UF (ex.: Santo André, SP)" style="font-size:12px;" onkeydown="if(event.key==='Enter'){event.preventDefault();voarMapaParaRegiaoDigitada();}" />
+            <button type="button" class="btn sec sm" onclick="voarMapaParaRegiaoDigitada()" style="white-space:nowrap;flex-shrink:0;" title="Centralizar a Mira do Mapa HUD nesta cidade">🎯 Mirar</button>
+            <select id="fPais" style="font-size:12px;width:auto;min-width:74px;">
+              <option value="br" selected>Brasil</option>
+              <option value="us">EUA</option>
+              <option value="global">Global</option>
             </select>
           </div>
         </div>
