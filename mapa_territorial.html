@@ -521,6 +521,39 @@
     .hud-prio-btn.active {
       background: #ea580c; border-color: #ea580c; color: #ffffff !important;
     }
+      /* DIVISÓRIA ARRASTÁVEL DINÂMICA (FILTROS <-> MAPA/RADAR) + RECOLHER BARRAS EM 1 CLIQUE */
+    .split-resizer {
+      flex-shrink: 0; z-index: 45; display: flex; align-items: center; justify-content: center; gap: 6px;
+      background: var(--fnw-card, #111827); border-right: 1px solid var(--fnw-border, #263449);
+      width: 10px; cursor: ew-resize; user-select: none; touch-action: none;
+      transition: background .15s ease;
+    }
+    .split-resizer:hover, .split-resizer.dragging { background: rgba(14,165,233,.28); }
+    .split-resizer-grip { width: 3px; height: 34px; border-radius: 99px; background: var(--fnw-border, #475569); }
+    .split-resizer-lbl { display: none; font-size: 10px; font-weight: 800; color: var(--fnw-muted, #94a3b8); }
+    .split-collapse-btn {
+      display: none; border: 1px solid var(--fnw-border, #475569); background: var(--fnw-card2, #0f172a);
+      color: var(--fnw-text, #f8fafc); border-radius: 6px; padding: 1px 7px; font-size: 10px; font-weight: 800; cursor: pointer;
+    }
+    aside.map-side.collapsed { display: none !important; }
+
+    /* RECOLHER CONTROLES DA RADAR-TOPBAR EM 1 CLIQUE */
+    .radar-topbar.compact { padding: 4px 8px !important; }
+    .radar-topbar.compact .radar-topbar-collapsible { display: none !important; }
+
+    @media (max-width: 820px) {
+      header.map-hdr { padding: 5px 10px !important; gap: 6px !important; }
+      header.map-hdr .brand img { height: 24px !important; }
+      header.map-hdr .brand-t { font-size: 12.5px !important; }
+      aside.map-side { height: var(--side-h, 190px) !important; min-height: 0; max-height: 75vh; }
+      .split-resizer {
+        width: 100%; height: 22px; cursor: ns-resize; border-right: none;
+        border-bottom: 1px solid var(--fnw-border, #263449); border-top: 1px solid var(--fnw-border, #263449);
+        padding: 0 8px; justify-content: space-between;
+      }
+      .split-resizer-grip { width: 38px; height: 4px; }
+      .split-resizer-lbl, .split-collapse-btn { display: inline-flex; align-items: center; gap: 4px; }
+    }
     </style>
   <script type="text/javascript">
     (function(c,l,a,r,i,t,y){
@@ -648,13 +681,33 @@
       </div>
     </aside>
 
+    <div class="split-resizer" id="mapSplitResizer" title="Arraste para ajustar a altura/largura dos filtros • Duplo clique recolhe ou expande">
+      <button type="button" class="split-collapse-btn" id="btnToggleSideFilters" onclick="event.stopPropagation();toggleSideFilters()" title="Recolher ou exibir o painel de filtros">▲ Ocultar Filtros</button>
+      <span class="split-resizer-grip"></span>
+      <span class="split-resizer-lbl">↕ Arraste p/ ajustar</span>
+    </div>
+
     <div class="stage-col">
       <div id="mapCanvas"></div>
 
       <div id="radarSonarPane">
         <!-- FAIXA SUPERIOR LIMPA (ZERO SOBREPOSIÇÃO) -->
-        <div class="radar-topbar">
-          <div class="radar-topbar-grp">
+        <div class="radar-topbar" id="radarTopbar">
+          <div class="radar-topbar-grp" style="width:100%;justify-content:space-between;">
+            <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+              <button type="button" class="radar-overlay-btn" id="btnCompactRadarBar" onclick="toggleCompactRadarBar()" title="Recolher ou expandir os controles do topo para liberar mais espaço para o Radar">▲ Controles</button>
+              <button type="button" class="radar-overlay-btn btn-cont-live" id="btnBuscaContinuaQuick" style="display:none;" onclick="toggleBuscaContinuaRadar()">📡 Ao Vivo</button>
+              <button type="button" class="radar-overlay-btn" onclick="toggleSideFilters()" title="Ocultar/Mostrar barra de filtros para dar tela cheia ao Radar">☰ Filtros</button>
+            </div>
+            <div class="radar-zoom-bar">
+              <button type="button" class="radar-overlay-btn" onclick="toggleRadarAppearPop(event)" title="Aparência do Radar">🎨</button>
+              <button type="button" class="radar-overlay-btn" onclick="adjustRadarZoom(-0.15)" title="Diminuir zoom">−</button>
+              <span class="radar-zoom-val" id="radarZoomVal">100%</span>
+              <button type="button" class="radar-overlay-btn" onclick="adjustRadarZoom(0.15)" title="Aumentar zoom">+</button>
+              <button type="button" class="radar-overlay-btn" onclick="resetRadarZoom()" title="Resetar zoom 100%">1:1</button>
+            </div>
+          </div>
+          <div class="radar-topbar-grp radar-topbar-collapsible">
             <div class="radar-layer-seg" title="Alterne entre Aceitos (lista atual), Busca ao Vivo ou Ambos">
               <button type="button" class="radar-layer-btn active" id="btnLayerBoth" onclick="setRadarLayerMode('both')">🔀 Ambos</button>
               <button type="button" class="radar-layer-btn" id="btnLayerAccepted" onclick="setRadarLayerMode('accepted')">📋 Aceitos (0)</button>
@@ -687,16 +740,9 @@
               <button type="button" class="hud-prio-btn" id="btnHudPrioRadar" onclick="setHudPriority('radar')" title="Prioridade Radar: clique diretamente nos alvos hexagonais do sonar sobre o mapa">📡 Radar</button>
             </div>
           </div>
-          <div class="radar-topbar-grp">
+          <div class="radar-topbar-grp radar-topbar-collapsible">
             <button type="button" class="radar-overlay-btn" id="btnRadarFocus" onclick="toggleRadarFocus()" title="Destacar apenas o ponto selecionado">🎯 Foco</button>
             <button type="button" class="radar-overlay-btn" id="btnRadarSpin" onclick="toggleRadarSpin()" title="Pausar ou retomar a agulha do radar">⏸</button>
-            <div class="radar-zoom-bar">
-              <button type="button" class="radar-overlay-btn" onclick="toggleRadarAppearPop(event)" title="Aparência do Radar">🎨 Visual</button>
-              <button type="button" class="radar-overlay-btn" onclick="adjustRadarZoom(-0.15)" title="Diminuir zoom">−</button>
-              <span class="radar-zoom-val" id="radarZoomVal">100%</span>
-              <button type="button" class="radar-overlay-btn" onclick="adjustRadarZoom(0.15)" title="Aumentar zoom">+</button>
-              <button type="button" class="radar-overlay-btn" onclick="resetRadarZoom()" title="Resetar zoom 100%">1:1</button>
-            </div>
           </div>
         </div>
 
@@ -2045,6 +2091,7 @@
       if (btn) {
         btn.classList.toggle("on", _contSearchActive);
         btn.textContent = _contSearchActive ? "📡 Busca ao Vivo: ON" : "📡 Busca ao Vivo: OFF";
+        const qb = document.getElementById("btnBuscaContinuaQuick"); if (qb) { qb.classList.toggle("on", _contSearchActive); qb.textContent = _contSearchActive ? "📡 Ao Vivo: ON" : "📡 Ao Vivo"; }
       }
       if (_contSearchActive) {
         if (!_radarSpinning) toggleRadarSpin();
@@ -2349,6 +2396,102 @@
     window.addEventListener("storage", (ev) => {
       if (ev && ev.key === "fnw_global_appearance_v1") applyRadarStylePref();
     });
+    // ===== AJUSTE DINÂMICO DE ALTURA/LARGURA (ARRASTE + RECOLHER FILTROS E CONTROLES DO RADAR) =====
+    function toggleSideFilters(forceState) {
+      const aside = document.querySelector("aside.map-side");
+      const btn = document.getElementById("btnToggleSideFilters");
+      if (!aside) return;
+      const collapsed = (typeof forceState === "boolean") ? forceState : !aside.classList.contains("collapsed");
+      aside.classList.toggle("collapsed", collapsed);
+      if (btn) btn.textContent = collapsed ? "▼ Mostrar Filtros" : "▲ Ocultar Filtros";
+      try { localStorage.setItem("fnw_map_side_collapsed_v1", collapsed ? "1" : "0"); } catch {}
+      setTimeout(() => {
+        if (map) map.invalidateSize();
+        _fitRadarBoxSquare();
+      }, 60);
+    }
+
+    function toggleCompactRadarBar(forceCompact) {
+      const bar = document.getElementById("radarTopbar");
+      const btn = document.getElementById("btnCompactRadarBar");
+      const qBtn = document.getElementById("btnBuscaContinuaQuick");
+      if (!bar) return;
+      const compact = (typeof forceCompact === "boolean") ? forceCompact : !bar.classList.contains("compact");
+      bar.classList.toggle("compact", compact);
+      if (btn) btn.textContent = compact ? "▼ Controles" : "▲ Controles";
+      if (qBtn) {
+        qBtn.style.display = compact ? "inline-flex" : "none";
+        qBtn.classList.toggle("on", _contSearchActive);
+        qBtn.textContent = _contSearchActive ? "📡 Ao Vivo: ON" : "📡 Ao Vivo";
+      }
+      try { localStorage.setItem("fnw_radar_bar_compact_v1", compact ? "1" : "0"); } catch {}
+      setTimeout(() => {
+        if (map) map.invalidateSize();
+        _fitRadarBoxSquare();
+      }, 60);
+    }
+
+    function initDynamicSplitResizer() {
+      const resizer = document.getElementById("mapSplitResizer");
+      const aside = document.querySelector("aside.map-side");
+      const shell = document.querySelector(".map-shell");
+      if (!resizer || !aside || !shell) return;
+
+      // Restaura estado salvo (ou recolhe filtros automaticamente se largura < 520px e nunca salvou!)
+      try {
+        const savedH = Number(localStorage.getItem("fnw_map_side_h_v1") || 0);
+        if (savedH >= 60 && savedH <= 600) aside.style.setProperty("--side-h", savedH + "px");
+        const savedCol = localStorage.getItem("fnw_map_side_collapsed_v1");
+        if (savedCol === "1") toggleSideFilters(true);
+        const savedBar = localStorage.getItem("fnw_radar_bar_compact_v1");
+        if (savedBar === "1") toggleCompactRadarBar(true);
+      } catch {}
+
+      let dragging = false;
+      const onStart = (ev) => {
+        if (aside.classList.contains("collapsed")) toggleSideFilters(false);
+        dragging = true;
+        resizer.classList.add("dragging");
+        ev.preventDefault();
+      };
+      const onMove = (ev) => {
+        if (!dragging) return;
+        const pt = ev.touches ? ev.touches[0] : ev;
+        const rect = shell.getBoundingClientRect();
+        const isVert = window.innerWidth <= 820;
+        if (isVert) {
+          const newH = Math.max(0, Math.min(rect.height - 160, Math.round(pt.clientY - rect.top)));
+          if (newH < 48) {
+            toggleSideFilters(true);
+            dragging = false;
+            resizer.classList.remove("dragging");
+            return;
+          }
+          aside.style.setProperty("--side-h", newH + "px");
+          try { localStorage.setItem("fnw_map_side_h_v1", String(newH)); } catch {}
+        } else {
+          const newW = Math.max(200, Math.min(Math.round(rect.width * 0.55), Math.round(pt.clientX - rect.left)));
+          aside.style.width = newW + "px";
+        }
+        if (map) map.invalidateSize();
+        _fitRadarBoxSquare();
+      };
+      const onEnd = () => {
+        if (!dragging) return;
+        dragging = false;
+        resizer.classList.remove("dragging");
+        if (map) map.invalidateSize();
+        _fitRadarBoxSquare();
+      };
+
+      resizer.addEventListener("mousedown", onStart);
+      resizer.addEventListener("touchstart", onStart, { passive: false });
+      resizer.addEventListener("dblclick", () => toggleSideFilters());
+      window.addEventListener("mousemove", onMove);
+      window.addEventListener("touchmove", onMove, { passive: false });
+      window.addEventListener("mouseup", onEnd);
+      window.addEventListener("touchend", onEnd);
+    }
     (async function initMapa() {
       map = L.map("mapCanvas").setView([-14.235, -51.9253], 4);
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -2359,6 +2502,7 @@
       routeLayer = L.layerGroup().addTo(map);
       pulseLayer = L.layerGroup().addTo(map);
       loadRadarStylePref();
+      initDynamicSplitResizer();
       try { const stg = document.querySelector(".radar-stage-center"); if (stg && typeof ResizeObserver !== "undefined") new ResizeObserver(_fitRadarBoxSquare).observe(stg); window.addEventListener("resize", _fitRadarBoxSquare); } catch {}
       recarregarLeadsMapa();
       try { const v = new URLSearchParams(window.location.search).get('view'); if (v === 'radar' || v === 'hud') setStageMode(v); } catch {}
