@@ -240,6 +240,59 @@
       max-width: calc(100% - 28px); font-size: 12px;
     }
     .radar-selected-bar.show { display: flex; }
+      /* MODO BUSCA CONTÍNUA (SINAIS NOVOS EM TRIAGEM ANTES DE ACEITAR) */
+    @keyframes incomingBlipPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16,185,129,.85), 0 0 18px rgba(16,185,129,.65); transform: scale(1); }
+      50% { box-shadow: 0 0 0 12px rgba(16,185,129,0), 0 0 28px rgba(52,211,153,.95); transform: scale(1.12); }
+    }
+    .ping-btn.incoming .ping-circle {
+      background: linear-gradient(135deg, #059669, #10b981);
+      border: 2.5px solid #ecfdf5; color: #ffffff;
+      width: 44px; height: 44px;
+      animation: incomingBlipPulse 1.5s ease-in-out infinite;
+    }
+    .ping-btn.incoming .ping-label {
+      border: 2px solid #10b981;
+      background: rgba(6, 78, 59, .95);
+    }
+    .ping-btn.incoming .ping-lbl-fact { color: #6ee7b7; }
+    .btn-cont-live.on {
+      background: linear-gradient(135deg, #059669, #10b981) !important;
+      border-color: #10b981 !important; color: #ffffff !important;
+      box-shadow: 0 0 0 3px rgba(16,185,129,.28);
+    }
+    .triage-drawer {
+      display: none; position: absolute; top: 56px; right: 14px; bottom: 68px; width: 360px; max-width: calc(100% - 28px);
+      z-index: 80; flex-direction: column; overflow: hidden;
+      border-radius: 14px; background: var(--fnw-card, #111827);
+      border: 2px solid #10b981; color: var(--fnw-text, #f8fafc);
+      box-shadow: 0 20px 50px rgba(0,0,0,.62);
+    }
+    .triage-drawer.open { display: flex; }
+    .triage-head {
+      padding: 11px 13px; border-bottom: 1px solid var(--fnw-border, #263449);
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;
+      background: rgba(16,185,129,.12);
+    }
+    .triage-body {
+      flex: 1; overflow-y: auto; padding: 12px 13px; display: flex; flex-direction: column; gap: 9px; font-size: 12px;
+    }
+    .triage-box {
+      padding: 8px 10px; border-radius: 8px; background: var(--fnw-card2, #0f172a);
+      border: 1px solid var(--fnw-border, #263449); line-height: 1.45;
+    }
+    .triage-foot {
+      padding: 10px 13px; border-top: 1px solid var(--fnw-border, #263449);
+      background: var(--fnw-card2, #0f172a); display: flex; flex-direction: column; gap: 7px;
+    }
+    .cont-status-pill {
+      position: absolute; top: 50px; left: 14px; z-index: 60;
+      display: none; align-items: center; gap: 6px;
+      padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 800;
+      background: rgba(6, 78, 59, .92); border: 1px solid #10b981; color: #a7f3d0;
+      backdrop-filter: blur(6px);
+    }
+    .cont-status-pill.show { display: inline-flex; }
     </style>
   <script type="text/javascript">
     (function(c,l,a,r,i,t,y){
@@ -373,7 +426,9 @@
         <div class="radar-top-left">
           <button type="button" class="radar-overlay-btn" id="btnRadarFocus" onclick="toggleRadarFocus()" title="Destacar apenas o ponto selecionado">🎯 Foco</button>
           <button type="button" class="radar-overlay-btn" id="btnRadarSpin" onclick="toggleRadarSpin()" title="Pausar ou retomar a agulha do radar">⏸ Pausar</button>
+          <button type="button" class="radar-overlay-btn btn-cont-live" id="btnBuscaContinua" onclick="toggleBuscaContinuaRadar()" title="Liga varredura contínua: novos sinais chegam pulsando em verde no radar para você auditar (Positivo / Atenção / Negativo) antes de injetar na lista">📡 Busca Contínua: OFF</button>
         </div>
+        <div class="cont-status-pill" id="contStatusPill"></div>
         <div class="radar-zoom-bar">
           <button type="button" class="radar-overlay-btn" onclick="adjustRadarZoom(-0.15)" title="Diminuir zoom">−</button>
           <span class="radar-zoom-val" id="radarZoomVal">100%</span>
@@ -399,6 +454,33 @@
           <div id="pingsLayer"></div>
         </div>
 
+        <!-- PAINEL DE INSPEÇÃO & TRIAGEM DE SINAL CHEGANDO NO RADAR (ANTES DE ACEITAR NA LISTA) -->
+        <div class="triage-drawer" id="triageDrawer">
+          <div class="triage-head">
+            <div>
+              <span style="font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.05em;color:#10b981;">⚡ Novo Sinal no Radar (Em Triagem)</span>
+              <div id="trTitle" style="font-size:14.5px;font-weight:900;margin-top:2px;">Empresa</div>
+              <div id="trSub" style="font-size:11px;color:var(--fnw-muted,#94a3b8);">Cidade / UF</div>
+            </div>
+            <button type="button" class="radar-overlay-btn" onclick="fecharTriagemSinal()">✕</button>
+          </div>
+          <div class="triage-body" id="trBody"></div>
+          <div class="triage-foot">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+              <select id="trDestMode" onchange="onChangeTrDestMode()" style="padding:5px 7px;font-size:11.5px;">
+                <option value="atual">📥 Lista Atual (ICP ativo)</option>
+                <option value="nova">📂 Nova Lista / Lote...</option>
+              </select>
+              <input id="trNewListName" type="text" placeholder="Nome da nova lista..." style="display:none;padding:5px 7px;font-size:11.5px;" />
+            </div>
+            <input id="trObsInput" type="text" placeholder="Observação (obrigatória p/ Atenção ou Negativo — calibra próxima busca)" style="padding:6px 8px;font-size:11.5px;" />
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;">
+              <button type="button" class="btn" style="background:#059669;border-color:#059669;font-size:11.5px;padding:7px 6px;" onclick="decidirSinalTriagem('ok')">👍 Aceitar</button>
+              <button type="button" class="btn" style="background:#d97706;border-color:#d97706;font-size:11.5px;padding:7px 6px;" onclick="decidirSinalTriagem('warn')">⚠️ Atenção</button>
+              <button type="button" class="btn" style="background:#dc2626;border-color:#dc2626;font-size:11.5px;padding:7px 6px;" onclick="decidirSinalTriagem('no')">👎 Descartar</button>
+            </div>
+          </div>
+        </div>
         <div class="radar-selected-bar" id="radarSelectedBar"></div>
       </div>
     </div>
@@ -1356,7 +1438,31 @@
         setTimeout(() => {
           map.invalidateSize();
           if (_selectedAnchorKey) {
-            const sel = plottedMarkers.find(x => x.anchorKey === _selectedAnchorKey);
+            // Renderiza também os SINAIS NOVOS (Modo Busca Contínua) pulsando em verde no anel externo de chegada!
+      _incomingSignals.forEach((sig, sIdx) => {
+        const ang = (335 + sIdx * 48) % 360;
+        const dst = 0.84;
+        const rad = (ang - 90) * Math.PI / 180;
+        const x = 50 + Math.cos(rad) * (dst * 50);
+        const y = 50 + Math.sin(rad) * (dst * 50);
+        const nm = String(sig.nome_fantasia || sig.razao_social || "Novo Sinal").slice(0, 22);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "ping-btn incoming" + (_activeTriageIdx === sIdx ? " selected" : "");
+        btn.style.left = x.toFixed(2) + "%";
+        btn.style.top = y.toFixed(2) + "%";
+        btn.onclick = () => abrirTriagemSinal(sIdx);
+        btn.innerHTML = `
+          <div class="ping-ripple" style="border-color:#10b981;animation-delay:0s;"></div>
+          <div class="ping-lock-ring" style="border-color:#10b981;"></div>
+          <div class="ping-circle">⚡</div>
+          <div class="ping-label">
+            <div class="ping-lbl-name">⚡ ${nm}</div>
+            <div class="ping-lbl-fact">NOVO • CLIQUE P/ VALIDAR</div>
+          </div>`;
+        layer.appendChild(btn);
+      });
+      const sel = plottedMarkers.find(x => x.anchorKey === _selectedAnchorKey);
             if (sel) {
               _suppressNextPopupBroadcast = true;
               map.flyTo(sel.pt, Math.max(map.getZoom(), 12), { animate: true, duration: 0.75 });
@@ -1459,6 +1565,30 @@
         });
       });
 
+      // Renderiza também os SINAIS NOVOS (Modo Busca Contínua) pulsando em verde no anel externo de chegada!
+      _incomingSignals.forEach((sig, sIdx) => {
+        const ang = (335 + sIdx * 48) % 360;
+        const dst = 0.84;
+        const rad = (ang - 90) * Math.PI / 180;
+        const x = 50 + Math.cos(rad) * (dst * 50);
+        const y = 50 + Math.sin(rad) * (dst * 50);
+        const nm = String(sig.nome_fantasia || sig.razao_social || "Novo Sinal").slice(0, 22);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "ping-btn incoming" + (_activeTriageIdx === sIdx ? " selected" : "");
+        btn.style.left = x.toFixed(2) + "%";
+        btn.style.top = y.toFixed(2) + "%";
+        btn.onclick = () => abrirTriagemSinal(sIdx);
+        btn.innerHTML = `
+          <div class="ping-ripple" style="border-color:#10b981;animation-delay:0s;"></div>
+          <div class="ping-lock-ring" style="border-color:#10b981;"></div>
+          <div class="ping-circle">⚡</div>
+          <div class="ping-label">
+            <div class="ping-lbl-name">⚡ ${nm}</div>
+            <div class="ping-lbl-fact">NOVO • CLIQUE P/ VALIDAR</div>
+          </div>`;
+        layer.appendChild(btn);
+      });
       const sel = plottedMarkers.find(x => x.anchorKey === _selectedAnchorKey);
       if (bar && sel) {
         const nmFull = sel.lead.nome_fantasia || sel.lead.razao_social || "Empresa";
@@ -1473,6 +1603,285 @@
         `;
         bar.classList.add("show");
       }
+    }
+    // ===== MODO BUSCA CONTÍNUA + TRIAGEM (POSITIVO / ATENÇÃO / NEGATIVO -> INJETAR NA LISTA ATUAL OU NOVA LISTA) =====
+    const MAP_API_URL = "https://script.google.com/macros/s/AKfycby2_Ac3uSksuJCybRcX1djvKyD2c86oX44hwrG2kNYdYNcP5giT-grBu5u8tvpz6_nU/exec";
+    let _contSearchActive = false;
+    let _contSearchTimer = null;
+    let _contFetching = false;
+    let _incomingSignals = [];
+    let _incomingQueueBuffer = [];
+    let _activeTriageIdx = -1;
+    let _contRejectedMem = [];
+    let _contApprovedMem = [];
+    let _contLastHint = "";
+
+    function _setContStatus(txt, show) {
+      const el = document.getElementById("contStatusPill");
+      if (!el) return;
+      el.textContent = txt || "";
+      el.classList.toggle("show", Boolean(show && txt));
+    }
+
+    function _playSubtleRadarPing() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(1320, ctx.currentTime + 0.14);
+        g.gain.setValueAtTime(0.04, ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.22);
+        osc.connect(g); g.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + 0.23);
+      } catch (e) {}
+    }
+
+    function toggleBuscaContinuaRadar() {
+      _contSearchActive = !_contSearchActive;
+      const btn = document.getElementById("btnBuscaContinua");
+      if (btn) {
+        btn.classList.toggle("on", _contSearchActive);
+        btn.textContent = _contSearchActive ? "📡 Busca Contínua: ON" : "📡 Busca Contínua: OFF";
+      }
+      if (_contSearchActive) {
+        if (!_radarSpinning) toggleRadarSpin();
+        _setContStatus("📡 Varredura ativa — buscando novos sinais reais...", true);
+        executarCicloBuscaContinua();
+        clearInterval(_contSearchTimer);
+        _contSearchTimer = setInterval(executarCicloBuscaContinua, 14000);
+      } else {
+        clearInterval(_contSearchTimer);
+        _setContStatus(_incomingSignals.length ? `⚡ ${_incomingSignals.length} sinal(is) aguardando sua triagem` : "", _incomingSignals.length > 0);
+      }
+    }
+
+    function _soltarProximoSinalDoBuffer() {
+      if (!_incomingQueueBuffer.length) return;
+      if (_incomingSignals.length >= 4) return;
+      const next = _incomingQueueBuffer.shift();
+      if (!next) return;
+      _incomingSignals.push(next);
+      _playSubtleRadarPing();
+      renderRadarSonarPings();
+      _setContStatus(`⚡ ${_incomingSignals.length} novo(s) sinal(is) no radar! Clique no blip verde para auditar e aceitar.`, true);
+      if (_incomingQueueBuffer.length && _incomingSignals.length < 3 && _contSearchActive) {
+        setTimeout(_soltarProximoSinalDoBuffer, 4500);
+      }
+    }
+
+    async function executarCicloBuscaContinua() {
+      if (!_contSearchActive || _contFetching) return;
+      if (_incomingQueueBuffer.length) {
+        _soltarProximoSinalDoBuffer();
+        return;
+      }
+      // Trava anti-desperdício: pausa chamadas de IA enquanto houver >= 3 sinais pendentes sem triagem!
+      if (_incomingSignals.length >= 3) {
+        _setContStatus(`⏸️ ${_incomingSignals.length} sinais aguardando triagem — valide para continuar varrendo`, true);
+        return;
+      }
+      let cred = null;
+      try { cred = JSON.parse(localStorage.getItem("fnw_radar_b2b_license_cred_v1") || "null"); } catch {}
+      if (!cred || !cred.key || !cred.email) {
+        _setContStatus("⚠️ Conecte sua licença no Painel Radar para usar Busca Contínua.", true);
+        _contSearchActive = false;
+        const btn = document.getElementById("btnBuscaContinua");
+        if (btn) { btn.classList.remove("on"); btn.textContent = "📡 Busca Contínua: OFF"; }
+        clearInterval(_contSearchTimer);
+        return;
+      }
+
+      _contFetching = true;
+      _setContStatus("🔍 Radar varrendo novas empresas reais (Brasil/Global)...", true);
+      try {
+        const icpSel = document.getElementById("fltIcp")?.value || "ALL";
+        const ufSel = document.getElementById("fltUf")?.value || "";
+        const buscaTxt = (document.getElementById("fltBusca")?.value || "").trim();
+        const perfilAlvo = [
+          icpSel !== "ALL" ? icpSel : "",
+          buscaTxt,
+          ufSel ? `no estado ${ufSel}` : ""
+        ].filter(Boolean).join(" ") || "Empresas B2B qualificadas no Brasil";
+
+        const seenNames = allLeads.map(x => x.nome_fantasia || x.razao_social).concat(_incomingSignals.map(x => x.nome_fantasia || x.razao_social)).filter(Boolean).slice(-60);
+
+        const resp = await fetch(MAP_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "gerar_lote_dimensions_search",
+            key: cred.key,
+            email: cred.email,
+            empresa: cred.cliente || "Operação B2B",
+            perfil_alvo: perfilAlvo,
+            pais: "br",
+            qtd: 3,
+            seen: seenNames,
+            approved: _contApprovedMem.slice(-15),
+            rejected: _contRejectedMem.slice(-15),
+            hint: _contLastHint
+          })
+        });
+        const data = await resp.json();
+        if (data && data.ok && Array.isArray(data.leads) && data.leads.length) {
+          const existingKeys = new Set(allLeads.map(getLeadAnchorKey).concat(_incomingSignals.map(getLeadAnchorKey)));
+          const novos = data.leads.filter(l => !existingKeys.has(getLeadAnchorKey(l)));
+          if (novos.length) {
+            _incomingQueueBuffer.push(...novos);
+            _soltarProximoSinalDoBuffer();
+          } else {
+            _setContStatus("📡 Varredura concluída — aguardando próximo ciclo...", true);
+          }
+        } else {
+          _setContStatus("⚠️ " + ((data && data.error) || "Sem novos sinais neste ciclo."), true);
+        }
+      } catch (e) {
+        _setContStatus("⚠️ Erro de conexão na varredura. Tentando no próximo ciclo...", true);
+      } finally {
+        _contFetching = false;
+      }
+    }
+
+    function openTriagemPopupLink(url) {
+      if (window.innerWidth > 820) {
+        const w = Math.max(430, Math.round(window.screen.availWidth * 0.34));
+        const h = window.screen.availHeight;
+        const left = Math.max(0, window.screen.availWidth - w);
+        window.open(url, "radarB2BSidePopup", `width=${w},height=${h},left=${left},top=0,resizable=yes,scrollbars=yes`);
+      } else {
+        window.open(url, "_blank", "noopener,noreferrer");
+      }
+    }
+
+    function onChangeTrDestMode() {
+      const m = document.getElementById("trDestMode")?.value;
+      const inp = document.getElementById("trNewListName");
+      if (inp) {
+        inp.style.display = (m === "nova") ? "block" : "none";
+        if (m === "nova") inp.focus();
+      }
+    }
+
+    function abrirTriagemSinal(sIdx) {
+      const sig = _incomingSignals[sIdx];
+      if (!sig) return;
+      _activeTriageIdx = sIdx;
+      renderRadarSonarPings();
+
+      const emp = sig.nome_fantasia || sig.razao_social || "Empresa";
+      const cid = sig.cidade_uf || "Brasil";
+      const cnpjDig = String(sig.cnpj || "").replace(/\D/g, "");
+      const siteUrl = sig.site ? (/^https?:\/\//i.test(sig.site) ? sig.site : "https://" + sig.site) : `https://www.google.com/search?q=${encodeURIComponent('"' + emp + '" ' + cid)}`;
+      const mapsUrl = sig.maps_url || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(emp + " " + cid)}`;
+      const liUrl = sig.linkedin || `https://www.linkedin.com/search/results/companies/?keywords=${encodeURIComponent(emp)}`;
+      const cnpjUrl = cnpjDig.length === 14 ? `https://cnpj.biz/${cnpjDig}` : `https://www.google.com/search?q=${encodeURIComponent('CNPJ "' + emp + '" ' + cid)}`;
+
+      document.getElementById("trTitle").textContent = emp;
+      document.getElementById("trSub").textContent = `${sig.razao_social && sig.razao_social !== emp ? sig.razao_social + " • " : ""}📍 ${cid}${sig.cnpj ? " • " + sig.cnpj : ""}`;
+      document.getElementById("trObsInput").value = "";
+
+      const body = document.getElementById("trBody");
+      if (body) {
+        body.innerHTML = `
+          <div class="triage-box">
+            <strong style="color:#38bdf8;display:block;margin-bottom:3px;">🌐 Auditar Canais antes de aceitar (Popup Lateral)</strong>
+            <div style="display:flex;gap:5px;flex-wrap:wrap;">
+              <button type="button" class="btn sec" style="padding:4px 8px;font-size:11px;" onclick="openTriagemPopupLink('${siteUrl.replace(/'/g, "%27")}')">🌐 Site ↗</button>
+              <button type="button" class="btn sec" style="padding:4px 8px;font-size:11px;" onclick="openTriagemPopupLink('${mapsUrl.replace(/'/g, "%27")}')">📍 Maps ↗</button>
+              <button type="button" class="btn sec" style="padding:4px 8px;font-size:11px;" onclick="openTriagemPopupLink('${liUrl.replace(/'/g, "%27")}')">💼 LinkedIn ↗</button>
+              <button type="button" class="btn sec" style="padding:4px 8px;font-size:11px;" onclick="openTriagemPopupLink('${cnpjUrl.replace(/'/g, "%27")}')">🏢 CNPJ ↗</button>
+            </div>
+          </div>
+          <div class="triage-box"><strong>📌 Fato Verificável:</strong><br/>${sig.fato_verificavel || "Empresa ativa verificada."}</div>
+          <div class="triage-box"><strong>⚠️ Dor Operacional:</strong><br/>${sig.dor_operacional || "-"}</div>
+          <div class="triage-box"><strong>💰 Argumento de ROI:</strong><br/>${sig.argumento_roi || "-"}</div>
+          <div class="triage-box"><strong>🏛️ Porte / CNAE:</strong> ${sig.porte_estimado || "-"} • ${sig.cnae_principal || "-"}<br/><strong>👤 Decisor:</strong> ${sig.decisor_nome || "Diretoria"} (${sig.decisor_cargo || "Decisor"})${sig.whatsapp_display ? `<br/><strong>💬 Contato:</strong> ${sig.whatsapp_display}` : ""}</div>
+        `;
+      }
+      document.getElementById("triageDrawer")?.classList.add("open");
+    }
+
+    function fecharTriagemSinal() {
+      _activeTriageIdx = -1;
+      document.getElementById("triageDrawer")?.classList.remove("open");
+      renderRadarSonarPings();
+    }
+
+    function decidirSinalTriagem(status) {
+      const sig = _incomingSignals[_activeTriageIdx];
+      if (!sig) return;
+      const obs = (document.getElementById("trObsInput")?.value || "").trim();
+      if ((status === "warn" || status === "no") && !obs) {
+        alert(status === "no" ? "Informe rapidamente o motivo do descarte para calibrar a próxima varredura." : "Informe o ponto de atenção para entrar na calibragem.");
+        document.getElementById("trObsInput")?.focus();
+        return;
+      }
+
+      const emp = sig.nome_fantasia || sig.razao_social || "Empresa";
+      if (status === "no") {
+        _contRejectedMem.push(`${emp} — ${obs}`);
+        _contLastHint = [_contLastHint, `Evitar: ${obs}`].filter(Boolean).join(" | ").slice(-260);
+        _incomingSignals.splice(_activeTriageIdx, 1);
+        fecharTriagemSinal();
+        _setContStatus(`👎 "${emp}" descartado da calibragem. ${_incomingSignals.length ? _incomingSignals.length + " sinal(is) restante(s)." : "Pronto para próximo sinal!"}`, true);
+        if (_contSearchActive && _incomingSignals.length < 3) setTimeout(executarCicloBuscaContinua, 1200);
+        return;
+      }
+
+      // Aceito (👍 Positivo ou ⚠️ Atenção): injeta na Lista Atual ou em Nova Lista e sincroniza com index.html!
+      const destMode = document.getElementById("trDestMode")?.value || "atual";
+      const newListName = (document.getElementById("trNewListName")?.value || "").trim();
+      const icpSel = document.getElementById("fltIcp")?.value || "ALL";
+      const targetIcpTag = (destMode === "nova" && newListName)
+        ? newListName
+        : (icpSel !== "ALL" ? icpSel : "Radar Contínuo");
+
+      const waDig = String(sig.whatsapp_num || sig.whatsapp_display || "").replace(/\D/g, "");
+      const novoLead = Object.assign({}, sig, {
+        nome_fantasia: emp,
+        razao_social: sig.razao_social || emp,
+        whatsapp_num: waDig ? (waDig.startsWith("55") ? waDig : "55" + waDig) : "",
+        crm_status: "Novo",
+        crm_notes: status === "warn" ? `⚠️ Atenção (Radar): ${obs}` : (sig.crm_notes || ""),
+        icp_tag: targetIcpTag,
+        icp_nome: targetIcpTag,
+        icp_categoria: targetIcpTag
+      });
+
+      const activeKey = getActiveLicenseKeyMap();
+      if (activeKey) {
+        try {
+          const storeKey = "fnw_radar_b2b_leads_" + activeKey;
+          const prev = JSON.parse(localStorage.getItem(storeKey) || "[]");
+          const arr = Array.isArray(prev) ? prev : [];
+          arr.unshift(novoLead);
+          localStorage.setItem(storeKey, JSON.stringify(arr));
+        } catch {}
+      }
+      allLeads.unshift(novoLead);
+      _contApprovedMem.push(emp + (obs ? " — " + obs : ""));
+      if (obs) _contLastHint = [_contLastHint, obs].filter(Boolean).join(" | ").slice(-260);
+
+      // Notifica index.html em tempo real para exibir o novo card imediatamente + piscar em laranja!
+      const updMsg = { type: "FNW_LEADS_UPDATED", anchorKey: getLeadAnchorKey(novoLead), empresa: emp, icp: targetIcpTag, originId: MAP_TAB_ID, ts: Date.now() };
+      try { if (_syncChannel) _syncChannel.postMessage(updMsg); } catch {}
+      try { if (window.opener && !window.opener.closed) window.opener.postMessage(updMsg, "*"); } catch {}
+      try { if (window.parent && window.parent !== window) window.parent.postMessage(updMsg, "*"); } catch {}
+
+      _incomingSignals.splice(_activeTriageIdx, 1);
+      _selectedAnchorKey = getLeadAnchorKey(novoLead);
+      fecharTriagemSinal();
+      popularFiltroIcps();
+      popularFiltroUfs();
+      aplicarFiltrosMapa(true);
+      setTimeout(() => broadcastAnchorToRadar(novoLead, 0), 220);
+
+      _setContStatus(`✅ "${emp}" injetado em "${targetIcpTag}" (pronto p/ CSV e abordagens no Painel)!`, true);
+      if (_contSearchActive && _incomingSignals.length < 3) setTimeout(executarCicloBuscaContinua, 1500);
     }
     (async function initMapa() {
       map = L.map("mapCanvas").setView([-14.235, -51.9253], 4);

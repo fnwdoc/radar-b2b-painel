@@ -3772,6 +3772,15 @@ function _handleRadarSyncIncoming(data) {
     destacarEAncorarCardDoMapa(data);
   } else if (data.type === "FNW_PRIORITY_SYNC") {
     render();
+  } else if (data.type === "FNW_LEADS_UPDATED") {
+    loadLeads();
+    render();
+    if (data.anchorKey) {
+      setTimeout(() => destacarEAncorarCardDoMapa({ anchorKey: data.anchorKey, empresa: data.empresa || "", originId: data.originId }), 120);
+    }
+    if (typeof showToast === "function" && data.empresa) {
+      showToast(`⚡ Novo sinal aceito do Radar: ${data.empresa} (${data.icp || "Lista"})!`);
+    }
   }
 }
 
@@ -3788,7 +3797,7 @@ window.addEventListener("storage", (e) => {
     try { _handleRadarSyncIncoming(JSON.parse(e.newValue)); } catch {}
   } else if (e.key.startsWith("fnw_map_priorities_v1_")) {
     render();
-  } else if (e.key.startsWith("fnw_radar_b2b_leads_v1_")) {
+  } else if (e.key.startsWith("fnw_radar_b2b_leads_")) {
     loadLeads();
     render();
   }
