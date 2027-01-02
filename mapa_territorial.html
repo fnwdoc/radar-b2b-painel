@@ -460,6 +460,67 @@
     #radarSonarPane[data-radar-theme="claro"] .radar-mini-sel {
       background: #ffffff; color: #0f172a; border-color: #cbd5e1;
     }
+      /* MODO HUD: RADAR SOBREPOSTO AO MAPA COM TRANSPARÊNCIA + PRIORIDADE DE CLIQUE */
+    #radarSonarPane.hud-mode {
+      display: flex !important;
+      position: absolute !important;
+      inset: 0 !important;
+      z-index: 420 !important;
+      background: transparent !important;
+      pointer-events: none;
+    }
+    #radarSonarPane.hud-mode .radar-topbar,
+    #radarSonarPane.hud-mode .radar-appear-pop,
+    #radarSonarPane.hud-mode .triage-drawer,
+    #radarSonarPane.hud-mode .radar-bottom-dock {
+      pointer-events: auto;
+    }
+    #radarSonarPane.hud-mode .radar-stage-center {
+      background: transparent !important;
+      pointer-events: none;
+    }
+    #radarSonarPane.hud-mode .radar-box {
+      opacity: var(--hud-opacity, 0.58);
+      transition: opacity .15s ease, transform .2s ease;
+    }
+    #radarSonarPane.hud-mode .radar-disc {
+      background: radial-gradient(circle at 50% 50%, rgba(15,23,42,.12) 0%, rgba(15,23,42,.30) 78%) !important;
+      box-shadow: inset 0 0 36px rgba(14,165,233,.16) !important;
+    }
+    /* Prioridade MAPA: mouse atravessa o sonar para arrastar/clicar no mapa (só blips verdes Ao Vivo + barras ficam clicáveis!) */
+    #radarSonarPane.hud-mode.hud-prio-map .radar-box,
+    #radarSonarPane.hud-mode.hud-prio-map .ping-btn:not(.incoming) {
+      pointer-events: none !important;
+    }
+    #radarSonarPane.hud-mode.hud-prio-map .ping-btn.incoming {
+      pointer-events: auto !important;
+      opacity: 1 !important;
+    }
+    /* Prioridade RADAR: mouse interage diretamente com os alvos hexagonais do sonar sobre o mapa */
+    #radarSonarPane.hud-mode.hud-prio-radar .radar-stage-center {
+      pointer-events: auto !important;
+    }
+    #radarSonarPane.hud-mode.hud-prio-radar .radar-box,
+    #radarSonarPane.hud-mode.hud-prio-radar .ping-btn {
+      pointer-events: auto !important;
+    }
+    .hud-controls-bar {
+      display: none; align-items: center; gap: 7px; flex-wrap: wrap;
+      padding: 3px 8px; border-radius: 8px;
+      background: rgba(15,23,42,.88); border: 1px solid rgba(56,189,248,.48);
+      font-size: 11px; color: #e2e8f0;
+    }
+    #radarSonarPane[data-radar-theme="claro"] .hud-controls-bar {
+      background: rgba(255,255,255,.94); color: #0f172a; border-color: #94a3b8;
+    }
+    #radarSonarPane.hud-mode .hud-controls-bar { display: inline-flex; }
+    .hud-prio-btn {
+      border: 1px solid rgba(148,163,184,.4); background: transparent; color: inherit;
+      padding: 3px 7px; border-radius: 6px; font-size: 10.5px; font-weight: 800; cursor: pointer;
+    }
+    .hud-prio-btn.active {
+      background: #ea580c; border-color: #ea580c; color: #ffffff !important;
+    }
     </style>
   <script type="text/javascript">
     (function(c,l,a,r,i,t,y){
@@ -484,6 +545,7 @@
       <div class="view-seg" title="Alternar entre Visão Radar Sonar (alvos concêntricos sincronizados) e Mapa Geográfico">
         <button type="button" class="view-seg-btn" id="btnModeRadar" onclick="setStageMode('radar')">📡 Radar</button>
         <button type="button" class="view-seg-btn active" id="btnModeMap" onclick="setStageMode('map')">🗺️ Mapa</button>
+        <button type="button" class="view-seg-btn" id="btnModeHud" onclick="setStageMode('hud')" title="Radar translúcido sobreposto ao Mapa com controle de transparência e prioridade de clique">🛸 HUD</button>
       </div>
       <button class="btn sec" type="button" onclick="recarregarLeadsMapa()" title="Recarrega os prospects ativos do Painel Web e atualiza todos os pinos e contagens no mapa">🔄 Atualizar Leads</button>
       <button class="btn" type="button" onclick="centralizarBrasil()" title="Ajusta o zoom automaticamente para enquadrar todos os prospects filtrados na tela">🇧🇷 Enquadrar Todos</button>
@@ -612,6 +674,18 @@
               <option value="prio">↕ Prioridade (P1→P3)</option>
               <option value="az">↕ Nome (A–Z)</option>
             </select>
+            <div class="hud-controls-bar" id="hudControlsBar" title="Controle exclusivo do Modo HUD: ajuste transparência do Radar e escolha se o clique prioriza o Mapa ou o Radar">
+              <span style="font-weight:800;">🛸 HUD:</span>
+              <label style="display:inline-flex;align-items:center;gap:4px;margin:0;font-size:10.5px;font-weight:700;cursor:pointer;">
+                <span>Transp.</span>
+                <input id="hudOpacityRange" type="range" min="15" max="100" value="58" oninput="setHudOpacity(this.value)" style="width:72px;padding:0;margin:0;accent-color:#ea580c;cursor:pointer;" />
+                <span id="hudOpacityVal" style="min-width:28px;font-family:ui-monospace,monospace;">58%</span>
+              </label>
+              <span style="opacity:.45;">|</span>
+              <span style="font-size:10.5px;font-weight:700;">Clique:</span>
+              <button type="button" class="hud-prio-btn active" id="btnHudPrioMap" onclick="setHudPriority('map')" title="Prioridade Mapa: arraste o mapa, dê zoom e clique nos pinos geográficos por baixo do sonar">🗺️ Mapa</button>
+              <button type="button" class="hud-prio-btn" id="btnHudPrioRadar" onclick="setHudPriority('radar')" title="Prioridade Radar: clique diretamente nos alvos hexagonais do sonar sobre o mapa">📡 Radar</button>
+            </div>
           </div>
           <div class="radar-topbar-grp">
             <button type="button" class="radar-overlay-btn" id="btnRadarFocus" onclick="toggleRadarFocus()" title="Destacar apenas o ponto selecionado">🎯 Foco</button>
@@ -1657,58 +1731,74 @@
     const HEX_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 20 7 20 17 12 22 4 17 4 7 12 2"/></svg>';
 
     function setStageMode(mode) {
-      _stageMode = (mode === "radar") ? "radar" : "map";
+      _stageMode = ["radar", "map", "hud"].includes(mode) ? mode : "map";
       const mapEl = document.getElementById("mapCanvas");
       const radEl = document.getElementById("radarSonarPane");
       document.getElementById("btnModeRadar")?.classList.toggle("active", _stageMode === "radar");
       document.getElementById("btnModeMap")?.classList.toggle("active", _stageMode === "map");
-      if (mapEl) mapEl.style.display = (_stageMode === "map") ? "block" : "none";
-      if (radEl) radEl.classList.toggle("active", _stageMode === "radar");
+      document.getElementById("btnModeHud")?.classList.toggle("active", _stageMode === "hud");
 
-      if (_stageMode === "radar") {
-        setTimeout(_fitRadarBoxSquare, 20);
+      const showMap = (_stageMode === "map" || _stageMode === "hud");
+      const showRad = (_stageMode === "radar" || _stageMode === "hud");
+      if (mapEl) mapEl.style.display = showMap ? "block" : "none";
+      if (radEl) {
+        radEl.classList.toggle("active", showRad);
+        radEl.classList.toggle("hud-mode", _stageMode === "hud");
+      }
+
+      if (showRad) {
+        applyHudPrefs();
+        setTimeout(_fitRadarBoxSquare, 30);
         renderRadarSonarPings();
-      } else if (map) {
+      }
+      if (showMap && map) {
         setTimeout(() => {
           map.invalidateSize();
+          if (_stageMode === "hud") _fitRadarBoxSquare();
           if (_selectedAnchorKey) {
-            // Renderiza também os SINAIS NOVOS (Modo Busca Contínua) pulsando em verde no anel externo de chegada!
-      _incomingSignals.forEach((sig, sIdx) => {
-        const ang = (335 + sIdx * 48) % 360;
-        const dst = 0.84;
-        const rad = (ang - 90) * Math.PI / 180;
-        const x = 50 + Math.cos(rad) * (dst * 50);
-        const y = 50 + Math.sin(rad) * (dst * 50);
-        const nm = String(sig.nome_fantasia || sig.razao_social || "Novo Sinal").slice(0, 22);
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "ping-btn incoming" + (_activeTriageIdx === sIdx ? " selected" : "");
-        btn.style.left = x.toFixed(2) + "%";
-        btn.style.top = y.toFixed(2) + "%";
-        btn.onclick = () => abrirTriagemSinal(sIdx);
-        btn.innerHTML = `
-          <div class="ping-ripple" style="border-color:#10b981;animation-delay:0s;"></div>
-          <div class="ping-lock-ring" style="border-color:#10b981;"></div>
-          <div class="ping-circle">⚡</div>
-          <div class="ping-label">
-            <div class="ping-lbl-name">⚡ ${nm}</div>
-            <div class="ping-lbl-fact">NOVO • CLIQUE P/ VALIDAR</div>
-          </div>`;
-        layer.appendChild(btn);
-      });
-      const sel = plottedMarkers.find(x => x.anchorKey === _selectedAnchorKey);
+            const sel = plottedMarkers.find(x => x.anchorKey === _selectedAnchorKey);
             if (sel) {
               _suppressNextPopupBroadcast = true;
               map.flyTo(sel.pt, Math.max(map.getZoom(), 12), { animate: true, duration: 0.75 });
-              setTimeout(() => {
-                _suppressNextPopupBroadcast = true;
-                sel.marker.openPopup();
-                mostrarPulsoNoPino(sel.pt);
-              }, 350);
+              if (_stageMode === "map" || (_radarStylePref.hudPriority || "map") === "map") {
+                setTimeout(() => {
+                  _suppressNextPopupBroadcast = true;
+                  sel.marker.openPopup();
+                  mostrarPulsoNoPino(sel.pt);
+                }, 350);
+              }
             }
           }
         }, 70);
       }
+    }
+
+    function applyHudPrefs() {
+      const pane = document.getElementById("radarSonarPane");
+      if (!pane) return;
+      const pct = Math.max(15, Math.min(100, Number(_radarStylePref.hudOpacity !== undefined ? _radarStylePref.hudOpacity : 58)));
+      const prio = (_radarStylePref.hudPriority === "radar") ? "radar" : "map";
+      pane.style.setProperty("--hud-opacity", (pct / 100).toFixed(2));
+      pane.classList.toggle("hud-prio-map", prio === "map");
+      pane.classList.toggle("hud-prio-radar", prio === "radar");
+      const rng = document.getElementById("hudOpacityRange");
+      const val = document.getElementById("hudOpacityVal");
+      if (rng) rng.value = String(pct);
+      if (val) val.textContent = pct + "%";
+      document.getElementById("btnHudPrioMap")?.classList.toggle("active", prio === "map");
+      document.getElementById("btnHudPrioRadar")?.classList.toggle("active", prio === "radar");
+    }
+
+    function setHudOpacity(val) {
+      const pct = Math.max(15, Math.min(100, Number(val || 58)));
+      setRadarStylePref({ hudOpacity: pct });
+      applyHudPrefs();
+    }
+
+    function setHudPriority(prio) {
+      const p = (prio === "radar") ? "radar" : "map";
+      setRadarStylePref({ hudPriority: p });
+      applyHudPrefs();
     }
 
     function setRadarZoom(z) {
@@ -1763,6 +1853,11 @@
       _selectedAnchorKey = anchorKey;
       renderRadarSonarPings();
       broadcastAnchorToRadar(m.lead, m.prio);
+      if (_stageMode === "hud" && map) {
+        _suppressNextPopupBroadcast = true;
+        map.flyTo(m.pt, Math.max(map.getZoom(), 12), { animate: true, duration: 0.75 });
+        mostrarPulsoNoPino(m.pt);
+      }
       const st = document.getElementById("mapSubStatus");
       if (st) st.textContent = `📡 Alvo selecionado no Radar: ${m.lead.nome_fantasia || m.lead.razao_social}`;
     }
@@ -2188,7 +2283,7 @@
       if (_contSearchActive && _incomingSignals.length < 3) setTimeout(executarCicloBuscaContinua, 1500);
     }
     const RADAR_STYLE_KEY = "fnw_radar_sonar_style_v1";
-    let _radarStylePref = { theme: "auto", accent: "", cleanLabels: false, speed: "6.5s", density: 7, sort: "recent" };
+    let _radarStylePref = { theme: "auto", accent: "", cleanLabels: false, speed: "6.5s", density: 7, sort: "recent", hudOpacity: 58, hudPriority: "map" };
 
     function _hexToRgba(hex, alpha) {
       const m = String(hex || "").replace("#", "").trim();
@@ -2233,6 +2328,7 @@
       if (colInp && /^#[0-9a-f]{6}$/i.test(acc)) colInp.value = acc;
       const dSel = document.getElementById("selRadarDensity"); if (dSel) dSel.value = String(_radarStylePref.density !== undefined ? _radarStylePref.density : 7);
       const sSel = document.getElementById("selRadarSort"); if (sSel) sSel.value = String(_radarStylePref.sort || "recent");
+      applyHudPrefs();
     }
 
     function setRadarStylePref(patch) {
@@ -2265,7 +2361,7 @@
       loadRadarStylePref();
       try { const stg = document.querySelector(".radar-stage-center"); if (stg && typeof ResizeObserver !== "undefined") new ResizeObserver(_fitRadarBoxSquare).observe(stg); window.addEventListener("resize", _fitRadarBoxSquare); } catch {}
       recarregarLeadsMapa();
-      try { if (new URLSearchParams(window.location.search).get('view') === 'radar') setStageMode('radar'); } catch {}
+      try { const v = new URLSearchParams(window.location.search).get('view'); if (v === 'radar' || v === 'hud') setStageMode(v); } catch {}
       if (window.FNWDimensions) {
         try {
           const sess = await window.FNWDimensions.boot({ slug: "vendas", requireLicense: false });
