@@ -2555,9 +2555,19 @@ function buildLeadChannels(l) {
   const cnpjUrl = cnpjDigits.length === 14
     ? `https://cnpj.biz/${cnpjDigits}`
     : `https://www.google.com/search?q=${encodeURIComponent(`CNPJ "${emp}" ${cid}`)}`;
+  let siteDomain = "";
+  try {
+    const uObj = normUrl(l.site) ? new URL(normUrl(l.site)) : null;
+    if (uObj && uObj.hostname) siteDomain = uObj.hostname.replace(/^www\./i, "");
+  } catch {}
+  const contentQuery = siteDomain
+    ? `(site:${siteDomain} OR site:linkedin.com "${empCore || empCleanFull}") (blog OR artigo OR case OR clientes OR "como funciona")`
+    : `"${empCleanFull || emp}" ${cidOnly} (blog OR artigo OR case OR linkedin OR youtube)`.trim();
+  const contentUrl = `https://www.google.com/search?q=${encodeURIComponent(contentQuery)}`;
 
   const list = [
     { key: "site", icon: "🌐", label: "Site Oficial", url: siteUrl, direct: !!normUrl(l.site) },
+    { key: "conteudo", icon: "📰", label: "Conteúdo & Posts (Blog/Cases/LI)", url: contentUrl, direct: false },
     { key: "instagram", icon: "📸", label: "Instagram", url: instaUrl, direct: !!instaDirect },
     { key: "linkedin_empresa", icon: "💼", label: "LinkedIn Empresa", url: liEmpUrl, direct: !!liDirect },
     { key: "linkedin_decisor", icon: "👤", label: isGenericDec ? "Buscar Decisores (LinkedIn)" : `LinkedIn (${dec.split(" ")[0]})`, url: liDecUrl, direct: false },
@@ -3815,7 +3825,7 @@ async function runWebBatchGeneration() {
       `\nEIXO: ${eixo}`,
       extra ? `\nFILTRO/REGIAO EXTRA: ${extra}` : "",
       existingCnpjs ? `\nNAO REPETIR ESTES CNPJS JA EXISTENTES: ${existingCnpjs}` : "",
-      "\nTAREFA: Use OBRIGATORIAMENTE o Google Search para pesquisar e retornar EXATAMENTE 7 empresas B2B REAIS e ATIVAS (PROIBIDO inventar empresas, CNPJs, telefones como 98123-4567 ou nomes de pessoas). FILTRO ANTI-CONCORRENCIA: DESCARTE plataformas SaaS de listas de leads/CNPJ ou concorrentes diretos que vendam software proprio de prospeccao B2B. Classifique fit_status como 'fit_limpo' (sem sobreposicao) ou 'stack_proprio' (se a empresa ja anunciar ferramentas proprias de IA/ICP, para alertar o operador). Para cada empresa, informe a URL real em fonte_fato de onde veio o fato verificavel (noticia, vaga, Instagram, site ou Google Maps). Para decisor_nome, use APENAS nome real confirmado em QSA/CNPJ, site oficial ou LinkedIn — senao use 'Socio / Diretoria'. Preencha instagram e linkedin apenas com URLs reais confirmadas (senao deixe '').",
+      "\nTAREFA: Use OBRIGATORIAMENTE o Google Search para pesquisar e retornar EXATAMENTE 7 empresas B2B REAIS e ATIVAS (PROIBIDO inventar empresas, CNPJs, telefones como 98123-4567 ou nomes de pessoas). FILTRO ANTI-CONCORRENCIA: DESCARTE plataformas SaaS de listas de leads/CNPJ ou concorrentes diretos que vendam software proprio de prospeccao B2B. Classifique fit_status como 'fit_limpo' (sem sobreposicao) ou 'stack_proprio' (se a empresa ja anunciar ferramentas proprias de IA/ICP, para alertar o operador). LEITURA DE CONTEUDO & DISCURSO: alem da home, verifique blog, cases, paginas de solucoes ou posts recentes no LinkedIn/Instagram para registrar em fato_verificavel COMO a empresa entrega e COM QUEM esta falando agora. Para cada empresa, informe a URL real em fonte_fato de onde veio o fato verificavel (noticia, vaga, blog/case, Instagram, site ou Google Maps). Para decisor_nome, use APENAS nome real confirmado em QSA/CNPJ, site oficial ou LinkedIn — senao use 'Socio / Diretoria'. Preencha instagram e linkedin apenas com URLs reais confirmadas (senao deixe '').",
       'FORMATO DE SAIDA OBRIGATORIO: Retorne APENAS um array JSON valido (sem texto fora do JSON) com objetos contendo exatamente estas chaves: [{"nome_fantasia":"","razao_social":"","cnpj":"","cidade_uf":"","cnae_principal":"","faturamento_estimado":"","funcionarios_estimado":"","principais_produtos":"","decisor_nome":"","decisor_cargo":"","whatsapp_display":"(XX) 9XXXX-XXXX","whatsapp_num":"55XX9XXXXXXXX","site":"https://...","instagram":"https://instagram.com/...","linkedin":"https://linkedin.com/company/...","fit_status":"fit_limpo","fato_verificavel":"","fonte_fato":"https://...","dor_operacional":"","argumento_roi":""}]'
     ].join("\n");
 
