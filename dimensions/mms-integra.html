@@ -75,7 +75,7 @@
       border-radius: 12px; padding: 10px;
       overflow: hidden;
     }
-    aside.mms-right { resize: vertical; }
+    aside.mms-drawer, aside.mms-right { resize: vertical; }
     .mms-right-frame { width: 100%; flex: 1; min-height: 0; border: none; border-radius: 9px; background: #fff; }
     .right-resizer {
       height: 13px; cursor: ns-resize; display: flex; align-items: center; justify-content: center;
@@ -370,6 +370,7 @@
       </div>
 
       <div id="resGrid" class="mms-drawer-list"></div>
+      <div id="mmsLeftResizer" class="right-resizer" title="Arraste para ajustar a altura da Coluna 1 (duplo clique iguala ao Visor/Col. 3)">↕ Arraste para ajustar a altura</div>
     </aside>
     <div class="col-splitter" id="splitLeft" title="Arraste para ajustar a largura do Drawer esquerdo"></div>
 
@@ -914,30 +915,65 @@
       window.addEventListener("pointercancel", endColDrag);
       window.addEventListener("blur", endColDrag);
 
-      const rRes = document.getElementById("mmsRightResizer");
-      const rBox = document.getElementById("mmsRight");
-      if (rRes && rBox) {
+      const bindVertResizer = (resId, boxId, storeField, matchIds) => {
+        const res = document.getElementById(resId);
+        const box = document.getElementById(boxId);
+        if (!res || !box) return;
+        try {
+          const saved = JSON.parse(localStorage.getItem(_colStorageKey()) || "null");
+          if (saved && saved[storeField] >= 360 && saved[storeField] <= 2200) {
+            box.style.height = Math.round(saved[storeField]) + "px";
+          }
+        } catch {}
         let dragY = false, sy = 0, sh0 = 0;
+        const getZoom = () => parseFloat(document.documentElement.style.zoom || "1") || 1;
+        const persistH = (hVal) => {
+          try {
+            const saved = JSON.parse(localStorage.getItem(_colStorageKey()) || "{}");
+            saved[storeField] = Math.round(hVal);
+            localStorage.setItem(_colStorageKey(), JSON.stringify(saved));
+          } catch {}
+        };
         const endY = () => {
           if (!dragY) return;
           dragY = false;
           document.body.classList.remove("fnw-row-dragging");
           unmountShield();
+          const finalH = parseInt(box.style.height, 10);
+          if (finalH >= 360) persistH(finalH);
         };
-        rRes.addEventListener("pointerdown", (e) => {
-          dragY = true; sy = e.clientY; sh0 = rBox.getBoundingClientRect().height;
+        res.addEventListener("pointerdown", (e) => {
+          dragY = true; sy = e.clientY;
+          sh0 = box.getBoundingClientRect().height / getZoom();
           document.body.classList.add("fnw-row-dragging");
           mountShield("ns-resize");
           e.preventDefault();
         });
+        res.addEventListener("dblclick", () => {
+          const z = getZoom();
+          let targetH = Math.round((window.innerHeight / z) - 76);
+          (matchIds || []).forEach(mid => {
+            const el = document.getElementById(mid);
+            if (el && el.offsetHeight > 200) {
+              const mh = Math.round(el.getBoundingClientRect().height / z);
+              if (mh > targetH) targetH = mh;
+            }
+          });
+          targetH = Math.max(460, Math.min(2200, targetH));
+          box.style.height = targetH + "px";
+          persistH(targetH);
+        });
         window.addEventListener("pointermove", (e) => {
           if (!dragY) return;
-          rBox.style.height = Math.round(Math.max(360, Math.min(1800, sh0 + (e.clientY - sy)))) + "px";
+          const delta = (e.clientY - sy) / getZoom();
+          box.style.height = Math.round(Math.max(360, Math.min(2200, sh0 + delta))) + "px";
         });
         window.addEventListener("pointerup", endY);
         window.addEventListener("pointercancel", endY);
         window.addEventListener("blur", endY);
-      }
+      };
+      bindVertResizer("mmsLeftResizer", "mmsDrawer", "leftH", ["mmsRight", "mmsVisorWrap"]);
+      bindVertResizer("mmsRightResizer", "mmsRight", "rightH", ["mmsDrawer", "mmsVisorWrap"]);
     })();
 
     function setStageTab(tab) {
