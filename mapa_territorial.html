@@ -909,7 +909,7 @@
     </div>
   </div>
 
-  <script src="fnw_theme_kit.js?v=20270102c"></script>
+  <script src="fnw_theme_kit.js?v=20270102d"></script>
   <script src="fnw_dimensions_core.js?v=20261229d"></script>
   <script>
     const GEO_CACHE_KEY = "fnw_geo_cache_v1";
@@ -2802,6 +2802,10 @@
       document.getElementById("trObsInput").value = "";
 
       const safeU = (u) => String(u || "").replace(/'/g, "%27");
+      const evId = window.FNWEvidenceKit ? window.FNWEvidenceKit.registerLead(sig) : "";
+      const evFact = evId ? window.FNWEvidenceKit.iconsHtml("fact", evId, sig) : "";
+      const evPain = evId ? window.FNWEvidenceKit.iconsHtml("pain", evId, sig) : "";
+      const evRoi  = evId ? window.FNWEvidenceKit.iconsHtml("roi", evId, sig) : "";
       const body = document.getElementById("trBody");
       if (body) {
         body.innerHTML = `
@@ -2818,9 +2822,18 @@
               <button type="button" class="btn sec" style="padding:4px 8px;font-size:11px;" onclick="openTriagemPopupLink('${safeU(cnpjUrl)}')">🏢 CNPJ ↗</button>
             </div>
           </div>
-          <div class="triage-box"><strong>📌 Fato Verificável:</strong><br/>${sig.fato_verificavel || "Empresa ativa verificada."}</div>
-          <div class="triage-box"><strong>⚠️ Dor Operacional:</strong><br/>${sig.dor_operacional || "-"}</div>
-          <div class="triage-box"><strong>💰 Argumento de ROI:</strong><br/>${sig.argumento_roi || "-"}</div>
+          <div class="triage-box">
+            <div class="fnw-ev-head"><strong>📌 Fato Verificável:</strong>${evFact}</div>
+            ${sig.fato_verificavel || "Empresa ativa verificada."}
+          </div>
+          <div class="triage-box">
+            <div class="fnw-ev-head"><strong>⚠️ Dor Operacional:</strong>${evPain}</div>
+            ${sig.dor_operacional || "-"}
+          </div>
+          <div class="triage-box">
+            <div class="fnw-ev-head"><strong>💰 Argumento de ROI:</strong>${evRoi}</div>
+            ${sig.argumento_roi || "-"}
+          </div>
           <div class="triage-box"><strong>🏛️ Porte / CNAE:</strong> ${sig.porte_estimado || "-"} • ${sig.cnae_principal || "-"}<br/><strong>👤 Decisor:</strong> ${sig.decisor_nome || "Diretoria"} (${sig.decisor_cargo || "Decisor"})${sig.whatsapp_display ? `<br/><strong>💬 Contato:</strong> ${sig.whatsapp_display}` : ""}</div>
         `;
       }

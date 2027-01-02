@@ -1542,7 +1542,7 @@
 
 <div id="toast" class="toast"></div>
 
-<script src="fnw_theme_kit.js?v=20261231b"></script>
+<script src="fnw_theme_kit.js?v=20270102d"></script>
 <script>
 if (window.FNWThemeKit) window.FNWThemeKit.mount("#fnwThemeMount", { showIa: false });
 
@@ -2459,7 +2459,10 @@ function renderMesaCafe() {
         ${isWarn && tri.obs ? `<div style="font-size:12px;padding:7px 10px;border-radius:8px;background:rgba(217,119,6,.12);border:1px solid rgba(217,119,6,.35);color:#b45309;">⚠️ <strong>Atenção registrada:</strong> ${escHtml(tri.obs)}</div>` : ""}
 
         <div class="detail-box">
-          <strong>⚠️ Dor Operacional</strong>
+          <div class="fnw-ev-head">
+            <strong style="margin:0;">⚠️ Dor Operacional</strong>
+            ${window.FNWEvidenceKit ? window.FNWEvidenceKit.iconsHtml("pain", window.FNWEvidenceKit.registerLead(l), l) : ""}
+          </div>
           ${escHtml(l.dor_operacional || "")}
         </div>
 
@@ -2472,15 +2475,18 @@ function renderMesaCafe() {
         </div>
 
         <div class="detail-box">
-          <strong>📌 Fato Verificável (Gatilho)</strong>
-          <div>${escHtml(l.fato_verificavel || "Empresa ativa e verificada.")}</div>
-          <div style="margin-top:6px;">
-            <button type="button" class="mini-btn" onclick="openChannelPopupClub(${idx}, 'auditar_fato', '${escHtml(fatoAuditUrl).replace(/'/g, "%27")}', 'Auditoria do Fato no Google')">🔍 Auditar Fato no Google (Popup)</button>
+          <div class="fnw-ev-head">
+            <strong style="margin:0;">📌 Fato Verificável (Gatilho)</strong>
+            ${window.FNWEvidenceKit ? window.FNWEvidenceKit.iconsHtml("fact", window.FNWEvidenceKit.registerLead(l), l) : ""}
           </div>
+          <div>${escHtml(l.fato_verificavel || "Empresa ativa e verificada.")}</div>
         </div>
 
         <div class="detail-box">
-          <strong>💰 Argumento de ROI</strong>
+          <div class="fnw-ev-head">
+            <strong style="margin:0;">💰 Argumento de ROI</strong>
+            ${window.FNWEvidenceKit ? window.FNWEvidenceKit.iconsHtml("roi", window.FNWEvidenceKit.registerLead(l), l) : ""}
+          </div>
           ${escHtml(l.argumento_roi || "")}
         </div>
 

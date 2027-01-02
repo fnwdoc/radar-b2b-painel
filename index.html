@@ -3159,7 +3159,10 @@ function render() {
       </div>
 
       <div class="dor-box">
-        <span class="lbl">Dor Operacional</span>
+        <div class="fnw-ev-head" style="margin-bottom:3px;">
+          <span class="lbl" style="margin:0;">Dor Operacional</span>
+          ${window.FNWEvidenceKit ? window.FNWEvidenceKit.iconsHtml("pain", window.FNWEvidenceKit.registerLead(l), l) : ""}
+        </div>
         ${escHtml(l.dor_operacional)}
       </div>
 
@@ -3181,14 +3184,17 @@ function render() {
           ${escHtml(l.principais_produtos)}
         </div>
         <div class="detail-row">
-          <strong>Fato Verificável (Gatilho)</strong>
-          <div>${escHtml(l.fato_verificavel)}</div>
-          <div style="margin-top:5px;">
-            <button type="button" class="cnpj-copy btn-fato-source" data-src-url="${escHtml(fatoSrcUrl)}">${hasDirectFatoSrc ? "🔗 Ver Fonte Verificada (Popup)" : "🔍 Auditar Fato no Google"}</button>
+          <div class="fnw-ev-head">
+            <strong style="margin:0;">Fato Verificável (Gatilho)</strong>
+            ${window.FNWEvidenceKit ? window.FNWEvidenceKit.iconsHtml("fact", window.FNWEvidenceKit.registerLead(l), l) : ""}
           </div>
+          <div>${escHtml(l.fato_verificavel)}</div>
         </div>
         <div class="detail-row">
-          <strong>Argumento de ROI</strong>
+          <div class="fnw-ev-head">
+            <strong style="margin:0;">Argumento de ROI</strong>
+            ${window.FNWEvidenceKit ? window.FNWEvidenceKit.iconsHtml("roi", window.FNWEvidenceKit.registerLead(l), l) : ""}
+          </div>
           ${escHtml(l.argumento_roi)}
         </div>
       </div>
@@ -7073,7 +7079,7 @@ function initRadarLiteMode() {
   } catch (e) {}
 })();
 </script>
-<script src="fnw_theme_kit.js?v=20261228c"></script>
+<script src="fnw_theme_kit.js?v=20270102d"></script>
 <script src="fnw_dimensions_core.js?v=20261229d"></script>
 <script>
 if (window.FNWThemeKit) window.FNWThemeKit.mount("#fnwThemeMount");

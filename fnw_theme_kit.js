@@ -1133,4 +1133,318 @@
   } else {
     initUniversalHeaderBurger();
   }
+
+  // ===== FNW EVIDENCE KIT (ÍCONES DE LINK EXTERNO [🔗] & INFO INTERNO [ⓘ] PARA FATO, DOR E ROI) =====
+  (function initFnvEvidenceKit() {
+    const _reg = new Map();
+    let _seq = 0;
+
+    const STOP_WORDS = new Set([
+      "para","pelo","pela","pelos","pelas","como","mais","menos","muito","sobre","entre","apos","após","desde",
+      "onde","quando","ainda","tambem","também","estao","estão","esta","está","esse","essa","isso","este","esta",
+      "aqui","cada","todo","toda","todos","todas","suas","seus","nosso","nossa","com","sem","por","que","dos","das",
+      "uma","uns","umas","nao","não","via","sua","seu","num","numa","empresa","empresas","mercado","brasil","gerando",
+      "através","atraves","forma","novo","nova","novos","novas","alto","alta","baixa","baixo","direto","direta"
+    ]);
+
+    function injectEvidenceCss() {
+      if (document.getElementById("fnwEvidenceKitCss")) return;
+      const st = document.createElement("style");
+      st.id = "fnwEvidenceKitCss";
+      st.textContent = `
+        .fnw-ev-head {
+          display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px;
+        }
+        .fnw-ev-icons {
+          display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0;
+        }
+        .fnw-ev-btn {
+          display: inline-flex !important; align-items: center !important; justify-content: center !important;
+          width: 22px !important; height: 22px !important; min-width: 22px !important; padding: 0 !important; margin: 0 !important;
+          border-radius: 999px !important; cursor: pointer !important; transition: all .15s ease !important;
+          background: rgba(14,165,233,.12) !important; border: 1px solid rgba(56,189,248,.45) !important;
+          color: #38bdf8 !important; line-height: 1 !important;
+        }
+        .fnw-ev-btn.ev-info {
+          background: rgba(245,158,11,.12) !important; border-color: rgba(245,158,11,.48) !important; color: #f59e0b !important;
+        }
+        .fnw-ev-btn:hover {
+          background: #0284c7 !important; border-color: #0284c7 !important; color: #ffffff !important; transform: translateY(-1px);
+        }
+        .fnw-ev-btn.ev-info:hover {
+          background: #d97706 !important; border-color: #d97706 !important; color: #ffffff !important;
+        }
+        body[data-fnw-light="1"] .fnw-ev-btn.ev-link,
+        .fnw-ev-btn.ev-link { color: #0284c7 !important; }
+        body:not([data-fnw-light="1"]) .fnw-ev-btn.ev-link { color: #38bdf8 !important; }
+        body[data-fnw-light="1"] .fnw-ev-btn.ev-info { color: #b45309 !important; background: #fef3c7 !important; border-color: #f59e0b !important; }
+        body[data-fnw-light="1"] .fnw-ev-btn.ev-link { background: #e0f2fe !important; border-color: #38bdf8 !important; }
+        #fnwEvidenceModal {
+          position: fixed; inset: 0; z-index: 100020; display: none; align-items: center; justify-content: center;
+          padding: 16px; background: rgba(2, 6, 23, .72); backdrop-filter: blur(4px);
+        }
+        #fnwEvidenceModal.open { display: flex; }
+        .fnw-ev-card {
+          width: 100%; max-width: 520px; max-height: 88vh; overflow-y: auto; border-radius: 16px; padding: 18px 20px;
+          background: var(--fnw-card, #111827); color: var(--fnw-text, #f8fafc);
+          border: 1.5px solid var(--fnw-accent, #0ea5e9); box-shadow: 0 24px 64px rgba(0,0,0,.55);
+          font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; text-align: left;
+        }
+        body[data-fnw-light="1"] .fnw-ev-card { background: #ffffff; color: #0f172a; border-color: #0284c7; }
+        .fnw-ev-box {
+          padding: 10px 12px; border-radius: 10px; margin-bottom: 10px; font-size: 12.5px; line-height: 1.5;
+          background: var(--fnw-card2, #0f172a); border: 1px solid var(--fnw-border, #263449); color: var(--fnw-text, #e2e8f0);
+        }
+        body[data-fnw-light="1"] .fnw-ev-box { background: #f8fafc; border-color: #cbd5e1; color: #1e293b; }
+        .fnw-ev-step {
+          display: flex; gap: 8px; align-items: flex-start; margin-bottom: 6px; font-size: 12px; line-height: 1.45;
+        }
+        .fnw-ev-step:last-child { margin-bottom: 0; }
+        .fnw-ev-tag {
+          font-size: 10px; font-weight: 900; text-transform: uppercase; letter-spacing: .04em;
+          padding: 2px 7px; border-radius: 999px; flex-shrink: 0; margin-top: 1px;
+        }
+        .fnw-ev-act-btn {
+          border: 1px solid var(--fnw-border, #334155); background: var(--fnw-card2, #0f172a); color: var(--fnw-text, #f8fafc);
+          padding: 7px 12px; border-radius: 9px; font-size: 12px; font-weight: 800; cursor: pointer;
+          display: inline-flex; align-items: center; gap: 6px; width: auto; margin: 0;
+        }
+        .fnw-ev-act-btn.primary { background: #0284c7; border-color: #0284c7; color: #ffffff; }
+        body[data-fnw-light="1"] .fnw-ev-act-btn:not(.primary) { background: #f1f5f9; color: #0f172a; border-color: #cbd5e1; }
+      `;
+      document.head.appendChild(st);
+    }
+
+    const LINK_SVG = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>`;
+    const INFO_SVG = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>`;
+
+    function _cleanUrl(u) {
+      const s = String(u || "").trim();
+      if (!s) return "";
+      if (/^https?:\/\//i.test(s)) return s;
+      if (/^[a-z0-9.-]+\.[a-z]{2,}/i.test(s)) return "https://" + s;
+      return "";
+    }
+
+    function _extractDomain(u) {
+      try {
+        const c = _cleanUrl(u);
+        if (!c) return "";
+        return new URL(c).hostname.replace(/^www\./i, "");
+      } catch { return ""; }
+    }
+
+    function _extractTerms(txt, maxN) {
+      const words = String(txt || "")
+        .replace(/[^\p{L}\p{N}\s-]/gu, " ")
+        .split(/\s+/)
+        .map(w => w.trim())
+        .filter(w => w.length >= 4 && !STOP_WORDS.has(w.toLowerCase()));
+      const uniq = [];
+      for (const w of words) {
+        if (!uniq.some(x => x.toLowerCase() === w.toLowerCase())) uniq.push(w);
+        if (uniq.length >= (maxN || 4)) break;
+      }
+      return uniq;
+    }
+
+    function _isSpecificArticleUrl(u) {
+      try {
+        const c = _cleanUrl(u);
+        if (!c) return false;
+        const parsed = new URL(c);
+        return (parsed.pathname && parsed.pathname !== "/" && parsed.pathname.length > 3) || !!parsed.search;
+      } catch { return false; }
+    }
+
+    function buildFactLink(lead) {
+      const l = lead || {};
+      const directSrc = _cleanUrl(l.fato_fonte_url || l.fonte_url || "");
+      const fallbackSrc = _cleanUrl(l.fonte_fato || "");
+      if (directSrc) {
+        return { url: directSrc, isDirect: true, title: "Abrir página exata onde o Fato Verificável foi encontrado (Popup Lateral)" };
+      }
+      if (fallbackSrc && _isSpecificArticleUrl(fallbackSrc) && !/google\.com\/maps/i.test(fallbackSrc)) {
+        return { url: fallbackSrc, isDirect: true, title: "Abrir fonte verificada do Fato (Popup Lateral)" };
+      }
+      const emp = String(l.nome_fantasia || l.razao_social || "").replace(/\([^)]*\)/g, " ").trim();
+      const cid = String(l.cidade_uf || "").split(/[\/\-–]/)[0].trim();
+      const dom = _extractDomain(l.site || l.fonte_fato || "");
+      const terms = _extractTerms(l.fato_verificavel, 4);
+      const termsPart = terms.length ? terms.map(t => `"${t}"`).join(" OR ") : "";
+      const q = dom && termsPart
+        ? `(site:${dom} OR "${emp}") (${termsPart})`
+        : `"${emp}" ${cid} ${terms.slice(0, 3).join(" ")}`.trim();
+      return {
+        url: `https://www.google.com/search?q=${encodeURIComponent(q)}`,
+        isDirect: false,
+        title: "Auditar Fato Verificável no Google com termos exatos do fato (Popup Lateral)"
+      };
+    }
+
+    function buildPainLink(lead) {
+      const l = lead || {};
+      const directPain = _cleanUrl(l.dor_fonte_url || "");
+      if (directPain) {
+        return { url: directPain, isDirect: true, title: "Abrir página de evidência da Dor Operacional (Popup Lateral)" };
+      }
+      const emp = String(l.nome_fantasia || l.razao_social || "").replace(/\([^)]*\)/g, " ").trim();
+      const cid = String(l.cidade_uf || "").split(/[\/\-–]/)[0].trim();
+      const dom = _extractDomain(l.site || "");
+      const terms = _extractTerms(l.dor_operacional, 3);
+      const q = dom
+        ? `(site:${dom} OR site:linkedin.com "${emp}") (${terms.concat(["comercial", "vagas", "clientes"]).slice(0, 4).join(" OR ")})`
+        : `"${emp}" ${cid} (${terms.concat(["comercial", "clientes", "vagas"]).slice(0, 4).join(" OR ")})`.trim();
+      return {
+        url: `https://www.google.com/search?q=${encodeURIComponent(q)}`,
+        isDirect: false,
+        title: "Verificar sinais públicos da Dor Operacional (site, vagas, canais — Popup Lateral)"
+      };
+    }
+
+    function openExternal(url) {
+      if (!url) return;
+      if (window.innerWidth > 820) {
+        const w = Math.max(430, Math.round(window.screen.availWidth * 0.34));
+        const h = window.screen.availHeight;
+        const left = Math.max(0, window.screen.availWidth - w);
+        window.open(url, "radarB2BSidePopup", `width=${w},height=${h},left=${left},top=0,resizable=yes,scrollbars=yes`);
+      } else {
+        window.open(url, "_blank", "noopener,noreferrer");
+      }
+    }
+
+    function registerLead(lead) {
+      injectEvidenceCss();
+      if (_reg.size > 400) _reg.clear();
+      const id = "ev_" + (++_seq);
+      _reg.set(id, lead || {});
+      return id;
+    }
+
+    function openFactLink(idOrLead) {
+      const lead = (typeof idOrLead === "string") ? (_reg.get(idOrLead) || {}) : (idOrLead || {});
+      const info = buildFactLink(lead);
+      openExternal(info.url);
+    }
+
+    function openPainLink(idOrLead) {
+      const lead = (typeof idOrLead === "string") ? (_reg.get(idOrLead) || {}) : (idOrLead || {});
+      const info = buildPainLink(lead);
+      openExternal(info.url);
+    }
+
+    function openInfoModal(kind, idOrLead) {
+      injectEvidenceCss();
+      const l = (typeof idOrLead === "string") ? (_reg.get(idOrLead) || {}) : (idOrLead || {});
+      let ov = document.getElementById("fnwEvidenceModal");
+      if (!ov) {
+        ov = document.createElement("div");
+        ov.id = "fnwEvidenceModal";
+        ov.addEventListener("click", (ev) => { if (ev.target === ov) ov.classList.remove("open"); });
+        document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") ov.classList.remove("open"); });
+        document.body.appendChild(ov);
+      }
+
+      const emp = l.nome_fantasia || l.razao_social || "Empresa";
+      const cid = l.cidade_uf || "";
+      const porte = [l.porte_estimado, l.cnae_principal].filter(Boolean).join(" • ");
+      const fato = String(l.fato_verificavel || "Sinal operacional verificado nos canais públicos da empresa.").trim();
+      const dor = String(l.dor_operacional || "Gargalo de previsibilidade e geração contínua de oportunidades B2B.").trim();
+      const roi = String(l.argumento_roi || "Geração previsível de oportunidades qualificadas conectadas diretamente ao perfil decisor.").trim();
+      const dec = String(l.decisor_nome || "Decisor").split(" ")[0];
+      const isGenericDec = /^(diretoria|s[oó]cio|decisor|gestor|gerente|comercial|a)$/i.test(dec);
+      const saud = isGenericDec ? "Olá! Tudo bem?" : `Olá, ${dec}! Tudo bem?`;
+
+      const isRoi = kind === "roi";
+      const factInfo = buildFactLink(l);
+      const painInfo = buildPainLink(l);
+
+      const perguntaDiag = `Hoje na ${emp}, como vocês estão equilibrando a entrada de novos clientes sem depender só de indicação ou demanda passiva?`;
+      const fraseGancho = `${saud} Vi o movimento da ${emp} (${fato.slice(0, 115)}${fato.length > 115 ? "…" : ""}). Em operações desse porte, um gargalo comum é justamente ${dor.charAt(0).toLowerCase() + dor.slice(1, 130)}${dor.length > 130 ? "…" : ""} — faz sentido trocarmos 5 min sobre como destravar esse ganho?`;
+
+      ov.innerHTML = `
+        <div class="fnw-ev-card" onclick="event.stopPropagation()">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px;">
+            <div>
+              <div style="font-size:10.5px;font-weight:900;text-transform:uppercase;letter-spacing:.05em;color:${isRoi ? "#10b981" : "#f59e0b"};">
+                ${isRoi ? "ⓘ Racional Interno • Por que este Argumento de ROI ajuda" : "ⓘ Racional Interno • Como esta Dor Operacional foi inferida"}
+              </div>
+              <div style="font-size:16px;font-weight:900;margin-top:2px;">${_escLicHtml(emp)}${cid ? ` <span style="font-size:12px;font-weight:600;opacity:.75;">• ${_escLicHtml(cid)}</span>` : ""}</div>
+              ${porte ? `<div style="font-size:11px;opacity:.72;margin-top:2px;">${_escLicHtml(porte)}</div>` : ""}
+            </div>
+            <button type="button" onclick="document.getElementById('fnwEvidenceModal').classList.remove('open')" style="background:transparent;border:none;color:inherit;font-size:20px;cursor:pointer;padding:0 6px;line-height:1;">×</button>
+          </div>
+
+          <div class="fnw-ev-box">
+            <div style="font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.04em;opacity:.75;margin-bottom:7px;">
+              ${isRoi ? "Ponte de Conversão (Contexto → Dor → Retorno)" : "Evidência → Inferência Consultiva"}
+            </div>
+            <div class="fnw-ev-step">
+              <span class="fnw-ev-tag" style="background:rgba(14,165,233,.18);color:#0284c7;">1. Fato</span>
+              <span>${_escLicHtml(fato)}</span>
+            </div>
+            <div class="fnw-ev-step">
+              <span class="fnw-ev-tag" style="background:rgba(245,158,11,.20);color:#b45309;">2. Dor</span>
+              <span>${_escLicHtml(dor)}</span>
+            </div>
+            ${isRoi ? `
+            <div class="fnw-ev-step">
+              <span class="fnw-ev-tag" style="background:rgba(16,185,129,.20);color:#047857;">3. ROI</span>
+              <span>${_escLicHtml(roi)}</span>
+            </div>` : ""}
+          </div>
+
+          <div class="fnw-ev-box">
+            <strong style="display:block;font-size:12px;margin-bottom:5px;">
+              ${isRoi ? "💡 Por que este argumento funciona na abordagem:" : "🎯 Como validar esta dor em 10 segundos com o decisor:"}
+            </strong>
+            ${isRoi
+              ? `Em vez de falar de ferramenta, você ancora a conversa no <strong>fato real da ${_escLicHtml(emp)}</strong>, nomeia o custo invisível da <strong>dor operacional</strong> e apresenta o <strong>retorno mensurável</strong> que importa para quem decide.`
+              : `Esta dor é uma <strong>hipótese consultiva</strong> cruzando o porte/CNAE com o sinal público encontrado. Use a pergunta abaixo para confirmar se o gargalo está ativo agora:`}
+            <div style="margin-top:8px;padding:8px 10px;border-radius:8px;background:rgba(14,165,233,.10);border:1px dashed rgba(56,189,248,.48);font-size:12px;font-style:italic;">
+              “${_escLicHtml(isRoi ? fraseGancho : perguntaDiag)}”
+            </div>
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-top:12px;">
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              <button type="button" class="fnw-ev-act-btn primary" id="fnwEvCopyBtn">📋 ${isRoi ? "Copiar Gancho Pronto" : "Copiar Pergunta Diagnóstica"}</button>
+              <button type="button" class="fnw-ev-act-btn" id="fnwEvOpenSrcBtn">🔗 ${isRoi ? "Auditar Fato (Popup)" : "Ver Sinais Públicos (Popup)"}</button>
+            </div>
+            <button type="button" class="fnw-ev-act-btn" onclick="document.getElementById('fnwEvidenceModal').classList.remove('open')">Fechar</button>
+          </div>
+        </div>
+      `;
+      ov.classList.add("open");
+      ov.querySelector("#fnwEvCopyBtn")?.addEventListener("click", (ev) => {
+        const txt = isRoi ? fraseGancho : perguntaDiag;
+        navigator.clipboard?.writeText(txt).then(() => {
+          ev.currentTarget.textContent = "✅ Copiado!";
+          setTimeout(() => { ev.currentTarget.textContent = isRoi ? "📋 Copiar Gancho Pronto" : "📋 Copiar Pergunta Diagnóstica"; }, 1400);
+        }).catch(() => {});
+      });
+      ov.querySelector("#fnwEvOpenSrcBtn")?.addEventListener("click", () => {
+        openExternal(isRoi ? factInfo.url : painInfo.url);
+      });
+    }
+
+    function iconsHtml(kind, regId, lead) {
+      const l = lead || _reg.get(regId) || {};
+      if (kind === "fact") {
+        const fInfo = buildFactLink(l);
+        return `<span class="fnw-ev-icons"><button type="button" class="fnw-ev-btn ev-link" title="${_escLicHtml(fInfo.title)}" onclick="event.stopPropagation();window.FNWEvidenceKit.openFactLink('${regId}')">${LINK_SVG}</button></span>`;
+      }
+      if (kind === "pain") {
+        const pInfo = buildPainLink(l);
+        return `<span class="fnw-ev-icons"><button type="button" class="fnw-ev-btn ev-link" title="${_escLicHtml(pInfo.title)}" onclick="event.stopPropagation();window.FNWEvidenceKit.openPainLink('${regId}')">${LINK_SVG}</button><button type="button" class="fnw-ev-btn ev-info" title="Entender como esta Dor Operacional foi inferida + pergunta diagnóstica pronta" onclick="event.stopPropagation();window.FNWEvidenceKit.openInfoModal('pain','${regId}')">${INFO_SVG}</button></span>`;
+      }
+      if (kind === "roi") {
+        return `<span class="fnw-ev-icons"><button type="button" class="fnw-ev-btn ev-info" title="Por que este Argumento de ROI ajuda a abrir e fechar conversa + gancho pronto" onclick="event.stopPropagation();window.FNWEvidenceKit.openInfoModal('roi','${regId}')">${INFO_SVG}</button></span>`;
+      }
+      return "";
+    }
+
+    window.FNWEvidenceKit = { registerLead, buildFactLink, buildPainLink, openExternal, openFactLink, openPainLink, openInfoModal, iconsHtml };
+  })();
 })();
