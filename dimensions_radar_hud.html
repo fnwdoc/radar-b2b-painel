@@ -185,6 +185,25 @@
       padding: 3px 6px; border-radius: 5px; font-size: 11px; font-weight: 800; cursor: pointer;
     }
     .lp-zoom-seg button:hover { background: rgba(14,165,233,.18); }
+    .emp-picker {
+      display: none; margin-top: 7px; padding: 8px; border-radius: 10px;
+      background: var(--fnw-card2, #0f172a); border: 1.5px solid var(--fnw-accent, #0ea5e9);
+      display: none; flex-direction: column; gap: 5px;
+    }
+    .emp-picker.open { display: flex; }
+    .emp-opt-btn {
+      width: 100%; text-align: left; padding: 8px 10px; border-radius: 8px; cursor: pointer;
+      background: var(--fnw-card, #111827); color: var(--fnw-text, #f8fafc);
+      border: 1px solid var(--fnw-border, #334155); font-size: 12px; transition: border-color .15s, background .15s;
+    }
+    .emp-opt-btn:hover { border-color: var(--fnw-accent, #0ea5e9); background: rgba(14,165,233,.12); }
+    .icp-chips-box { display: none; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+    .icp-chips-box.open { display: flex; }
+    .icp-chip {
+      border: 1px solid rgba(56,189,248,.48); background: rgba(14,165,233,.12); color: var(--fnw-accent, #38bdf8);
+      padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+    .icp-chip:hover { background: var(--fnw-accent, #0ea5e9); color: #ffffff; }
     .radar-pings { position: absolute; inset: 0; }
     .lp-ping {
       position: absolute; transform: translate(-50%,-50%); pointer-events: auto; cursor: pointer;
@@ -330,12 +349,13 @@
         </p>
 
         <div class="field">
-          <label for="fEmpresa">Sua Empresa ou CNPJ (autocompleta CNAE e cidade)</label>
+          <label for="fEmpresa">Sua Empresa ou CNPJ (digite o nome para ver opções ou o CNPJ)</label>
           <div style="display:flex;gap:6px;">
-            <input id="fEmpresa" type="text" placeholder="Nome da empresa ou 00.000.000/0001-00" />
-            <button type="button" class="btn sec sm" id="btnLookupCnpj" onclick="consultarCnpjHero()" title="Consultar CNPJ na Receita Federal">🔍 CNPJ</button>
+            <input id="fEmpresa" type="text" placeholder="Ex.: Totvs, Novus, Espaço Bionova ou 00.000.000/0001-00" onkeydown="if(event.key==='Enter'){event.preventDefault();buscarEmpresaOuCnpjHero();}" />
+            <button type="button" class="btn sm" id="btnLookupCnpj" onclick="buscarEmpresaOuCnpjHero()" title="Buscar opções reais pelo nome da empresa ou consultar CNPJ">🔍 Buscar</button>
           </div>
           <div id="cnpjFeedback" style="font-size:11px;color:var(--fnw-muted,#94a3b8);margin-top:4px;min-height:14px;"></div>
+          <div id="empresaPickerBox" class="emp-picker"></div>
         </div>
 
         <div class="field">
@@ -346,6 +366,7 @@
         <div class="field">
           <label for="fAlvo">Quem você quer encontrar? (Nicho / Perfil do Cliente Ideal) *</label>
           <input id="fAlvo" type="text" placeholder="Ex.: Indústrias metalúrgicas, clínicas odontológicas, agências B2B..." />
+          <div id="icpChipsBox" class="icp-chips-box"></div>
         </div>
 
         <div class="field" style="padding:10px 11px;border-radius:10px;background:var(--fnw-card2,#0f172a);border:1px solid var(--fnw-border,#263449);">
@@ -886,28 +907,140 @@
       }
     }
 
-    async function consultarCnpjHero() {
-      const inp = document.getElementById("fEmpresa");
+    let _empOptionsFound = [];
+
+    function renderIcpChips(icps) {
+      const box = document.getElementById("icpChipsBox");
+      if (!box) return;
+      const arr = Array.isArray(icps) ? icps.map(x => String(x || "").trim()).filter(Boolean).slice(0, 4) : [];
+      if (!arr.length) { box.classList.remove("open"); box.innerHTML = ""; return; }
+      box.innerHTML = `<span style="font-size:10.5px;font-weight:800;color:var(--fnw-muted,#94a3b8);width:100%;">💡 Sugestões de clientes para você (clique p/ preencher):</span>` +
+        arr.map(txt => `<button type="button" class="icp-chip" onclick="document.getElementById('fAlvo').value=this.dataset.v" data-v="${esc(txt)}">+ ${esc(txt)}</button>`).join("");
+      box.classList.add("open");
+    }
+
+    function selecionarOpcaoEmpresa(idx) {
+      const op = _empOptionsFound[idx];
+      const picker = document.getElementById("empresaPickerBox");
       const fb = document.getElementById("cnpjFeedback");
-      const digits = String(inp?.value || "").replace(/\D/g, "");
-      if (digits.length !== 14) {
-        if (fb) fb.textContent = "Digite os 14 números do CNPJ para consultar automaticamente na Receita.";
+      if (!op) { if (picker) picker.classList.remove("open"); return; }
+      const nm = op.nome_fantasia || op.razao_social || "";
+      const cnpj = String(op.cnpj || "").trim();
+      const inp = document.getElementById("fEmpresa");
+      const siteInp = document.getElementById("fSite");
+      if (inp) inp.value = cnpj ? `${nm} (${cnpj})` : nm;
+      if (siteInp && op.site) siteInp.value = /^https?:\/\//i.test(op.site) ? op.site : "https://" + op.site;
+      lpCnpjMeta = {
+        razao: op.razao_social || nm,
+        cnae: op.setor_cnae || "",
+        cidade: op.cidade_uf || ""
+      };
+      if (picker) picker.classList.remove("open");
+      if (fb) fb.innerHTML = `<span style="color:#10b981;">✅ Selecionada: <strong>${esc(nm)}</strong>${op.cidade_uf ? " • " + esc(op.cidade_uf) : ""}${op.setor_cnae ? " • " + esc(op.setor_cnae.slice(0, 55)) : ""}</span>`;
+      if (Array.isArray(op.icps_sugeridos) && op.icps_sugeridos.length) {
+        renderIcpChips(op.icps_sugeridos);
+      }
+      // Se o mapa ainda estiver no zoom amplo do Brasil, aproxima suavemente para a cidade da empresa
+      if (op.cidade_uf && lpMap && lpMap.getZoom() <= 5) {
+        const tmp = { cidade_uf: op.cidade_uf };
+        geocodeLeadPt(tmp, 0).then(() => {
+          if (Array.isArray(tmp._pt)) lpMap.flyTo(tmp._pt, 10, { duration: 0.7 });
+        });
+      }
+      trackHudLp("company_option_selected", { detalhe: nm });
+    }
+
+    async function buscarEmpresaOuCnpjHero() {
+      const inp = document.getElementById("fEmpresa");
+      const btn = document.getElementById("btnLookupCnpj");
+      const fb = document.getElementById("cnpjFeedback");
+      const picker = document.getElementById("empresaPickerBox");
+      const raw = String(inp?.value || "").trim();
+      const digits = raw.replace(/\D/g, "");
+      if (!raw || raw.length < 2) {
+        if (fb) fb.textContent = "Digite o nome da empresa (ex.: Novus, Totvs) ou os 14 números do CNPJ.";
         return;
       }
-      if (fb) fb.textContent = "⏳ Consultando Receita Federal...";
+      if (picker) { picker.classList.remove("open"); picker.innerHTML = ""; }
+      if (btn) { btn.disabled = true; btn.textContent = "⏳"; }
+
       try {
-        const d = await fetch(`https://brasilapi.com.br/api/cnpj/v1/${digits}`).then(r => r.json());
-        if (d && (d.razao_social || d.nome_fantasia)) {
-          const nm = d.nome_fantasia || d.razao_social;
-          inp.value = `${nm} (${digits})`;
-          lpCnpjMeta = { razao: nm, cnae: d.cnae_fiscal_descricao || "", cidade: `${d.municipio || ""}/${d.uf || ""}` };
-          if (fb) fb.innerHTML = `<span style="color:#10b981;">✅ ${esc(nm)} • ${esc(lpCnpjMeta.cidade)} • ${esc(lpCnpjMeta.cnae.slice(0, 60))}</span>`;
-          trackHudLp("cnpj_lookup_ok");
-        } else {
-          if (fb) fb.textContent = "CNPJ não localizado automaticamente — pode digitar o nome da empresa normalmente.";
+        // Caso 1: CNPJ exato (14 dígitos) -> BrasilAPI instantâneo
+        if (digits.length === 14) {
+          if (fb) fb.textContent = "⏳ Consultando CNPJ na Receita Federal...";
+          const d = await fetch(`https://brasilapi.com.br/api/cnpj/v1/${digits}`).then(r => r.json());
+          if (d && (d.razao_social || d.nome_fantasia)) {
+            const nm = d.nome_fantasia || d.razao_social;
+            _empOptionsFound = [{
+              nome_fantasia: nm,
+              razao_social: d.razao_social || nm,
+              cnpj: digits,
+              cidade_uf: `${d.municipio || ""}/${d.uf || ""}`,
+              setor_cnae: d.cnae_fiscal_descricao || "",
+              site: "",
+              icps_sugeridos: []
+            }];
+            selecionarOpcaoEmpresa(0);
+            trackHudLp("cnpj_lookup_ok");
+            return;
+          }
+          if (fb) fb.textContent = "CNPJ não localizado automaticamente — tente buscar pelo nome da empresa.";
+          return;
         }
+
+        // Caso 2: Busca por NOME da empresa -> retorna opções reais com Google Search ao vivo!
+        if (fb) fb.innerHTML = `<span style="color:#38bdf8;">🔎 Buscando opções reais para "${esc(raw)}"...</span>`;
+        const prompt = [
+          `Pesquise no Google Search empresas REAIS que correspondam ao nome "${raw}" (priorize Brasil, mas inclua se for marca global conhecida).`,
+          `Retorne APENAS um array JSON válido (sem markdown, sem texto extra) com até 4 opções reais no formato:`,
+          `[{"nome_fantasia":"","razao_social":"","cnpj":"00.000.000/0001-00 ou vazio","cidade_uf":"Cidade / UF","site":"https://... ou vazio","setor_cnae":"Resumo curto do que faz","icps_sugeridos":["Perfil de cliente ideal 1 que compra dessa empresa","Perfil de cliente ideal 2","Perfil de cliente ideal 3"]}]`
+        ].join("\n");
+
+        const resp = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "proxy_ia_licenciado",
+            key: DEMO_KEY,
+            email: DEMO_EMAIL,
+            prompt,
+            expectJson: true,
+            useSearch: true
+          })
+        });
+        const data = await resp.json();
+        let arr = [];
+        if (data && data.ok && data.resultado) {
+          const cl = String(data.resultado).replace(/```(?:json)?/gi, "").replace(/```/g, "").trim();
+          const m = cl.match(/\[[\s\S]*\]/);
+          const parsed = JSON.parse((m ? m[0] : cl).replace(/,\s*([}\]])/g, "$1"));
+          if (Array.isArray(parsed)) arr = parsed.filter(x => x && (x.nome_fantasia || x.razao_social)).slice(0, 4);
+        }
+
+        if (!arr.length) {
+          if (fb) fb.textContent = `Nenhuma correspondência exata encontrada — pode seguir usando "${raw}" normalmente!`;
+          return;
+        }
+
+        _empOptionsFound = arr;
+        if (fb) fb.innerHTML = `<span style="color:#10b981;">✅ Encontramos ${arr.length} opção(ões) — clique na sua empresa abaixo:</span>`;
+        if (picker) {
+          picker.innerHTML = arr.map((op, i) => `
+            <button type="button" class="emp-opt-btn" onclick="selecionarOpcaoEmpresa(${i})">
+              <div style="font-weight:900;font-size:12.5px;">🏢 ${esc(op.nome_fantasia || op.razao_social)}</div>
+              <div style="font-size:11px;color:var(--fnw-muted,#94a3b8);margin-top:2px;">
+                ${op.cidade_uf ? "📍 " + esc(op.cidade_uf) : ""}${op.cnpj ? " • " + esc(op.cnpj) : ""}${op.site ? " • " + esc(String(op.site).replace(/^https?:\/\//i, "")) : ""}
+              </div>
+              ${op.setor_cnae ? `<div style="font-size:11px;opacity:.88;margin-top:2px;">${esc(op.setor_cnae)}</div>` : ""}
+            </button>
+          `).join("") + `<button type="button" class="btn sec sm" style="align-self:flex-end;margin-top:2px;" onclick="document.getElementById('empresaPickerBox').classList.remove('open')">Usar apenas o nome digitado</button>`;
+          picker.classList.add("open");
+        }
+        trackHudLp("company_name_lookup_ok", { detalhe: raw, qtd: arr.length });
       } catch {
-        if (fb) fb.textContent = "Consulta indisponível agora — pode digitar o nome da empresa normalmente.";
+        if (fb) fb.textContent = "Não foi possível listar opções agora — pode seguir com o nome digitado normalmente.";
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = "🔍 Buscar"; }
       }
     }
 
