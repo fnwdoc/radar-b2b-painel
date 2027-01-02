@@ -669,6 +669,26 @@
   </div>
 </div>
 
+<!-- MODAL ABORDAGEM CIRURGICA IA POR PROSPECT -->
+<div class="modal-overlay hidden" id="smartApproachBackdrop" onclick="if(event.target===this) closeSmartApproachModal()">
+  <div class="modal-card" style="max-width:640px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+      <h2 style="margin:0;font-size:17px;">✨ Abordagem Cirúrgica (IA) — Sob Medida</h2>
+      <button type="button" class="btn" style="padding:4px 9px;" onclick="closeSmartApproachModal()">×</button>
+    </div>
+    <div id="smartAppLeadSummary" style="font-size:12px;color:var(--muted);margin-bottom:10px;padding:8px 10px;border-radius:8px;border:1px solid var(--fnw-border,#334155);background:var(--fnw-card2,rgba(15,23,42,.35));"></div>
+    <div class="field" style="margin-bottom:8px;">
+      <label for="smartAppExtraNote">Trecho do site / conteúdo / observação da auditoria (opcional — cole aqui o que viu no site/LinkedIn deles)</label>
+      <textarea id="smartAppExtraNote" rows="2" placeholder="Ex.: No site deles diz 'Falta acesso — chegar às contas e decisores certos continua difícil'. Eles vendem estruturação comercial + SDRs..."></textarea>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;">
+      <button type="button" class="btn btn-primary" id="btnRunSmartApproach" onclick="runSmartApproachIA()">⚡ Gerar 3 Ângulos Cirúrgicos (IA)</button>
+      <span id="smartAppStatus" style="font-size:12px;color:var(--muted);"></span>
+    </div>
+    <div id="smartAppResults" style="display:flex;flex-direction:column;gap:10px;max-height:46vh;overflow-y:auto;"></div>
+  </div>
+</div>
+
 <!-- MODAL VER / EDITAR ICP DA LICENÇA (MULTI-ICP) -->
 <div class="modal-overlay hidden" id="icpModalBackdrop" onclick="if(event.target===this) closeIcpModal()">
   <div class="modal-card" style="max-width:600px;">
@@ -1949,6 +1969,146 @@ function deleteCurrentIcpInModal() {
   _renderIcpModalState();
 }
 
+let _smartApproachLeadIdx = -1;
+let _smartApproachOptions = [];
+
+function openSmartApproachModal(idx) {
+  const l = leads[idx];
+  if (!l) return;
+  _smartApproachLeadIdx = idx;
+  _smartApproachOptions = [];
+  const emp = l.nome_fantasia || l.razao_social || "Empresa";
+  const dec = l.decisor_nome || "Decisor";
+  const cargo = l.decisor_cargo || "";
+  const sumEl = document.getElementById("smartAppLeadSummary");
+  if (sumEl) {
+    sumEl.innerHTML =
+      `<strong>${escHtml(emp)}</strong> (${escHtml(l.cidade_uf || "")}) • <strong>Decisor:</strong> ${escHtml(dec)}${cargo ? " (" + escHtml(cargo) + ")" : ""}` +
+      (l.principais_produtos ? `<div style="margin-top:4px;"><strong>Entrega:</strong> ${escHtml(l.principais_produtos)}</div>` : "") +
+      (l.fato_verificavel ? `<div style="margin-top:3px;"><strong>Fato/Sinal:</strong> ${escHtml(l.fato_verificavel)}</div>` : "");
+  }
+  const extraEl = document.getElementById("smartAppExtraNote");
+  if (extraEl) extraEl.value = l.crm_notes || "";
+  const resEl = document.getElementById("smartAppResults");
+  if (resEl) resEl.innerHTML = "";
+  const stEl = document.getElementById("smartAppStatus");
+  if (stEl) { stEl.style.color = "var(--muted)"; stEl.textContent = "Clique em Gerar ou adicione um trecho do site/conteúdo acima antes de gerar."; }
+  document.getElementById("smartApproachBackdrop").classList.remove("hidden");
+  runSmartApproachIA();
+}
+
+function closeSmartApproachModal() {
+  document.getElementById("smartApproachBackdrop").classList.add("hidden");
+}
+
+async function runSmartApproachIA() {
+  const l = leads[_smartApproachLeadIdx];
+  if (!l) return;
+  const btn = document.getElementById("btnRunSmartApproach");
+  const st = document.getElementById("smartAppStatus");
+  const resEl = document.getElementById("smartAppResults");
+  const extra = (document.getElementById("smartAppExtraNote")?.value || "").trim();
+
+  if (!window.FNWIAKit || typeof window.FNWIAKit.call !== "function") {
+    if (st) { st.style.color = "#f87171"; st.textContent = "FNW IA Kit não carregado. Configure sua chave em 🔑 IA."; }
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = "⏳ Gerando abordagens...";
+  if (st) { st.style.color = "var(--fnw-accent,#38bdf8)"; st.textContent = "Analisando perfil, discurso e sinergia para gerar 3 ângulos..."; }
+  if (resEl) resEl.innerHTML = "";
+
+  try {
+    const icpObj = getActiveIcpObj ? getActiveIcpObj() : {};
+    const opName = (document.getElementById("operatorNameInput")?.value || "").trim();
+    const saud = getSaudacaoAgora ? getSaudacaoAgora() : "tudo bem";
+    const prompt = [
+      "Você é um estrategista B2B sênior especialista em abordagens de alta resposta no WhatsApp/LinkedIn (estilo anti-pitch consultivo).",
+      "ANALISE PRIMEIRO O PAPEL DO PROSPECT: se o prospect for consultoria comercial, agência, representação comercial ou B2B que ajuda clientes a vender (ex.: entrega reuniões/CRM/prospecção), trate-o como PARCEIRO DE INFRAESTRUTURA (acelerar a entrega deles com mais margem), NÃO como cliente comum. Se for empresa final, conecte diretamente com a dor/momento observável.",
+      "REGRAS OBRIGATÓRIAS DE COPY:",
+      "- Mensagens curtas (2 a 4 linhas no máximo, estilo WhatsApp real).",
+      "- PROIBIDO clichês ('sem compromisso', 'solução sob medida', 'acelerar vendas', 'posso marcar 15 min?').",
+      "- Use o vocabulário real do prospect (do fato verificável ou trecho do site/conteúdo informado) para provar que NÃO é disparo genérico.",
+      "- Termine com uma pergunta leve de baixa fricção que gere curiosidade ('como funciona?').",
+      `OPERADOR: ${opName || "(não informar nome)"} | SAUDAÇÃO: ${saud}`,
+      `QUEM ABORDA (NOSSA CONTA/ICP): Cliente=${activeLicense?.cliente || "FNW"} | ICP=${icpObj?.nome || ""} | Obs=${icpObj?.observacao || ""}`,
+      `PROSPECT ALVO: Empresa=${l.nome_fantasia || l.razao_social} | Cidade=${l.cidade_uf || ""} | Decisor=${l.decisor_nome || "Sócio/Diretoria"} (${l.decisor_cargo || ""}) | O que entrega=${l.principais_produtos || ""} | Fato/Conteúdo=${l.fato_verificavel || ""} | Dor=${l.dor_operacional || ""} | ROI=${l.argumento_roi || ""} | Fit=${l.fit_status || "fit_limpo"}`,
+      extra ? `TRECHO DO SITE / CONTEÚDO / AUDITORIA DO OPERADOR: ${extra}` : "",
+      'Retorne APENAS um JSON válido neste formato exato: {"leitura_estrategica":"1 frase resumindo o papel/ângulo certo para esta empresa","opcoes":[{"titulo":"🎯 Curiosidade & Pesquisa","texto":"..."},{"titulo":"🤝 Sinergia / Infraestrutura","texto":"..."},{"titulo":"⚡ Direto ao Ponto (Curta)","texto":"..."}]}'
+    ].filter(Boolean).join("\n");
+
+    const raw = await window.FNWIAKit.call(prompt, { expectJson: true });
+    const cleaned = String(raw || "").replace(/^```(?:json)?/i, "").replace(/```$/i, "").trim();
+    const m = cleaned.match(/\{[\s\S]*\}/);
+    const parsed = JSON.parse(m ? m[0] : cleaned);
+    const opts = Array.isArray(parsed.opcoes) ? parsed.opcoes : [];
+    if (!opts.length) throw new Error("A IA não retornou opções válidas.");
+    _smartApproachOptions = opts;
+
+    const leituraHtml = parsed.leitura_estrategica
+      ? `<div style="font-size:12px;padding:8px 10px;border-radius:8px;border:1px solid var(--fnw-accent,#38bdf8);background:rgba(14,165,233,.08);color:var(--fnw-text,#f8fafc);"><strong>🧠 Leitura Estratégica:</strong> ${escHtml(parsed.leitura_estrategica)}</div>`
+      : "";
+    const waDigits = String(l.whatsapp_num || l.whatsapp_display || "").replace(/\D/g, "");
+    const hasValidWa = waDigits && !isSuspiciousFakePhone(waDigits);
+
+    if (resEl) {
+      resEl.innerHTML = leituraHtml + opts.map((o, i) => `
+        <div style="padding:10px 12px;border-radius:10px;border:1px solid var(--fnw-border,#334155);background:var(--fnw-card2,rgba(15,23,42,.35));">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;flex-wrap:wrap;">
+            <strong style="font-size:12.5px;color:var(--fnw-accent,#38bdf8);">${escHtml(o.titulo || ("Opção " + (i + 1)))}</strong>
+            <div style="display:flex;gap:5px;flex-wrap:wrap;">
+              <button type="button" class="btn" style="padding:4px 8px;font-size:11px;" onclick="copySmartApproach(${i}, this)">📋 Copiar</button>
+              <button type="button" class="btn btn-primary" style="padding:4px 9px;font-size:11px;" onclick="sendSmartApproachWhats(${i})" ${hasValidWa ? "" : "title='Sem WhatsApp confirmado — abrirá o WhatsApp para escolher contato'"}>💬 Enviar no WhatsApp</button>
+            </div>
+          </div>
+          <textarea id="smartAppTxt_${i}" rows="4" style="width:100%;font-size:12.5px;line-height:1.45;padding:7px 9px;border-radius:7px;background:var(--fnw-input-bg,#0f172a);color:var(--fnw-input-text,#f8fafc);border:1px solid var(--fnw-input-border,#334155);">${escHtml(o.texto || "")}</textarea>
+        </div>
+      `).join("");
+    }
+    if (st) { st.style.color = "var(--muted)"; st.textContent = "✅ 3 ângulos gerados! Você pode editar o texto livremente antes de enviar."; }
+  } catch (err) {
+    if (st) { st.style.color = "#f87171"; st.textContent = "⚠️ " + (err?.message || "Erro ao gerar abordagem. Verifique sua chave em 🔑 IA."); }
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "⚡ Gerar 3 Ângulos Cirúrgicos (IA)";
+  }
+}
+
+async function copySmartApproach(i, btn) {
+  const txt = document.getElementById(`smartAppTxt_${i}`)?.value || "";
+  if (!txt) return;
+  try { await navigator.clipboard.writeText(txt); } catch {}
+  const orig = btn ? btn.textContent : "";
+  if (btn) { btn.textContent = "✅ Copiado!"; setTimeout(() => { btn.textContent = orig; }, 1400); }
+}
+
+function sendSmartApproachWhats(i) {
+  const l = leads[_smartApproachLeadIdx];
+  const txt = (document.getElementById(`smartAppTxt_${i}`)?.value || "").trim();
+  if (!l || !txt) return;
+  const digits = String(l.whatsapp_num || l.whatsapp_display || "").replace(/\D/g, "");
+  const hasValid = digits && !isSuspiciousFakePhone(digits);
+  const full = hasValid ? (digits.startsWith("55") ? digits : "55" + digits) : "";
+  const url = full
+    ? `https://api.whatsapp.com/send?phone=${full}&text=${encodeURIComponent(txt)}`
+    : `https://api.whatsapp.com/send?text=${encodeURIComponent(txt)}`;
+  if (l.crm_status === "Novo") {
+    l.crm_status = "Abordado";
+    saveLeads();
+    render();
+  }
+  trackUsageEvent("click_whatsapp_ia", l.nome_fantasia || l.razao_social || "", l.cnpj || "", "Abordagem Cirúrgica IA");
+  if (window.innerWidth > 820) {
+    const w = Math.max(420, Math.round(window.screen.availWidth * 0.34));
+    const h = window.screen.availHeight;
+    const left = Math.max(0, window.screen.availWidth - w);
+    window.open(url, "radarB2BSidePopup", `width=${w},height=${h},left=${left},top=0,resizable=yes,scrollbars=yes`);
+  } else {
+    window.open(url, "_blank", "noopener,noreferrer");
+  }
+}
+
 async function openIcpModal() {
   _refreshPullLiteBtnVisibility();
   if (!activeLicense) { showToast("Valide uma licença primeiro."); return; }
@@ -3021,6 +3181,7 @@ function render() {
         ${waHref !== "#"
           ? `<a class="btn-wa" href="${waHref}" target="_blank" rel="noopener noreferrer">💬 WhatsApp (${escHtml(l.whatsapp_display)})</a>`
           : `<a class="btn-site btn-wa-maps" href="${channels.mapsUrl}" target="_blank" rel="noopener noreferrer" style="flex:1;text-align:center;" title="WhatsApp não confirmado ou número suspeito — abre o Google Maps da empresa para localizar o telefone real">📍 Buscar Tel. no Maps</a>`}
+        <button type="button" class="btn-site btn-smart-approach" title="Gerar 3 abordagens cirúrgicas com IA sob medida para o perfil, conteúdo e notas deste prospect">✨ Abordagem IA</button>
         <button type="button" class="btn-site btn-aida-sample" title="Gerar Print PNG personalizado + Link AIDA da LP para enviar ao decisor">🎁 Amostra</button>
         <div class="channels-wrap">
           <button type="button" class="btn-site btn-channels-toggle">🌐 Canais${visitedList.length ? ` (${visitedList.length})` : ""} ▾</button>
@@ -3091,6 +3252,13 @@ function render() {
     if (waBtnEl) waBtnEl.addEventListener("click", (e) => handleExternalClick(getWaUrl(l), e, idx, true));
     const waMapsEl = card.querySelector(".btn-wa-maps");
     if (waMapsEl) waMapsEl.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); openChannelPopup(idx, "maps", channels.mapsUrl, "Google Maps (Buscar Telefone)"); });
+    const smartAppBtn = card.querySelector(".btn-smart-approach");
+    if (smartAppBtn) {
+      smartAppBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openSmartApproachModal(idx);
+      });
+    }
     const aidaBtn = card.querySelector(".btn-aida-sample");
     if (aidaBtn) {
       aidaBtn.addEventListener("click", (e) => {
