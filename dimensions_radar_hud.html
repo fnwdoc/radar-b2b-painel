@@ -370,14 +370,15 @@
         </div>
 
         <div class="field" style="padding:10px 11px;border-radius:10px;background:var(--fnw-card2,#0f172a);border:1px solid var(--fnw-border,#263449);">
-          <label style="display:flex;align-items:center;gap:7px;margin:0 0 6px;cursor:pointer;color:var(--fnw-text,#f8fafc);">
+          <label style="display:flex;align-items:center;gap:7px;margin:0 0 6px;cursor:pointer;color:var(--fnw-text,#f8fafc);flex-wrap:wrap;">
             <input type="checkbox" id="chkUseMapMira" checked onchange="toggleManualRegion()" style="width:auto;margin:0;" />
-            🎯 Buscar na região da Mira do Mapa ao lado (<span id="formMiraTxt" style="color:var(--fnw-accent,#38bdf8);">Brasil</span>)
+            <span>🎯 Usar a Mira do Mapa ao lado (<span id="formMiraTxt" style="color:var(--fnw-accent,#38bdf8);">Brasil</span>)</span>
           </label>
-          <div class="row2">
-            <input id="fRegiaoManual" type="text" disabled placeholder="Ou digite Cidade / Estado / País" style="font-size:12px;" />
-            <select id="fPais" style="font-size:12px;">
-              <option value="br" selected>🇧🇷 Brasil</option>
+          <div style="display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center;">
+            <input id="fRegiaoManual" type="text" placeholder="Digite Cidade/UF (ex.: Santo André, SP) e clique 🎯" style="font-size:12px;" onkeydown="if(event.key==='Enter'){event.preventDefault();voarMapaParaRegiaoDigitada();}" />
+            <button type="button" class="btn sec sm" onclick="voarMapaParaRegiaoDigitada()" title="Centralizar a Mira do Mapa HUD nesta cidade">🎯 Mirar</button>
+            <select id="fPais" style="font-size:12px;width:auto;">
+              <option value="br" selected>🇧🇷 BR</option>
               <option value="us">🇺🇸 EUA</option>
               <option value="global">🌎 Global</option>
             </select>
@@ -713,10 +714,32 @@
       } catch {}
     }
 
+    function sanitizePublicApiErr(rawMsg) {
+      const m = String(rawMsg || "");
+      if (/billing|prepayment|depleted|quota|rate limit|api key|GEMINI_API_KEY/i.test(m)) {
+        return "Nosso motor de busca atingiu um pico temporário de capacidade. Tente novamente em instantes ou chame nosso suporte no WhatsApp.";
+      }
+      return m || "Não foi possível concluir a busca agora. Tente novamente.";
+    }
+
     function toggleManualRegion() {
-      const useM = !!document.getElementById("chkUseMapMira")?.checked;
-      const inp = document.getElementById("fRegiaoManual");
-      if (inp) inp.disabled = useM;
+      // Campo sempre editável para permitir digitar uma cidade e clicar em 🎯 Mirar!
+      updateLpGeoScope();
+    }
+
+    async function voarMapaParaRegiaoDigitada() {
+      const txt = (document.getElementById("fRegiaoManual")?.value || "").trim();
+      if (!txt || !lpMap) return;
+      const pais = document.getElementById("fPais")?.value || "br";
+      const q = encodeURIComponent(pais === "br" && !/brasil|brazil/i.test(txt) ? `${txt}, Brasil` : txt);
+      try {
+        const arr = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${q}`).then(r => r.json());
+        if (Array.isArray(arr) && arr[0]) {
+          document.getElementById("radarStandbyGuide")?.classList.add("hidden");
+          lpMap.flyTo([parseFloat(arr[0].lat), parseFloat(arr[0].lon)], 11, { duration: 0.75 });
+          setTimeout(() => { updateLpGeoScope(); resolveLpPlaceNow(); }, 850);
+        }
+      } catch {}
     }
 
     function setLpHudMode(m) {
@@ -1009,6 +1032,10 @@
           })
         });
         const data = await resp.json();
+        if (data && !data.ok && data.error) {
+          if (fb) fb.innerHTML = `<span style="color:#f59e0b;">⚠️ ${esc(sanitizePublicApiErr(data.error))}</span>`;
+          return;
+        }
         let arr = [];
         if (data && data.ok && data.resultado) {
           const cl = String(data.resultado).replace(/```(?:json)?/gi, "").replace(/```/g, "").trim();
@@ -1319,7 +1346,7 @@
         renderLpResults();
         trackHudLp(isRound2 ? "cortesia_r2_ok" : "cortesia_r1_ok", { qtd: lpLeads.length });
       } catch (err) {
-        if (st) st.innerHTML = `<span style="color:#f87171;">⚠️ ${esc(err && err.message ? err.message : "Erro ao consultar o radar.")}</span>`;
+        if (st) st.innerHTML = `<span style="color:#f87171;">⚠️ ${esc(sanitizePublicApiErr(err && err.message ? err.message : ""))}</span>`;
       } finally {
         if (btn) {
           btn.disabled = false;
